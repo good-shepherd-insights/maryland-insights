@@ -99,5 +99,5 @@ export const zipByCode = (zip: string) => zips.find((z) => z.zip === zip);
 /** ZIP areas whose land is mostly in this county. */
 export const zipsInCounty = (fips: string) => zips.filter((z) => z.county === fips);
 
-/** Share as a whole percent, or null when either side is missing. */
-export const share = (part: number | null, whole: number | null) => (part === null || !whole ? null : Math.round((100 * part) / whole));
+/** Share as a whole percent, or null when either side is missing or the whole is zero. One rule, kept in ./format. */
+export { shareOf as share } from "./format";

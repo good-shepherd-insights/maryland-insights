@@ -1,0 +1,10 @@
+---
+import { safeJson } from "@/lib/tools/text";
+
+// Hands build-time values (copy templates, options) to a tool's script without inline JS.
+// Read it in the browser with readProps<T>(root, name) from @/lib/tools/client.
+type Props = { name: string; value: unknown };
+const { name, value } = Astro.props as Props;
+---
+
+<script type="application/json" data-tool-props={name} set:html={safeJson(value)} />

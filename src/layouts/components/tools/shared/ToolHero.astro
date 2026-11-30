@@ -1,0 +1,17 @@
+---
+// The tool page's opening: eyebrow, headline with a gold block behind `mark`, and lead.
+// Every word comes from the page's Sanity copy through props.
+type Props = { eyebrow?: string; title: string; mark?: string; lead: string };
+const { eyebrow, title, mark, lead } = Astro.props as Props;
+const at = mark ? title.indexOf(mark) : -1;
+if (mark && at < 0) throw new Error(`ToolHero: the marked words "${mark}" are not in the headline "${title}".`);
+const parts = at < 0 || !mark ? null : [title.slice(0, at), mark, title.slice(at + mark.length)];
+---
+
+<section class="tl-hero hp-cream">
+  <div class="hp-in">
+    {eyebrow && <p class="sp-eyebrow">{eyebrow}</p>}
+    <h1 class="tl-h1">{parts ? <>{parts[0]}<mark>{parts[1]}</mark>{parts[2]}</> : title}</h1>
+    <p class="tl-lead">{lead}</p>
+  </div>
+</section>

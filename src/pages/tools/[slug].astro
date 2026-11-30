@@ -1,0 +1,34 @@
+---
+export const prerender = true;
+
+import Base from "@/layouts/Base.astro";
+import ServiceFaq from "@/components/services/ServiceFaq.astro";
+import ToolHero from "@/components/tools/shared/ToolHero.astro";
+import { getSiteSettings } from "@/lib/sanity/queries";
+import { FAQ_KEYS, FAQ_TOKENS, PAGE_KEYS, PAGE_OPTIONAL_KEYS, PAGE_TOKENS, copy, getToolPageById, getToolPagePaths } from "@/lib/tools/content";
+import { toolFor } from "@/lib/tools/registry";
+import "@/styles/home.css";
+import "@/styles/service.css";
+import "@/styles/tools.css";
+
+// One page per published toolPage document. No documents, no pages: the build stays clean.
+export async function getStaticPaths() {
+  return (await getToolPagePaths()).map(({ slug, id }) => ({ params: { slug }, props: { id } }));
+}
+
+const { id } = Astro.props as { id: string };
+const doc = await getToolPageById(id);
+const Tool = await toolFor(doc);
+const hero = copy(doc, PAGE_KEYS, { optional: PAGE_OPTIONAL_KEYS, tokens: PAGE_TOKENS });
+const faqs = doc.faqs ?? [];
+const faq = faqs.length > 0 ? copy(doc, FAQ_KEYS, { tokens: FAQ_TOKENS }) : null;
+const settingsUi = (await getSiteSettings())?.ui ?? {};
+---
+
+<Base title={doc.title} description={doc.description} ui={settingsUi} seoId={doc._id}>
+  <div class="hp sp tl" data-tool={doc.tool}>
+    <ToolHero eyebrow={hero.heroEyebrow} title={hero.heroTitle} mark={hero.heroMark} lead={hero.heroLead} />
+    <Tool doc={doc} />
+    {faq && <ServiceFaq items={faqs} title={faq.faqTitle} ui={settingsUi.faqs} />}
+  </div>
+</Base>

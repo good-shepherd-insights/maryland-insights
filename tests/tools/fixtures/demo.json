@@ -1,0 +1,19 @@
+{
+  "_id": "toolPage-demo",
+  "_type": "toolPage",
+  "title": "Demo tool",
+  "slug": { "current": "demo" },
+  "tool": "demo",
+  "description": "A test-only tool page that exercises the shared tool components.",
+  "copy": [
+    { "_key": "a", "key": "heroTitle", "value": "Test the shared pieces." },
+    { "_key": "b", "key": "heroLead", "value": "Lead text." },
+    { "_key": "c", "key": "pickLabel", "value": "County" },
+    { "_key": "d", "key": "countLine", "value": "{count} homes in {county}" },
+    { "_key": "e", "key": "missing", "value": "No estimate" },
+    { "_key": "f", "key": "loading", "value": "Loading {county}" },
+    { "_key": "g", "key": "sourcesLabel", "value": "Sources" },
+    { "_key": "h", "key": "fetched", "value": "retrieved {date}" }
+  ],
+  "sources": [{ "_key": "s", "label": "Example official page", "url": "https://example.gov/page" }]
+}

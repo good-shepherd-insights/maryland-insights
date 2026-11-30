@@ -1,0 +1,19 @@
+---
+import { barRows, type BarItem } from "@/lib/tools/view";
+
+// Ranked rows: label, formatted value, bar. Scripts redraw it with renderBars(list, items) from
+// @/lib/tools/client, which builds the same markup. `missing` shows for a null value.
+type Props = { items: BarItem[]; missing: string; label: string; max?: number; id?: string };
+const { items, missing, label, max, id } = Astro.props as Props;
+const rows = barRows(items, max);
+---
+
+<ol class="tl-bars" id={id} data-tool-bars data-missing={missing} aria-label={label}>
+  {rows.map((r) => (
+    <li>
+      {r.href ? <a class="tl-bar-l" href={r.href}>{r.label}</a> : <span class="tl-bar-l">{r.label}</span>}
+      <span class:list={["tl-bar-v", { "tl-none": r.display === null }]}>{r.display ?? missing}</span>
+      <span class="tl-bar-t" aria-hidden="true"><span style={`--w:${r.width}`}></span></span>
+    </li>
+  ))}
+</ol>

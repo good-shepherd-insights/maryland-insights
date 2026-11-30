@@ -1,0 +1,26 @@
+---
+// Test-only tool: shows how a real tool reads copy and uses the shared components.
+import CountyPicker from "../../../../src/layouts/components/tools/shared/CountyPicker.astro";
+import StatRow from "../../../../src/layouts/components/tools/shared/StatRow.astro";
+import SourceLine from "../../../../src/layouts/components/tools/shared/SourceLine.astro";
+import ToolStatus from "../../../../src/layouts/components/tools/shared/ToolStatus.astro";
+import ToolProps from "../../../../src/layouts/components/tools/shared/ToolProps.astro";
+import { copy, type ToolProps as Props } from "../../../../src/lib/tools/content";
+import { countyByFips } from "../../../../src/lib/tools/data";
+import { formatNumber } from "../../../../src/lib/tools/format";
+import { fill } from "../../../../src/lib/tools/text";
+
+const { doc } = Astro.props as Props;
+const t = copy(doc, ["pickLabel", "countLine", "missing", "loading", "sourcesLabel", "fetched"], { tokens: { countLine: ["count", "county"], loading: ["county"] } });
+const county = countyByFips("021")!;
+---
+
+<section class="tl-sec" data-demo>
+  <div class="hp-in tl-stack">
+    <CountyPicker label={t.pickLabel} value={county.fips} />
+    <StatRow missing={t.missing} items={[{ key: "units", label: fill(t.countLine, { count: formatNumber(county.homes?.units) ?? t.missing, county: county.name }), value: formatNumber(county.homes?.units) }, { key: "none", label: "x", value: null }]} />
+    <ToolStatus messages={{ loading: t.loading }} />
+    <ToolProps name="demo" value={{ loading: t.loading }} />
+    <SourceLine label={t.sourcesLabel} used={["homes"]} refs={doc.sources} fetched={t.fetched} />
+  </div>
+</section>

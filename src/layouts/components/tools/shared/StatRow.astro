@@ -1,0 +1,19 @@
+---
+import type { StatItem } from "@/lib/tools/view";
+
+// Headline figures in the homepage's stats pattern. Values arrive formatted; null shows `missing`.
+// Scripts update one value with setStat(root, key, text) from @/lib/tools/client. Values can change
+// after a county pick, so the row keeps a fixed height per value (tools.css) and nothing below shifts.
+type Props = { items: StatItem[]; missing: string; label?: string };
+const { items, missing, label } = Astro.props as Props;
+---
+
+<dl class="tl-stats" data-tool-stats data-missing={missing} aria-label={label}>
+  {items.map((s) => (
+    <div data-stat={s.key}>
+      <dt>{s.label}</dt>
+      <dd class:list={["tl-v", { "tl-none": s.value === null }]}>{s.value ?? missing}</dd>
+      {s.note && <dd class="tl-note">{s.note}</dd>}
+    </div>
+  ))}
+</dl>

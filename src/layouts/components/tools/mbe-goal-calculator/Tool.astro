@@ -1,0 +1,312 @@
+---
+// MBE goal calculator: a prime contractor's bid times the solicitation's MBE goal, plus optional
+// sub-goal lines, and a link out to the state's certified-firm directory. Every word comes from the
+// toolPage document; the figures come from the visitor's own entries (src/lib/tools/mbe.ts).
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX } from "@/lib/tools/mbe";
+
+const { doc } = Astro.props as Props;
+
+const bidErrors = MONEY_ERRORS.map((e) => `bidError.${e}` as const);
+const goalErrors = PERCENT_ERRORS.map((e) => `goalError.${e}` as const);
+const plain = [
+  "calcEyebrow", "calcTitle", "bidLabel", "bidHint", "goalLabel", "goalHint", "calcButton", "noScript",
+  "resultLabel", "resultEmpty",
+  "subTitle", "subIntro", "subNameLabel", "subPercentLabel", "subAdd", "subAmountEmpty", "subTotalLabel",
+  "rulesTitle", "rules.perContract", "rules.certified", "rules.naics", "rules.solicit", "rules.schedule",
+  "dirEyebrow", "dirTitle", "dirBody", "dirCaptcha", "dirNoticeLabel", "dirNotice", "dirLink", "dirHref", "dirCheck",
+  "sourcesLabel",
+  ...bidErrors, ...goalErrors,
+] as const;
+const templated = { resultLine: ["goal", "bid"], subLegend: ["n"], subRemove: ["n"], subLimit: ["max"], subTotalLine: ["percent", "amount"] } as const;
+const tokens: Record<string, readonly string[]> = { ...Object.fromEntries(plain.map((k) => [k, []])), ...templated };
+const t = copy(doc, [...plain, ...(Object.keys(templated) as Array<keyof typeof templated>)], { tokens });
+
+let dirHref: URL;
+try {
+  dirHref = new URL(t.dirHref);
+} catch {
+  throw new Error(`toolPage "${doc.slug.current}": copy "dirHref" must be a full https URL, not "${t.dirHref}".`);
+}
+if (dirHref.protocol !== "https:") throw new Error(`toolPage "${doc.slug.current}": copy "dirHref" must use https.`);
+
+const pick = (keys: readonly string[], prefix: string) => Object.fromEntries(keys.map((k) => [k.slice(prefix.length), (t as Record<string, string>)[k]]));
+const scriptCopy = {
+  resultLine: t.resultLine,
+  resultEmpty: t.resultEmpty,
+  subLegend: t.subLegend,
+  subRemove: t.subRemove,
+  subLimit: t.subLimit,
+  subAmountEmpty: t.subAmountEmpty,
+  subTotalLine: t.subTotalLine,
+  bidError: pick(bidErrors, "bidError."),
+  goalError: pick(goalErrors, "goalError."),
+};
+---
+
+<section class="tl-sec" data-mbe>
+  <div class="hp-in">
+    <form class="tl-two mbe-form" novalidate data-mbe-form aria-labelledby="mbe-calc-h">
+      <div class="tl-stack">
+        <div>
+          <p class="sp-eyebrow">{t.calcEyebrow}</p>
+          <h2 class="sp-h2" id="mbe-calc-h">{t.calcTitle}</h2>
+        </div>
+        <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+
+        <div class="mbe-field">
+          <label class="tl-label" for="mbe-bid">{t.bidLabel}</label>
+          <p class="tl-note" id="mbe-bid-hint">{t.bidHint}</p>
+          <input class="tl-input" id="mbe-bid" name="bid" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-bid-hint mbe-bid-err" data-mbe-bid />
+          <p class="mbe-err" id="mbe-bid-err" data-mbe-err="bid"></p>
+        </div>
+
+        <div class="mbe-field">
+          <label class="tl-label" for="mbe-goal">{t.goalLabel}</label>
+          <p class="tl-note" id="mbe-goal-hint">{t.goalHint}</p>
+          <input class="tl-input" id="mbe-goal" name="goal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-goal-hint mbe-goal-err" data-mbe-goal />
+          <p class="mbe-err" id="mbe-goal-err" data-mbe-err="goal"></p>
+        </div>
+
+        <div class="tl-panel" role="group" aria-labelledby="mbe-sub-h">
+          <h3 class="sp-label" id="mbe-sub-h">{t.subTitle}</h3>
+          <p class="tl-note">{t.subIntro}</p>
+          <ol class="mbe-subs" data-mbe-subs></ol>
+          <p class="tl-note" data-mbe-sub-limit hidden></p>
+          <button type="button" class="hp-btn hp-btn-line mbe-add" data-mbe-add>{t.subAdd}</button>
+        </div>
+
+        <button type="submit" class="hp-btn hp-btn-ink">{t.calcButton}</button>
+      </div>
+
+      <div class="mbe-result">
+        <div class="tl-panel">
+          <p class="tl-label" id="mbe-need-l">{t.resultLabel}</p>
+          <output class="mbe-need tl-none" tabindex="-1" for="mbe-bid mbe-goal" aria-labelledby="mbe-need-l" aria-live="polite" data-mbe-need>{t.resultEmpty}</output>
+          <p class="tl-note" data-mbe-line></p>
+        </div>
+        <div class="tl-panel" data-mbe-total hidden>
+          <p class="tl-label" id="mbe-total-l">{t.subTotalLabel}</p>
+          <output class="mbe-total" aria-labelledby="mbe-total-l" aria-live="polite" data-mbe-total-v></output>
+        </div>
+      </div>
+    </form>
+
+    <template data-mbe-row>
+      <li class="mbe-row">
+        <fieldset>
+          <legend class="tl-label" data-mbe-legend></legend>
+          <div class="mbe-row-f">
+            <label class="mbe-row-l"><span>{t.subNameLabel}</span><input class="tl-input" type="text" maxlength={SUBGOAL_LABEL_MAX} autocomplete="off" data-mbe-sub-name /></label>
+            <label class="mbe-row-l"><span>{t.subPercentLabel}</span><input class="tl-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-mbe-sub-pct /></label>
+          </div>
+          <p class="mbe-err" data-mbe-err="sub"></p>
+          <p class="mbe-row-v"><output class="tl-none" aria-live="polite" data-mbe-sub-v>{t.subAmountEmpty}</output></p>
+          <button type="button" class="hp-btn hp-btn-line mbe-remove" data-mbe-remove></button>
+        </fieldset>
+      </li>
+    </template>
+    <ToolProps name="mbe" value={{ copy: scriptCopy, max: MAX_SUBGOALS }} />
+  </div>
+</section>
+
+<section class="tl-sec hp-sand" aria-labelledby="mbe-rules-h">
+  <div class="hp-in tl-stack">
+    <h2 class="sp-h2" id="mbe-rules-h">{t.rulesTitle}</h2>
+    <ul class="mbe-rules">
+      <li>{t["rules.perContract"]}</li>
+      <li>{t["rules.certified"]}</li>
+      <li>{t["rules.naics"]}</li>
+      <li>{t["rules.solicit"]}</li>
+      <li>{t["rules.schedule"]}</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tl-sec hp-ink" aria-labelledby="mbe-dir-h">
+  <div class="hp-in tl-stack">
+    <div>
+      <p class="sp-eyebrow">{t.dirEyebrow}</p>
+      <h2 class="sp-h2" id="mbe-dir-h">{t.dirTitle}</h2>
+    </div>
+    <p class="tl-lead">{t.dirBody}</p>
+    <p>{t.dirCaptcha}</p>
+    <aside class="tl-panel" aria-labelledby="mbe-notice-h">
+      <p class="tl-label" id="mbe-notice-h">{t.dirNoticeLabel}</p>
+      <p>{t.dirNotice}</p>
+    </aside>
+    <div class="hp-btns"><a class="hp-btn hp-btn-gold" href={dirHref.href} rel="noopener">{t.dirLink}</a></div>
+    <p class="tl-note">{t.dirCheck}</p>
+  </div>
+</section>
+
+<section class="tl-sec-s">
+  <div class="hp-in">
+    <SourceLine label={t.sourcesLabel} used={[]} refs={doc.sources} />
+  </div>
+</section>
+
+<style>
+  .mbe-field { display:grid; gap:8px; max-width:520px; }
+  .mbe-err { color:var(--red); font-weight:600; font-size:15px; }
+  .mbe-err:empty { display:none; }
+  .tl-input[aria-invalid="true"] { border-color:var(--red); }
+  .mbe-need { display:block; font:800 clamp(40px,10vw,68px)/1 var(--disp); letter-spacing:-.035em; overflow-wrap:anywhere; }
+  .mbe-need.tl-none, .mbe-row-v .tl-none { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
+  .mbe-total, .mbe-row-v output { font:800 24px/1.15 var(--disp); letter-spacing:-.02em; }
+  .mbe-subs { display:grid; gap:0; }
+  .mbe-row { border-top:1px solid var(--line); padding:16px 0; }
+  .mbe-row fieldset { display:grid; gap:10px; border:0; margin:0; padding:0; min-width:0; }
+  .mbe-row-f { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+  .mbe-row-l { display:grid; gap:6px; font-weight:600; font-size:15px; }
+  .mbe-add, .mbe-remove { justify-self:start; }
+  .mbe-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
+  .mbe-rules li { padding:16px 0; border-bottom:1px solid #C9BFAD; font-size:18px; }
+  @media (min-width:768px) {
+    .mbe-row-f { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+    .mbe-result { position:sticky; top:140px; align-self:start; display:grid; gap:28px; }
+  }
+</style>
+
+<script>
+  import { readProps } from "@/lib/tools/client";
+  import { formatMoney, formatPercent } from "@/lib/tools/format";
+  import { calculate, dollars, percentValue, type Calculation, type MoneyError, type PercentError } from "@/lib/tools/mbe";
+  import { fill } from "@/lib/tools/text";
+
+  type Copy = {
+    resultLine: string; resultEmpty: string; subLegend: string; subRemove: string; subLimit: string;
+    subAmountEmpty: string; subTotalLine: string;
+    bidError: Record<MoneyError, string>; goalError: Record<PercentError, string>;
+  };
+
+  const money = (cents: number) => formatMoney(dollars(cents), { digits: 2 }) ?? "";
+  const pct = (p: { e4: number; decimals: number }) => { const v = percentValue(p); return formatPercent(v.value, v.digits) ?? ""; };
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.mbeReady) return;
+    root.dataset.mbeReady = "1";
+    const { copy: c, max } = readProps<{ copy: Copy; max: number }>(root, "mbe");
+    const form = root.querySelector<HTMLFormElement>("[data-mbe-form]")!;
+    const bid = root.querySelector<HTMLInputElement>("[data-mbe-bid]")!;
+    const goal = root.querySelector<HTMLInputElement>("[data-mbe-goal]")!;
+    const need = root.querySelector<HTMLOutputElement>("[data-mbe-need]")!;
+    const line = root.querySelector<HTMLElement>("[data-mbe-line]")!;
+    const subs = root.querySelector<HTMLOListElement>("[data-mbe-subs]")!;
+    const rowTpl = root.querySelector<HTMLTemplateElement>("[data-mbe-row]")!;
+    const add = root.querySelector<HTMLButtonElement>("[data-mbe-add]")!;
+    const limit = root.querySelector<HTMLElement>("[data-mbe-sub-limit]")!;
+    const total = root.querySelector<HTMLElement>("[data-mbe-total]")!;
+    const totalV = root.querySelector<HTMLOutputElement>("[data-mbe-total-v]")!;
+    const touched = new Set<HTMLInputElement>();
+    let submitted = false;
+
+    const rows = () => Array.from(subs.querySelectorAll<HTMLLIElement>(":scope > li"));
+
+    /** Show a field's error once the visitor has left it (or submitted); "empty" only after submit. */
+    function showError(input: HTMLInputElement, el: HTMLElement | null, error: string | null, message: string | undefined): void {
+      const show = error !== null && (submitted || (touched.has(input) && error !== "empty"));
+      if (el) el.textContent = show && message ? message : "";
+      input.setAttribute("aria-invalid", String(show));
+    }
+
+    function render(): Calculation {
+      const list = rows();
+      const result = calculate(bid.value, goal.value, list.map((li) => ({
+        label: li.querySelector<HTMLInputElement>("[data-mbe-sub-name]")!.value,
+        percent: li.querySelector<HTMLInputElement>("[data-mbe-sub-pct]")!.value,
+      })));
+      showError(bid, root.querySelector("[data-mbe-err=bid]"), result.bid.ok ? null : result.bid.error, result.bid.ok ? undefined : c.bidError[result.bid.error]);
+      showError(goal, root.querySelector("[data-mbe-err=goal]"), result.goal.ok ? null : result.goal.error, result.goal.ok ? undefined : c.goalError[result.goal.error]);
+
+      if (result.need !== null && result.bid.ok && result.goal.ok) {
+        need.textContent = money(result.need);
+        need.classList.remove("tl-none");
+        line.textContent = fill(c.resultLine, { goal: pct(result.goal.value), bid: money(result.bid.value) });
+      } else {
+        need.textContent = c.resultEmpty;
+        need.classList.add("tl-none");
+        line.textContent = "";
+      }
+
+      list.forEach((li, i) => {
+        const r = result.subgoals[i];
+        const input = li.querySelector<HTMLInputElement>("[data-mbe-sub-pct]")!;
+        // A row the visitor has not filled in is not an error, even after submit.
+        const blank = !r.percent.ok && r.percent.error === "empty";
+        showError(input, li.querySelector("[data-mbe-err=sub]"), r.percent.ok || blank ? null : r.percent.error, r.percent.ok ? undefined : c.goalError[r.percent.error]);
+        const out = li.querySelector<HTMLOutputElement>("[data-mbe-sub-v]")!;
+        out.textContent = r.cents === null ? c.subAmountEmpty : money(r.cents);
+        out.classList.toggle("tl-none", r.cents === null);
+      });
+
+      total.hidden = result.subTotal === null;
+      totalV.textContent = result.subTotal ? fill(c.subTotalLine, { percent: pct(result.subTotal.percent), amount: money(result.subTotal.cents) }) : "";
+      return result;
+    }
+
+    function renumber(): void {
+      rows().forEach((li, i) => {
+        const n = String(i + 1);
+        li.querySelector("[data-mbe-legend]")!.textContent = fill(c.subLegend, { n });
+        li.querySelector("[data-mbe-remove]")!.textContent = fill(c.subRemove, { n });
+      });
+      const full = rows().length >= max;
+      add.hidden = full;
+      limit.hidden = !full;
+      limit.textContent = full ? fill(c.subLimit, { max: String(max) }) : "";
+    }
+
+    add.addEventListener("click", () => {
+      if (rows().length >= max) return;
+      const li = (rowTpl.content.firstElementChild as HTMLLIElement).cloneNode(true) as HTMLLIElement;
+      const n = rows().length + 1;
+      li.querySelectorAll<HTMLInputElement>("input").forEach((input, j) => {
+        input.id = `mbe-sub-${Date.now().toString(36)}-${n}-${j}`;
+      });
+      const pctInput = li.querySelector<HTMLInputElement>("[data-mbe-sub-pct]")!;
+      const err = li.querySelector<HTMLElement>("[data-mbe-err=sub]")!;
+      err.id = `${pctInput.id}-err`;
+      pctInput.setAttribute("aria-describedby", err.id);
+      subs.append(li);
+      renumber();
+      render();
+      li.querySelector<HTMLInputElement>("[data-mbe-sub-name]")!.focus();
+    });
+
+    subs.addEventListener("click", (e) => {
+      const btn = (e.target as Element).closest("[data-mbe-remove]");
+      if (!btn) return;
+      const li = btn.closest("li")!;
+      const next = li.nextElementSibling ?? li.previousElementSibling;
+      li.querySelectorAll("input").forEach((i) => touched.delete(i));
+      li.remove();
+      renumber();
+      render();
+      (next?.querySelector<HTMLInputElement>("[data-mbe-sub-name]") ?? add).focus();
+    });
+
+    form.addEventListener("input", () => render());
+    form.addEventListener("focusout", (e) => {
+      if (e.target instanceof HTMLInputElement && e.target.value.trim() !== "") touched.add(e.target);
+      render();
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitted = true;
+      const result = render();
+      if (!result.bid.ok) bid.focus();
+      else if (!result.goal.ok) goal.focus();
+      else need.focus();
+    });
+
+    renumber();
+    render();
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-mbe]").forEach(setup);
+  });
+</script>
