@@ -19,7 +19,7 @@ vi.mock("@/lib/tools/county", async (importOriginal) => {
 
 describe("a county with no estimates", () => {
   it("shows the empty state, an empty note in each tier and the left-out ZIPs", async () => {
-    const doc = fixture("town-page-planner");
+    const doc = fixture("service-area-page-planner");
     const t = copy(doc, ["planEmpty", "tierEmpty", "excludedMissing"]);
     const html = await renderTool(doc);
     const text = textOf(html);

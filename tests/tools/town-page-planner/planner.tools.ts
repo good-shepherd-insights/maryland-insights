@@ -171,7 +171,7 @@ describe("with the real data", () => {
 });
 
 describe("planView", () => {
-  const doc = fixture("town-page-planner");
+  const doc = fixture("service-area-page-planner");
   const keys = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
   const c = copy(doc, keys) as ViewCopy;
   const ctx = (trade: string): ViewContext => ({ trade, measure: "older homes", since: "January 2023" });

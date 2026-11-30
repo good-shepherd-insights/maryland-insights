@@ -1,10 +1,10 @@
 {
-  "_id": "toolPage-town-page-planner",
+  "_id": "toolPage-service-area-page-planner",
   "_type": "toolPage",
   "title": "Maryland Service Area Page Planner",
   "slug": {
     "_type": "slug",
-    "current": "town-page-planner"
+    "current": "service-area-page-planner"
   },
   "tool": "town-page-planner",
   "description": "Plan your service area pages: rank the Maryland ZIP areas you serve, skip ones you already cover, get a title and local fact for each.",

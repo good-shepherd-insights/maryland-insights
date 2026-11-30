@@ -9,7 +9,7 @@ import {
 import { buildSetup, items } from "../../../src/lib/tools/local-pr-angles/setup";
 import { CMS_DIR, fixture, renderTool, textOf } from "../harness";
 
-const SLUG = "local-pr-angles";
+const SLUG = "get-in-local-news";
 const doc = () => fixture(SLUG);
 const words = (k: string) => doc().copy.find((c) => c.key === k)!.value;
 const setup = () => buildSetup(doc());
@@ -225,7 +225,7 @@ describe("page", () => {
 
 describe("copy rules", () => {
   const d = doc();
-  const card = JSON.parse(readFileSync(`${CMS_DIR}local-pr-angles.card.json`, "utf8"));
+  const card = JSON.parse(readFileSync(`${CMS_DIR}get-in-local-news.card.json`, "utf8"));
   const texts = [d.title, d.description, card.description, ...d.copy.map((c) => c.value), ...(d.sources ?? []).map((s) => s.label), ...(d.faqs ?? []).flatMap((f) => [f.question, f.answer])];
   const component = read("src/layouts/components/tools/local-pr-angles/Tool.astro");
 
@@ -272,8 +272,8 @@ describe("copy rules", () => {
   });
 
   it("keeps the card's ids and link, with descriptions of 70 to 160 characters", () => {
-    expect(card._id).toBe("integration-tool-local-pr-angles");
-    expect(card.link).toBe("/tools/local-pr-angles");
+    expect(card._id).toBe("integration-tool-get-in-local-news");
+    expect(card.link).toBe("/tools/get-in-local-news");
     for (const s of [card.description, d.description]) {
       expect(s.length).toBeGreaterThanOrEqual(70);
       expect(s.length).toBeLessThanOrEqual(160);

@@ -1,10 +1,10 @@
 {
-  "_id": "toolPage-zip-demand-report",
+  "_id": "toolPage-maryland-housing-data-by-zip-code",
   "_type": "toolPage",
   "title": "Maryland Housing Data by ZIP Code",
   "slug": {
     "_type": "slug",
-    "current": "zip-demand-report"
+    "current": "maryland-housing-data-by-zip-code"
   },
   "tool": "zip-demand-report",
   "description": "See which Maryland ZIP Codes have the most homes, older homes and homeowners, and the fewest firms in your trade. Free and printable.",

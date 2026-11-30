@@ -1,10 +1,10 @@
 {
-  "_id": "integration-tool-visibility-audit",
+  "_id": "integration-tool-local-seo-audit",
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "Maryland Local SEO Audit for Contractors",
+  "title": "Local SEO Audit",
   "description": "See where you rank on Google Maps and which ZIP Codes your website misses, for every Maryland ZIP Code you serve.",
   "tag": "Audit",
-  "link": "/tools/visibility-audit"
+  "link": "/tools/local-seo-audit"
 }

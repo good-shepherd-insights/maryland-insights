@@ -10,7 +10,7 @@ import {
 import { firmsFor, formatIncome, ownerShare, pre1980Share } from "../../../src/lib/tools/measures";
 import { fixture, renderTool, textOf } from "../harness";
 
-const SLUG = "zip-demand-report";
+const SLUG = "maryland-housing-data-by-zip-code";
 const doc = () => fixture(SLUG);
 const NAICS = Object.keys(industries);
 const reportCopy = (d: ToolPage = doc()): ReportCopy => {

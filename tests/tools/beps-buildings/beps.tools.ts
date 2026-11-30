@@ -26,7 +26,7 @@ import { formatNumber } from "../../../src/lib/tools/format";
 import { fill } from "../../../src/lib/tools/text";
 import { fixture, renderTool, textOf } from "../harness";
 
-const doc = fixture("beps-buildings");
+const doc = fixture("beps-covered-buildings");
 const t = copy(doc, ["countyLine", "countyEmpty", "countyMissing", "typesOther", "noAddress", "unassignedLine", "statTopNote", "mapTip", "largestCaption"]);
 const panelCopy: PanelCopy = { countyLine: t.countyLine, countyEmpty: t.countyEmpty, countyMissing: t.countyMissing, typesOther: t.typesOther, noAddress: t.noAddress };
 const realList = counties.map((c) => ({ fips: c.fips, name: c.name, buildings: c.beps?.buildings ?? null }));
@@ -191,7 +191,7 @@ describe("county panel", () => {
 
 describe("render", () => {
   it("renders the statewide figures, the shaded map, the ranking and the first county", async () => {
-    const html = await renderTool("beps-buildings");
+    const html = await renderTool("beps-covered-buildings");
     const text = textOf(html);
     const s = statewide(realList, bepsTotals);
     expect(text).toContain(formatNumber(bepsTotals.total)!);

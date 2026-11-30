@@ -22,7 +22,7 @@ import {
 import { limitOf, templatesOf } from "../../../src/lib/tools/local-post-drafts/templates";
 import { fixture, renderTool, textOf } from "../harness";
 
-const SLUG = "local-post-drafts";
+const SLUG = "google-business-profile-post-generator";
 const doc = () => fixture(SLUG);
 const withCopy = (changes: Record<string, string | null>): ToolPage => {
   const d = doc();

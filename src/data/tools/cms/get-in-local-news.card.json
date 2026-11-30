@@ -1,10 +1,10 @@
 {
-  "_id": "integration-tool-local-pr-angles",
+  "_id": "integration-tool-get-in-local-news",
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "Get Your Maryland Business in Local News",
+  "title": "Local News Planner",
   "description": "Get checked chamber, newspaper, county and Patch contacts for your Maryland opening or news, with drafts to send. Free.",
   "tag": "Marketing",
-  "link": "/tools/local-pr-angles"
+  "link": "/tools/get-in-local-news"
 }

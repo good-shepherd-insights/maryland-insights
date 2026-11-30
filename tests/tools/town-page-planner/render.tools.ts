@@ -7,12 +7,12 @@ import { countyInputs, rankZips } from "../../../src/lib/tools/town-page-planner
 import { fill } from "../../../src/lib/tools/text";
 import { fixture, renderTool, textOf } from "../harness";
 
-const doc = fixture("town-page-planner");
+const doc = fixture("service-area-page-planner");
 const t = copy(doc, ["formTitle", "planTitle", "tierNow", "tierNext", "tierLater", "titlePattern", "metricPre1980", "zipLabel", "runLabel", "rankPre1980", "rankUnits", "rankOwner", "titleTrade238220", "planFor", "trade238220", "adviceTitle", "excludedNoHomes", "excludedMissing"]);
 
 describe("town page planner render", () => {
   it("prerenders the first county's plan from the data, every word from the copy", async () => {
-    const html = await renderTool("town-page-planner");
+    const html = await renderTool("service-area-page-planner");
     const text = textOf(html);
     const first = counties[0];
     const plan = rankZips(countyInputs(countyPayload(first.fips)), "pre1980");
@@ -38,7 +38,7 @@ describe("town page planner render", () => {
   });
 
   it("lists the ZIP areas it left out of the prerendered plan", async () => {
-    const html = await renderTool("town-page-planner");
+    const html = await renderTool("service-area-page-planner");
     const plan = rankZips(countyInputs(countyPayload(counties[0].fips)), "pre1980");
     const noHomes = plan.excluded.filter((e) => e.reason === "noHomes").map((e) => e.zip);
     const missing = plan.excluded.filter((e) => e.reason === "missing").map((e) => e.zip);

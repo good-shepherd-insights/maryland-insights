@@ -1,10 +1,10 @@
 {
-  "_id": "toolPage-visibility-audit",
+  "_id": "toolPage-local-seo-audit",
   "_type": "toolPage",
   "title": "Maryland Local SEO Audit for Contractors",
   "slug": {
     "_type": "slug",
-    "current": "visibility-audit"
+    "current": "local-seo-audit"
   },
   "tool": "visibility-audit",
   "description": "Free local SEO audit for Maryland contractors. See where you rank on Google Maps in each ZIP Code you serve and which ones your website has no page for.",

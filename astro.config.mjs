@@ -56,7 +56,17 @@ export default defineConfig({
       ],
     },
   },
-  redirects: { "/sitemap.xml": { status: 301, destination: "/sitemap-index.xml" } },
+  redirects: {
+    "/sitemap.xml": { status: 301, destination: "/sitemap-index.xml" },
+    // Free tools moved to the addresses people search for (2026-11-30); the old addresses forward.
+    "/tools/beps-buildings": { status: 301, destination: "/tools/beps-covered-buildings" },
+    "/tools/local-seo-checks": { status: 301, destination: "/tools/google-business-profile-audit" },
+    "/tools/visibility-audit": { status: 301, destination: "/tools/local-seo-audit" },
+    "/tools/local-post-drafts": { status: 301, destination: "/tools/google-business-profile-post-generator" },
+    "/tools/zip-demand-report": { status: 301, destination: "/tools/maryland-housing-data-by-zip-code" },
+    "/tools/town-page-planner": { status: 301, destination: "/tools/service-area-page-planner" },
+    "/tools/local-pr-angles": { status: 301, destination: "/tools/get-in-local-news" },
+  },
   integrations: [
     {
       name: "content-faults",

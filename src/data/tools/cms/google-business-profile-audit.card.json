@@ -1,10 +1,10 @@
 {
-  "_id": "integration-tool-local-seo-checks",
+  "_id": "integration-tool-google-business-profile-audit",
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "Maryland Google Business Profile Audit",
+  "title": "Google Profile Audit",
   "description": "See what to fix on your Google profile, where you rank on Maps in each ZIP Code, and get a review link and QR code.",
   "tag": "Audit",
-  "link": "/tools/local-seo-checks"
+  "link": "/tools/google-business-profile-audit"
 }

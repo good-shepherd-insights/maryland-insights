@@ -6,12 +6,12 @@ import { MAX_ZIPS, phraseKey, tradeKey } from "../../../src/lib/tools/visibility
 import { fill } from "../../../src/lib/tools/text";
 import { fixture, renderTool, textOf } from "../harness";
 
-const doc = fixture("visibility-audit");
+const doc = fixture("local-seo-audit");
 const t = copy(doc, ["formTitle", "listingLabel", "siteLabel", "tradeLabel", "zipsLabel", "zipsHint", "runLabel", "youTitle", "marketTitle", "tableTitle", "sourcesLabel", "ctaLabel", "ctaHref", "colZip", "colFirms"]);
 
 describe("visibility audit page", () => {
   it("renders the form, every result section and the sources from the document's copy", async () => {
-    const html = await renderTool("visibility-audit");
+    const html = await renderTool("local-seo-audit");
     const text = textOf(html);
     for (const k of ["formTitle", "listingLabel", "siteLabel", "tradeLabel", "zipsLabel", "runLabel", "youTitle", "marketTitle", "tableTitle", "sourcesLabel", "colZip", "colFirms"] as const) expect(text, k).toContain(t[k]);
     expect(text).toContain(fill(t.zipsHint, { max: MAX_ZIPS }));
@@ -20,7 +20,7 @@ describe("visibility audit page", () => {
   });
 
   it("offers every trade in the data, with its label from copy, HVAC first chosen", async () => {
-    const html = await renderTool("visibility-audit");
+    const html = await renderTool("local-seo-audit");
     for (const naics of Object.keys(industries)) {
       const label = doc.copy.find((c) => c.key === tradeKey(naics))?.value;
       expect(label, naics).toBeTruthy();
@@ -31,7 +31,7 @@ describe("visibility audit page", () => {
   });
 
   it("has an accessible combobox and live status regions, results hidden until a run, and no leftover tokens", async () => {
-    const html = await renderTool("visibility-audit");
+    const html = await renderTool("local-seo-audit");
     expect(html).toMatch(/role="combobox"[^>]*aria-controls="va-listing-list"|aria-controls="va-listing-list"[^>]*role="combobox"/);
     expect(html).toContain('role="listbox"');
     // One live region for the run, one for "finished", and the listing picker's message line; the per-part boxes are not live.
@@ -44,7 +44,7 @@ describe("visibility audit page", () => {
   });
 
   it("embeds the ZIP index, county names and every check's copy for the script", async () => {
-    const html = await renderTool("visibility-audit");
+    const html = await renderTool("local-seo-audit");
     const json = /data-tool-props="va"[^>]*>([^<]*)</.exec(html)?.[1];
     const props = JSON.parse(json!);
     expect(props.max).toBe(MAX_ZIPS);

@@ -1,10 +1,10 @@
 {
-  "_id": "integration-tool-town-page-planner",
+  "_id": "integration-tool-service-area-page-planner",
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "Maryland Service Area Page Planner",
+  "title": "Service Area Page Planner",
   "description": "Rank the ZIP areas you serve, skip the ones your site covers, and get a title and local fact for each new page.",
   "tag": "Plan",
-  "link": "/tools/town-page-planner"
+  "link": "/tools/service-area-page-planner"
 }
