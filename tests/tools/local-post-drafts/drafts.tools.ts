@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { copy, type ToolPage } from "../../../src/lib/tools/content";
-import { countyPayload } from "../../../src/lib/tools/county";
+import { countyFips, countyPayload } from "../../../src/lib/tools/county";
 import { countyByFips, industries, sources, zipByCode, zipsInCounty, type Homes } from "../../../src/lib/tools/data";
-import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
+import { formatMoney, formatNumber, formatShare } from "../../../src/lib/tools/format";
 import {
   FIGURE_TOKENS,
+  MIN_HOMES,
   charCount,
   draftsView,
   figuresOf,
   firstZip,
   outlineText,
   sourceMonth,
-  tradeWords,
   usable,
   valuesOf,
   zipChoices,
@@ -31,9 +31,10 @@ const withCopy = (changes: Record<string, string | null>): ToolPage => {
   return { ...d, copy: [...kept, ...added] };
 };
 const words = (k: string) => doc().copy.find((c) => c.key === k)!.value;
-const viewCopy = (): ViewCopy => ({ ...copy(doc(), ["townFallback", "countLine"]), limit: limitOf(doc()) });
+const viewCopy = (): ViewCopy => ({ ...copy(doc(), ["townFallback", "countLine", "pointLine"]), limit: limitOf(doc()) });
 const source: FigureSource = { sourceName: sources.homes.name, sourceDate: sourceMonth(sources.homes.fetched) };
-const trades = Object.values(industries);
+/** Each trade as the drafts say it: the copy key trade<NAICS code>. */
+const trades = Object.keys(industries).map((code) => words(`trade${code}`));
 const frederick = countyByFips("021")!;
 const TOKEN = /\{\w+\}/;
 
@@ -45,9 +46,9 @@ describe("figures", () => {
     const h = z.homes!;
     const c = frederick.homes!;
     expect(figuresOf(z, frederick)).toEqual({
-      pre1980Share: formatPercent(shareOf(h.pre1980, h.builtTotal)),
-      countyPre1980Share: formatPercent(shareOf(c.pre1980, c.builtTotal)),
-      ownerShare: formatPercent(shareOf(h.owner, h.occupied)),
+      pre1980Share: formatShare(h.pre1980, h.builtTotal),
+      countyPre1980Share: formatShare(c.pre1980, c.builtTotal),
+      ownerShare: formatShare(h.owner, h.occupied),
       homes: formatNumber(h.units),
       income: formatMoney(h.income),
     });
@@ -61,12 +62,23 @@ describe("figures", () => {
     expect(f.ownerShare).toBe("67%");
   });
 
-  it("a ZIP with no homes counted has no figures at all (21705)", () => {
-    const z = zipByCode("21705")!;
-    expect(z.homes?.units).toBe(0);
-    const f = figuresOf(z, frederick);
-    for (const k of ["pre1980Share", "ownerShare", "homes", "income"] as const) expect(f[k]).toBeNull();
+  it("a ZIP with no homes, or too few for a usable estimate, has no figures at all (21705, 21762)", () => {
+    for (const code of ["21705", "21762"]) {
+      const z = zipByCode(code)!;
+      expect(z.homes!.units!).toBeLessThan(MIN_HOMES);
+      const f = figuresOf(z, frederick);
+      for (const k of ["pre1980Share", "ownerShare", "homes", "income"] as const) expect(f[k], code).toBeNull();
+    }
     expect(figuresOf({ zip: "00000", homes: null }, frederick).homes).toBeNull();
+    expect(figuresOf({ zip: "00000", homes: homes({ units: MIN_HOMES, builtTotal: MIN_HOMES }) }, frederick).homes).toBe(formatNumber(MIN_HOMES));
+  });
+
+  it("a share that rounds to none or all is not stated", () => {
+    const f = figuresOf({ zip: "1", homes: homes({ units: 1000, builtTotal: 1000, pre1980: 2, occupied: 660, owner: 657 }) }, { name: "C", homes: null });
+    expect(f.pre1980Share).toBeNull(); // 0.2% rounds to 0%
+    expect(f.ownerShare).toBeNull(); // 99.5% rounds to 100%
+    expect(figuresOf({ zip: "1", homes: homes({ owner: 0 }) }, { name: "C", homes: null }).ownerShare).toBeNull();
+    expect(figuresOf({ zip: "1", homes: homes({ owner: 89 }) }, { name: "C", homes: null }).ownerShare).toBe("99%");
   });
 });
 
@@ -82,7 +94,7 @@ describe("token filling", () => {
   const area = { name: "Test County", homes: homes({ pre1980: 25 }) };
 
   it("fills every token from the figures, the place, the trade and the source", () => {
-    const v = draftsView({ place, area, trade: "Roofing contractors", town: "Thurmont" }, tpl, viewCopy(), source);
+    const v = draftsView({ place, area, trade: "roofing contractors", town: "Thurmont" }, tpl, viewCopy(), source);
     expect(v.posts[0]).toMatchObject({
       label: "A 00001",
       text: `40% of 100 homes in Thurmont, Test County. We are roofing contractors. ${source.sourceName}, ${source.sourceDate}.`,
@@ -99,8 +111,8 @@ describe("token filling", () => {
     expect(valuesOf({ place, area, trade: "x", town: "a".repeat(80) }, viewCopy(), source).town).toHaveLength(40);
   });
 
-  it("reads a trade label mid-sentence", () => {
-    expect(tradeWords("Plumbing, heating and air-conditioning contractors")).toBe("plumbing, heating and air-conditioning contractors");
+  it("every industry in data.ts has its mid-sentence wording in copy", () => {
+    for (const code of Object.keys(industries)) expect(words(`trade${code}`)).toMatch(/\S/);
   });
 
   it("counts characters, not UTF-16 units, with the CMS count wording", () => {
@@ -112,7 +124,8 @@ describe("token filling", () => {
   });
 
   it("formats the outline for the clipboard", () => {
-    expect(outlineText({ title: "T", points: ["a", "b"] })).toBe("T\n\n1. a\n2. b");
+    expect(outlineText({ title: "T", points: ["a", "b"] }, words("pointLine"))).toBe(`T\n\n${words("pointLine").replace("{n}", "1").replace("{point}", "a")}\n${words("pointLine").replace("{n}", "2").replace("{point}", "b")}`);
+    expect(outlineText({ title: "T", points: ["a"] }, "({n}) {point}")).toBe("T\n\n(1) a");
   });
 });
 
@@ -135,7 +148,7 @@ describe("null skipping", () => {
     expect(v.outlines.map((o) => o.title)).toEqual(["Owners"]);
   });
 
-  it("a ZIP with no homes yields no drafts at all", () => {
+  it("a ZIP with no homes yields no drafts at all, and no outline message beside the status", () => {
     const v = draftsView({ place: zipByCode("21705")!, area: frederick, trade: "x" }, tpl, viewCopy(), source);
     expect(v).toEqual({ posts: [], outlines: [] });
   });
@@ -175,23 +188,26 @@ describe("the CMS templates", () => {
       }
   });
 
-  it("every Frederick ZIP with homes counted gets at least one post and one outline; 21705 gets none", () => {
+  it("every Frederick ZIP with enough homes gets at least one post and one outline; the rest get none", () => {
     for (const z of zipsInCounty("021")) {
       const v = draftsView({ place: z, area: frederick, trade: trades[0] }, templates, viewCopy(), source);
-      if ((z.homes?.units ?? 0) > 0) {
+      if ((z.homes?.units ?? 0) >= MIN_HOMES) {
         expect(v.posts.length, z.zip).toBeGreaterThan(0);
         expect(v.outlines.length, z.zip).toBeGreaterThan(0);
       } else expect(v.posts, z.zip).toEqual([]);
     }
   });
 
-  it("drops the income outline where the Census published no income (21762)", () => {
-    const z = zipByCode("21762")!;
-    expect(z.homes?.income).toBeNull();
-    const v = draftsView({ place: z, area: frederick, trade: trades[0] }, templates, viewCopy(), source);
-    const incomeOutlines = templates.outlines.filter((o) => [o.title, ...o.points].some((s) => s.includes("{income}")));
-    expect(incomeOutlines.length).toBeGreaterThan(0);
-    expect(v.outlines.length).toBe(templates.outlines.length - incomeOutlines.length);
+  it("states no figure in any draft that the ZIP's own data contradicts, across all 24 counties", () => {
+    for (const fips of countyFips()) {
+      const p = countyPayload(fips);
+      for (const z of zipChoices(p.zips)) {
+        const v = draftsView({ place: z, area: p.county, trade: trades[2] }, templates, viewCopy(), source);
+        for (const s of [...v.posts.map((x) => x.text), ...v.outlines.flatMap((o) => [o.title, ...o.points])]) {
+          expect(s, z.zip).not.toMatch(/\{|\b(?:0|100)%|null|NaN|undefined|\$250,001/);
+        }
+      }
+    }
   });
 
   it("the endpoint payload draws the same drafts as the build data", () => {
@@ -212,8 +228,22 @@ describe("pickers", () => {
   it("offers only ZIPs mostly in the county, sorted", () => {
     const p = countyPayload("021");
     const offered = zipChoices(p.zips);
-    expect(offered.every((z) => !z.partial)).toBe(true);
-    expect(offered.map((z) => z.zip)).toEqual(zipsInCounty("021").map((z) => z.zip).sort());
+    expect(offered.every((z) => !z.partial && (z.homes?.units ?? 0) >= MIN_HOMES)).toBe(true);
+    expect(offered.map((z) => z.zip)).toEqual(zipsInCounty("021").filter((z) => (z.homes?.units ?? 0) >= MIN_HOMES).map((z) => z.zip).sort());
+    expect(offered.some((z) => z.zip === "21705")).toBe(false); // no homes
+  });
+  it("every ZIP offered in every county gets at least one post", () => {
+    const templates = templatesOf(doc());
+    for (const fips of countyFips()) {
+      const p = countyPayload(fips);
+      const offered = zipChoices(p.zips);
+      expect(offered.length, fips).toBeGreaterThan(0);
+      for (const z of offered) expect(draftsView({ place: z, area: p.county, trade: trades[0] }, templates, viewCopy(), source).posts.length, z.zip).toBeGreaterThan(0);
+    }
+  });
+  it("leaves out a ZIP with no Census housing row (19973, a Delaware ZIP geo.json places in Dorchester)", () => {
+    expect(countyPayload("019").zips.some((z) => z.zip === "19973")).toBe(true);
+    expect(zipChoices(countyPayload("019").zips).some((z) => z.zip === "19973")).toBe(false);
   });
   it("starts on the asked ZIP, else the first with drafts", () => {
     const zs = [{ zip: "1", homes: null }, { zip: "2", homes: homes() }];
@@ -278,8 +308,22 @@ describe("render", () => {
     expect(text).toContain(v.outlines[0].title);
     expect(html).toContain(`<option value="${z.zip}" selected`);
     for (const zz of zips) expect(html).toContain(`value="${zz.zip}"`);
-    for (const label of trades) expect(text).toContain(label);
+    for (const label of Object.values(industries)) expect(text).toContain(label);
+    expect(text).toContain(trades[0]); // the drafts use the first trade's copy wording
     expect(html.match(/<li class="lpd-post"/g)?.length).toBe(v.posts.length + 1); // plus the <template> card
+  });
+
+  it("embeds the prerendered county's data so the pickers work before the fetch, and hides the empty-state boxes", async () => {
+    const html = await renderTool(SLUG);
+    const props = JSON.parse(/data-tool-props="lpd">([^<]*)</.exec(html)![1]);
+    expect(props.seed.county.fips).toBe("001");
+    expect(props.seed).toEqual(JSON.parse(JSON.stringify(countyPayload("001"))));
+    expect(props.trades.map((t: { words: string }) => t.words)).toEqual(trades);
+    expect(props.copy.pointLine).toBe(words("pointLine"));
+    expect(html).toMatch(/data-lpd="no-posts" hidden/);
+    expect(html).toMatch(/data-lpd="no-outline" hidden/);
+    expect(html).toMatch(/data-lpd="retry-wrap"[^>]*hidden|hidden[^>]*data-lpd="retry-wrap"/);
+    expect(html).toContain('aria-describedby="lpd-post-0 lpd-post-0-count"');
   });
 
   it("labels every control and keeps the status messages as templates for the script", async () => {

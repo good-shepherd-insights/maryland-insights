@@ -7,7 +7,7 @@
  * data.ts (build) or /tools/data/<fips>.json (browser), formatted by ../format.
  */
 import type { Homes } from "../data";
-import { formatDate, formatMoney, formatNumber, formatPercent, shareOf } from "../format";
+import { formatDate, formatMoney, formatNumber, formatShare, shareOf } from "../format";
 import { cleanText } from "../http";
 import { fill, tokensOf } from "../text";
 
@@ -30,6 +30,8 @@ export type ViewCopy = {
   townFallback: string;
   /** "{count} characters". */
   countLine: string;
+  /** One outline point in the copied text: "{n}. {point}". */
+  pointLine: string;
   /** Optional: a post length limit, set only once it is confirmed on an official Google page. */
   limit?: { max: number; line: string; over: string };
 };
@@ -40,6 +42,7 @@ export type FigureSource = { sourceName: string; sourceDate: string };
 /** The ZIP and county fields the view reads; data.ts's Zip/County and the endpoint payload both fit. */
 export type DraftPlace = { zip: string; homes: Homes | null };
 export type DraftArea = { name: string; homes: Homes | null };
+/** `trade` is the trade as it reads mid-sentence, from copy ("roofing contractors"). */
 export type DraftInput = { place: DraftPlace; area: DraftArea; trade: string; town?: string | null };
 
 /** `warning` is the over-limit wording when a limit is set and the draft is longer, else null. */
@@ -50,16 +53,30 @@ export type DraftsView = { posts: PostDraft[]; outlines: OutlineDraft[] };
 /** Longest town name a visitor may type. */
 export const TOWN_MAX = 40;
 
-const share = (part: number | null | undefined, whole: number | null | undefined) => formatPercent(shareOf(part, whole));
+/**
+ * Fewest homes a ZIP needs before its figures are stated. American Community Survey estimates for a
+ * small ZIP code area carry wide margins of error, so a draft would state noise as fact.
+ */
+export const MIN_HOMES = 100;
+
+/**
+ * A share as shown, or null when it rounds to none or all of the homes: "0% are owner-occupied" or
+ * "100% were built before 1980" overstates an estimate and turns a draft's premise false.
+ */
+function share(part: number | null | undefined, whole: number | null | undefined): string | null {
+  const n = shareOf(part, whole);
+  return n === null || n <= 0 || n >= 100 ? null : formatShare(part, whole);
+}
 
 /**
  * The figures for one ZIP and its county, formatted, or null where the Census Bureau published no
- * estimate. A ZIP with no homes counted has no figures at all, so no draft claims "0 homes".
+ * estimate, where the ZIP has too few homes to state one (MIN_HOMES), or where a share rounds to
+ * none or all. A template that needs a null figure is left out.
  */
 export function figuresOf(place: DraftPlace, area: DraftArea): Figures {
   const h = place.homes;
   const c = area.homes;
-  const counted = !!h && typeof h.units === "number" && h.units > 0;
+  const counted = !!h && typeof h.units === "number" && h.units >= MIN_HOMES;
   return {
     pre1980Share: counted ? share(h.pre1980, h.builtTotal) : null,
     countyPre1980Share: share(c?.pre1980, c?.builtTotal),
@@ -68,9 +85,6 @@ export function figuresOf(place: DraftPlace, area: DraftArea): Figures {
     income: counted ? formatMoney(h.income) : null,
   };
 }
-
-/** A trade label from County Business Patterns ("Roofing contractors") as it reads mid-sentence. */
-export const tradeWords = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
 
 /** The visitor's town, cleaned and capped; null when blank. */
 export const cleanTown = (value: unknown) => cleanText(value, TOWN_MAX);
@@ -85,7 +99,7 @@ export function valuesOf(input: DraftInput, copy: ViewCopy, source: FigureSource
     town: cleanTown(input.town) ?? fill(copy.townFallback, { zip }),
     zip,
     county: input.area.name,
-    trade: tradeWords(input.trade),
+    trade: input.trade,
     ...source,
     ...figuresOf(input.place, input.area),
   };
@@ -128,14 +142,18 @@ export function draftsView(input: DraftInput, templates: Templates, copy: ViewCo
   return { posts, outlines };
 }
 
-/** An outline as plain text for the clipboard: the title, then numbered points. */
-export function outlineText(o: OutlineDraft): string {
-  return [o.title, "", ...o.points.map((p, i) => `${i + 1}. ${p}`)].join("\n");
+/** An outline as plain text for the clipboard: the title, a blank line, then each point by the copy's pointLine. */
+export function outlineText(o: OutlineDraft, pointLine: string): string {
+  return [o.title, "", ...o.points.map((point, i) => fill(pointLine, { n: i + 1, point }))].join("\n");
 }
 
-/** ZIPs offered in the picker: those mostly in the county (endpoint ZIPs that only touch it are left out). */
-export function zipChoices<Z extends { zip: string; partial?: boolean }>(zips: readonly Z[]): Z[] {
-  return zips.filter((z) => !z.partial).sort((a, b) => a.zip.localeCompare(b.zip));
+/**
+ * ZIPs offered in the picker: those mostly in the county (endpoint ZIPs that only touch it are left
+ * out) with at least MIN_HOMES homes in the Census figures, so every ZIP offered can carry a draft.
+ * This also drops ZIPs with no housing row (geo.json assigns Delaware's 19973 to Dorchester).
+ */
+export function zipChoices<Z extends DraftPlace & { partial?: boolean }>(zips: readonly Z[]): Z[] {
+  return zips.filter((z) => !z.partial && (z.homes?.units ?? 0) >= MIN_HOMES).sort((a, b) => a.zip.localeCompare(b.zip));
 }
 
 /** The ZIP to show first: the asked one if offered, else the first that yields any post draft. */

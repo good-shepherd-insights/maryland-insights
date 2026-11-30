@@ -57,7 +57,7 @@
     {
       "_key": "c10",
       "key": "zipHint",
-      "value": "ZIP code areas whose land is mostly in the county you picked."
+      "value": "ZIP code areas whose land is mostly in the county you picked. Areas with too few homes for a reliable Census estimate are left out."
     },
     {
       "_key": "c11",
@@ -77,7 +77,7 @@
     {
       "_key": "c14",
       "key": "townFallback",
-      "value": "ZIP {zip}"
+      "value": "the {zip} area"
     },
     {
       "_key": "c15",
@@ -147,7 +147,7 @@
     {
       "_key": "c28",
       "key": "noOutline",
-      "value": "No outline fits the figures published for ZIP {zip}. Try a neighboring ZIP."
+      "value": "No outline fits the figures published for the {zip} ZIP code area. Try a neighboring ZIP."
     },
     {
       "_key": "c29",
@@ -187,7 +187,7 @@
     {
       "_key": "c36",
       "key": "error",
-      "value": "The figures for {county} did not load. Check your connection and pick the county again."
+      "value": "The figures for {county} did not load. Check your connection and try again."
     },
     {
       "_key": "c37",
@@ -197,7 +197,7 @@
     {
       "_key": "c38",
       "key": "missing",
-      "value": "The Census Bureau published no figures this tool uses for ZIP {zip}, so there are no drafts for it. Try a neighboring ZIP."
+      "value": "The Census figures for the {zip} ZIP code area cover too few homes to build a draft on. Try a neighboring ZIP."
     },
     {
       "_key": "c39",
@@ -217,12 +217,12 @@
     {
       "_key": "c42",
       "key": "post1Label",
-      "value": "Older homes"
+      "value": "Age of homes"
     },
     {
       "_key": "c43",
       "key": "post1",
-      "value": "{pre1980Share} of the {homes} homes in ZIP {zip} were built before 1980, according to the Census Bureau. If your home in {town} still has some of its original systems, now is a good time to have them checked. We are local {trade} serving {town} and the rest of {county}. Ask us for a visit."
+      "value": "{pre1980Share} of the estimated {homes} homes in the {zip} ZIP code area were built before 1980, according to the Census Bureau. If your home in {town} still has some of its original systems, now is a good time to have them checked. We are local {trade} serving {town} and the rest of {county}. Ask us for a visit."
     },
     {
       "_key": "c44",
@@ -232,7 +232,7 @@
     {
       "_key": "c45",
       "key": "post2",
-      "value": "How old are the homes in {town}? {pre1980Share} of homes in ZIP {zip} were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Houses of every age need a different eye, and as local {trade} we know what to look for. Book a visit."
+      "value": "How old are the homes in {town}? {pre1980Share} of homes in the {zip} ZIP code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Houses of every age need a different eye, and as local {trade} we know what to look for. Book a visit."
     },
     {
       "_key": "c46",
@@ -242,7 +242,7 @@
     {
       "_key": "c47",
       "key": "post3",
-      "value": "{ownerShare} of the occupied homes in ZIP {zip} are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. Local {trade} serving {town}."
+      "value": "{ownerShare} of the occupied homes in the {zip} ZIP code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are local {trade} serving {town}."
     },
     {
       "_key": "c48",
@@ -252,22 +252,22 @@
     {
       "_key": "c49",
       "key": "post4",
-      "value": "There are {homes} homes in ZIP {zip}, according to the Census Bureau, and we would like to look after yours. We are local {trade} serving {town} and the rest of {county}. Tell us what you need."
+      "value": "There are about {homes} homes in the {zip} ZIP code area, according to the Census Bureau, and we would like to look after yours. We are local {trade} serving {town} and the rest of {county}. Tell us what you need."
     },
     {
       "_key": "c50",
       "key": "outline1Title",
-      "value": "Older homes in {town}: what {trade} check first"
+      "value": "The age of the homes in {town}: what {trade} check first"
     },
     {
       "_key": "c51",
       "key": "outline1Point1",
-      "value": "How the housing here compares: {pre1980Share} of homes in ZIP {zip} were built before 1980, against {countyPre1980Share} across {county}."
+      "value": "How the housing here compares: {pre1980Share} of homes in the {zip} ZIP code area were built before 1980, against {countyPre1980Share} across {county}."
     },
     {
       "_key": "c52",
       "key": "outline1Point2",
-      "value": "What wears out in houses of that age, and the warning signs a homeowner can spot."
+      "value": "What wears out first in homes built before 1980, what wears out in newer ones, and the warning signs a homeowner can spot."
     },
     {
       "_key": "c53",
@@ -292,7 +292,7 @@
     {
       "_key": "c57",
       "key": "outline2Point1",
-      "value": "Who lives here: {homes} homes in ZIP {zip}, and {ownerShare} of the occupied ones are lived in by their owners."
+      "value": "The housing here: about {homes} homes in the {zip} ZIP code area, and {ownerShare} of the occupied ones are lived in by their owners."
     },
     {
       "_key": "c58",
@@ -302,7 +302,7 @@
     {
       "_key": "c59",
       "key": "outline2Point3",
-      "value": "Planning the budget: the median household income in ZIP {zip} is {income}, so explain the options at more than one price."
+      "value": "Planning the budget: how to explain the options at more than one price."
     },
     {
       "_key": "c60",
@@ -317,17 +317,17 @@
     {
       "_key": "c62",
       "key": "outline3Title",
-      "value": "Caring for an older home in {town}"
+      "value": "Caring for your home in {town}, whatever its age"
     },
     {
       "_key": "c63",
       "key": "outline3Point1",
-      "value": "The age of the housing: {pre1980Share} of the {homes} homes in ZIP {zip} were built before 1980."
+      "value": "The age of the housing: {pre1980Share} of the estimated {homes} homes in the {zip} ZIP code area were built before 1980."
     },
     {
       "_key": "c64",
       "key": "outline3Point2",
-      "value": "What {trade} see most often in homes of that age."
+      "value": "What {trade} see most often in homes built before 1980, and in newer ones."
     },
     {
       "_key": "c65",
@@ -343,6 +343,46 @@
       "_key": "c67",
       "key": "outline3Point5",
       "value": "Sources: {sourceName}, retrieved {sourceDate}."
+    },
+    {
+      "_key": "c68",
+      "key": "pointLine",
+      "value": "{n}. {point}"
+    },
+    {
+      "_key": "c69",
+      "key": "trade238160",
+      "value": "roofing contractors"
+    },
+    {
+      "_key": "c70",
+      "key": "trade238210",
+      "value": "electrical contractors"
+    },
+    {
+      "_key": "c71",
+      "key": "trade238220",
+      "value": "plumbing, heating and air-conditioning contractors"
+    },
+    {
+      "_key": "c72",
+      "key": "retry",
+      "value": "Try again"
+    },
+    {
+      "_key": "c73",
+      "key": "noPosts",
+      "value": "No post draft fits the figures published for the {zip} ZIP code area. Try a neighboring ZIP."
+    },
+    {
+      "_key": "c74",
+      "key": "copiedOutline",
+      "value": "Copied. Paste it into a new page on your website and write each section in your own words."
+    },
+    {
+      "_key": "c75",
+      "key": "outlineShown",
+      "value": "Showing outline {n} of {total}: {title}"
     }
   ],
   "sources": [
@@ -368,7 +408,7 @@
       "_key": "f2",
       "_type": "faqItem",
       "question": "Why are some drafts missing for my ZIP?",
-      "answer": "A draft appears only when the Census Bureau published every figure it uses for that ZIP. Small ZIP areas often have no estimate for some figures, so they get fewer drafts."
+      "answer": "A draft appears only when the Census Bureau published every figure it uses for that ZIP code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too, so small or unusual areas get fewer drafts, or none."
     },
     {
       "_key": "f3",

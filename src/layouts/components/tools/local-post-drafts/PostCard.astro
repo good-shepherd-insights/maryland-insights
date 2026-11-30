@@ -10,10 +10,10 @@ const id = index === undefined ? undefined : `lpd-post-${index}`;
 <li class="lpd-post">
   <h3 class="sp-label" id={id} data-lpd-f="label">{label}</h3>
   <p class="lpd-text" data-lpd-f="text">{text}</p>
-  <p class="tl-note" data-lpd-f="count">{count}</p>
+  <p class="tl-note" id={id && `${id}-count`} data-lpd-f="count">{count}</p>
   <p class="lpd-warn" data-lpd-f="warning" hidden={!warning}>{warning}</p>
   <div class="lpd-act">
-    <button type="button" class="hp-btn hp-btn-ink" data-lpd-copy="post" aria-describedby={id}>{copyLabel}</button>
+    <button type="button" class="hp-btn hp-btn-ink" data-lpd-copy="post" aria-describedby={id && `${id} ${id}-count`}>{copyLabel}</button>
     <p class="tl-note" data-lpd-f="said"></p>
   </div>
 </li>
