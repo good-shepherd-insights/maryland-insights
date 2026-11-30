@@ -1,0 +1,295 @@
+---
+// Tool 09: Google Business Profile post drafts and a website article outline for one ZIP, each built
+// on real Census figures about its homes. Pickers: county, ZIP, trade, plus an optional town name.
+// Every word is the toolPage's Sanity copy (templates read by templates.ts); every figure comes from
+// data.ts (build) or /tools/data/<fips>.json (after a county pick), drawn by draftsView() in posts.ts.
+// No AI calls: drafts are the editors' templates with figures filled in.
+import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import PostCard from "./PostCard.astro";
+import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { countyPayload } from "@/lib/tools/county";
+import { counties, industries, sources } from "@/lib/tools/data";
+import { fill } from "@/lib/tools/text";
+import { TOWN_MAX, draftsView, firstZip, sourceMonth, zipChoices, type DraftPlace, type FigureSource, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
+import { limitOf, listOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
+
+const { doc } = Astro.props as Props;
+
+const SHOWN = [
+  "formEyebrow", "formTitle", "formLead", "pickLabel", "zipLabel", "tradeLabel", "townLabel", "townHint",
+  "postsEyebrow", "postsTitle", "postsLead", "copyPost", "copied", "copyFailed",
+  "outlineEyebrow", "outlineTitle", "outlineLead", "outlineNext", "copyOutline",
+  "tipsTitle", "sourcesLabel",
+] as const;
+const OPTIONAL = ["pickHint", "zipHint"] as const;
+const t = copy(doc, [...SHOWN, "townFallback", "countLine", "outlinePosition", "noOutline", "figuresLine", "loading", "error", "empty", "missing", "fetched"], {
+  optional: OPTIONAL,
+  tokens: {
+    ...Object.fromEntries([...SHOWN, ...OPTIONAL].map((k) => [k, []])),
+    townFallback: ["zip"],
+    countLine: ["count"],
+    outlinePosition: ["n", "total"],
+    noOutline: ["zip"],
+    figuresLine: ["sourceName", "sourceDate"],
+    loading: ["county"],
+    error: ["county"],
+    empty: ["county"],
+    missing: ["zip"],
+    fetched: ["date"],
+  },
+});
+const templates = templatesOf(doc);
+const tips = listOf(doc, "tip");
+const viewCopy: ViewCopy = { townFallback: t.townFallback, countLine: t.countLine, limit: limitOf(doc) };
+const source: FigureSource = { sourceName: sources.homes.name, sourceDate: sourceMonth(sources.homes.fetched) };
+const trades = Object.entries(industries).map(([code, label]) => ({ code, label }));
+if (!trades.length) throw new Error("local-post-drafts: data.ts lists no industries to offer as trades.");
+
+// The prerendered state: the picker's first county, its first ZIP with any draft, the first trade.
+const first = counties[0];
+const payload = countyPayload(first.fips);
+const zips = zipChoices(payload.zips);
+const viewOf = (z: DraftPlace) => draftsView({ place: z, area: payload.county, trade: trades[0].label }, templates, viewCopy, source);
+const zip = firstZip(zips, (z) => viewOf(z).posts.length > 0);
+const view = zip ? viewOf(zip) : { posts: [], outlines: [] };
+const outline = view.outlines[0] ?? null;
+const words = {
+  outlinePosition: t.outlinePosition,
+  noOutline: t.noOutline,
+  copied: t.copied,
+  copyFailed: t.copyFailed,
+};
+---
+
+<div class="lpd" data-lpd aria-busy="false">
+  <section class="tl-sec" aria-labelledby="lpd-form-h">
+    <div class="hp-in tl-stack">
+      <p class="sp-eyebrow">{t.formEyebrow}</p>
+      <h2 id="lpd-form-h" class="sp-h2">{t.formTitle}</h2>
+      <p class="tl-lead">{t.formLead}</p>
+      <div class="lpd-form">
+        <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="lpd-county" />
+        <div class="tl-pick">
+          <label for="lpd-zip">{t.zipLabel}</label>
+          {t.zipHint && <p class="sp-small" id="lpd-zip-hint">{t.zipHint}</p>}
+          <select id="lpd-zip" name="zip" aria-describedby={t.zipHint ? "lpd-zip-hint" : undefined}>
+            {zips.map((z) => <option value={z.zip} selected={z.zip === zip?.zip}>{z.zip}</option>)}
+          </select>
+        </div>
+        <div class="tl-pick">
+          <label for="lpd-trade">{t.tradeLabel}</label>
+          <select id="lpd-trade" name="trade">
+            {trades.map((tr, i) => <option value={tr.code} selected={i === 0}>{tr.label}</option>)}
+          </select>
+        </div>
+        <div class="tl-pick">
+          <label for="lpd-town">{t.townLabel}</label>
+          <p class="sp-small" id="lpd-town-hint">{t.townHint}</p>
+          <input class="tl-input" id="lpd-town" name="town" type="text" maxlength={TOWN_MAX} autocomplete="address-level2" aria-describedby="lpd-town-hint" />
+        </div>
+      </div>
+      <ToolStatus messages={{ loading: t.loading, error: t.error, empty: t.empty, missing: t.missing }} />
+    </div>
+  </section>
+
+  <section class="tl-sec hp-sand lpd-out" aria-labelledby="lpd-posts-h">
+    <div class="hp-in tl-stack">
+      <p class="sp-eyebrow">{t.postsEyebrow}</p>
+      <h2 id="lpd-posts-h" class="sp-h2">{t.postsTitle}</h2>
+      <p class="tl-lead">{t.postsLead}</p>
+      <ol class="lpd-posts" data-lpd-posts>
+        {view.posts.map((p, i) => <PostCard index={i} label={p.label} text={p.text} count={p.count} warning={p.warning} copyLabel={t.copyPost} />)}
+      </ol>
+      <template data-lpd-post-tpl><PostCard copyLabel={t.copyPost} /></template>
+      <p class="tl-note">{fill(t.figuresLine, source)}</p>
+    </div>
+  </section>
+
+  <section class="tl-sec lpd-out" aria-labelledby="lpd-outline-h">
+    <div class="hp-in tl-stack">
+      <p class="sp-eyebrow">{t.outlineEyebrow}</p>
+      <h2 id="lpd-outline-h" class="sp-h2">{t.outlineTitle}</h2>
+      <p class="tl-lead">{t.outlineLead}</p>
+      <p class="tl-status" data-state="missing" data-lpd="no-outline" hidden={outline !== null}>{zip && !outline ? fill(t.noOutline, { zip: zip.zip }) : ""}</p>
+      <article class="lpd-outline" data-lpd="outline" aria-labelledby="lpd-outline-title" hidden={outline === null}>
+        <p class="tl-note" data-lpd="outline-pos">{fill(t.outlinePosition, { n: 1, total: view.outlines.length })}</p>
+        <h3 class="sp-h3" id="lpd-outline-title" data-lpd="outline-title">{outline?.title}</h3>
+        <ol class="lpd-points" data-lpd="outline-points">
+          {outline?.points.map((p) => <li>{p}</li>)}
+        </ol>
+        <div class="lpd-act">
+          <button type="button" class="hp-btn hp-btn-ink" data-lpd-copy="outline">{t.copyOutline}</button>
+          <button type="button" class="hp-btn hp-btn-line" data-lpd="outline-next" hidden={view.outlines.length < 2}>{t.outlineNext}</button>
+          <p class="tl-note" data-lpd-f="said"></p>
+        </div>
+      </article>
+      <p class="tl-note">{fill(t.figuresLine, source)}</p>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-ink" aria-labelledby="lpd-tips-h">
+    <div class="hp-in tl-two">
+      <h2 id="lpd-tips-h" class="sp-h2">{t.tipsTitle}</h2>
+      <ul class="lpd-tips">
+        {tips.map((tip) => <li class="sp-rule">{tip}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="tl-sec-s">
+    <div class="hp-in">
+      <SourceLine label={t.sourcesLabel} used={["homes", "firms"]} refs={doc.sources} fetched={t.fetched} />
+    </div>
+  </section>
+
+  <p class="lpd-sr" role="status" aria-live="polite" data-lpd="said"></p>
+  <ToolProps name="lpd" value={{ templates, copy: viewCopy, source, trades, words }} />
+</div>
+
+<style is:global>
+  .lpd [hidden] { display:none !important; }
+  .lpd .lpd-form { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+  .lpd .lpd-form .tl-pick { max-width:none; }
+  .lpd .lpd-posts { display:grid; gap:24px; list-style:none; padding:0; margin:0; }
+  .lpd .lpd-post, .lpd .lpd-outline { display:grid; gap:14px; align-content:start; background:#fff; border-top:2px solid var(--ink); padding:20px; }
+  .lpd .lpd-text { font-size:18px; white-space:pre-line; overflow-wrap:anywhere; max-width:68ch; }
+  .lpd .lpd-warn { font-weight:700; color:var(--red); }
+  .lpd .lpd-act { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
+  .lpd .lpd-points { display:grid; gap:0; padding:0; margin:0; list-style:none; counter-reset:lpd; }
+  .lpd .lpd-points li { counter-increment:lpd; display:grid; grid-template-columns:48px minmax(0,1fr); gap:12px; border-top:1px solid var(--line); padding:14px 0; overflow-wrap:anywhere; }
+  .lpd .lpd-points li::before { content:counter(lpd, decimal-leading-zero); font:800 20px/1.3 var(--disp); }
+  .lpd .lpd-tips { display:grid; gap:20px; list-style:none; padding:0; margin:0; }
+  .lpd .hp-ink .sp-rule { border-top-color:var(--gold); }
+  .lpd[aria-busy="true"] .lpd-out { opacity:.45; }
+  .lpd .lpd-sr { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (min-width:768px) {
+    .lpd .lpd-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 40px; }
+    .lpd .lpd-posts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
+    .lpd .lpd-post, .lpd .lpd-outline { padding:28px; }
+  }
+</style>
+
+<script>
+  import { readProps, setStatus, watchCountyData, type CountyPayload, type CountyZip } from "@/lib/tools/client";
+  import { fill } from "@/lib/tools/text";
+  import { draftsView, firstZip, outlineText, zipChoices, type DraftsView, type FigureSource, type Templates, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
+
+  type Props = {
+    templates: Templates;
+    copy: ViewCopy;
+    source: FigureSource;
+    trades: Array<{ code: string; label: string }>;
+    words: { outlinePosition: string; noOutline: string; copied: string; copyFailed: string };
+  };
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-lpd]");
+    if (!root) return;
+    const P = readProps<Props>(root, "lpd");
+    const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    const zipSel = root.querySelector<HTMLSelectElement>("#lpd-zip")!;
+    const tradeSel = root.querySelector<HTMLSelectElement>("#lpd-trade")!;
+    const townIn = root.querySelector<HTMLInputElement>("#lpd-town")!;
+    const list = root.querySelector<HTMLElement>("[data-lpd-posts]")!;
+    const tpl = root.querySelector<HTMLTemplateElement>("[data-lpd-post-tpl]")!;
+    const part = (name: string) => root.querySelector<HTMLElement>(`[data-lpd="${name}"]`)!;
+    const said = part("said");
+
+    let payload: CountyPayload | null = null;
+    let zips: CountyZip[] = [];
+    let view: DraftsView | null = null;
+    let at = 0;
+
+    const trade = () => (P.trades.find((tr) => tr.code === tradeSel.value) ?? P.trades[0]).label;
+    const viewFor = (z: CountyZip) => draftsView({ place: z, area: payload!.county, trade: trade(), town: townIn.value }, P.templates, P.copy, P.source);
+
+    function paintOutline(zip: string): void {
+      const outlines = view?.outlines ?? [];
+      const o = outlines[at] ?? null;
+      const none = part("no-outline");
+      none.hidden = o !== null;
+      none.textContent = o ? "" : fill(P.words.noOutline, { zip });
+      part("outline").hidden = o === null;
+      if (!o) return;
+      part("outline-pos").textContent = fill(P.words.outlinePosition, { n: at + 1, total: outlines.length });
+      part("outline-title").textContent = o.title;
+      part("outline-points").replaceChildren(...o.points.map((p) => Object.assign(document.createElement("li"), { textContent: p })));
+      part("outline-next").hidden = outlines.length < 2;
+    }
+
+    function paint(resetOutline: boolean): void {
+      if (!payload) return;
+      const z = zips.find((x) => x.zip === zipSel.value);
+      if (!z) {
+        view = { posts: [], outlines: [] };
+        list.replaceChildren();
+        paintOutline("");
+        setStatus(status, "empty", { county: payload.county.name });
+        return;
+      }
+      view = viewFor(z);
+      if (resetOutline || at >= view.outlines.length) at = 0;
+      list.replaceChildren(
+        ...view.posts.map((p, i) => {
+          const li = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
+          const f = (name: string) => li.querySelector<HTMLElement>(`[data-lpd-f="${name}"]`)!;
+          f("label").textContent = p.label;
+          f("label").id = `lpd-post-${i}`;
+          f("text").textContent = p.text;
+          f("count").textContent = p.count;
+          f("warning").textContent = p.warning ?? "";
+          f("warning").hidden = p.warning === null;
+          li.querySelector("button")?.setAttribute("aria-describedby", `lpd-post-${i}`);
+          return li;
+        }),
+      );
+      paintOutline(z.zip);
+      if (view.posts.length === 0) setStatus(status, "missing", { zip: z.zip, county: payload.county.name });
+      else if (status?.dataset.state === "missing" || status?.dataset.state === "empty") setStatus(status, "idle");
+    }
+
+    watchCountyData(root, {
+      status,
+      onData: (data) => {
+        payload = data;
+        zips = zipChoices(data.zips);
+        const pick = firstZip(zips, (z) => viewFor(z).posts.length > 0, zipSel.value);
+        zipSel.replaceChildren(...zips.map((z) => new Option(z.zip, z.zip, false, z.zip === pick?.zip)));
+        if (pick) zipSel.value = pick.zip;
+        paint(true);
+      },
+    });
+    zipSel.addEventListener("change", () => paint(true));
+    tradeSel.addEventListener("change", () => paint(false));
+    townIn.addEventListener("input", () => paint(false));
+    part("outline-next").addEventListener("click", () => {
+      const total = view?.outlines.length ?? 0;
+      if (total < 2) return;
+      at = (at + 1) % total;
+      paintOutline(zipSel.value);
+    });
+
+    root.addEventListener("click", (e) => {
+      const button = (e.target as Element).closest<HTMLButtonElement>("[data-lpd-copy]");
+      if (!button) return;
+      const box = button.closest<HTMLElement>(".lpd-post, .lpd-outline")!;
+      const text =
+        button.dataset.lpdCopy === "outline"
+          ? outlineText({ title: part("outline-title").textContent ?? "", points: Array.from(part("outline-points").children, (li) => li.textContent ?? "") })
+          : (box.querySelector<HTMLElement>('[data-lpd-f="text"]')?.textContent ?? "");
+      const note = box.querySelector<HTMLElement>('[data-lpd-f="said"]');
+      const tell = (msg: string) => {
+        root.querySelectorAll<HTMLElement>('[data-lpd-f="said"]').forEach((el) => (el.textContent = ""));
+        if (note) note.textContent = msg;
+        said.textContent = "";
+        requestAnimationFrame(() => (said.textContent = msg));
+      };
+      const write = navigator.clipboard?.writeText(text);
+      if (!write) return tell(P.words.copyFailed);
+      write.then(() => tell(P.words.copied), () => tell(P.words.copyFailed));
+    });
+  });
+</script>
