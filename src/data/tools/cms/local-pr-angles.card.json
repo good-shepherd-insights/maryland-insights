@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-local-pr-angles",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "Local PR angle finder",
+  "description": "Find where a ZIP code stands out from its county and get a pitch, with a source line, that a local reporter can check.",
+  "tag": "Marketing",
+  "link": "/tools/local-pr-angles"
+}
