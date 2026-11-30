@@ -151,7 +151,8 @@ export type PanelCopy = {
   noAddress: string;
 };
 
-export type BuildingRow = { address: string | null; city: string | null; zip: string | null; type: string | null; sqft: string | null };
+/** One table row: `place` is the city and ZIP on one line under the address (null when neither is listed). */
+export type BuildingRow = { address: string; place: string | null; type: string | null; sqft: string | null };
 export type CountyPanel = {
   state: CountyState;
   line: string;
@@ -160,6 +161,21 @@ export type CountyPanel = {
 };
 
 const text = (v: string | null | undefined) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+
+/** A building's ZIP, or null when it is missing or a placeholder of zeros ("00000"), which names no place. */
+export function zipOf(v: string | null | undefined): string | null {
+  const z = text(v);
+  return z === null || /^0+$/.test(z) ? null : z;
+}
+
+/** A label that may wrap after each slash ("College/University"), so narrow table columns need not scroll. */
+export const slashBreaks = (v: string | null): string | null => (v === null ? null : v.replace(/\//g, "/\u200B"));
+
+/** City and ZIP for the line under the address, or null when neither is listed. */
+export function placeOf(city: string | null | undefined, zip: string | null | undefined): string | null {
+  const parts = [text(city), zipOf(zip)].filter((p): p is string => p !== null);
+  return parts.length ? parts.join(" ") : null;
+}
 
 /** One county's panel: its headline line, type bars and largest-buildings rows, from its BEPS entry. */
 export function countyPanel(name: string, beps: Beps | null | undefined, t: PanelCopy): CountyPanel {
@@ -172,9 +188,8 @@ export function countyPanel(name: string, beps: Beps | null | undefined, t: Pane
   if (rest) bars.push({ label: fill(t.typesOther, { count: formatNumber(rest.types) ?? String(rest.types) }), value: rest.buildings, display: formatNumber(rest.buildings) });
   const rows = largestBuildings(beps.largest).map((b) => ({
     address: text(b.address) ?? t.noAddress,
-    city: text(b.city),
-    zip: text(b.zip),
-    type: text(b.type),
+    place: placeOf(b.city, b.zip),
+    type: slashBreaks(text(b.type)),
     sqft: formatNumber(b.sqft),
   }));
   return { state, line: fill(t.countyLine, { county: name, count: formatNumber(beps.buildings) ?? String(beps.buildings) }), bars, rows };
