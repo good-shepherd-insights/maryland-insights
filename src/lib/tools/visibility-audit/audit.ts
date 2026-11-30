@@ -6,6 +6,7 @@
  */
 import type { CountyPayload, CountyZip } from "../county";
 import { shareOf } from "../format";
+import { firmsFor } from "../measures";
 import { SCAN_LIMITS, auditCounts, parseZipList, rankSummary, type RankPoint, type ScanResult } from "../scan-query";
 import { pagesSummary, type SitePagesResult } from "../sitepages";
 
@@ -69,11 +70,6 @@ export function sumKnown(values: ReadonlyArray<number | null | undefined>): { to
   return { total: known.length ? known.reduce((a, b) => a + b, 0) : null, missing: values.length - known.length };
 }
 
-const firmsOf = (firms: CountyZip["firms"] | undefined, naics: string): number | null => {
-  const v = firms?.[naics];
-  return typeof v === "number" && Number.isFinite(v) ? v : null;
-};
-
 /** One row per chosen ZIP, from the county files that hold them (a ZIP missing from them has null figures). */
 export function marketRows(zips: readonly string[], payloads: readonly CountyPayload[], naics: string): MarketRow[] {
   const byZip = new Map<string, CountyZip>();
@@ -86,7 +82,7 @@ export function marketRows(zips: readonly string[], payloads: readonly CountyPay
       homes: z?.homes?.units ?? null,
       pre1980: z?.homes?.pre1980 ?? null,
       owner: z?.homes?.owner ?? null,
-      firms: z ? firmsOf(z.firms, naics) : null,
+      firms: z ? firmsFor(z.firms, naics).n : null,
     };
   });
 }
@@ -111,7 +107,7 @@ export type CountyContext = { fips: string; name: string; firms: number | null; 
 
 /** The trade's firms in a county against its homes, for the line under the market figures. */
 export function countyContext(payload: CountyPayload, naics: string): CountyContext {
-  const firms = firmsOf(payload.county.firms, naics);
+  const firms = firmsFor(payload.county.firms, naics).n;
   const homes = payload.county.homes?.units ?? null;
   return {
     fips: payload.county.fips,

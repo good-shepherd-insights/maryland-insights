@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_BID_CENTS, MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX, calculate, cleanLabel, goalCents, parseMoney, parsePercent, percentValue, sumPercent } from "../../../src/lib/tools/mbe";
+import { MAX_BID_CENTS, MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX, calculate, cleanLabel, goalCents, parseMoney, parsePercent, percentValue, sumPercent } from "../../../src/lib/tools/mbe-goal-calculator/mbe";
 import { copy } from "../../../src/lib/tools/content";
 import { fixture, renderTool, textOf } from "../harness";
 
@@ -238,8 +238,8 @@ describe("page", () => {
   it("fails the build when the directory link is not an https URL", async () => {
     const doc = fixture(SLUG);
     const bad = (value: string) => ({ ...doc, copy: doc.copy.map((c) => (c.key === "dirHref" ? { ...c, value } : c)) });
-    await expect(renderTool(bad("the directory"))).rejects.toThrow(/"dirHref" must be a full https URL/);
-    await expect(renderTool(bad("http://example.gov/"))).rejects.toThrow(/"dirHref" must use https/);
+    await expect(renderTool(bad("the directory"))).rejects.toThrow(/"dirHref" must be an https URL/);
+    await expect(renderTool(bad("http://example.gov/"))).rejects.toThrow(/"dirHref" must be an https URL/);
   });
 
   it("keeps route copy free of tokens", () => {

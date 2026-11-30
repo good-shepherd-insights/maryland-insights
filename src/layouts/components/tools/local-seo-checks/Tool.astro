@@ -8,16 +8,16 @@ import ScrollTable from "@/components/tools/shared/ScrollTable.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
 import { COPY_KEYS, COPY_TOKENS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
-import { RANK_TOP, SCAN_LIMITS } from "@/lib/tools/scan-query";
+import { RANK_TOP, SCAN_LIMITS, ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
 import { fill, tokensOf } from "@/lib/tools/text";
 
 const { doc } = Astro.props as Props;
 const t = copy(doc, COPY_KEYS, { tokens: COPY_TOKENS }) as ScanCopy;
 // The top band's size is a constant: copy names it with {top}, never with a written number.
 for (const k of ["rankSummary", "rankSummaryOne", "rankLegend"] as const) {
-  if (!tokensOf(t[k]).includes("top")) throw new Error(`toolPage "${doc.slug.current}": copy "${k}" must name the top band with {top} (it is ${RANK_TOP}), not a written number.`);
+  if (!tokensOf(t[k]).includes("top")) throw new Error(`${docName(doc)}: copy "${k}" must name the top band with {top} (it is ${RANK_TOP}), not a written number.`);
 }
 const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: SCAN_LIMITS.maxZips, depth: SCAN_LIMITS.depth };
 ---
@@ -32,7 +32,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       <p class="tl-lead">{t.formIntro}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
-      <form class="lsc-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
+      <form class="tl-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
         <ListingPicker
           id="lsc-business"
           label={t.businessLabel}
@@ -41,17 +41,17 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
           copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
         />
 
-        <div class="lsc-field">
+        <div class="tl-field">
           <label class="tl-label" for="lsc-phrase">{t.phraseLabel}</label>
           <p class="tl-note" id="lsc-phrase-hint">{t.phraseHint}</p>
           <input class="tl-input" id="lsc-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="lsc-phrase-hint lsc-phrase-err" data-lsc-phrase />
           <p class="tl-err" id="lsc-phrase-err" data-lsc-err="phrase"></p>
         </div>
 
-        <div class="lsc-field">
+        <div class="tl-field">
           <label class="tl-label" for="lsc-zips">{t.zipsLabel}</label>
           <p class="tl-note" id="lsc-zips-hint">{fill(t.zipsHint, { max: limits.zips })}</p>
-          <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
+          <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
           <p class="tl-err" id="lsc-zips-err" data-lsc-err="zips"></p>
         </div>
 
@@ -72,7 +72,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
         <div class="tl-panel">
           <h3 class="sp-label">{t.auditTitle}</h3>
           <p>{t.auditIntro}</p>
-          <p class="lsc-summary" data-lsc-audit-summary></p>
+          <p class="tl-line" data-lsc-audit-summary></p>
           <ul class="lsc-checks" data-lsc-checks></ul>
         </div>
       </div>
@@ -86,7 +86,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
         </div>
         <p class="tl-status" data-state="missing" hidden data-lsc-no-area>{t.rankNoArea}</p>
         <div data-lsc-rank>
-          <p class="lsc-summary" data-lsc-rank-summary></p>
+          <p class="tl-line" data-lsc-rank-summary></p>
           <p class="tl-note" data-lsc-rank-area></p>
           <p class="tl-note" hidden data-lsc-rank-failed></p>
           <p class="lsc-legend"><span class="lsc-swatch" aria-hidden="true"></span>{fill(t.rankLegend, { top: RANK_TOP })}</p>
@@ -115,7 +115,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
           <h2 class="sp-h2" id="lsc-review-h">{t.reviewTitle}</h2>
           <p class="tl-lead">{t.reviewIntro}</p>
           <p class="tl-status" data-state="missing" hidden data-lsc-review-missing>{t.reviewMissing}</p>
-          <div class="lsc-field" data-lsc-review>
+          <div class="tl-field" data-lsc-review>
             <label class="tl-label" for="lsc-review-link">{t.reviewLinkLabel}</label>
             <input class="tl-input" id="lsc-review-link" type="text" readonly data-lsc-review-link />
             <div class="hp-btns">
@@ -143,12 +143,34 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
   <ToolProps name="lsc" value={{ copy: t, limits }} />
 </div>
 
+<style is:global>
+  /* Global so script-built rows are styled too; every selector is under .lsc (this tool only). */
+  .lsc .lsc-copied:empty { display:none; }
+  .lsc .lsc-checks { display:grid; border-top:2px solid var(--ink); }
+  .lsc .lsc-checks li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .lsc .lsc-check-t { font-weight:700; font-size:18px; }
+  .lsc .lsc-rank td:last-child { font-weight:700; }
+  .lsc .lsc-rank tr[data-band="top3"] td:last-child span, .lsc .lsc-swatch { background:var(--gold); padding:0 .3em; }
+  .lsc .lsc-rank tr:is([data-band="none"], [data-band="failed"]) td:last-child { color:var(--mut); font-weight:600; }
+  .lsc .lsc-legend { display:flex; align-items:center; gap:10px; font-size:15px; color:var(--mut); }
+  .lsc .lsc-swatch { display:inline-block; width:1.6em; height:1.1em; padding:0; border:1px solid var(--ink); }
+  .lsc .lsc-home { display:inline-block; margin-left:.5em; font-size:13px; font-weight:700; border:2px solid var(--ink); padding:2px 6px; }
+  .lsc .lsc-qr { margin:0; display:grid; gap:12px; justify-items:start; align-content:start; }
+  .lsc .lsc-qr-box svg { display:block; width:min(100%, 280px); height:auto; background:var(--white); color:var(--ink); }
+  .lsc .lsc-qr-box .lsc-qr-bg { fill:var(--white); }
+  @media (min-width:768px) {
+    .lsc .lsc-checks li { grid-template-columns:9em minmax(0,1fr); }
+    .lsc .lsc-checks li > :not(.tl-state) { grid-column:2; }
+    .lsc .lsc-checks .tl-state { grid-row:1 / span 3; }
+  }
+</style>
+
 <script>
-  import { getJson, latestOnly, readProps, setStatus } from "@/lib/tools/client";
+  import { cell, copyText, getJson, latestOnly, readProps, setFieldError, setStatus } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
   import { auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
   import { bindListingPicker } from "@/lib/tools/listing";
-  import { encodeQr, qrPath } from "@/lib/tools/qr";
+  import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
   import { normalizePhrase, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "@/lib/tools/scan-query";
   import { fill } from "@/lib/tools/text";
 
@@ -175,12 +197,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     const results = q<HTMLElement>("[data-lsc-results]");
 
     /* ---------- field errors ---------- */
-    const setError = (field: "phrase" | "zips", text: string) => {
-      q<HTMLElement>(`[data-lsc-err="${field}"]`).textContent = text;
-      const input = { phrase, zips }[field];
-      if (text) input.setAttribute("aria-invalid", "true");
-      else input.removeAttribute("aria-invalid");
-    };
+    const setError = (field: "phrase" | "zips", text: string) => setFieldError({ phrase, zips }[field], q<HTMLElement>(`[data-lsc-err="${field}"]`), text);
 
     /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
     const picker = bindListingPicker(q<HTMLElement>("[data-tool-listing]"));
@@ -194,7 +211,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
           const v = checkView(check, t);
           const li = el("li");
           li.dataset.check = v.id;
-          const state = el("span", "lsc-state", v.stateLabel);
+          const state = el("span", "tl-state", v.stateLabel);
           state.dataset.state = v.state;
           li.append(state, el("p", "lsc-check-t", v.title), el("p", "", v.result), el("p", "tl-note", v.rule));
           return li;
@@ -225,15 +242,12 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
         ...rank.points.map((p) => {
           const tr = el("tr");
           tr.dataset.band = rankBand(p);
-          const zip = el("th");
-          zip.scope = "row";
-          zip.textContent = p.zip;
+          const zip = cell(p.zip, { tag: "th" });
           if (p.zip === r.place.zip) zip.append(el("span", "lsc-home", t["table.home"]));
-          const households = formatNumber(p.households);
-          const hh = el("td", households ? "tl-num" : "tl-num tl-none", households ?? t.householdsMissing);
-          const cell = el("td", "tl-num");
-          cell.append(el("span", "", rankText(p, rank.depth, t)));
-          tr.append(zip, el("td", "", p.countyName), hh, cell);
+          const hh = cell(formatNumber(p.households), { missing: t.householdsMissing, num: true });
+          const rankCell = cell("", { num: true });
+          rankCell.append(el("span", "", rankText(p, rank.depth, t)));
+          tr.append(zip, cell(p.countyName), hh, rankCell);
           return tr;
         }),
       );
@@ -292,13 +306,9 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     q<HTMLButtonElement>("[data-lsc-copy]").addEventListener("click", async () => {
       const input = q<HTMLInputElement>("[data-lsc-review-link]");
       const note = q<HTMLElement>("[data-lsc-copied]");
-      try {
-        await navigator.clipboard.writeText(input.value);
-        note.textContent = t.copyDone;
-      } catch {
-        input.select();
-        note.textContent = t.copyFailed;
-      }
+      const done = await copyText(input.value);
+      if (!done) input.select();
+      note.textContent = done ? t.copyDone : t.copyFailed;
     });
 
     /* ---------- the scan ---------- */

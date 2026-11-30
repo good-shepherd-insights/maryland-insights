@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copy, type ToolPage } from "../../../src/lib/tools/content";
+import { copy, copyList, type ToolPage } from "../../../src/lib/tools/content";
 import { countyFips, countyPayload } from "../../../src/lib/tools/county";
 import { countyByFips, industries, sources, zipByCode, zipsInCounty, type Homes } from "../../../src/lib/tools/data";
 import { formatMoney, formatNumber, formatShare } from "../../../src/lib/tools/format";
@@ -19,7 +19,7 @@ import {
   type Templates,
   type ViewCopy,
 } from "../../../src/lib/tools/local-post-drafts/posts";
-import { limitOf, listOf, templatesOf } from "../../../src/lib/tools/local-post-drafts/templates";
+import { limitOf, templatesOf } from "../../../src/lib/tools/local-post-drafts/templates";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "local-post-drafts";
@@ -71,6 +71,13 @@ describe("figures", () => {
     }
     expect(figuresOf({ zip: "00000", homes: null }, frederick).homes).toBeNull();
     expect(figuresOf({ zip: "00000", homes: homes({ units: MIN_HOMES, builtTotal: MIN_HOMES }) }, frederick).homes).toBe(formatNumber(MIN_HOMES));
+  });
+
+  it("a top- or bottom-coded income is not stated as an exact figure (20854 is '$250,000 or more')", () => {
+    const z = zipByCode("20854")!;
+    expect(z.homes!.incomeCapped).toBe(true);
+    expect(figuresOf(z, { name: "Montgomery County", homes: null }).income).toBeNull();
+    expect(figuresOf({ zip: "1", homes: homes({ income: 2500, incomeFloored: true }) }, { name: "C", homes: null }).income).toBeNull();
   });
 
   it("a share that rounds to none or all is not stated", () => {
@@ -269,8 +276,8 @@ describe("build validation", () => {
     expect(() => templatesOf(withCopy({ outline9Point1: "{homes}" }))).toThrow(/outline9Point1 do not belong/);
   });
   it("tips are shown as written", () => {
-    expect(listOf(doc(), "tip")[0]).toBe(words("tip1"));
-    expect(() => listOf(withCopy({ tip1: "In {county}" }), "tip")).toThrow(/uses \{county\}/);
+    expect(copyList(doc(), "tip")[0]).toBe(words("tip1"));
+    expect(() => copyList(withCopy({ tip1: "In {county}" }), "tip")).toThrow(/uses \{county\}/);
   });
   it("states no post length limit unless the CMS sets one, and then checks it", () => {
     expect(limitOf(doc())).toBeUndefined();

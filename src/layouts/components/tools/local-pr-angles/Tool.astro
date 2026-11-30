@@ -50,12 +50,12 @@ const ui = {
       </div>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
       <ToolStatus messages={messages} state={view.state} />
-      <p class="sr-only" role="status" aria-live="polite" data-lpa-said></p>
+      <p class="tl-vh" role="status" aria-live="polite" data-lpa-said></p>
     </div>
   </section>
 
   <section class="tl-sec hp-ink" aria-labelledby="lpa-lead-h" data-lpa-lead hidden={!view.lead}>
-    <div class="hp-in lpa-lead-in">
+    <div class="hp-in lpa-lead-in tl-results">
       <div class="lpa-lead-text tl-stack">
         <div>
           <p class="sp-eyebrow" data-lpa-eyebrow>{t.leadEyebrowAny}</p>
@@ -82,7 +82,7 @@ const ui = {
   <section class="tl-sec" aria-labelledby="lpa-more-h" data-lpa-more hidden={view.rest.length === 0}>
     <div class="hp-in tl-stack">
       <h2 class="sp-h2 sp-h2-s" id="lpa-more-h" data-lpa-more-title>{fill(t.moreTitle, { county: data.county.name })}</h2>
-      <ol class="lpa-list" data-lpa-list>
+      <ol class="lpa-list tl-results" data-lpa-list>
         {view.rest.map((c) => (
           <li class="lpa-item">
             <div class="lpa-text">
@@ -131,7 +131,7 @@ const ui = {
     </div>
   </section>
 
-  <section class="tl-sec hp-red lpa-red">
+  <section class="tl-sec hp-red">
     <div class="hp-in lpa-cta">
       <p class="lpa-cta-t">{t.ctaText}</p>
       <a class="hp-btn hp-btn-gold" href={ctaHref}>{t.ctaButton}</a>
@@ -147,8 +147,6 @@ const ui = {
 </div>
 
 <style>
-  .lpa [hidden] { display:none !important; }
-  .lpa[aria-busy="true"] :is(.lpa-lead-in, .lpa-list) { opacity:.45; }
   .lpa-pickers { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
   .lpa-pickers :global(.tl-pick) { max-width:none; }
   .lpa-lead-in { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
@@ -156,7 +154,7 @@ const ui = {
   .lpa-big-gold { font:800 clamp(56px,8vw,128px)/.95 var(--disp); letter-spacing:-.045em; color:var(--gold); white-space:nowrap; }
   .lpa-big { font:800 clamp(40px,4.4vw,56px)/1 var(--disp); letter-spacing:-.04em; color:var(--red); white-space:nowrap; }
   .lpa-big-l { font-size:16px; padding-top:8px; color:var(--mut); max-width:22em; }
-  .hp-ink .lpa-big-l { color:#D6D0C6; font-size:18px; }
+  .hp-ink .lpa-big-l { color:var(--on-ink-mut); font-size:18px; }
   .lpa-copy-row { display:grid; gap:10px; justify-items:start; }
   .lpa-list { display:grid; border-top:2px solid var(--ink); list-style:none; padding:0; margin:0; }
   .lpa-item { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"fig" "text" "btn"; gap:16px; padding:28px 0; border-bottom:1px solid var(--line); }
@@ -171,7 +169,6 @@ const ui = {
   .lpa-method { font-size:18px; max-width:900px; }
   .lpa-cta { display:grid; gap:20px; justify-items:start; }
   .lpa-cta-t { font:800 clamp(26px,6vw,36px)/1.1 var(--disp); letter-spacing:-.025em; max-width:900px; }
-  .lpa-red :focus-visible { outline-color:#fff; }
   @media (min-width:768px) {
     .lpa-pickers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:960px; align-items:end; }
     .lpa-item { grid-template-columns:minmax(0,max-content) minmax(0,1fr); grid-template-areas:"fig text" "fig btn"; gap:16px 40px; }
@@ -185,7 +182,7 @@ const ui = {
 </style>
 
 <script>
-  import { readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { copyText, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { anglesView, type AnglesSetup, type Card } from "@/lib/tools/local-pr-angles/angles";
   import { fill } from "@/lib/tools/text";
 
@@ -202,15 +199,6 @@ const ui = {
     }
     const btn = el.querySelector<HTMLButtonElement>("[data-lpa-copy]");
     if (btn) btn.dataset.lpaCopy = c.copyText;
-  }
-
-  async function copyText(text: string): Promise<boolean> {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   function setup(root: HTMLElement): void {

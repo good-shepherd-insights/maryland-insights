@@ -1,6 +1,6 @@
 ---
 // Tool 08: town page planner. The visitor picks a county (or lists ZIPs), a trade and what to rank
-// by; ZIP areas are ranked into Build now / Next / Later (src/lib/tools/planner.ts), each card with
+// by; ZIP areas are ranked into Build now / Next / Later (src/lib/tools/town-page-planner/planner.ts), each card with
 // the figure that sets its page apart and a page title from the copy. With a website, the shared
 // /api/tool-sitepages route marks the ZIPs that already have a page. Every word is the toolPage's
 // Sanity copy; every figure comes from /tools/data/<fips>.json (prerendered for the first county).
@@ -8,10 +8,12 @@ import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
-import { counties, industries, sources, zips } from "@/lib/tools/data";
+import { DEFAULT_TRADE, counties, industries, sources, zips } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
+import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
+import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
 import { fill } from "@/lib/tools/text";
 import {
   MAX_ZIPS,
@@ -27,7 +29,7 @@ import {
   type Tier,
   type ViewContext,
   type ViewCopy,
-} from "@/lib/tools/planner";
+} from "@/lib/tools/town-page-planner/planner";
 
 const { doc } = Astro.props as Props;
 
@@ -71,7 +73,7 @@ const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof 
 });
 const text = t as Record<string, string>;
 const VIEW_KEYS = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
-const viewCopy = Object.fromEntries(VIEW_KEYS.map((k) => [k, t[k]])) as ViewCopy;
+const viewCopy = pick(text, VIEW_KEYS) as ViewCopy;
 
 // When the sales records start, from the data set's own period ("Transfers from 2023-01-01").
 const salesStart = /\d{4}-\d{2}-\d{2}/.exec((sources.sales as { period?: string }).period ?? "")?.[0];
@@ -80,7 +82,7 @@ if (!since) throw new Error("Town page planner: the sales data set names no star
 
 // The prerendered plan: the picker's first county, the first trade, ranked by older homes.
 const firstCounty = counties[0].fips;
-const defaultTrade = trades.includes("238220") ? "238220" : trades[0];
+const defaultTrade = DEFAULT_TRADE;
 const defaultBy: RankBy = "pre1980";
 const payload = countyPayload(firstCounty);
 const ctx: ViewContext = { trade: text[titleTradeKey(defaultTrade)], measure: text[rankKey[defaultBy]], since };
@@ -94,7 +96,7 @@ const scriptKeys = [
   ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
 ];
 const props = {
-  copy: Object.fromEntries(scriptKeys.map((k) => [k, text[k]])),
+  copy: pick(text, scriptKeys),
   index: zipCounties(zips),
   max: MAX_ZIPS,
   rankKey,
@@ -113,14 +115,14 @@ const props = {
       <p class="tl-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
-      <form class="pp-form" novalidate data-pp-form aria-labelledby="pp-form-h">
+      <form class="tl-form" novalidate data-pp-form aria-labelledby="pp-form-h">
         <CountyPicker label={t.countyLabel} hint={t.countyHint} value={firstCounty} id="pp-county" />
 
-        <div class="pp-field">
+        <div class="tl-field">
           <label class="tl-label" for="pp-zips">{t.zipsLabel}</label>
           <p class="sp-small" id="pp-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
-          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength="200" aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
-          <p class="pp-err" id="pp-zips-err" data-pp-zips-err></p>
+          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
+          <p class="tl-err" id="pp-zips-err" data-pp-zips-err></p>
         </div>
 
         <div class="tl-pick">
@@ -130,7 +132,7 @@ const props = {
           </select>
         </div>
 
-        <fieldset class="pp-field pp-by" data-pp-by>
+        <fieldset class="tl-field pp-by" data-pp-by>
           <legend class="tl-label">{t.rankByLabel}</legend>
           {RANK_BY.map((by) => (
             <label class="pp-radio">
@@ -140,11 +142,11 @@ const props = {
           ))}
         </fieldset>
 
-        <div class="pp-field">
+        <div class="tl-field">
           <label class="tl-label" for="pp-site">{t.siteLabel}</label>
           <p class="sp-small" id="pp-site-hint">{t.siteHint}</p>
-          <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="300" aria-describedby="pp-site-hint pp-site-err" data-pp-site />
-          <p class="pp-err" id="pp-site-err" data-pp-site-err></p>
+          <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="pp-site-hint pp-site-err" data-pp-site />
+          <p class="tl-err" id="pp-site-err" data-pp-site-err></p>
         </div>
 
         <button type="submit" class="hp-btn hp-btn-ink pp-run">{t.runLabel}</button>
@@ -158,16 +160,16 @@ const props = {
         <p class="sp-eyebrow">{t.planEyebrow}</p>
         <h2 class="sp-h2" id="pp-plan-h" tabindex="-1">{t.planTitle}</h2>
       </div>
-      <p class="pp-cap" data-pp-cap>{caption}</p>
+      <p class="tl-line tl-results" data-pp-cap>{caption}</p>
       <ToolStatus messages={{ loading: t.planLoading, error: t.planError, empty: t.planEmpty }} state={view.total === 0 ? "empty" : "idle"} id="pp-plan-status" />
       <div class="pp-sitebox" aria-busy="false">
         <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
-        <p class="pp-sum pp-wait" data-pp-site-wait aria-hidden="true" hidden></p>
+        <p class="tl-line pp-wait" data-pp-site-wait aria-hidden="true" hidden></p>
       </div>
-      <p class="pp-sum" data-pp-site-sum hidden></p>
+      <p class="tl-line" data-pp-site-sum hidden></p>
       <p class="tl-note" data-pp-truncated hidden>{t.siteTruncated}</p>
 
-      <div class="pp-tiers" data-pp-tiers>
+      <div class="pp-tiers tl-results" data-pp-tiers>
         {view.tiers.map((tier) => (
           <section class="pp-tier" aria-labelledby={`pp-tier-${tier.tier}`} data-pp-tier={tier.tier}>
             <h3 class="pp-tier-h" id={`pp-tier-${tier.tier}`}>{text[tierKey[tier.tier].title]}</h3>
@@ -212,47 +214,40 @@ const props = {
 </div>
 
 <style is:global>
-  .tl .pp-form { display:grid; gap:24px; max-width:640px; }
-  .tl .pp-field { display:grid; gap:8px; }
-  .tl .pp-by { border:0; padding:0; margin:0; }
-  .tl .pp-by legend { padding:0 0 8px; }
-  .tl .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
-  .tl .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:#fff; flex:none; }
-  .tl .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px #fff; }
-  .tl .pp-radio:has(input:checked) { font-weight:700; }
-  /* home.css's .hp focus ring (currentColor) outranks tools.css here: keep it ink on this light band. */
-  .tl .pp-form :is(button, input, select):focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .tl .pp-wait { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
-  .tl .pp-err { color:var(--red); font-weight:600; font-size:15px; }
-  .tl .pp-err:empty, .tl .pp-sum:empty { display:none; }
-  .tl .pp-run { justify-self:start; }
-  .tl .pp-cap, .tl .pp-sum { font:800 clamp(20px,4vw,26px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
-  .tl .pp-tiers { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
-  .tl .pp-tier { display:grid; gap:10px; align-content:start; border-top:2px solid var(--ink); padding-top:16px; }
-  .tl .pp-tier-h { font:800 28px/1.05 var(--disp); letter-spacing:-.03em; }
-  .tl [data-pp-tier="now"] .pp-tier-h { background:var(--gold); justify-self:start; padding:0 .16em; }
-  .tl .pp-count { font-weight:700; }
-  .tl .pp-cards { display:grid; gap:12px; }
-  .tl .pp-card { display:grid; gap:6px; background:#fff; border:2px solid var(--ink); padding:16px; }
-  .tl .pp-rank { font-weight:700; font-size:14px; color:var(--mut); }
-  .tl .pp-zip { font:800 24px/1.1 var(--disp); letter-spacing:-.02em; }
-  .tl .pp-metric { font-weight:700; }
-  .tl .pp-fact { border-top:1px solid var(--line); padding-top:8px; }
-  .tl .pp-title { border-top:1px solid var(--line); padding-top:8px; font-size:15px; }
-  .tl .pp-k { display:block; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
-  .tl .pp-t { font-weight:600; }
-  .tl .pp-site { border-top:2px solid var(--ink); padding-top:8px; font-size:15px; font-weight:600; }
-  .tl .pp-site[data-found="false"] { color:var(--red); }
-  .tl .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; font-weight:500; }
-  .tl .pp-empty { padding:12px 0; }
-  .tl .pp-notes { display:grid; gap:8px; }
-  .tl .pp-notes:empty { display:none; }
-  .tl [aria-busy="true"] > .tl-sec :is(.pp-tiers, .pp-cap) { opacity:.45; }
-  @media (min-width:900px) { .tl .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
+  /* Global so script-built cards are styled too; every selector is under .pp (this tool only). */
+  .pp .pp-by { border:0; padding:0; margin:0; }
+  .pp .pp-by legend { padding:0 0 8px; }
+  .pp .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
+  .pp .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:var(--white); flex:none; }
+  .pp .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px var(--white); }
+  .pp .pp-radio:has(input:checked) { font-weight:700; }
+  .pp .tl-line.pp-wait { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
+  .pp .pp-run { justify-self:start; }
+  .pp .pp-tiers { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
+  .pp .pp-tier { display:grid; gap:10px; align-content:start; border-top:2px solid var(--ink); padding-top:16px; }
+  .pp .pp-tier-h { font:800 28px/1.05 var(--disp); letter-spacing:-.03em; }
+  .pp [data-pp-tier="now"] .pp-tier-h { background:var(--gold); justify-self:start; padding:0 .16em; }
+  .pp .pp-count { font-weight:700; }
+  .pp .pp-cards { display:grid; gap:12px; }
+  .pp .pp-card { display:grid; gap:6px; background:var(--white); border:2px solid var(--ink); padding:16px; }
+  .pp .pp-rank { font-weight:700; font-size:14px; color:var(--mut); }
+  .pp .pp-zip { font:800 24px/1.1 var(--disp); letter-spacing:-.02em; }
+  .pp .pp-metric { font-weight:700; }
+  .pp .pp-fact { border-top:1px solid var(--line); padding-top:8px; }
+  .pp .pp-title { border-top:1px solid var(--line); padding-top:8px; font-size:15px; }
+  .pp .pp-k { display:block; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .pp .pp-t { font-weight:600; }
+  .pp .pp-site { border-top:2px solid var(--ink); padding-top:8px; font-size:15px; font-weight:600; }
+  .pp .pp-site[data-found="false"] { color:var(--red); }
+  .pp .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; font-weight:500; }
+  .pp .pp-empty { padding:12px 0; }
+  .pp .pp-notes { display:grid; gap:8px; }
+  .pp .pp-notes:empty { display:none; }
+  @media (min-width:900px) { .pp .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
 </style>
 
 <script>
-  import { COUNTY_EVENT, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { COUNTY_EVENT, getJson, loadCounty, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
   import {
@@ -271,7 +266,7 @@ const props = {
     type RankBy,
     type ViewCopy,
     type ZipCounties,
-  } from "@/lib/tools/planner";
+  } from "@/lib/tools/town-page-planner/planner";
 
   type Props = { copy: Record<string, string>; index: ZipCounties; max: number; rankKey: Record<RankBy, string>; defaultBy: RankBy; since: string };
   type Area = { key: string; label: string; inputs: PlanInput[]; query: { county: string } | { zips: string[] } };
@@ -422,8 +417,7 @@ const props = {
       listArea = null;
       countyArea = null;
       zipsInput.value = "";
-      if (zipsErr) zipsErr.textContent = "";
-      zipsInput.removeAttribute("aria-invalid");
+      setFieldError(zipsInput, zipsErr, "");
     });
     watchCountyData(root, {
       status: planStatus,
@@ -443,8 +437,7 @@ const props = {
 
     async function planList(value: string): Promise<boolean> {
       const mine = ++listRun;
-      if (zipsErr) zipsErr.textContent = "";
-      zipsInput.removeAttribute("aria-invalid");
+      setFieldError(zipsInput, zipsErr, "");
       if (!value.trim()) {
         listArea = null;
         draw();
@@ -454,8 +447,7 @@ const props = {
       if (!checked.ok) {
         const msg =
           checked.error === "too-many" ? fill(c.errZipsTooMany, { max }) : checked.error === "unknown" ? fill(c.errZipsUnknown, { zips: checked.unknown.join(", ") }) : c.errZipsInvalid;
-        if (zipsErr) zipsErr.textContent = msg;
-        zipsInput.setAttribute("aria-invalid", "true");
+        setFieldError(zipsInput, zipsErr, msg);
         zipsInput.focus();
         return false;
       }
@@ -494,16 +486,14 @@ const props = {
       site = null;
       siteWanted = false;
       siteWaiting(null);
-      if (siteErr) siteErr.textContent = "";
-      siteInput.removeAttribute("aria-invalid");
+      setFieldError(siteInput, siteErr, "");
       setStatus(siteStatus, "idle");
       draw();
       const raw = siteInput.value.trim();
       if (!raw) return true;
       const host = siteHost(raw);
       if (!host) {
-        if (siteErr) siteErr.textContent = c.errSite;
-        siteInput.setAttribute("aria-invalid", "true");
+        setFieldError(siteInput, siteErr, c.errSite);
         return false;
       }
       const a = area();
@@ -511,30 +501,21 @@ const props = {
       setStatus(siteStatus, "loading", { site: host });
       siteWaiting(fill(c.siteLoading, { site: host }));
       const query = "county" in a.query ? { site: host, zips: null, county: a.query.county } : { site: host, zips: a.query.zips, county: null };
-      try {
-        const res = await fetch(sitePagesPath(query), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) });
-        if (mine !== siteRun) return true;
-        siteWaiting(null);
-        if (!res.ok) {
-          const code = ((await res.json().catch(() => ({}))) as { error?: unknown }).error;
-          const key = typeof code === "string" ? SITE_ERRORS[code] : undefined;
-          if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
-          setStatus(siteStatus, "error");
-          return true;
-        }
-        const result = (await res.json()) as SitePagesResult;
-        if (mine !== siteRun) return true;
-        if (!Array.isArray(result?.zips)) throw new Error("Unexpected answer from the website check.");
-        site = { areaKey: a.key, host, result };
-        siteWanted = true;
-        setStatus(siteStatus, "idle");
-        draw();
-      } catch {
-        if (mine !== siteRun) return true;
-        siteWaiting(null);
-        if (siteStatus) siteStatus.dataset.msgError = fill(c.siteError, { site: host });
+      // The shared reader, as the visibility audit uses it; a check that takes too long counts as failed.
+      const r = await getJson(sitePagesPath(query), { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) }) });
+      if (mine !== siteRun) return true;
+      siteWaiting(null);
+      const result = r.ok ? (r.body as unknown as SitePagesResult) : null;
+      if (!result || !Array.isArray(result.zips)) {
+        const key = r.ok ? undefined : SITE_ERRORS[r.code];
+        if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
         setStatus(siteStatus, "error");
+        return true;
       }
+      site = { areaKey: a.key, host, result };
+      siteWanted = true;
+      setStatus(siteStatus, "idle");
+      draw();
       return true;
     }
 

@@ -10,7 +10,7 @@ import StatRow from "@/components/tools/shared/StatRow.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import shapes from "@/lib/pages/counties.json";
-import { countyPanel, legendTicks, mapCounties, mapViewBox, maxCount, rankCounties, statewide, type PanelCopy } from "@/lib/tools/beps";
+import { countyPanel, legendTicks, mapCounties, mapViewBox, maxCount, rankCounties, statewide, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
 import { copy, type ToolProps as Props } from "@/lib/tools/content";
 import { bepsTotals, counties } from "@/lib/tools/data";
 import { formatDate, formatNumber } from "@/lib/tools/format";
@@ -89,7 +89,7 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
     {unassignedLine && <p class="tl-note">{unassignedLine}</p>}
 
     <div class="tl-two">
-      <figure class="beps-map">
+      <figure class="beps-map tl-sticky">
         <svg viewBox={viewBox} role="img" aria-labelledby="beps-map-t" preserveAspectRatio="xMidYMid meet">
           <title id="beps-map-t">{t.mapAlt}</title>
           {map.map((c) => (
@@ -132,7 +132,7 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
     </div>
     <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} />
     <ToolStatus messages={{ loading: t.loading, error: t.error }} />
-    <p class="beps-line" data-beps-line>{panel.line}</p>
+    <p class="tl-line tl-results" data-beps-line>{panel.line}</p>
 
     <div class="tl-stack" data-beps-detail hidden={panel.state !== "ok"}>
       <div class="tl-stack">
@@ -141,9 +141,9 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
       </div>
       <div class="tl-stack">
         <h3 class="sp-label">{t.largestTitle}</h3>
-        <div class="tl-table-wrap beps-table">
+        <div class="tl-table-wrap tl-results beps-table">
           <table class="tl-table">
-            <caption class="beps-cap" data-beps-cap>{fill(t.largestCaption, { county: first.name })}</caption>
+            <caption data-beps-cap>{fill(t.largestCaption, { county: first.name })}</caption>
             <thead>
               <tr><th scope="col">{t.colAddress}</th><th scope="col">{t.colType}</th><th scope="col" class="tl-num">{t.colSqft}</th></tr>
             </thead>
@@ -171,7 +171,7 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
       <p class="sp-eyebrow">{t.rulesEyebrow}</p>
       <h2 class="sp-h2" id="beps-rules-h">{t.rulesTitle}</h2>
     </div>
-    <ul class="beps-rules">
+    <ul class="tl-rules">
       {rules.map((r) => <li>{r.text}</li>)}
     </ul>
   </div>
@@ -194,46 +194,30 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
   .beps-ticks li { position:absolute; left:calc(var(--at) * 100%); transform:translateX(calc(var(--at) * -100%)); white-space:nowrap; }
   .beps-none-key { display:inline-flex; align-items:center; gap:8px; font-size:15px; }
   .beps-sw { display:inline-block; width:18px; height:14px; border:1px solid var(--ink); }
-  :global(.tl) .beps-line { font:800 clamp(24px,5vw,34px)/1.15 var(--disp); letter-spacing:-.02em; }
-  :global(.tl) .beps-cap { text-align:left; padding:12px 0; font-weight:600; }
   .beps-table :global(td) { overflow-wrap:break-word; }
   .beps-table :global(td.tl-num) { white-space:nowrap; }
   .beps-table :global(.beps-place) { display:block; font-size:15px; color:var(--mut); }
   @media (max-width:767px) { :global(.tl) .beps-table :global(:is(th, td)) { padding-right:10px; font-size:15px; } }
   @media (min-width:768px) { .beps-table :global(td.beps-addr) { min-width:14em; } }
-  [aria-busy="true"] :is(.beps-line, .beps-table) { opacity:.45; }
-  :global(.tl) .beps-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
-  :global(.tl) .beps-rules li { padding:16px 0; border-bottom:1px solid var(--line); font-size:18px; }
-  @media (min-width:768px) { .beps-map { position:sticky; top:140px; align-self:start; } }
 </style>
 
 <script>
-  import { countyPanel, type BuildingRow, type PanelCopy } from "@/lib/tools/beps";
-  import { readProps, renderBars, watchCountyData } from "@/lib/tools/client";
+  import { countyPanel, type BuildingRow, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
+  import { cell, readProps, renderBars, watchCountyData } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
 
   type Props = { copy: PanelCopy & { largestCaption: string; cellMissing: string; countyFailed: string } };
 
-  function cell(text: string | null, missing: string, num = false): HTMLTableCellElement {
-    const td = document.createElement("td");
-    td.textContent = text ?? missing;
-    if (num) td.classList.add("tl-num");
-    if (text === null) td.classList.add("tl-none");
-    return td;
-  }
-
   function row(r: BuildingRow, missing: string): HTMLTableRowElement {
     const tr = document.createElement("tr");
-    const addr = document.createElement("td");
-    addr.className = "beps-addr";
-    addr.textContent = r.address;
+    const addr = cell(r.address, { className: "beps-addr" });
     if (r.place) {
       const place = document.createElement("span");
       place.className = "beps-place";
       place.textContent = r.place;
       addr.append(place);
     }
-    tr.append(addr, cell(r.type, missing), cell(r.sqft, missing, true));
+    tr.append(addr, cell(r.type, { missing }), cell(r.sqft, { missing, num: true }));
     return tr;
   }
 

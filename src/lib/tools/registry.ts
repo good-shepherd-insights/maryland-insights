@@ -4,11 +4,11 @@
  * edits a shared file. A toolPage whose `tool` names no folder fails the build.
  *
  * The glob is lazy: a page loads only its own tool's module, so an error at the top of one
- * tool's module breaks only that tool's page. Styling still belongs in src/styles/tools.css
- * (see src/data/tools/cms/README.md); do not rely on the bundler to keep a tool's CSS off
- * other tool pages.
+ * tool's module breaks only that tool's page. Shared styling lives in src/styles/tools.css; a tool's
+ * own rules live in its component, every selector under the tool's root class, so they hold wherever
+ * the bundler puts them and deleting the folder leaves no dead CSS (src/data/tools/cms/README.md).
  */
-import type { ToolPage } from "./content";
+import { docName, type ToolPage } from "./content";
 
 // Astro component factories are opaque here; the route renders whatever the folder exports.
 type Component = (...args: any[]) => any;
@@ -35,7 +35,7 @@ export async function pickTool(registry: Map<string, Loader>, doc: Doc): Promise
   if (load) return (await load()).default;
   const known = [...registry.keys()].sort();
   throw new Error(
-    `toolPage "${doc.slug?.current}" (${doc._id}) uses tool "${doc.tool}", but src/layouts/components/tools/${doc.tool}/Tool.astro does not exist. ` +
+    `${docName(doc)} uses tool "${doc.tool}", but src/layouts/components/tools/${doc.tool}/Tool.astro does not exist. ` +
       `Known tools: ${known.length ? known.join(", ") : "none yet"}.`,
   );
 }

@@ -15,11 +15,6 @@ export function formatNumber(n: Maybe, digits = 0): string | null {
   return ok(n) ? new Intl.NumberFormat(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n) : null;
 }
 
-/** 12K, 1.2M. */
-export function formatCompact(n: Maybe): string | null {
-  return ok(n) ? new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 }).format(n) : null;
-}
-
 /** $412,000; `compact` gives $412K; `digits` keeps cents or tax-rate decimals ($1.0600). */
 export function formatMoney(n: Maybe, { compact = false, digits = 0 }: { compact?: boolean; digits?: number } = {}): string | null {
   if (!ok(n)) return null;
@@ -41,7 +36,13 @@ export function formatPercent(n: Maybe, digits = 0): string | null {
  * so it never loads the data files.
  */
 export function shareOf(part: Maybe, whole: Maybe): number | null {
-  return !ok(part) || !ok(whole) || whole === 0 ? null : Math.round((100 * part) / whole);
+  const exact = percentOf(part, whole);
+  return exact === null ? null : Math.round(exact);
+}
+
+/** The same share unrounded (37.5 for 3 of 8), for comparing shares before they are shown. Same null rule. */
+export function percentOf(part: Maybe, whole: Maybe): number | null {
+  return !ok(part) || !ok(whole) || whole === 0 ? null : (100 * part) / whole;
 }
 
 /** "37%" of a whole, or null. */
@@ -76,10 +77,3 @@ export function formatDate(value: string | Date | null | undefined, style: "long
   return new Intl.DateTimeFormat(LOCALE, { ...opts, timeZone: "UTC" }).format(when);
 }
 
-/** An ISO calendar day for <time datetime>, or null. */
-export function isoDay(value: string | Date | null | undefined): string | null {
-  if (value === null || value === undefined || value === "") return null;
-  if (typeof value === "string" && (DAY.test(value) || MONTH.test(value))) return value;
-  const when = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(when.getTime()) ? null : when.toISOString().slice(0, 10);
-}

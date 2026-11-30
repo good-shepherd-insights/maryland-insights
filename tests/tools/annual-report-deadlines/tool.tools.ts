@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { copy, type ToolPage } from "../../../src/lib/tools/content";
+import { copy, copyLink, copyList, copyListKeys, type ToolPage } from "../../../src/lib/tools/content";
 import { countyByFips, taxYear, type TaxRow } from "../../../src/lib/tools/data";
 import { countyPayload } from "../../../src/lib/tools/county";
 import { TAX_KEYS, TAX_TOKENS, addRates, formatRate, rateDigits, taxView, townLine, type TaxCopy } from "../../../src/lib/tools/annual-report-deadlines/tax";
-import { httpsLink, series, seriesKeys } from "../../../src/lib/tools/annual-report-deadlines/series";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "annual-report-deadlines";
@@ -109,15 +108,15 @@ describe("tax view", () => {
 describe("copy lists and links", () => {
   it("reads numbered lists in numeric order", () => {
     const d = withCopy({ standingStep10: "ten", standingStep2: "two" });
-    const keys = seriesKeys(d, "standingStep");
+    const keys = copyListKeys(d, "standingStep");
     expect(keys.indexOf("standingStep2")).toBeLessThan(keys.indexOf("standingStep10"));
-    expect(series(d, "standingStep").at(-1)).toBe("ten");
+    expect(copyList(d, "standingStep").at(-1)).toBe("ten");
   });
   it("fails the build for an empty list, a token in a list item, or a non-https link", () => {
-    expect(() => series(doc(), "nothingHere")).toThrow(/needs at least one "nothingHere1"/);
-    expect(() => series(withCopy({ standingStep1: "File by {date}" }), "standingStep")).toThrow(/uses \{date\}/);
-    expect(() => httpsLink(withCopy({ lookupHref: "http://example.com" }), "lookupHref")).toThrow(/must be an https URL/);
-    expect(httpsLink(doc(), "lookupHref")).toBe("https://egov.maryland.gov/BusinessExpress/EntitySearch");
+    expect(() => copyList(doc(), "nothingHere")).toThrow(/needs at least 1 "nothingHere<n>" item/);
+    expect(() => copyList(withCopy({ standingStep1: "File by {date}" }), "standingStep")).toThrow(/uses \{date\}/);
+    expect(() => copyLink(withCopy({ lookupHref: "http://example.com" }), "lookupHref")).toThrow(/must be an https URL/);
+    expect(copyLink(doc(), "lookupHref")).toBe("https://egov.maryland.gov/BusinessExpress/EntitySearch");
   });
 });
 

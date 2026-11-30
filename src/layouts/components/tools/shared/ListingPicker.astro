@@ -1,6 +1,6 @@
 ---
 import ToolProps from "./ToolProps.astro";
-import type { ListingCopy } from "@/lib/tools/listing";
+import { LISTING_LIMITS, type ListingCopy } from "@/lib/tools/listing";
 import { tokensOf } from "@/lib/tools/text";
 
 // The visitor's Google listing, picked from the site's /api/business-lookup search: a labelled
@@ -47,7 +47,7 @@ const described = [hint ? `${id}-hint` : null, `${id}-msg`, `${id}-picked`, `${i
       aria-autocomplete="list"
       aria-controls={`${id}-list`}
       aria-describedby={described}
-      maxlength="80"
+      maxlength={LISTING_LIMITS.maxChars}
       data-listing-input
     />
     <ul class="tl-combo-list" id={`${id}-list`} role="listbox" aria-label={listLabel} hidden data-listing-list></ul>

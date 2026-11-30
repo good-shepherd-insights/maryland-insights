@@ -18,7 +18,7 @@ import {
   typeBreakdown,
   unassignedCount,
   type PanelCopy,
-} from "../../../src/lib/tools/beps";
+} from "../../../src/lib/tools/beps-buildings/beps";
 import { copy } from "../../../src/lib/tools/content";
 import { countyPayload } from "../../../src/lib/tools/county";
 import { bepsTotals, counties, type Beps } from "../../../src/lib/tools/data";

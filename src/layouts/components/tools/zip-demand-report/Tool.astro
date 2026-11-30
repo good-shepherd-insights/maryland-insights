@@ -10,12 +10,12 @@ import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ZipRowView from "./ZipRow.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
-import { REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, tradeKey, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+import { AGENCY_MAX_CHARS, REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
 
 const { doc } = Astro.props as Props;
 
@@ -44,7 +44,7 @@ const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "note
 }) as Record<string, string>;
 
 const reportCopy = {
-  ...Object.fromEntries(REPORT_KEYS.map((k) => [k, t[k]])),
+  ...pick(t, REPORT_KEYS),
   trades: Object.fromEntries(naicsCodes.map((n) => [n, t[tradeKey(n)]])),
 } as ReportCopy;
 const places: Places = Object.fromEntries(counties.map((c) => [c.fips, { name: c.name, jurs: c.jurs }]));
@@ -75,7 +75,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
         <div class="tl-pick">
           <label for="zdr-agency">{t.agencyLabel}</label>
           <p class="sp-small" id="zdr-agency-hint">{t.agencyHint}</p>
-          <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength="80" autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
+          <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength={AGENCY_MAX_CHARS} autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
         </div>
       </div>
       <div class="zdr-print" data-zdr-print hidden>
@@ -89,7 +89,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   <section class="tl-sec-s hp-sand zdr-sheet" aria-labelledby="zdr-title">
     <div class="hp-in">
       <article class="zdr-report">
-        <header class="zdr-head hp-gold">
+        <header class="zdr-head hp-gold tl-results">
           <p class="zdr-eyebrow" data-zdr="eyebrow">{view.eyebrow}</p>
           <h2 class="sp-h2 sp-h2-s" id="zdr-title" data-zdr="title">{view.title}</h2>
           <p class="zdr-by" data-zdr="prepared" hidden></p>
@@ -111,10 +111,10 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
                   <th scope="col" class="tl-num" data-zdr="col-firms">{view.colFirms}</th>
                 </tr>
               </thead>
-              <tbody data-zdr="rows">
+              <tbody class="tl-results" data-zdr="rows">
                 {view.rows.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
               </tbody>
-              <tbody class="zdr-partial" data-zdr="partial" hidden={!view.partial.length}>
+              <tbody class="zdr-partial tl-results" data-zdr="partial" hidden={!view.partial.length}>
                 <tr><th scope="rowgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
                 {view.partial.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
               </tbody>
@@ -136,8 +136,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   /* Global so the ZipRow component's cells are styled too; every selector is under .zdr (this tool only). */
   .zdr .zdr-fields { display:grid; gap:24px; }
   .zdr .zdr-print { display:grid; gap:10px; justify-items:start; }
-  .zdr [hidden] { display:none !important; }
-  .zdr .zdr-report { background:#fff; border:2px solid var(--ink); }
+  .zdr .zdr-report { background:var(--white); border:2px solid var(--ink); }
   .zdr .zdr-head { padding:24px 16px; border-bottom:2px solid var(--ink); display:grid; gap:8px; }
   .zdr .zdr-eyebrow { font-weight:700; font-size:16px; }
   .zdr .zdr-by { font-weight:600; }
@@ -146,7 +145,6 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   .tl .zdr .tl-stats dd.tl-v.tl-none { font-size:18px; line-height:clamp(26px,7vw,48px); }
   .zdr .zdr-table { min-width:760px; }
   .zdr .zdr-caption { font-weight:600; }
-  .tl .zdr .hp-btn-ink:focus-visible { outline-color:var(--ink); }
   .zdr .zdr-fields > * { align-content:start; }
   .tl .zdr .zdr-table th.zdr-pre { text-align:right; }
   .tl .zdr[data-firms-none] [data-stat="firms"] dd.tl-v { font:600 18px/clamp(26px,7vw,48px) Inter,sans-serif; letter-spacing:0; color:var(--mut); }
@@ -158,7 +156,6 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   .zdr .zdr-pct { display:block; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
   .zdr .zdr-pre .tl-bar-t { display:block; height:8px; margin-top:6px; }
   .zdr .zdr-table th.zdr-group { padding-top:28px; font:800 20px/1.2 var(--disp); color:var(--ink); }
-  .zdr[aria-busy="true"] :is(.zdr-table tbody, .zdr-head) { opacity:.45; }
   .zdr .zdr-notes { display:grid; gap:10px; }
   .zdr .zdr-notes ul { display:grid; gap:8px; list-style:disc; padding-left:1.2em; font-size:15px; color:var(--mut); max-width:900px; }
   @media (min-width:768px) {
@@ -175,7 +172,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     body:has([data-zdr-root]) > :not(main) { display:none !important; }
     .tl:has([data-zdr-root]) > :not([data-zdr-root]) { display:none !important; }
     .zdr .zdr-controls { display:none !important; }
-    .zdr .zdr-sheet { background:#fff; padding:0; }
+    .zdr .zdr-sheet { background:var(--white); padding:0; }
     .zdr .zdr-sheet .hp-in { padding:0; max-width:none; }
     .zdr .zdr-report { border:0; }
     .zdr :is(.zdr-head, .zdr-pre .tl-bar-t) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
@@ -203,18 +200,12 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
 </style>
 
 <script>
-  import { readProps, setStat, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { cell, readProps, setStat, setStatLabel, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
   import { reportView, type Places, type ReportCopy, type ZipRow } from "@/lib/tools/zip-demand-report/report";
 
   type Props = { copy: ReportCopy; places: Places; year: string; missing: string; prepared: string };
 
-  function td(text: string | null, missing: string, cls = "tl-num"): HTMLTableCellElement {
-    const el = document.createElement("td");
-    el.className = text === null ? `${cls} tl-none` : cls;
-    el.textContent = text ?? missing;
-    return el;
-  }
   function sub(text: string): HTMLSpanElement {
     const s = document.createElement("span");
     s.className = "zdr-sub";
@@ -243,11 +234,12 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     bar.style.setProperty("--w", String(r.pre1980Width));
     track.append(bar);
     pre.append(pct, track);
-    const sale = td(r.sale, p.missing);
+    const td = (text: string | null) => cell(text, { missing: p.missing, num: true });
+    const sale = td(r.sale);
     if (r.saleCount) sale.append(sub(r.saleCount));
     if (r.saleWhere) sale.append(sub(r.saleWhere));
-    const firms = td(r.firms, r.firmsNone ? p.copy.firmsNone : p.missing);
-    tr.append(th, td(r.homes, p.missing), pre, td(r.owner, p.missing), td(r.income, p.missing), sale, firms);
+    const firms = cell(r.firms, { missing: r.firmsNone ? p.copy.firmsNone : p.missing, num: true });
+    tr.append(th, td(r.homes), pre, td(r.owner), td(r.income), sale, firms);
     return tr;
   }
 
@@ -271,8 +263,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
       part("title").textContent = v.title;
       for (const s of v.stats) {
         setStat(root, s.key, s.value);
-        const dt = root.querySelector(`[data-stat="${s.key}"] dt`);
-        if (dt) dt.textContent = s.label;
+        setStatLabel(root, s.key, s.label);
       }
       part("col-firms").textContent = v.colFirms;
       part("caption").textContent = v.caption ?? v.partialTitle;

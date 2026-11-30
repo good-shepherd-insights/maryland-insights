@@ -1,6 +1,6 @@
 // Tests for the shared helpers added for every tool: copyLink, copyList, isFiniteNumber,
 // the county watcher's retry and StatRow label/note setters, ScrollTable and tools.css's shared rules.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { copyLink, copyList, copyListKeys, isLink, type ToolPage } from "../../src/lib/tools/content";
@@ -191,6 +191,18 @@ describe("tools.css shared rules", () => {
     return [0, b, c];
   };
   const beats = (a: number[], b: number[]) => a[1] > b[1] || (a[1] === b[1] && a[2] > b[2]);
+  it("colors are tokens: raw hex appears only where the .tl tokens are defined, never in a tool's styles", () => {
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\("data:[^"]*"\)/g, "");
+    const lines = rules.split("\n").filter((l) => /#[0-9a-f]{3,6}\b/i.test(l));
+    expect(lines).toEqual([expect.stringMatching(/^\.tl \{ --white:/)]);
+    const tools = readdirSync("src/layouts/components/tools", { withFileTypes: true }).filter((d) => d.isDirectory());
+    for (const d of tools)
+      for (const f of readdirSync(`src/layouts/components/tools/${d.name}`).filter((n) => n.endsWith(".astro"))) {
+        const styles = (readFileSync(`src/layouts/components/tools/${d.name}/${f}`, "utf8").match(/<style[\s\S]*?<\/style>/g) ?? []).join("");
+        expect(styles.match(/#[0-9a-f]{3,6}\b/gi), `${d.name}/${f}`).toBeNull();
+      }
+  });
+
   it("focus rings outrank home.css's currentColor ring on every band", () => {
     const home = spec(".hp :is(a,button,summary,input):focus-visible");
     expect(home).toEqual([0, 2, 1]);
@@ -203,7 +215,7 @@ describe("tools.css shared rules", () => {
       expect(beats(spec(sel), home), sel).toBe(true);
     }
     expect(css).toMatch(/\.tl \.hp-ink :is\([^)]*\):focus-visible \{ outline-color:var\(--gold\); \}/);
-    expect(css).toMatch(/\.tl \.hp-red :is\([^)]*\):focus-visible \{ outline-color:#fff; \}/);
+    expect(css).toMatch(/\.tl \.hp-red :is\([^)]*\):focus-visible \{ outline-color:var\(--white\); \}/);
   });
   it("has the shared utilities tools use instead of copies", () => {
     for (const needle of [".tl .tl-vh", ".tl [hidden] { display:none !important; }", '[aria-invalid="true"]', ".tl .tl-err", ".tl .tl-table-stack", 'content:attr(data-label) ": "', ".tl .tl-combo-list"]) expect(css).toContain(needle);

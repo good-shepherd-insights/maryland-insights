@@ -9,12 +9,12 @@ import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import PostCard from "./PostCard.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, copyList, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
 import { fill } from "@/lib/tools/text";
 import { TOWN_MAX, draftsView, firstZip, sourceMonth, zipChoices, type DraftPlace, type FigureSource, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
-import { limitOf, listOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
+import { limitOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
 
 const { doc } = Astro.props as Props;
 
@@ -45,15 +45,15 @@ const t = copy(doc, [...SHOWN, "townFallback", "countLine", "pointLine", "outlin
   },
 });
 const templates = templatesOf(doc);
-const tips = listOf(doc, "tip");
+const tips = copyList(doc, "tip");
 const viewCopy: ViewCopy = { townFallback: t.townFallback, countLine: t.countLine, pointLine: t.pointLine, limit: limitOf(doc) };
 const source: FigureSource = { sourceName: sources.homes.name, sourceDate: sourceMonth(sources.homes.fetched) };
 // Picker labels are County Business Patterns' industry names; how each reads mid-sentence is copy
 // ("trade<NAICS code>"), so adding an industry to data.ts fails the build until its words exist.
 const codes = Object.keys(industries);
 if (!codes.length) throw new Error("local-post-drafts: data.ts lists no industries to offer as trades.");
-const tradeCopy = copy(doc, codes.map((code) => `trade${code}`), { tokens: Object.fromEntries(codes.map((code) => [`trade${code}`, []])) });
-const trades = codes.map((code) => ({ code, label: industries[code], words: tradeCopy[`trade${code}`] }));
+const tradeCopy = copy(doc, codes.map(tradeKey), { tokens: Object.fromEntries(codes.map((code) => [tradeKey(code), []])) });
+const trades = codes.map((code) => ({ code, label: industries[code], words: tradeCopy[tradeKey(code)] }));
 
 // The prerendered state: the picker's first county, its first ZIP with any draft, the first trade.
 // Its payload is embedded too, so the pickers work before (or without) the county fetch.
@@ -107,7 +107,7 @@ const words = {
     </div>
   </section>
 
-  <section class="tl-sec hp-sand lpd-out" aria-labelledby="lpd-posts-h">
+  <section class="tl-sec hp-sand tl-results" aria-labelledby="lpd-posts-h">
     <div class="hp-in tl-stack">
       <p class="sp-eyebrow">{t.postsEyebrow}</p>
       <h2 id="lpd-posts-h" class="sp-h2">{t.postsTitle}</h2>
@@ -121,7 +121,7 @@ const words = {
     </div>
   </section>
 
-  <section class="tl-sec hp-cream lpd-out" aria-labelledby="lpd-outline-h">
+  <section class="tl-sec hp-cream tl-results" aria-labelledby="lpd-outline-h">
     <div class="hp-in tl-stack">
       <p class="sp-eyebrow">{t.outlineEyebrow}</p>
       <h2 id="lpd-outline-h" class="sp-h2">{t.outlineTitle}</h2>
@@ -157,17 +157,16 @@ const words = {
     </div>
   </section>
 
-  <p class="lpd-sr" role="status" aria-live="polite" data-lpd="said"></p>
+  <p class="tl-vh" role="status" aria-live="polite" data-lpd="said"></p>
   <ToolProps name="lpd" value={{ templates, copy: viewCopy, source, trades, words, seed }} />
 </div>
 
 <style is:global>
   /* Global, but every rule is under .lpd: PostCard markup and <template> clones carry no scoped attribute. */
-  .lpd [hidden] { display:none !important; }
   .lpd .lpd-form { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
   .lpd .lpd-form .tl-pick { max-width:none; align-content:start; }
   .lpd .lpd-posts { display:grid; gap:24px; list-style:none; padding:0; margin:0; }
-  .lpd .lpd-post, .lpd .lpd-outline { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-content:start; background:#fff; border-top:2px solid var(--ink); padding:20px; }
+  .lpd .lpd-post, .lpd .lpd-outline { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-content:start; background:var(--white); border-top:2px solid var(--ink); padding:20px; }
   .lpd .lpd-post :is(h3, p), .lpd .lpd-outline h3 { overflow-wrap:anywhere; }
   .lpd .lpd-text { font-size:18px; white-space:pre-line; max-width:68ch; }
   .lpd .lpd-warn { font-weight:700; color:var(--red); }
@@ -177,10 +176,6 @@ const words = {
   .lpd .lpd-points li::before { content:counter(lpd, decimal-leading-zero); font:800 20px/1.3 var(--disp); }
   .lpd .lpd-tips { display:grid; gap:20px; list-style:none; padding:0; margin:0; }
   .lpd .hp-ink .sp-rule { border-top-color:var(--gold); }
-  /* home.css draws button focus in currentColor, which is white on an ink button over a white card. */
-  .lpd .hp-btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .lpd[aria-busy="true"] .lpd-out { opacity:.45; }
-  .lpd .lpd-sr { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   @media (min-width:768px) {
     .lpd .lpd-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 40px; }
     .lpd .lpd-posts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
@@ -189,7 +184,7 @@ const words = {
 </style>
 
 <script>
-  import { COUNTY_EVENT, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload, type CountyZip } from "@/lib/tools/client";
+  import { COUNTY_EVENT, copyText, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload, type CountyZip } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
   import { draftsView, firstZip, outlineText, zipChoices, type DraftsView, type FigureSource, type Templates, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
 
@@ -354,9 +349,7 @@ const words = {
         if (note) note.textContent = msg;
         announce(msg);
       };
-      const write = navigator.clipboard?.writeText(text);
-      if (!write) return tell(P.words.copyFailed);
-      write.then(() => tell(isOutline ? P.words.copiedOutline : P.words.copied), () => tell(P.words.copyFailed));
+      void copyText(text).then((done) => tell(!done ? P.words.copyFailed : isOutline ? P.words.copiedOutline : P.words.copied));
     });
   });
 </script>

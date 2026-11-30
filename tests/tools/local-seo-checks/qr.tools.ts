@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { QR_MAX_VERSION, encodeQr, penalty, qrPath, versionFor } from "../../../src/lib/tools/qr";
+import { QR_MAX_VERSION, encodeQr, penalty, qrPath, versionFor } from "../../../src/lib/tools/local-seo-checks/qr";
 
 // Reference symbols made with the python-qrcode library (level M, byte mode, forced mask), so the
 // encoder is checked module for module against an independent implementation.

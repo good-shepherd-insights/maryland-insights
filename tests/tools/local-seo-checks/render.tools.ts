@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { copy, type ToolPage } from "../../../src/lib/tools/content";
 import { ALL_CHECKS, COPY_KEYS, COPY_TOKENS, auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "../../../src/lib/tools/local-seo-checks/view";
-import { RANK_TOP, SCAN_ERRORS, type Check } from "../../../src/lib/tools/scan-query";
+import { RANK_TOP, type Check, type ScanError } from "../../../src/lib/tools/scan-query";
 import { fill } from "../../../src/lib/tools/text";
 import { getJson } from "../../../src/lib/tools/client";
 import { fixture, renderTool, textOf } from "../harness";
@@ -72,7 +72,8 @@ describe("local SEO checks page", () => {
     expect(checkView(samples[15], c).result).toContain("1,234");
     expect(checkView(samples[15], c).result).toContain("4.3");
     expect(checkView(samples[5], c).result).toContain("Roofing contractor");
-    for (const code of [...SCAN_ERRORS, "network", 42, null]) expect(errorReason(code, c).trim()).not.toBe("");
+    const codes: ScanError[] = ["bad-request", "not-found", "rate-limited", "upstream-failed", "not-configured"];
+    for (const code of [...codes, "network", 42, null]) expect(errorReason(code, c).trim()).not.toBe("");
     expect(errorReason("rate-limited", c)).toBe(c["error.rateLimited"]);
     expect(errorReason("anything", c)).toBe(c["error.network"]);
   });
