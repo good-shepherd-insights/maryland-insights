@@ -29,6 +29,8 @@ export const SITEPAGES_LIMITS = {
   timeoutMs: 6000,
   /** Sitemap files fetched at once. */
   concurrency: 4,
+  /** Total time for reading a site, in ms: no new sitemap file is started after (budget - one timeout). */
+  budgetMs: 25000,
 } as const;
 
 const FIPS = /^\d{3}$/;
@@ -122,6 +124,8 @@ export function webUrl(value: string, base?: string): string | null {
 
 const block = (tag: string) => new RegExp(`<(?:[\\w-]+:)?${tag}\\b[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${tag}\\s*>`, "gi");
 const inner = (tag: string) => new RegExp(`<(?:[\\w-]+:)?${tag}\\b[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${tag}\\s*>`, "i");
+/** The entry's own <loc> (unprefixed, or with the sitemap namespace's prefix), never an <image:loc> or <video:loc>. */
+const OWN_LOC = /<(?:(?!image:|video:|news:|xhtml:)[\w-]+:)?loc\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?loc\s*>/i;
 const TITLE = /<(?:image|news|video):title\b[^>]*>([\s\S]*?)<\/(?:image|news|video):title\s*>/gi;
 
 /**
@@ -142,7 +146,7 @@ export function parseSitemap(body: string): ParsedSitemap {
   if (/<(?:[\w-]+:)?urlset\b/i.test(text)) {
     const pages: SitemapEntry[] = [];
     for (const m of text.matchAll(block("url"))) {
-      const loc = inner("loc").exec(m[1]);
+      const loc = OWN_LOC.exec(m[1]);
       const url = loc ? webUrl(xmlText(loc[1])) : null;
       if (!url) continue;
       const titles = Array.from(m[1].matchAll(TITLE), (t) => xmlText(t[1]).slice(0, 200)).filter(Boolean);
@@ -201,6 +205,34 @@ export function hasRun(hay: readonly string[], needle: readonly string[]): boole
   if (needle.length === 0 || needle.length > hay.length) return false;
   outer: for (let i = 0; i + needle.length <= hay.length; i++) {
     for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+    return true;
+  }
+  return false;
+}
+
+const DIRECTIONS = new Set(["north", "south", "east", "west"]);
+
+/**
+ * True when a place's name appears in `hay` as a run of its own: not as part of a longer place name in
+ * `longer` ("Chevy Chase" inside "North Chevy Chase", "Queen Anne" inside "Queen Anne's County"), not
+ * followed by "county" for a town (Frederick town against a Frederick County page), and not after a
+ * compass word the name does not start with ("Brentwood" in "north-brentwood").
+ */
+export function placeRun(hay: readonly string[], needle: readonly string[], { kind = "town", longer = [] }: { kind?: PlaceArea["kind"]; longer?: ReadonlyArray<readonly string[]> } = {}): boolean {
+  if (needle.length === 0 || needle.length > hay.length) return false;
+  const at = (i: number, run: readonly string[]) => i >= 0 && i + run.length <= hay.length && run.every((w, j) => hay[i + j] === w);
+  outer: for (let i = 0; i + needle.length <= hay.length; i++) {
+    if (!at(i, needle)) continue;
+    const before = hay[i - 1];
+    const after = hay[i + needle.length];
+    if (kind === "town" && after === "county") continue;
+    if (before && DIRECTIONS.has(before) && !DIRECTIONS.has(needle[0])) continue;
+    for (const long of longer) {
+      // every place `long` could start so that it covers this run
+      for (let k = 0; k + needle.length <= long.length; k++) {
+        if (needle.every((w, j) => long[k + j] === w) && at(i - k, long)) continue outer;
+      }
+    }
     return true;
   }
   return false;
@@ -276,9 +308,13 @@ export function matchPages(entries: readonly SitemapEntry[], zips: readonly ZipA
   const pick = (test: (w: string[]) => boolean) => [...new Set(indexed.filter((p) => test(p.words)).map((p) => p.url))].sort(byLength).slice(0, perArea);
   return {
     zips: zips.map((z) => ({ ...z, pages: pick((w) => w.includes(z.zip)) })),
-    places: places.map((p) => {
+    places: places.map((p, n) => {
       const name = words(p.name);
-      return { ...p, pages: pick((w) => hasRun(w, name)) };
+      const longer = places
+        .filter((_, m) => m !== n)
+        .map((o) => words(o.name))
+        .filter((o) => o.length > name.length && hasRun(o, name));
+      return { ...p, pages: pick((w) => placeRun(w, name, { kind: p.kind, longer })) };
     }),
   };
 }
