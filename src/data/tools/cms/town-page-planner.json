@@ -302,7 +302,7 @@
     {
       "_key": "c54",
       "key": "factSaleMedian",
-      "value": "Page fact: the median recorded home sale here since {since} was {median}, across {sales} sales. Each home counts by its latest recorded sale, so a property sold twice counts once, at its later price."
+      "value": "Page fact: the median recorded home sale here since {since} was {median}, across {sales} sales. Each home counts only by its latest recorded transfer, so a property sold twice counts once, at its later price."
     },
     {
       "_key": "c55",

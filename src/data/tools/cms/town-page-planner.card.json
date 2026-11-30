@@ -4,7 +4,7 @@
   "kind": "tool",
   "featured": true,
   "title": "Town page planner",
-  "description": "Rank the Maryland ZIP areas you serve for service-area pages, with a local Census or sales figure for each page and a check of your site.",
+  "description": "Rank the Maryland ZIP areas you serve for service-area pages, with a local Census or sales figure for the pages that have one and a check of your site.",
   "tag": "Plan",
   "link": "/tools/town-page-planner"
 }
