@@ -25,6 +25,20 @@ Every provider stays in the stack and is used for **what it does best**. Overlap
 
 Researched and not used: SpecStream (overlaps, weeks old), Valyu (licensed academic/financial data we don't need), MrScraper (unpredictable token billing), CreatorAudit (Instagram/TikTok only; likely creatoraudit.com, unconfirmed), M4G1C M4NT4 (no server API; our own fetch reads social links).
 
+## What's wired up today (2026-11-30)
+
+| Provider | Status | Where in the code |
+|---|---|---|
+| Google Places | Live | `src/pages/api/business-lookup.ts` (business search), `business-logo.ts` (logos), `tool-scan.ts` (Maps rank checks) |
+| Context.dev | Live | `src/pages/api/geo-check.ts`, `src/lib/siteReader.ts` |
+| Cloro | Live | `src/pages/api/geo-check.ts` |
+| Microlink | Live | `src/pages/api/business-logo.ts` |
+| Logo.dev | Live | `src/components/CompanyLogo.astro` |
+| Our own fetch | Built on branch `feat/pr-tool-rebuild` only, not live | `src/pages/api/business-site.ts`, `src/lib/tools/local-pr-angles/site.ts` (Local News Planner) |
+| Keenable, TinyFish, Exa, Tavily, Parallel, Firecrawl, Olostep | **Not wired up.** Keys are in `.env` only; no code calls them yet | none |
+
+Update this table whenever a provider is wired in or removed.
+
 ## Website reading order
 
 1. Our own fetch (structured data).
