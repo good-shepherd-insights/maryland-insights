@@ -6,6 +6,7 @@
 // /tools/data/<fips>.json. Every word is the toolPage's Sanity copy; every figure comes from data
 // or a live answer, after the visitor runs the audit.
 import BarList from "@/components/tools/shared/BarList.astro";
+import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import StatRow from "@/components/tools/shared/StatRow.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
@@ -121,31 +122,22 @@ const cols = [
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
       <form class="va-form" novalidate data-va-form aria-labelledby="va-form-h">
-        <div class="va-field va-listing">
-          <label class="tl-label" for="va-listing">{t.listingLabel}</label>
-          <p class="sp-small" id="va-listing-hint">{t.listingHint}</p>
-          <div class="va-combo">
-            <input
-              class="tl-input"
-              id="va-listing"
-              type="text"
-              autocomplete="off"
-              role="combobox"
-              aria-expanded="false"
-              aria-autocomplete="list"
-              aria-controls="va-listing-list"
-              aria-describedby="va-listing-hint va-listing-msg"
-              maxlength="80"
-              data-va-listing
-            />
-            <ul class="va-list" id="va-listing-list" role="listbox" aria-label={t.listingListLabel} hidden data-va-list></ul>
-          </div>
-          <p class="va-msg" id="va-listing-msg" aria-live="polite" data-va-listing-msg></p>
-          <div class="va-picked" hidden data-va-picked>
-            <p class="va-picked-name" data-va-picked-name></p>
-            <button type="button" class="hp-btn hp-btn-line" data-va-change>{t.listingChange}</button>
-          </div>
-        </div>
+        <ListingPicker
+          id="va-listing"
+          label={t.listingLabel}
+          hint={t.listingHint}
+          listLabel={t.listingListLabel}
+          change={t.listingChange}
+          copy={{
+            searching: t.listingSearching,
+            none: t.listingNone,
+            error: t.listingError,
+            picked: t.listingPicked,
+            unavailable: t.listingUnavailable,
+            rateLimited: t.listingRateLimited,
+            detailsError: t.listingDetailsError,
+          }}
+        />
 
         <div class="va-field">
           <label class="tl-label" for="va-site">{t.siteLabel}</label>
@@ -262,16 +254,8 @@ const cols = [
 <style>
   .va-form { display:grid; gap:24px; max-width:640px; }
   .va-field { display:grid; gap:8px; }
-  .va-combo { position:relative; }
-  .va-list { position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:-2px; max-height:18rem; overflow-y:auto; background:#fff; border:2px solid var(--ink); }
-  .va-list li { padding:12px 16px; min-height:44px; box-sizing:border-box; cursor:pointer; border-bottom:1px solid var(--line); }
-  .va-list li[aria-selected="true"], .va-list li:hover { background:var(--gold); }
-  .va-list li[aria-disabled="true"] { cursor:default; background:#fff; color:var(--mut); }
-  .va-list small { display:block; color:var(--mut); font-size:14px; }
-  .va-msg:empty, .va-err:empty { display:none; }
+  .va-err:empty { display:none; }
   .va-err { color:var(--red); font-weight:600; font-size:15px; }
-  .va-picked { display:grid; gap:12px; justify-items:start; border-top:2px solid var(--ink); padding-top:14px; }
-  .va-picked-name { font:800 22px/1.2 var(--disp); letter-spacing:-.02em; }
   .va-run, .va-cta { justify-self:start; }
   :global(.tl) .va-select { appearance:auto; }
   :global(.tl) .va-line { font:800 clamp(22px,4.5vw,30px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
@@ -287,10 +271,11 @@ const cols = [
 </style>
 
 <script>
-  import { loadCounty, readProps, renderBars, setStat, setStatus, type CountyPayload } from "@/lib/tools/client";
+  import { loadCounty, readProps, renderBars, setStat, setStatLabel, setStatNote, setStatus, type CountyPayload } from "@/lib/tools/client";
   import { formatNumber, formatPercent } from "@/lib/tools/format";
   import { normalizePhrase, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
   import { siteHost, sitePagesPath, type SitePagesResult } from "@/lib/tools/sitepages";
+  import { bindListingPicker } from "@/lib/tools/listing";
   import { fill } from "@/lib/tools/text";
   import {
     checkZips,
@@ -311,7 +296,6 @@ const cols = [
   } from "@/lib/tools/visibility-audit/audit";
 
   type Props = { copy: Record<string, string>; index: ZipIndex; names: Record<string, string>; max: number };
-  type Suggestion = { placeId: string; name: string; detail: string };
   type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };
 
   const SCAN_ERRORS: Record<string, string> = {
@@ -329,12 +313,6 @@ const cols = [
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
 
     const form = $<HTMLFormElement>("[data-va-form]");
-    const listingInput = $<HTMLInputElement>("[data-va-listing]");
-    const list = $<HTMLUListElement>("[data-va-list]");
-    const listingMsg = $<HTMLElement>("[data-va-listing-msg]");
-    const picked = $<HTMLElement>("[data-va-picked]");
-    const pickedName = $<HTMLElement>("[data-va-picked-name]");
-    const change = $<HTMLButtonElement>("[data-va-change]");
     const siteInput = $<HTMLInputElement>("[data-va-site]");
     const siteErr = $<HTMLElement>("[data-va-site-err]");
     const tradeSelect = $<HTMLSelectElement>("[data-va-trade]");
@@ -344,165 +322,19 @@ const cols = [
     const scanStatus = $<HTMLElement>("#va-scan-status");
     const siteStatus = $<HTMLElement>("#va-site-status");
     const marketStatus = $<HTMLElement>("#va-market-status");
-    if (!form || !listingInput || !list || !siteInput || !tradeSelect || !zipsInput || !results) return;
+    if (!form || !siteInput || !tradeSelect || !zipsInput || !results) return;
 
-    /* ---------- listing search (POST /api/business-lookup) ---------- */
+    /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
 
-    let place: { id: string; name: string } | null = null;
-    let session = "";
-    let suggestions: Suggestion[] = [];
-    let active = -1;
-    let typed = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const newSession = () => (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : "");
-    const lookupError = (status: number) => (status === 503 ? c.listingUnavailable : status === 429 ? c.listingRateLimited : c.listingError);
-
-    const say = (msg: string) => {
-      if (listingMsg) listingMsg.textContent = msg;
-    };
-    const closeList = () => {
-      list.hidden = true;
-      listingInput.setAttribute("aria-expanded", "false");
-      listingInput.removeAttribute("aria-activedescendant");
-      active = -1;
-    };
-    const mark = (i: number) => {
-      active = i;
-      list.querySelectorAll<HTMLElement>("[role=option]").forEach((el, n) => el.setAttribute("aria-selected", String(n === i)));
-      const el = i >= 0 ? list.querySelector<HTMLElement>(`#va-opt-${i}`) : null;
-      if (el) {
-        listingInput.setAttribute("aria-activedescendant", el.id);
-        el.scrollIntoView({ block: "nearest" });
-      } else listingInput.removeAttribute("aria-activedescendant");
-    };
-    const showList = (items: Suggestion[]) => {
-      suggestions = items;
-      list.replaceChildren(
-        ...(items.length
-          ? items.map((s, i) => {
-              const li = document.createElement("li");
-              li.id = `va-opt-${i}`;
-              li.setAttribute("role", "option");
-              li.setAttribute("aria-selected", "false");
-              li.textContent = s.name;
-              if (s.detail) {
-                const small = document.createElement("small");
-                small.textContent = s.detail;
-                li.append(small);
-              }
-              li.addEventListener("mousedown", (e) => e.preventDefault());
-              li.addEventListener("click", () => choose(i));
-              return li;
-            })
-          : [Object.assign(document.createElement("li"), { textContent: c.listingNone })]),
-      );
-      if (!items.length) list.firstElementChild?.setAttribute("aria-disabled", "true");
-      list.hidden = false;
-      listingInput.setAttribute("aria-expanded", "true");
-      active = -1;
-    };
-
-    const search = async (query: string) => {
-      const mine = ++typed;
-      say(c.listingSearching);
-      session ||= newSession();
-      try {
-        const res = await fetch("/api/business-lookup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: "autocomplete", query, ...(session ? { session } : {}) }),
-        });
-        if (mine !== typed) return;
-        if (!res.ok) {
-          closeList();
-          say(lookupError(res.status));
-          return;
-        }
-        const body: unknown = await res.json();
-        const items = (Array.isArray(body) ? body : []).filter(
-          (s): s is Suggestion => !!s && typeof s.placeId === "string" && typeof s.name === "string" && typeof s.detail === "string",
-        );
-        say("");
-        showList(items);
-      } catch {
-        if (mine === typed) {
-          closeList();
-          say(c.listingError);
-        }
-      }
-    };
-
-    const showPicked = (name: string) => {
-      if (pickedName) pickedName.textContent = fill(c.listingPicked, { name });
-      if (picked) picked.hidden = false;
-      listingInput.value = name;
-    };
-
+    const listingEl = $<HTMLElement>("[data-tool-listing]");
+    if (!listingEl) return;
     const siteField: HTMLInputElement = siteInput;
-    async function choose(i: number): Promise<void> {
-      const s = suggestions[i];
-      if (!s) return;
-      closeList();
-      place = { id: s.placeId, name: s.name };
-      showPicked(s.name);
-      say("");
-      // The details call ends the billing session and gives the listing's website.
-      const ended = session;
-      session = "";
-      try {
-        const res = await fetch("/api/business-lookup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: "details", placeId: s.placeId, ...(ended ? { session: ended } : {}) }),
-        });
-        if (!res.ok) {
-          if (res.status !== 422) say(c.listingDetailsError);
-          return;
-        }
-        const body = (await res.json()) as { placeId?: unknown; website?: unknown };
-        if (typeof body.placeId === "string" && body.placeId) place = { id: body.placeId, name: s.name };
-        const host = siteHost(body.website);
+    const picker = bindListingPicker(listingEl, {
+      // The details call (which ends the billing session) gives the listing's website.
+      onDetails: (details) => {
+        const host = siteHost(details?.website);
         if (host && !siteField.value.trim()) siteField.value = host;
-      } catch {
-        say(c.listingDetailsError);
-      }
-    }
-
-    listingInput.addEventListener("input", () => {
-      place = null;
-      if (picked) picked.hidden = true;
-      clearTimeout(timer);
-      const q = listingInput.value.trim();
-      if (q.length < 3) {
-        typed++;
-        closeList();
-        say("");
-        return;
-      }
-      timer = setTimeout(() => void search(q), 300);
-    });
-    listingInput.addEventListener("keydown", (e) => {
-      if (list.hidden || !suggestions.length) {
-        if (e.key === "Escape") closeList();
-        return;
-      }
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        mark((active + 1) % suggestions.length);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        mark(active <= 0 ? suggestions.length - 1 : active - 1);
-      } else if (e.key === "Enter" && active >= 0) {
-        e.preventDefault();
-        void choose(active);
-      } else if (e.key === "Escape") closeList();
-    });
-    listingInput.addEventListener("blur", () => setTimeout(closeList, 150));
-    change?.addEventListener("click", () => {
-      place = null;
-      if (picked) picked.hidden = true;
-      listingInput.value = "";
-      listingInput.focus();
+      },
     });
 
     /* ---------- the audit ---------- */
@@ -522,18 +354,6 @@ const cols = [
       el.dataset.msgError = fill(c[key], values);
       setStatus(el, "error");
     };
-    const setNote = (key: string, note: string | null) => {
-      const row = root.querySelector<HTMLElement>(`[data-va-you] [data-stat="${key}"]`);
-      if (!row) return;
-      let dd = row.querySelector<HTMLElement>("dd.tl-note");
-      if (!note) return dd?.remove();
-      if (!dd) {
-        dd = document.createElement("dd");
-        dd.className = "tl-note";
-        row.append(dd);
-      }
-      dd.textContent = note;
-    };
     const you = root.querySelector<HTMLElement>("[data-va-you]");
     const marketEl = root.querySelector<HTMLElement>("[data-va-market]");
 
@@ -542,9 +362,9 @@ const cols = [
       const v = scan.state === "done" ? visibilityOf(scan.data) : null;
       setStat(you, "checks", v ? fill(c.rowChecksValue, { passed: v.checksPassed, total: v.checksTotal }) : null);
       setStat(you, "rank", v ? (v.avgRank !== null ? fill(c.rowRankValue, { rank: formatNumber(v.avgRank, 1) ?? "" }) : fill(c.rowRankNone, { depth: v.depth })) : null);
-      setNote("rank", v && v.checked > 0 ? fill(c.rowRankNote, { found: v.found, checked: v.checked }) : null);
+      setStatNote(you, "rank", v && v.checked > 0 ? fill(c.rowRankNote, { found: v.found, checked: v.checked }) : null);
       setStat(you, "reviews", v ? fill(c.rowReviewsValue, { count: n(v.reviews) ?? "" }) : null);
-      setNote("reviews", v && v.rating !== null ? fill(c.rowReviewsRating, { rating: formatNumber(v.rating, 1) ?? "" }) : null);
+      setStatNote(you, "reviews", v && v.rating !== null ? fill(c.rowReviewsRating, { rating: formatNumber(v.rating, 1) ?? "" }) : null);
       const p = pages.state === "done" ? pagesOf(pages.data) : null;
       setStat(you, "pages", p ? fill(c.rowPagesValue, { found: p.zipsFound, total: p.zips }) : null);
 
@@ -573,17 +393,9 @@ const cols = [
       setStat(marketEl, "pre1980", totals ? n(totals.pre1980.total) : null);
       setStat(marketEl, "owner", totals ? n(totals.owner.total) : null);
       setStat(marketEl, "firms", totals ? n(totals.firms.total) : null);
-      const firmsLabel = marketEl.querySelector<HTMLElement>('[data-stat="firms"] dt');
-      if (firmsLabel) firmsLabel.textContent = fill(c.statFirms, { trade: c[tradeKey(naics)] });
-      const ownerRow = marketEl.querySelector<HTMLElement>('[data-stat="owner"]');
-      if (ownerRow) {
-        let dd = ownerRow.querySelector<HTMLElement>("dd.tl-note");
-        const share = totals ? formatPercent(totals.ownerShare) : null;
-        if (share) {
-          if (!dd) ownerRow.append((dd = Object.assign(document.createElement("dd"), { className: "tl-note" })));
-          dd.textContent = fill(c.statOwnerNote, { share });
-        } else dd?.remove();
-      }
+      setStatLabel(marketEl, "firms", fill(c.statFirms, { trade: c[tradeKey(naics)] }));
+      const share = totals ? formatPercent(totals.ownerShare) : null;
+      setStatNote(marketEl, "owner", share ? fill(c.statOwnerNote, { share }) : null);
       const missing = totals ? Math.max(totals.homes.missing, totals.pre1980.missing, totals.owner.missing) : 0;
       const partial = root.querySelector<HTMLElement>("[data-va-partial]");
       if (partial) {
@@ -725,13 +537,14 @@ const cols = [
       );
 
       const phrase = normalizePhrase(c[phraseKey(naics)]);
+      const place = picker.choice;
       if (place && !phrase) {
         scan = { state: "error" };
         statusFor(scanStatus, "scanError");
       } else if (place && phrase) {
         scan = { state: "loading" };
         setStatus(scanStatus, "loading");
-        getJson(scanPath({ place: place.id, phrase, zips, county: null })).then((r) => {
+        getJson(scanPath({ place: place.placeId, phrase, zips, county: null })).then((r) => {
           if (!current()) return;
           if (r.ok) {
             scan = { state: "done", data: r.body as ScanResult };

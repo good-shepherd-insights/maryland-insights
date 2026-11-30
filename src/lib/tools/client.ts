@@ -51,13 +51,21 @@ export function askedCounty(select: HTMLSelectElement, href: string = globalThis
   return asked && FIPS.test(asked) && Array.from(select.options).some((o) => o.value === asked) ? asked : null;
 }
 
+/** What watchCounty returns: call it to stop listening. `forget()` lets the same county through again. */
+export type CountyWatch = (() => void) & {
+  /** Forget the last county passed, so the next pick of the same county (or a retry) is handled again. */
+  forget(): void;
+  /** Pass this county to the handler again now, even if it was the last one passed. */
+  repeat(fips: string): void;
+};
+
 /**
  * Call `handler` with the picked county now and on every change. Looks for a CountyPicker
  * inside `scope` (the tool's root). The first call already honours a shared ?county= link, and
- * the same county is never passed twice in a row, so the order in which this and CountyPicker's
- * own script start does not matter. Returns a function that stops listening.
+ * the same county is never passed twice in a row (until `forget()`), so the order in which this and
+ * CountyPicker's own script start does not matter. Returns a function that stops listening.
  */
-export function watchCounty(scope: ParentNode & EventTarget, handler: (fips: string) => void): () => void {
+export function watchCounty(scope: ParentNode & EventTarget, handler: (fips: string) => void): CountyWatch {
   const select = scope.querySelector<HTMLSelectElement>("[data-tool-county] select");
   let last: string | null = null;
   const pass = (fips: string) => {
@@ -71,7 +79,16 @@ export function watchCounty(scope: ParentNode & EventTarget, handler: (fips: str
     if (typeof fips === "string") pass(fips);
   };
   scope.addEventListener(COUNTY_EVENT, listener);
-  return () => scope.removeEventListener(COUNTY_EVENT, listener);
+  const stop = () => scope.removeEventListener(COUNTY_EVENT, listener);
+  return Object.assign(stop, {
+    forget() {
+      last = null;
+    },
+    repeat(fips: string) {
+      last = null;
+      pass(fips);
+    },
+  });
 }
 
 /**
@@ -103,15 +120,25 @@ export type CountyDataOptions = {
   load?: (fips: string) => Promise<CountyPayload>;
 };
 
+/** What watchCountyData returns: call it to stop listening; `retry()` loads the current county again. */
+export type CountyDataWatch = (() => void) & {
+  /** Load the county shown now again (after an error, say from a "try again" button). */
+  retry(): void;
+};
+
 /**
  * The usual tool wiring: follow the CountyPicker in `scope`, load each picked county once,
  * show loading and error states, and hand only the latest county's data to `onData`.
+ * After a failed load, picking the same county again (or calling `retry()`) tries again; a tool
+ * needs no retry logic of its own.
  */
-export function watchCountyData(scope: ParentNode & EventTarget, { onData, status, onError, load = loadCounty }: CountyDataOptions): () => void {
+export function watchCountyData(scope: ParentNode & EventTarget, { onData, status, onError, load = loadCounty }: CountyDataOptions): CountyDataWatch {
   const latest = latestOnly(load);
   const select = scope.querySelector<HTMLSelectElement>("[data-tool-county] select");
   const nameOf = (fips: string) => Array.from(select?.options ?? []).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
-  return watchCounty(scope, (fips) => {
+  let current: string | null = null;
+  const fetchCounty = (fips: string) => {
+    current = fips;
     const values = { county: nameOf(fips) };
     setStatus(status ?? null, "loading", values);
     latest(fips).then(
@@ -121,10 +148,20 @@ export function watchCountyData(scope: ParentNode & EventTarget, { onData, statu
         onData(data);
       },
       (error: unknown) => {
+        // Let the same county through again: a re-pick (or retry) is a new attempt, not a repeat.
+        watch.forget();
         setStatus(status ?? null, "error", values);
         onError?.(error, fips);
       },
     );
+  };
+  const watch = watchCounty(scope, fetchCounty);
+  const stop = () => watch();
+  return Object.assign(stop, {
+    retry() {
+      const fips = current ?? (select ? (askedCounty(select) ?? select.value) : null);
+      if (fips) watch.repeat(fips);
+    },
   });
 }
 
@@ -156,6 +193,29 @@ export function setStat(root: ParentNode, key: string, value: string | null): vo
   const missing = dd.closest<HTMLElement>("[data-tool-stats]")?.dataset.missing ?? "";
   dd.textContent = value ?? missing;
   dd.classList.toggle("tl-none", value === null);
+}
+
+/** Set one StatRow label (its <dt>) by key, for a label that depends on a choice (a trade, a county). */
+export function setStatLabel(root: ParentNode, key: string, label: string): void {
+  const dt = root.querySelector<HTMLElement>(`[data-stat="${key}"] dt`);
+  if (dt) dt.textContent = label;
+}
+
+/** Set, replace or (with null) remove one StatRow note by key, the same markup StatRow renders. */
+export function setStatNote(root: ParentNode, key: string, note: string | null): void {
+  const row = root.querySelector<HTMLElement>(`[data-stat="${key}"]`);
+  if (!row) return;
+  let dd = row.querySelector<HTMLElement>("dd.tl-note");
+  if (note === null || note === "") {
+    dd?.remove();
+    return;
+  }
+  if (!dd) {
+    dd = document.createElement("dd");
+    dd.className = "tl-note";
+    row.append(dd);
+  }
+  dd.textContent = note;
 }
 
 /** Redraw a BarList in place with the same markup the server renders. */

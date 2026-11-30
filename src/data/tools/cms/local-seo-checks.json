@@ -80,6 +80,16 @@
       "value": "The listing search is not answering right now. Try again in a minute."
     },
     {
+      "_key": "c200",
+      "key": "businessUnavailable",
+      "value": "The listing search is not available right now. Try again later."
+    },
+    {
+      "_key": "c201",
+      "key": "businessRateLimited",
+      "value": "Too many searches from your connection in a short time. Wait a few minutes, then try again."
+    },
+    {
       "_key": "c014",
       "key": "businessPicked",
       "value": "Picked: {name}"

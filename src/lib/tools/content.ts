@@ -188,3 +188,62 @@ export async function getToolPage(slug: string): Promise<ToolPage> {
   if (!id) throw new Error(`No published toolPage has the slug "${slug}".`);
   return getToolPageById(id);
 }
+
+const docName = (doc: ToolPage) => `toolPage "${doc.slug.current}" (${doc._id})`;
+
+/**
+ * A link target from copy, checked at build so an editor's typo fails the build instead of
+ * shipping a broken link. It must be an https URL; with `allowPath`, a path on this site
+ * ("/contact", never "//host") is accepted too. With `optional`, an absent or empty key gives
+ * undefined; a present but malformed one still fails.
+ *
+ *   const lookupHref = copyLink(doc, "lookupHref");
+ *   const ctaHref = copyLink(doc, "ctaHref", { allowPath: true, optional: true });
+ */
+export function copyLink(doc: ToolPage, key: string, options?: { allowPath?: boolean; optional?: false }): string;
+export function copyLink(doc: ToolPage, key: string, options: { allowPath?: boolean; optional: true }): string | undefined;
+export function copyLink(doc: ToolPage, key: string, { allowPath = false, optional = false }: { allowPath?: boolean; optional?: boolean } = {}): string | undefined {
+  const t = optional ? copy(doc, [], { optional: [key], tokens: { [key]: [] } }) : copy(doc, [key], { tokens: { [key]: [] } });
+  const raw = (t as Record<string, string | undefined>)[key];
+  if (raw === undefined) return undefined;
+  const href = raw.trim();
+  if (isLink(href, allowPath)) return href;
+  throw new Error(`${docName(doc)}: copy "${key}" must be an https URL${allowPath ? " or a path on this site" : ""}, not "${href}".`);
+}
+
+/** True for an https URL with a host, or (with `allowPath`) a site path such as "/contact". */
+export function isLink(href: string, allowPath = false): boolean {
+  if (allowPath && /^\/(?![/\\])\S*$/.test(href)) return true;
+  try {
+    const url = new URL(href);
+    return url.protocol === "https:" && url.hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
+/** Keys `<prefix><n>` present in the document (prefix1, prefix2, ...), in numeric order. */
+export function copyListKeys(doc: ToolPage, prefix: string): string[] {
+  if (!KEY.test(prefix)) throw new Error(`copyList(): "${prefix}" is not a copy key prefix.`);
+  const pattern = new RegExp(`^${prefix.replace(/\./g, "\\.")}(\\d+)$`);
+  return doc.copy
+    .map((c) => ({ key: c.key, n: pattern.exec(c.key)?.[1] }))
+    .filter((c): c is { key: string; n: string } => c.n !== undefined)
+    .sort((a, b) => Number(a.n) - Number(b.n))
+    .map((c) => c.key);
+}
+
+/**
+ * A numbered list from copy (keys `<prefix>1`, `<prefix>2`, ...), in numeric order, so editors add,
+ * remove or reword items in Sanity without a code change. Fails the build when the list has fewer
+ * than `min` items (default 1), when an item is blank, or when an item uses a {token} it may not
+ * (items are shown as written unless `tokens` lists the ones the code fills).
+ *
+ *   const steps = copyList(doc, "step");             // step1, step2, step10 ...
+ */
+export function copyList(doc: ToolPage, prefix: string, { min = 1, tokens = [] }: { min?: number; tokens?: readonly string[] } = {}): string[] {
+  const keys = copyListKeys(doc, prefix);
+  if (keys.length < min) throw new Error(`${docName(doc)}: copy needs at least ${min} "${prefix}<n>" item${min === 1 ? "" : "s"} (from "${prefix}1"), found ${keys.length}.`);
+  const t = copy(doc, keys, { tokens: Object.fromEntries(keys.map((k) => [k, tokens])) });
+  return keys.map((k) => t[k]);
+}

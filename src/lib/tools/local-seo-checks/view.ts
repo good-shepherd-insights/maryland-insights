@@ -11,7 +11,7 @@ import { fill } from "../text";
 /** Keys shown as written: no {tokens} allowed. */
 export const PLAIN_KEYS = [
   "formEyebrow", "formTitle", "formIntro", "noScript",
-  "businessLabel", "businessHint", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessRequired",
+  "businessLabel", "businessHint", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired",
   "phraseLabel", "phraseHint", "zipsLabel", "zipsInvalid", "runButton",
   "error.badRequest", "error.notFound", "error.rateLimited", "error.upstreamFailed", "error.notConfigured", "error.network",
   "resultEyebrow", "nameMissing",

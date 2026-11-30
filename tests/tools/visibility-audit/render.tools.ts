@@ -34,7 +34,7 @@ describe("visibility audit page", () => {
     const html = await renderTool("visibility-audit");
     expect(html).toMatch(/role="combobox"[^>]*aria-controls="va-listing-list"|aria-controls="va-listing-list"[^>]*role="combobox"/);
     expect(html).toContain('role="listbox"');
-    expect(html.match(/role="status"/g)?.length).toBe(3);
+    expect(html.match(/role="status"/g)?.length).toBe(4); // three ToolStatus regions and the listing picker's message line
     expect(html).toMatch(/<div hidden data-va-results[ >]/);
     expect(html).toContain('aria-busy="false"');
     expect(textOf(html)).not.toMatch(/\{\w+\}/);

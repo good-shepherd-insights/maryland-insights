@@ -1,0 +1,14 @@
+---
+// A table that may be wider than a phone: the wrapper scrolls sideways, and because it is a labelled
+// region with tabindex="0", keyboard users can reach it and scroll it with the arrow keys (WCAG 2.1.1).
+// Put the <table class="tl-table"> in the slot. `labelledby` names the table's caption or heading id;
+// `label` gives the words directly. For phones without sideways scrolling, add class="tl-table-stack"
+// to the table and data-label="<column name>" to each <td> instead (tools.css).
+type Props = { label?: string; labelledby?: string; id?: string; class?: string };
+const { label, labelledby, id, class: extra } = Astro.props as Props;
+if (!label && !labelledby) throw new Error("ScrollTable: give it a label or the id of the caption that names it.");
+---
+
+<div class:list={["tl-table-wrap", extra]} id={id} role="region" tabindex="0" aria-label={labelledby ? undefined : label} aria-labelledby={labelledby}>
+  <slot />
+</div>

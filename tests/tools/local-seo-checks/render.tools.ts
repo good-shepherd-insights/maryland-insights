@@ -17,7 +17,7 @@ describe("local SEO checks page", () => {
     const c = t();
     for (const k of ["formTitle", "businessLabel", "phraseLabel", "zipsLabel", "runButton", "auditTitle", "rankTitle", "reviewTitle", "copyButton", "table.zip", "table.rank", "sourcesLabel"] as const) expect(text).toContain(c[k]);
     expect(html).toContain('role="combobox"');
-    expect(html).toContain('aria-controls="lsc-suggest"');
+    expect(html).toContain('aria-controls="lsc-business-list"');
     expect(html).toContain('role="listbox"');
     expect(html).toMatch(/<div class="lsc-results"[^>]*hidden/);
     expect(html).toContain('data-tool-props="lsc"');

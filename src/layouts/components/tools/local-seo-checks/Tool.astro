@@ -3,6 +3,7 @@
 // autocomplete) and a search phrase, then one scan (/api/tool-scan) returns the listing audit,
 // the review link and where the listing ranks for the phrase from each ZIP area. Every word comes
 // from the toolPage document; every figure from the scan or src/lib/tools/data.ts.
+import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
@@ -27,30 +28,13 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
       <form class="lsc-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
-        <div class="lsc-field">
-          <label class="tl-label" for="lsc-business">{t.businessLabel}</label>
-          <p class="tl-note" id="lsc-business-hint">{t.businessHint}</p>
-          <div class="lsc-combo">
-            <input
-              class="tl-input"
-              id="lsc-business"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              role="combobox"
-              aria-expanded="false"
-              aria-autocomplete="list"
-              aria-controls="lsc-suggest"
-              aria-describedby="lsc-business-hint lsc-business-err lsc-business-picked"
-              maxlength="80"
-              data-lsc-business
-            />
-            <ul class="lsc-suggest" id="lsc-suggest" role="listbox" aria-label={t.suggestionsLabel} hidden data-lsc-suggest></ul>
-          </div>
-          <ToolStatus id="lsc-lookup" messages={{ loading: t.businessSearching, empty: t.businessNone, error: t.businessError }} />
-          <p class="lsc-picked" id="lsc-business-picked" data-lsc-picked></p>
-          <p class="lsc-err" id="lsc-business-err" data-lsc-err="business"></p>
-        </div>
+        <ListingPicker
+          id="lsc-business"
+          label={t.businessLabel}
+          hint={t.businessHint}
+          listLabel={t.suggestionsLabel}
+          copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
+        />
 
         <div class="lsc-field">
           <label class="tl-label" for="lsc-phrase">{t.phraseLabel}</label>
@@ -157,13 +141,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
   .tl .lsc [hidden] { display:none !important; }
   .tl .lsc-field { display:grid; gap:8px; max-width:640px; }
   .tl .lsc-form { display:grid; gap:28px; }
-  .tl .lsc-combo { position:relative; }
-  .tl .lsc-suggest { position:absolute; z-index:5; left:0; right:0; top:100%; background:#fff; border:2px solid var(--ink); border-top:0; }
-  .tl .lsc-suggest li { padding:12px 16px; min-height:44px; cursor:pointer; display:grid; gap:2px; border-top:1px solid var(--line); }
-  .tl .lsc-suggest li[aria-selected="true"] { background:var(--gold); }
-  .tl .lsc-suggest .lsc-sub { font-size:14px; color:var(--mut); }
-  .tl .lsc-picked { font-weight:600; }
-  .tl .lsc-picked:empty, .tl .lsc-err:empty, .tl .lsc-copied:empty { display:none; }
+  .tl .lsc-err:empty, .tl .lsc-copied:empty { display:none; }
   .tl .lsc-err { color:var(--red); font-weight:600; font-size:15px; }
   .tl .tl-input[aria-invalid="true"] { border-color:var(--red); }
   .tl .lsc-summary { font:800 clamp(24px,5vw,34px)/1.1 var(--disp); letter-spacing:-.02em; }
@@ -192,14 +170,13 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
   import { latestOnly, readProps, setStatus } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
   import { auditCounts, checkView, errorReason, rankText, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
+  import { bindListingPicker } from "@/lib/tools/listing";
   import { encodeQr, qrPath } from "@/lib/tools/qr";
   import { normalizePhrase, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "@/lib/tools/scan-query";
   import { fill } from "@/lib/tools/text";
 
   type Props = { copy: ScanCopy; limits: { min: number; max: number; zips: number; depth: number } };
-  type Suggestion = { placeId: string; name: string; detail: string };
   const SVG = "http://www.w3.org/2000/svg";
-  const LOOKUP_DELAY_MS = 250;
 
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
@@ -214,10 +191,6 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     const { copy: t, limits } = readProps<Props>(root, "lsc");
     const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
     const form = q<HTMLFormElement>("[data-lsc-form]");
-    const business = q<HTMLInputElement>("[data-lsc-business]");
-    const suggest = q<HTMLUListElement>("[data-lsc-suggest]");
-    const lookupStatus = q<HTMLElement>("#lsc-lookup");
-    const picked = q<HTMLElement>("[data-lsc-picked]");
     const phrase = q<HTMLInputElement>("[data-lsc-phrase]");
     const zips = q<HTMLInputElement>("[data-lsc-zips]");
     const status = q<HTMLElement>("#lsc-status");
@@ -225,106 +198,15 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     const results = q<HTMLElement>("[data-lsc-results]");
 
     /* ---------- field errors ---------- */
-    const setError = (field: "business" | "phrase" | "zips", text: string) => {
+    const setError = (field: "phrase" | "zips", text: string) => {
       q<HTMLElement>(`[data-lsc-err="${field}"]`).textContent = text;
-      const input = { business, phrase, zips }[field];
+      const input = { phrase, zips }[field];
       if (text) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     };
 
-    /* ---------- business combobox (the site's /api/business-lookup) ---------- */
-    let choice: Suggestion | null = null;
-    let options: Suggestion[] = [];
-    let active = -1;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const lookup = latestOnly(async (query: string): Promise<Suggestion[]> => {
-      const res = await fetch("/api/business-lookup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "autocomplete", query }) });
-      if (!res.ok) throw new Error(`lookup ${res.status}`);
-      const data: unknown = await res.json();
-      return Array.isArray(data) ? data.filter((s): s is Suggestion => !!s && typeof s.placeId === "string" && typeof s.name === "string") : [];
-    });
-
-    const close = () => {
-      suggest.hidden = true;
-      business.setAttribute("aria-expanded", "false");
-      business.removeAttribute("aria-activedescendant");
-      active = -1;
-    };
-    const highlight = (i: number) => {
-      active = i;
-      Array.from(suggest.children).forEach((li, n) => li.setAttribute("aria-selected", String(n === i)));
-      if (i >= 0) business.setAttribute("aria-activedescendant", `lsc-opt-${i}`);
-      else business.removeAttribute("aria-activedescendant");
-    };
-    const choose = (s: Suggestion) => {
-      choice = s;
-      business.value = s.name;
-      picked.textContent = fill(t.businessPicked, { name: [s.name, s.detail].filter(Boolean).join(", ") });
-      setError("business", "");
-      close();
-    };
-    const show = (list: Suggestion[]) => {
-      options = list;
-      suggest.replaceChildren(
-        ...list.map((s, i) => {
-          const li = el("li");
-          li.id = `lsc-opt-${i}`;
-          li.setAttribute("role", "option");
-          li.setAttribute("aria-selected", "false");
-          li.append(el("span", "", s.name), el("span", "lsc-sub", s.detail));
-          li.addEventListener("mousedown", (e) => e.preventDefault());
-          li.addEventListener("click", () => choose(s));
-          return li;
-        }),
-      );
-      suggest.hidden = list.length === 0;
-      business.setAttribute("aria-expanded", String(list.length > 0));
-      highlight(-1);
-    };
-
-    business.addEventListener("input", () => {
-      choice = null;
-      picked.textContent = "";
-      clearTimeout(timer);
-      const query = business.value.replace(/\s+/g, " ").trim();
-      if (query.length < 3) {
-        show([]);
-        setStatus(lookupStatus, "idle");
-        return;
-      }
-      timer = setTimeout(() => {
-        setStatus(lookupStatus, "loading");
-        lookup(query).then(
-          (list) => {
-            // A newer search, or a pick, has replaced this one.
-            if (!list || choice || business.value.replace(/\s+/g, " ").trim() !== query) return;
-            show(list);
-            setStatus(lookupStatus, list.length ? "idle" : "empty");
-          },
-          () => {
-            if (choice || business.value.replace(/\s+/g, " ").trim() !== query) return;
-            show([]);
-            setStatus(lookupStatus, "error");
-          },
-        );
-      }, LOOKUP_DELAY_MS);
-    });
-    business.addEventListener("keydown", (e) => {
-      if (suggest.hidden || options.length === 0) return;
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        highlight((active + 1) % options.length);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        highlight((active - 1 + options.length) % options.length);
-      } else if (e.key === "Enter" && active >= 0) {
-        e.preventDefault();
-        choose(options[active]);
-      } else if (e.key === "Escape") {
-        close();
-      }
-    });
-    business.addEventListener("blur", close);
+    /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
+    const picker = bindListingPicker(q<HTMLElement>("[data-tool-listing]"));
 
     /* ---------- results ---------- */
     const renderAudit = (r: ScanResult) => {
@@ -419,7 +301,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     };
 
     const render = (r: ScanResult) => {
-      const name = r.place.name ?? choice?.name ?? t.nameMissing;
+      const name = r.place.name ?? picker.choice?.name ?? t.nameMissing;
       q<HTMLElement>("[data-lsc-name]").textContent = fill(t.resultTitle, { name });
       q<HTMLElement>("[data-lsc-address]").textContent = r.place.address ?? "";
       renderAudit(r);
@@ -461,10 +343,11 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       e.preventDefault();
       const words = normalizePhrase(phrase.value);
       const list = parseZipList(zips.value);
-      setError("business", choice ? "" : t.businessRequired);
+      const choice = picker.choice;
+      picker.setError(choice ? "" : t.businessRequired);
       setError("phrase", words ? "" : fill(t.phraseRequired, { min: limits.min, max: limits.max }));
       setError("zips", list.ok ? "" : list.error === "too-many" ? fill(t.zipsTooMany, { max: limits.zips }) : t.zipsInvalid);
-      const first = !choice ? business : !words ? phrase : !list.ok ? zips : null;
+      const first = !choice ? picker : !words ? phrase : !list.ok ? zips : null;
       if (first || !choice || !words || !list.ok) {
         first?.focus();
         return;
