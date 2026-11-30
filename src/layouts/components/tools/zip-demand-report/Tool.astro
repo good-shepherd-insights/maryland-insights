@@ -56,7 +56,7 @@ const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.p
 const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncome, salesNote, t.noteFirms, t.noteZips, t.notePartial];
 ---
 
-<div class="zdr" data-zdr-root aria-busy="false">
+<div class="zdr" data-zdr-root aria-busy="false" data-firms-none={view.firmsNone ? "" : undefined}>
   <section class="tl-sec zdr-controls" aria-labelledby="zdr-form-h">
     <div class="hp-in tl-stack">
       <div>
@@ -97,9 +97,9 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
         <div class="zdr-body tl-stack">
           <StatRow items={view.stats} missing={t.missing} label={t.statsLabel} />
           <p class="tl-status" data-state="empty" data-zdr="empty" hidden={!view.empty}>{view.empty}</p>
+          <p class="zdr-caption" id="zdr-caption" data-zdr="caption" hidden={!view.caption}>{view.caption ?? view.partialTitle}</p>
           <div class="tl-table-wrap" role="region" aria-labelledby="zdr-caption" tabindex="0" data-zdr="wrap" hidden={!view.rows.length && !view.partial.length}>
-            <table class="tl-table zdr-table">
-              <caption id="zdr-caption" data-zdr="caption">{view.caption ?? view.empty}</caption>
+            <table class="tl-table zdr-table" aria-labelledby="zdr-caption">
               <thead>
                 <tr>
                   <th scope="col">{t.colZip}</th>
@@ -115,7 +115,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
                 {view.rows.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
               </tbody>
               <tbody class="zdr-partial" data-zdr="partial" hidden={!view.partial.length}>
-                <tr><th scope="colgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
+                <tr><th scope="rowgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
                 {view.partial.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
               </tbody>
             </table>
@@ -145,7 +145,12 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   .tl .zdr .tl-stats dd.tl-v { font-size:clamp(26px,7vw,48px); }
   .tl .zdr .tl-stats dd.tl-v.tl-none { font-size:18px; line-height:clamp(26px,7vw,48px); }
   .zdr .zdr-table { min-width:760px; }
-  .zdr .zdr-table caption { caption-side:top; text-align:left; padding:12px 0; font-weight:600; }
+  .zdr .zdr-caption { font-weight:600; }
+  .tl .zdr .hp-btn-ink:focus-visible { outline-color:var(--ink); }
+  .zdr .zdr-fields > * { align-content:start; }
+  .tl .zdr .zdr-table th.zdr-pre { text-align:right; }
+  .tl .zdr[data-firms-none] [data-stat="firms"] dd.tl-v { font:600 18px/clamp(26px,7vw,48px) Inter,sans-serif; letter-spacing:0; color:var(--mut); }
+  .zdr[data-zdr-stale] .zdr-report { opacity:.45; }
   .zdr .zdr-table th[scope="row"] { font-weight:700; }
   .zdr :is(.zdr-zip, .zdr-sub) { display:block; }
   .zdr .zdr-sub { font-size:14px; font-weight:400; color:var(--mut); }
@@ -157,6 +162,8 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   .zdr .zdr-notes { display:grid; gap:10px; }
   .zdr .zdr-notes ul { display:grid; gap:8px; list-style:disc; padding-left:1.2em; font-size:15px; color:var(--mut); max-width:900px; }
   @media (min-width:768px) {
+    /* tools.css drops the divider on even items (two-column phones); five columns need one between every item. */
+    .tl .zdr .tl-stats > div + div { border-left:1px solid var(--line); padding-left:20px; }
     .zdr .zdr-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
     .zdr .zdr-head { padding:32px 40px; }
     .zdr .zdr-body { padding:28px 40px 12px; }
@@ -172,20 +179,25 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     .zdr .zdr-sheet .hp-in { padding:0; max-width:none; }
     .zdr .zdr-report { border:0; }
     .zdr :is(.zdr-head, .zdr-pre .tl-bar-t) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-    .zdr .zdr-head { padding:12px 0; }
+    .zdr .zdr-head { padding:12px 14px; }
+    .tl .zdr .zdr-head .sp-h2 { font-size:28px; }
     .zdr .zdr-body { padding:12px 0 0; gap:14px; }
     .tl .zdr .tl-table-wrap { overflow:visible; }
-    .zdr .zdr-table { min-width:0; font-size:11px; }
+    .zdr .zdr-table { min-width:0; font-size:11.5px; }
     .zdr .zdr-table :is(th,td) { padding:5px 6px 5px 0; }
-    .tl .zdr .zdr-table :is(thead th, .zdr-sub) { font-size:9px; }
+    .tl .zdr .zdr-table :is(thead th, .zdr-sub) { font-size:10px; }
+    .tl .zdr .zdr-table tr:has(th.zdr-group) { break-after:avoid; }
     .tl .zdr .zdr-table th.zdr-group { font-size:13px; padding-top:12px; }
     .tl .zdr .tl-stats dt { font-size:11px; }
-    .tl .zdr .tl-stats > div { padding:10px 8px 10px 0; }
+    .tl .zdr .tl-stats > div { padding:10px 8px; }
+    .tl .zdr .tl-stats > div:first-child { padding-left:0; }
     .zdr .zdr-table tr { break-inside:avoid; }
     .tl .zdr .tl-stats { grid-template-columns:repeat(5,minmax(0,1fr)); }
     .tl .zdr .tl-stats dd.tl-v { font-size:24px; }
-    .zdr :is(.zdr-notes ul, .tl-src) { font-size:10px; }
-    .zdr .tl-src a { min-height:0; }
+    .zdr :is(.zdr-notes ul, .tl-src) { font-size:10.5px; }
+    .zdr .tl-src a::after { content:" (" attr(href) ")"; overflow-wrap:anywhere; text-decoration:none; }
+    .tl .zdr .tl-src a { min-height:0; display:inline; }
+    .zdr .zdr-caption { font-size:12px; }
     .zdr :is(.zdr-notes, .tl-src) { break-inside:avoid; }
   }
 </style>
@@ -263,7 +275,9 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
         if (dt) dt.textContent = s.label;
       }
       part("col-firms").textContent = v.colFirms;
-      part("caption").textContent = v.caption ?? v.empty ?? "";
+      part("caption").textContent = v.caption ?? v.partialTitle;
+      part("caption").hidden = v.caption === null;
+      root.toggleAttribute("data-firms-none", v.firmsNone);
       part("empty").textContent = v.empty ?? "";
       part("empty").hidden = v.empty === null;
       part("wrap").hidden = !v.rows.length && !v.partial.length;
@@ -298,11 +312,13 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
       onData: (d) => {
         data = d;
         print.hidden = false;
+        delete root.dataset.zdrStale;
         paint();
       },
       // The report still shows the last county that loaded; keep it from being printed as the picked one.
       onError: () => {
         print.hidden = true;
+        root.dataset.zdrStale = "";
       },
     });
   }

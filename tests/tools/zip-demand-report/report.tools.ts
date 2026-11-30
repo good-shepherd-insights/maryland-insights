@@ -243,3 +243,23 @@ describe("render", () => {
     expect(() => copy(doc(), ["heroTitle", "heroLead", "heroMark", "heroEyebrow", "faqTitle"], { tokens: { heroTitle: [], heroLead: [], heroMark: [], heroEyebrow: [], faqTitle: [] } })).not.toThrow();
   });
 });
+
+describe("render states", () => {
+  it("marks a county with no published firm count, so its stat is styled as words, not a figure", async () => {
+    const d = doc();
+    const { default: Tool } = await import("../../../src/layouts/components/tools/zip-demand-report/Tool.astro");
+    const html = await renderTool(d, { component: Tool });
+    const firstFirms = counties[0].firms[NAICS[0]];
+    expect(/data-zdr-root[^>]*data-firms-none/.test(html)).toBe(firstFirms === undefined);
+    expect(html).toMatch(/<table class="tl-table zdr-table" aria-labelledby="zdr-caption"/);
+    expect(html).toMatch(/<th scope="rowgroup" colspan="7"/);
+    // Counties with no published roofing count today (Census publishes three or more only).
+    const none = counties.filter((c) => c.firms[ROOF] === undefined);
+    expect(none.length).toBeGreaterThan(0);
+    for (const c of none) {
+      const v = reportView(countyPayload(c.fips), ROOF, reportCopy(), places, YEAR);
+      expect(v.firmsNone).toBe(true);
+      expect(v.stats[4].value).toBe(words("firmsNone"));
+    }
+  });
+});

@@ -75,6 +75,8 @@ export type ReportView = {
   /** StatRow items keyed as STAT_KEYS. */
   stats: StatItem[];
   colFirms: string;
+  /** True when the county has no published firm count for the trade (its stat shows firmsNone). */
+  firmsNone: boolean;
   /** Table caption: the count of ZIPs mostly in the county and their homes. Null when there are none. */
   caption: string | null;
   /** ZIPs mostly in the county, most homes first. */
@@ -179,6 +181,7 @@ export function reportView(data: ReportData, naics: string, c: ReportCopy, place
       { key: "firms", label: fill(c.statFirms, { trade }), value: f.none ? c.firmsNone : formatNumber(f.n) },
     ],
     colFirms: fill(c.colFirms, { trade }),
+    firmsNone: f.none,
     caption: inCounty.length ? fill(c.caption, { county: county.name, count: formatNumber(inCounty.length)!, homes: formatNumber(homes) ?? c.missing }) : null,
     rows: inCounty.map((z) => zipRow(z, naics, c, places)),
     partialTitle: fill(c.partialTitle, { county: county.name }),
