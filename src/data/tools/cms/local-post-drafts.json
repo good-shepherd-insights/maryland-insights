@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-local-post-drafts",
   "_type": "toolPage",
-  "title": "Local post drafts",
+  "title": "Maryland Google Business Post Generator",
   "slug": {
     "_type": "slug",
     "current": "local-post-drafts"
   },
   "tool": "local-post-drafts",
-  "description": "Free Google Business Profile post drafts built on Census figures for your Maryland ZIP Code. Keep your profile current and give customers a reason to call.",
+  "description": "Free Google Business Profile post generator for Maryland contractors. Get ready-to-paste posts built on Census facts about the homes in your ZIP Code.",
   "copy": [
     {
       "_key": "c01",

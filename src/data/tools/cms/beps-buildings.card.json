@@ -3,8 +3,8 @@
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "BEPS covered buildings",
-  "description": "Check whether a building must meet Maryland's Building Energy Performance Standards (BEPS), or find covered buildings in your county to offer compliance work.",
+  "title": "Maryland BEPS Covered Buildings Map",
+  "description": "Map of Maryland's BEPS covered buildings by county, with the largest in each and what owners must report by June 1.",
   "tag": "Map",
   "link": "/tools/beps-buildings"
 }

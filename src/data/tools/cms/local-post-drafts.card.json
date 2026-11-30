@@ -3,8 +3,8 @@
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "Local post drafts",
-  "description": "Google Business Profile posts and a website article built on a real figure about the homes in your ZIP Code, ready to edit and post.",
+  "title": "Maryland Google Business Post Generator",
+  "description": "Get ready-to-paste Google Business Profile posts built on real Census facts about the homes in your Maryland ZIP Code.",
   "tag": "Marketing",
   "link": "/tools/local-post-drafts"
 }

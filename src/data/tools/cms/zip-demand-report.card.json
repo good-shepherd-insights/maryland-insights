@@ -3,8 +3,8 @@
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "ZIP demand report",
-  "description": "See which ZIP areas in a county have the most homes, older homes and homeowners, and the fewest firms in your trade. Print it for a client or your own plan.",
+  "title": "Maryland Housing Data by ZIP Code",
+  "description": "Which Maryland ZIP Codes have the most homes, owners and older houses, and the fewest firms in your trade. Free.",
   "tag": "Report",
   "link": "/tools/zip-demand-report"
 }

@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-town-page-planner",
   "_type": "toolPage",
-  "title": "Town page planner",
+  "title": "Maryland Service Area Page Planner",
   "slug": {
     "_type": "slug",
     "current": "town-page-planner"
   },
   "tool": "town-page-planner",
-  "description": "Plan a website page for each Maryland ZIP area you serve, starting where your trade has the most homes, with a local fact for each page.",
+  "description": "Plan your service area pages: rank the Maryland ZIP areas you serve, skip ones you already cover, get a title and local fact for each.",
   "copy": [
     {
       "_key": "c00",

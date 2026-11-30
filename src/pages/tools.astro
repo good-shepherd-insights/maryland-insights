@@ -24,6 +24,11 @@ const SHOTS: Record<string, string> = {
   "seo-fundamentals.marylandinsights.com": "/images/tools/seo-fundamentals.jpg",
 };
 const hostOf = (t: any) => { try { return new URL(t?.link ?? "").host; } catch { return ""; } };
+// A free tool on this site shows its own card image (public/images/tools/<slug>.png) under its address.
+const onSiteShot = (t: any) => {
+  const slug = /^\/tools\/([a-z0-9-]+)$/.exec(t?.link ?? "")?.[1];
+  return slug ? { src: `/images/tools/${slug}.png`, label: `marylandinsights.com/tools/${slug}` } : null;
+};
 // A tool on this site (/tools/<slug>) opens in the same tab; an external site opens in a new one.
 // The button words are the grid's {title} templates in Sanity.
 const isOnSite = (t: any) => typeof t?.link === "string" && t.link.startsWith("/");
@@ -53,6 +58,7 @@ const labelFor = (t: any) => {
               ? <a class="hp-btn hp-btn-ink" href={t.link}>{labelFor(t)}</a>
               : <a class="hp-btn hp-btn-ink" href={t.link} target="_blank" rel="noopener noreferrer">{labelFor(t)}</a>)}
             {SHOTS[hostOf(t)] && <div class="pg-shot"><p aria-hidden="true">{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></div>}
+            {onSiteShot(t) && <div class="pg-shot"><p aria-hidden="true">{onSiteShot(t)!.label}</p><img src={onSiteShot(t)!.src} alt="" width="1200" height="630" loading="lazy" /></div>}
           </div>
         ))}
       </div>

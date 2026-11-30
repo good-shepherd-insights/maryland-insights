@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-beps-buildings",
   "_type": "toolPage",
-  "title": "BEPS covered buildings",
+  "title": "Maryland BEPS Covered Buildings Map",
   "slug": {
     "_type": "slug",
     "current": "beps-buildings"
   },
   "tool": "beps-buildings",
-  "description": "Check if a Maryland building must meet Building Energy Performance Standards (BEPS), or find covered buildings in your county to offer compliance work.",
+  "description": "See how many Maryland buildings are on the BEPS covered list in each county, the 10 largest by address, and the deadlines owners face from 2025 to 2040.",
   "copy": [
     {
       "_key": "c00",
@@ -27,7 +27,7 @@
     {
       "_key": "c03",
       "key": "heroLead",
-      "value": "Maryland's Building Energy Performance Standards (BEPS) make owners of commercial and multifamily buildings of 35,000 square feet or more report energy use every year and, from 2030, meet performance standards. Check a building, or find covered buildings in your county."
+      "value": "Maryland's Building Energy Performance Standards (BEPS) make owners of commercial and multifamily buildings of 35,000 square feet or more report energy use every year and, from 2030, meet performance standards. See how many buildings in each county are on the state's list, and the largest in yours."
     },
     {
       "_key": "c04",

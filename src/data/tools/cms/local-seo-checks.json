@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-local-seo-checks",
   "_type": "toolPage",
-  "title": "Local SEO checks",
+  "title": "Maryland Google Business Profile Audit",
   "slug": {
     "_type": "slug",
     "current": "local-seo-checks"
   },
   "tool": "local-seo-checks",
-  "description": "Free check of your Google Business Profile: see what to fix, where you rank on Google Maps in each ZIP Code area, and get a review link.",
+  "description": "Free Google Business Profile audit for Maryland businesses. See what to fix, where you rank on Google Maps in each ZIP Code, and get your review QR code.",
   "copy": [
     {
       "_key": "c000",

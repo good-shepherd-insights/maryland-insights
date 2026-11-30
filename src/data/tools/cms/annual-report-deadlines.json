@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-annual-report-deadlines",
   "_type": "toolPage",
-  "title": "Annual report and good standing",
+  "title": "Maryland Annual Report Due Date and Fees",
   "slug": {
     "_type": "slug",
     "current": "annual-report-deadlines"
   },
   "tool": "annual-report-deadlines",
-  "description": "Keep your Maryland business's right to operate: Form 1 deadlines and fees, how to avoid forfeiture, and personal property tax rates by county.",
+  "description": "When Maryland's Form 1 annual report is due, the $300 fee, how to get an extension or fix a forfeiture, and personal property tax rates by county.",
   "copy": [
     {
       "_key": "c01",

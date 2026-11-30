@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-visibility-audit",
   "_type": "toolPage",
-  "title": "Local visibility audit",
+  "title": "Maryland Local SEO Audit for Contractors",
   "slug": {
     "_type": "slug",
     "current": "visibility-audit"
   },
   "tool": "visibility-audit",
-  "description": "Find the Maryland ZIP Codes where you are missing from Google's map results or your own website, and see which gaps to fix first.",
+  "description": "Free local SEO audit for Maryland contractors. See where you rank on Google Maps in each ZIP Code you serve and which ones your website has no page for.",
   "copy": [
     {
       "_key": "c000",

@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-mbe-goal-calculator",
   "_type": "toolPage",
-  "title": "MBE goal calculator",
+  "title": "Maryland MBE Goal Calculator for Bids",
   "slug": {
     "_type": "slug",
     "current": "mbe-goal-calculator"
   },
   "tool": "mbe-goal-calculator",
-  "description": "See the dollars a Maryland State contract's Minority Business Enterprise (MBE) goal asks you to subcontract, so your bid and MBE forms are ready on time.",
+  "description": "Turn a Maryland State contract's MBE goal into the dollars you must subcontract, see what the bid forms require, and where to find certified MBE firms.",
   "copy": [
     {
       "_key": "c00",

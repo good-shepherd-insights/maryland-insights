@@ -3,8 +3,8 @@
   "_type": "integration",
   "kind": "tool",
   "featured": true,
-  "title": "Town page planner",
-  "description": "Plan a website page for each town you serve, starting with the ZIP areas where your trade has the most homes, each with its own local fact.",
+  "title": "Maryland Service Area Page Planner",
+  "description": "Rank the ZIP areas you serve, skip the ones your site covers, and get a title and local fact for each new page.",
   "tag": "Plan",
   "link": "/tools/town-page-planner"
 }

@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-local-pr-angles",
   "_type": "toolPage",
-  "title": "Local PR angle finder",
+  "title": "Get Your Maryland Business in Local News",
   "slug": {
     "_type": "slug",
     "current": "local-pr-angles"
   },
   "tool": "local-pr-angles",
-  "description": "Get a free, ordered plan for getting your Maryland business into local news: checked contacts, a short draft and one follow-up date.",
+  "description": "Pick what is happening at your business and your county. Get checked chamber, local paper, county and Patch contacts, with drafts to send. Free.",
   "copy": [
     {
       "_key": "c1",
