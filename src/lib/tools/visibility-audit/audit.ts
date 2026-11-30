@@ -12,8 +12,6 @@ import { pagesSummary, type SitePagesResult } from "../sitepages";
 
 export const MAX_ZIPS = SCAN_LIMITS.maxZips;
 
-/** Copy keys for each trade, from its NAICS code: the select label and the phrase searched on Google (./copy). */
-export { phraseKey, tradeKey } from "./copy";
 
 /** ZIP codes grouped by the county holding most of their land: the page embeds this, not the data. */
 export type ZipIndex = Record<string, string[]>;

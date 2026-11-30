@@ -7,7 +7,7 @@ import {
   REPORT_KEYS, REPORT_TOKENS, builtBefore, byHomes, reportView, salesFrom, total,
   type Places, type ReportCopy,
 } from "../../../src/lib/tools/zip-demand-report/report";
-import { firmsFor, formatIncome, ownerShare, pre1980Share } from "../../../src/lib/tools/measures";
+import { MIN_QUOTED_SALES, firmsFor, formatIncome, ownerShare, pre1980Share } from "../../../src/lib/tools/measures";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "zip-demand-report";
@@ -122,13 +122,25 @@ describe("Frederick County report", () => {
       expect(r.pre1980).toBe(formatPercent(shareOf(z.homes?.pre1980, z.homes?.builtTotal)));
       expect(r.owner).toBe(formatPercent(shareOf(z.homes?.owner, z.homes?.occupied)));
       expect(r.income).toBe(z.homes?.incomeCapped ? `${formatMoney(z.homes.income)} or more` : formatMoney(z.homes?.income));
-      expect(r.sale).toBe(formatMoney(z.sales?.median));
-      expect(r.saleCount).toBe(z.sales ? `From the latest recorded sale of each of ${formatNumber(z.sales.sales)} homes` : null);
+      const quoted = !!z.sales && z.sales.sales >= MIN_QUOTED_SALES;
+      expect(r.sale).toBe(quoted ? formatMoney(z.sales?.median) : null);
+      expect(r.saleCount).toBe(!z.sales ? null : quoted ? `From the latest recorded sale of each of ${formatNumber(z.sales.sales)} homes` : `Too few sales to quote (fewer than ${MIN_QUOTED_SALES})`);
       expect(r.firms).toBe(formatNumber(z.firms[PLUMB]));
       expect(r.firmsNone).toBe(z.firms[PLUMB] === undefined);
       expect(r.mostlyIn).toBeNull();
       const share = shareOf(z.homes?.pre1980, z.homes?.builtTotal);
       expect(r.pre1980Width).toBeCloseTo(share === null ? 0 : share / 100);
+    }
+  });
+
+  it("never quotes a median sale price behind fewer than MIN_QUOTED_SALES sales", () => {
+    const few = zipsInCounty(FRED).filter((z) => z.sales && z.sales.sales < MIN_QUOTED_SALES);
+    expect(few.length).toBeGreaterThan(0);
+    const v = view();
+    for (const z of few) {
+      const r = v.rows.find((x) => x.zip === z.zip)!;
+      expect([r.sale, r.saleWhere]).toEqual([null, null]);
+      expect(r.saleCount).toBe(`Too few sales to quote (fewer than ${MIN_QUOTED_SALES})`);
     }
   });
 
@@ -141,7 +153,7 @@ describe("Frederick County report", () => {
 
   it("names the county that recorded most of a ZIP's sales when it is not the ZIP's own", () => {
     const v = view();
-    const odd = zipsInCounty(FRED).filter((z) => z.sales && z.sales.jurs !== fred().jurs);
+    const odd = zipsInCounty(FRED).filter((z) => z.sales && z.sales.sales >= MIN_QUOTED_SALES && z.sales.jurs !== fred().jurs);
     expect(odd.length).toBeGreaterThan(0);
     for (const z of odd) {
       const where = counties.find((c) => c.jurs === z.sales!.jurs)!.name;
@@ -225,6 +237,9 @@ describe("render", () => {
     }
     for (const s of doc().sources ?? []) expect(html).toContain(s.url);
     expect(text).not.toMatch(/\{\w+\}/);
+    // The income codes and the sales threshold are figures from code, filled into the notes.
+    expect(text).toContain("does not publish a median above $250,000 or below $2,500; those areas show '$250,000 or more' or '$2,500 or less'.");
+    expect(text).toContain(`fewer than ${MIN_QUOTED_SALES} recorded sales shows no price`);
     expect(html).toMatch(/<label for="zdr-trade"/);
     expect(html).toMatch(/<label for="zdr-agency"/);
     expect(html).toMatch(/<label for="zdr-county"/);

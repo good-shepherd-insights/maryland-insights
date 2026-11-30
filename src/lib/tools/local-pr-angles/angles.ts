@@ -27,7 +27,7 @@
  */
 import type { CountyPayload, CountyZip } from "../county";
 import type { Homes } from "../data";
-import { formatMoney, formatNumber, formatPercent, shareOf } from "../format";
+import { formatMoney, formatNumber, formatPercent, percentOf, shareOf } from "../format";
 import { fill } from "../text";
 
 export const METRICS = ["pre1980", "owner", "cellOnly", "income"] as const;
@@ -170,7 +170,7 @@ export function compare(metric: Metric, zip: Homes | null, county: Homes | null,
     const countyValue = shareOf(cPart, cWhole)!;
     if (zipValue <= 0 || zipValue >= 100) return null;
     const gap = Math.abs(zipValue - countyValue);
-    const exact = Math.abs((100 * part) / whole - (100 * cPart) / cWhole);
+    const exact = Math.abs(percentOf(part, whole)! - percentOf(cPart, cWhole)!);
     if (gap < cfg.minGap || exact < cfg.minGap) return null;
     return {
       direction: zipValue > countyValue ? "high" : "low",

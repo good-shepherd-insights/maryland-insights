@@ -148,7 +148,5 @@ export const landShareIn = (zip: Pick<Zip, "landShare">, fips: string): number =
 /** ZIP areas whose land is mostly in this county (more of it than in any other Maryland county). */
 export const zipsInCounty = (fips: string) => zips.filter((z) => z.county === fips);
 
-/** Share as a whole percent, or null when either side is missing or the whole is zero. One rule, kept in ./format. */
-export { shareOf as share } from "./format";
 /** The derived figures (older-homes and owner shares, firms for a trade, income as printed), kept in ./measures so browser code can import them without the data files. */
-export { firmsFor, formatIncome, ownerShare, pre1980Share, type IncomeWords } from "./measures";
+export { MIN_ESTIMATE_HOMES, MIN_QUOTED_SALES, firmsFor, formatIncome, ownerShare, pre1980Share, type IncomeWords } from "./measures";

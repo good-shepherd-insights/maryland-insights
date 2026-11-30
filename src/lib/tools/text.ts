@@ -31,6 +31,13 @@ export function fill(template: string, values: Values = {}): string {
  */
 export const tradeKey = <N extends string>(naics: N) => `trade${naics}` as const;
 
+/** How build errors name a document: `toolPage "zip-demand-report" (toolPage-zip-demand-report)`. Safe on a malformed one. */
+export const docName = (doc: { _id?: unknown; slug?: { current?: unknown } } | null | undefined) =>
+  `toolPage "${String(doc?.slug?.current ?? "?")}" (${String(doc?._id ?? "no _id")})`;
+
+/** A tokens map for copy keys shown as written: none may use a {token} (see copy() in content.ts). */
+export const noTokens = (keys: readonly string[]): Record<string, readonly string[]> => Object.fromEntries(keys.map((k) => [k, []]));
+
 /** JSON for a <script type="application/json"> block: closing tags and comments cannot break out. */
 export function safeJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");

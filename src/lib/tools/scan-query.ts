@@ -50,10 +50,11 @@ export function normalizePhrase(value: unknown): string | null {
 }
 
 /**
- * Longest ZIP list a visitor may type (the fields' maxlength): every allowed ZIP with a comma and a
- * space after it. Shared by every tool that takes a ZIP list.
+ * Longest ZIP list a visitor may type (the fields' maxlength), shared by every tool that takes one.
+ * Generous on purpose: a browser trims pasted text to maxlength, so a tight cap would cut a long
+ * list silently; parseZipList() counts the ZIPs and says when there are too many.
  */
-export const ZIP_LIST_MAX_CHARS = SCAN_LIMITS.maxZips * 7;
+export const ZIP_LIST_MAX_CHARS = SCAN_LIMITS.maxZips * 16;
 
 export type ZipList = { ok: true; zips: string[] } | { ok: false; error: "invalid" | "too-many" };
 

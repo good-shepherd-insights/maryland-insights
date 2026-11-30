@@ -16,9 +16,9 @@ import { copy, copyLink, type ToolProps as Props } from "@/lib/tools/content";
 import { DEFAULT_TRADE, counties, industries, zips } from "@/lib/tools/data";
 import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
 import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
-import { fill } from "@/lib/tools/text";
+import { fill, noTokens, tradeKey } from "@/lib/tools/text";
 import { MAX_ZIPS, zipIndex } from "@/lib/tools/visibility-audit/audit";
-import { COPY_KEYS, COPY_TOKENS, OPTIONAL_KEYS, scriptCopy, tradeCopyKeys, tradeKey, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
+import { COPY_KEYS, COPY_TOKENS, OPTIONAL_KEYS, scriptCopy, tradeCopyKeys, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
 
 const { doc } = Astro.props as Props;
 
@@ -27,7 +27,7 @@ const trades = Object.keys(industries);
 const tradeKeys = tradeCopyKeys(trades);
 const t = copy(doc, [...COPY_KEYS, ...tradeKeys], {
   optional: OPTIONAL_KEYS,
-  tokens: { ...COPY_TOKENS, ...Object.fromEntries(tradeKeys.map((k) => [k, []])) },
+  tokens: { ...COPY_TOKENS, ...noTokens(tradeKeys) },
 }) as VisibilityCopy;
 
 // The call to action is optional; a link that is neither on this site nor https fails the build.
@@ -215,7 +215,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
   import { bindListingPicker } from "@/lib/tools/listing";
   import { normalizePhrase, rankBand, scanPath, type Check, type ScanError, type ScanResult } from "@/lib/tools/scan-query";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
-  import { fill } from "@/lib/tools/text";
+  import { fill, tradeKey } from "@/lib/tools/text";
   import {
     checkZips,
     countiesFor,
@@ -231,7 +231,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
     type MarketRow,
     type ZipIndex,
   } from "@/lib/tools/visibility-audit/audit";
-  import { phraseKey, tradeKey, type ScriptCopy } from "@/lib/tools/visibility-audit/copy";
+  import { phraseKey, type ScriptCopy } from "@/lib/tools/visibility-audit/copy";
 
   type Props = { copy: ScriptCopy; index: ZipIndex; names: Record<string, string>; max: number; cols: Record<string, string> };
   type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };

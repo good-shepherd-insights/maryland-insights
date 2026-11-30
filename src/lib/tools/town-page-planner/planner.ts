@@ -322,6 +322,5 @@ export function siteCoverage(planned: readonly string[], pages: Map<string, stri
   return { found: planned.filter((z) => (pages.get(z)?.length ?? 0) > 0).length, total: planned.length };
 }
 
-/** Copy keys for a trade: its select label (tradeKey, shared in ../text) and its words in page titles. */
-export { tradeKey } from "../text";
+/** The copy key for a trade's words in page titles; its select label is tradeKey (../text). */
 export const titleTradeKey = (naics: string) => `titleTrade${naics}`;

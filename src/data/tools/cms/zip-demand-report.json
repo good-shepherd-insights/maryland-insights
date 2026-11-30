@@ -210,6 +210,11 @@
       "value": "From the latest recorded sale of each of {sales} homes"
     },
     {
+      "_key": "c56",
+      "key": "salesFew",
+      "value": "Too few sales to quote (fewer than {min})"
+    },
+    {
       "_key": "c38",
       "key": "salesElsewhere",
       "value": "Most sales recorded in {county}"
@@ -252,12 +257,12 @@
     {
       "_key": "c46",
       "key": "noteIncome",
-      "value": "Median household income is the American Community Survey's estimate for the households living in the area. The Census Bureau does not publish a median above $250,000 or below $2,500; those areas show '$250,000 or more' or '$2,500 or less'."
+      "value": "Median household income is the American Community Survey's estimate for the households living in the area. The Census Bureau does not publish a median above {top} or below {bottom}; those areas show '{top} or more' or '{bottom} or less'."
     },
     {
       "_key": "c47",
       "key": "noteSales",
-      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of homes behind it, each at its latest recorded sale: a property sold twice counts once, at its later price. Where a ZIP Code crosses a county line, the price and count cover the whole ZIP Code, sales in every county included; when most of its sales were recorded in another county, the price names that county."
+      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of homes behind it, each at its latest recorded sale: a property sold twice counts once, at its later price. Where a ZIP Code crosses a county line, the price and count cover the whole ZIP Code, sales in every county included; when most of its sales were recorded in another county, the price names that county. A ZIP Code with fewer than {min} recorded sales shows no price."
     },
     {
       "_key": "c48",
