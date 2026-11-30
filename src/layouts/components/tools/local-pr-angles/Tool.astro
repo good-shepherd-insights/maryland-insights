@@ -1,163 +1,444 @@
 ---
-// Local news plan (tool: local-pr-angles). Four answers and an email give a short ordered plan of free
-// routes into local news for one event and one county: ribbon cutting, the local paper's business or
-// community channel, the county economic development office, Patch, the liquor board's public agenda,
-// or a news tip offering a local expert. Every contact is a verified item of mi-research's all.json
-// (./verified-all.json via setup.ts), shown with the date it was checked and a link to the page.
-// Paid routes are listed apart, labelled paid. Nothing is sent: the email goes to /api/pr-plan, which
-// only validates it (delivery is not connected). Logic: src/lib/tools/local-pr-angles/plan.ts.
-import SourceLine from "@/components/tools/shared/SourceLine.astro";
+// Local News Planner (tool folder: local-pr-angles), after the owner's approved boards, in page order:
+// LN5-02 Events A (five bands with real Maryland stories), LN7-02b Is it news A, LN8-03 How A, LN4-04
+// Form A (find the business on Google through /api/business-lookup, or type it in; what is happening and
+// the county arrive from the hero, Hero.astro), LN6-05 Report A (a one-page news release built only from
+// the visitor's answers, with print, email-to-self and copy, and where to send it in the county from the
+// verified items), and LN3-06 Know B. Every word is toolPage copy. Logic: src/lib/tools/local-pr-angles/.
+// Icons: Phosphor Icons (fill), MIT License; path data in src/lib/tools/local-pr-angles/icons.ts.
+import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
-import { pick, type ToolProps as Props } from "@/lib/tools/content";
-import { buildSetup } from "@/lib/tools/local-pr-angles/setup";
+import type { ToolProps as Props } from "@/lib/tools/content";
+import { fill } from "@/lib/tools/text";
+import { ICONS, type IconName } from "@/lib/tools/local-pr-angles/icons";
+import { BANDS, DEFAULT_COUNTY, buildSetup } from "@/lib/tools/local-pr-angles/setup";
 
 const { doc } = Astro.props as Props;
-const { t, how, ctaHref, planCopy, countyNames, events, items } = buildSetup(doc);
-const ui = pick(t, [
-  "err.required", "err.email", "err.date", "errSummary", "planFor", "whyLabel", "benefitLabel", "howLabel", "copyButton", "openButton",
-  "copied", "copyFailed", "draftLabel", "draftHint", "draftCopy", "draftWords", "notConfirmedTitle", "followTitle", "followLine", "followStop",
-  "checkedOn", "ruleLine", "requestBy", "lateNote", "paidTitle", "paidIntro", "paidLabel", "noneConfirmed", "membersOnly", "membersUnstated",
-] as const);
+const { t, stories, countyNames, events, sendTo, releaseCopy, isNews, howSteps, know } = buildSetup(doc);
+
+type Tone = "gold" | "sand" | "cream" | "red" | "char";
+const BAND_LOOK: Record<(typeof BANDS)[number], { tone: Tone; icon: IconName; flip: boolean }> = {
+  opening: { tone: "gold", icon: "storefront", flip: false },
+  location: { tone: "sand", icon: "mapPin", flip: true },
+  expansion: { tone: "cream", icon: "buildings", flip: false },
+  liquor: { tone: "red", icon: "wine", flip: true },
+  expert: { tone: "char", icon: "microphone", flip: false },
+};
+const COLUMNS: Array<{ key: keyof typeof isNews; tone: Tone; icon: IconName; items: IconName[] }> = [
+  { key: "likely", tone: "gold", icon: "checkCircle", items: ["storefront", "usersThree", "doorOpen", "wine", "microphone"] },
+  { key: "maybe", tone: "sand", icon: "question", items: ["hammer", "cake", "trophy", "handHeart"] },
+  { key: "not", tone: "char", icon: "xCircle", items: ["wrench", "tag", "star", "userPlus"] },
+];
+const STEPS: Array<{ tone: Tone; icon: IconName }> = [
+  { tone: "gold", icon: "fileText" }, { tone: "sand", icon: "envelopeSimple" }, { tone: "cream", icon: "camera" }, { tone: "char", icon: "phone" },
+];
+const listing = {
+  searching: t["search.searching"], none: t["search.none"], error: t["search.error"], picked: t["search.picked"],
+  unavailable: t["search.unavailable"], rateLimited: t["search.rateLimited"], detailsError: t["search.detailsError"],
+};
+const ui = {
+  err: { business: t["err.business"], required: t["err.required"], date: t["err.date"], email: t["err.email"], jobs: t["err.jobs"], quoteName: t["err.quoteName"] },
+  errSummary: t.errSummary, cardEmpty: t.cardEmpty, cardEmptyNote: t.cardEmptyNote, cardFromGoogle: t.cardFromGoogle, cardManual: t.cardManual,
+  cardMissing: t["card.missing"], letterKind: t.letterKind, copied: t.copied, copyFailed: t.copyFailed, sendCounty: t.sendCounty,
+  send: { "business-news": t["send.businessNews"], "news-tip": t["send.newsTip"], "press-release": t["send.pressRelease"], patch: t["send.patch"] },
+};
+const OPTIONAL = [
+  { name: "name", type: "text", auto: "name", label: t["opt.name"] },
+  { name: "title", type: "text", auto: "organization-title", label: t["opt.title"] },
+  { name: "email", type: "email", auto: "email", label: t["opt.email"], hint: t["opt.emailHint"] },
+  { name: "hours", type: "text", auto: "off", label: t["opt.hours"] },
+  { name: "jobs", type: "text", auto: "off", label: t["opt.jobs"], inputmode: "numeric" },
+] as const;
+const mark = (title: string, marked: string) => {
+  const at = title.indexOf(marked);
+  if (at < 0) throw new Error(`Local News Planner: "${marked}" is not in "${title}".`);
+  return [title.slice(0, at), marked, title.slice(at + marked.length)];
+};
+const [evA, evM, evB] = mark(t.eventsTitle, t.eventsMark);
+const [inA, inM, inB] = mark(t.isNewsTitle, t.isNewsMark);
+const [hwA, hwM, hwB] = mark(t.howTitle, t.howMark);
+const [fmA, fmM, fmB] = mark(t.formTitle, t.formMark);
+const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
 ---
 
 <div class="lpa" data-lpa>
-  <section class="tl-sec-s hp-sand" aria-labelledby="lpa-how-h">
-    <div class="hp-in tl-stack">
-      <h2 class="sp-h2 sp-h2-s" id="lpa-how-h">{t.howTitle}</h2>
-      <div class="lpa-how">
-        {how.map((step) => <p>{step}</p>)}
-      </div>
+  <section class="lpa-events" aria-labelledby="lpa-events-h">
+    <div class="hp-in lpa-sec-head"><h2 class="lpa-h2" id="lpa-events-h">{evA}<mark>{evM}</mark>{evB}</h2></div>
+    <div class="lpa-bands">
+      {BANDS.map((b) => {
+        const look = BAND_LOOK[b];
+        return (
+          <div class:list={["lpa-band", `lpa-tone-${look.tone}`, { "lpa-flip": look.flip }]}>
+            <div class="hp-in lpa-band-in">
+              <div class="lpa-band-icon"><svg aria-hidden="true" viewBox="0 0 256 256"><path d={ICONS[look.icon]} /></svg></div>
+              <div class="lpa-band-text">
+                <h3 class="lpa-band-h">{t[`band.${b}.title`]}</h3>
+                <p>{t[`band.${b}.line`]}</p>
+                <p class="lpa-strong">{t[`band.${b}.action`]}</p>
+              </div>
+              <a class="lpa-story" href={stories[b]} rel="noopener">
+                <span class="lpa-story-src">{t[`band.${b}.source`]}</span>
+                <span class="lpa-story-t">{t[`band.${b}.story`]}</span>
+                <span class="lpa-story-go">{t.storyRead}</span>
+              </a>
+            </div>
+          </div>
+        );
+      })}
     </div>
   </section>
 
-  <section class="tl-sec" aria-labelledby="lpa-form-h">
-    <div class="hp-in tl-stack">
-      <div>
-        <p class="sp-eyebrow">{t.formEyebrow}</p>
-        <h2 class="sp-h2 sp-h2-s" id="lpa-form-h">{t.formTitle}</h2>
-      </div>
-      <p class="tl-note">{t.formNote}</p>
-      <form class="tl-form lpa-form" novalidate data-lpa-form aria-labelledby="lpa-form-h" method="post" action="/api/pr-plan">
-        <div class="tl-field">
-          <label class="tl-label" for="lpa-event">{t["f.event.label"]}</label>
-          <select class="tl-input" id="lpa-event" name="event" required aria-describedby="lpa-event-err">
-            <option value="">{t["f.event.choose"]}</option>
-            {events.map((e) => <option value={e.id}>{e.label}</option>)}
-          </select>
-          <p class="tl-err" id="lpa-event-err" data-err="event"></p>
-        </div>
-        <div class="tl-field">
-          <label class="tl-label" for="lpa-county">{t["f.county.label"]}</label>
-          <select class="tl-input" id="lpa-county" name="county" required aria-describedby="lpa-county-err">
-            <option value="">{t["f.county.choose"]}</option>
-            {countyNames.map((c) => <option value={c}>{c}</option>)}
-          </select>
-          <p class="tl-err" id="lpa-county-err" data-err="county"></p>
-        </div>
-        <div class="tl-field">
-          <label class="tl-label" for="lpa-business">{t["f.business.label"]}</label>
-          <input class="tl-input" id="lpa-business" name="business" type="text" maxlength="120" required autocomplete="organization" aria-describedby="lpa-business-err" />
-          <p class="tl-err" id="lpa-business-err" data-err="business"></p>
-        </div>
-        <div class="tl-field">
-          <label class="tl-label" for="lpa-date">{t["f.date.label"]}</label>
-          <p class="tl-note" id="lpa-date-hint">{t["f.date.hint"]}</p>
-          <input class="tl-input lpa-date" id="lpa-date" name="date" type="date" aria-describedby="lpa-date-hint lpa-date-err" />
-          <p class="tl-err" id="lpa-date-err" data-err="date"></p>
-        </div>
-        <div class="tl-field">
-          <label class="tl-label" for="lpa-email">{t["f.email.label"]}</label>
-          <input class="tl-input" id="lpa-email" name="email" type="email" required autocomplete="email" inputmode="email" aria-describedby="lpa-email-err" />
-          <p class="tl-err" id="lpa-email-err" data-err="email"></p>
-        </div>
-        <p class="tl-err" data-lpa-summary tabindex="-1"></p>
-        <noscript><p class="tl-note">{t.noScript}</p></noscript>
-        <button type="submit" class="hp-btn hp-btn-ink lpa-submit" data-lpa-submit hidden>{t.submitButton}</button>
-      </form>
-    </div>
-  </section>
-
-  <section class="tl-sec hp-cream" aria-labelledby="lpa-plan-h" data-lpa-plan hidden>
-    <div class="hp-in tl-stack">
-      <div>
-        <p class="sp-eyebrow">{t.planTitle}</p>
-        <h2 class="sp-h2 sp-h2-s" id="lpa-plan-h" tabindex="-1" data-lpa-plan-h></h2>
-      </div>
-      <p class="tl-lead" data-lpa-intro></p>
-      <ol class="lpa-steps" data-lpa-steps></ol>
-      <div class="tl-panel" data-lpa-missing hidden>
-        <h3 class="sp-label">{t.notConfirmedTitle}</h3>
-        <ul class="lpa-list" data-lpa-missing-list></ul>
-      </div>
-      <div class="tl-panel" data-lpa-follow hidden>
-        <h3 class="sp-label">{t.followTitle}</h3>
-        <p class="lpa-follow" data-lpa-follow-line></p>
-        <p>{t.followStop}</p>
-      </div>
-      <div class="tl-panel lpa-paid" data-lpa-paid hidden>
-        <h3 class="sp-label">{t.paidTitle}</h3>
-        <p>{t.paidIntro}</p>
-        <ul class="lpa-list" data-lpa-paid-list></ul>
-      </div>
-      <p class="tl-vh" role="status" aria-live="polite" data-lpa-said></p>
-    </div>
-  </section>
-
-  <section class="tl-sec hp-red">
-    <div class="hp-in lpa-cta">
-      <p class="lpa-cta-t">{t.ctaText}</p>
-      <a class="hp-btn hp-btn-gold" href={ctaHref}>{t.ctaButton}</a>
-    </div>
-  </section>
-
-  <section class="tl-sec-s">
+  <section class="lpa-sec" aria-labelledby="lpa-isnews-h">
     <div class="hp-in">
-      <SourceLine label={t.sourcesLabel} used={[]} refs={doc.sources} />
+      <h2 class="lpa-h2" id="lpa-isnews-h">{inA}<mark>{inM}</mark>{inB}</h2>
+      <p class="lpa-lead">{t.isNewsLead}</p>
+      <div class="lpa-cols">
+        {COLUMNS.map((c) => (
+          <div class:list={["lpa-col", `lpa-tone-${c.tone}`]}>
+            <div class="lpa-col-h">
+              <svg aria-hidden="true" viewBox="0 0 256 256"><path d={ICONS[c.icon]} /></svg>
+              <h3>{t[`isNews.${c.key}.title`]}</h3>
+            </div>
+            <ul>
+              {c.items.map((icon, i) => (
+                <li>
+                  <span class="lpa-col-i"><svg aria-hidden="true" viewBox="0 0 256 256"><path d={ICONS[icon]} /></svg></span>
+                  <div><p class="lpa-col-t">{t[`isNews.${c.key}.i${i + 1}.title`]}</p><p class="lpa-col-l">{t[`isNews.${c.key}.i${i + 1}.line`]}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="lpa-sources">{t.isNewsSources}</p>
     </div>
   </section>
-  <ToolProps name="lpa" value={{ ui, planCopy, countyNames, items }} />
+
+  <section class="lpa-sec" aria-labelledby="lpa-how-h">
+    <div class="hp-in">
+      <h2 class="lpa-h2" id="lpa-how-h">{hwA}<mark>{hwM}</mark>{hwB}</h2>
+      <div class="lpa-steps">
+        <div class="lpa-steps-line" aria-hidden="true"></div>
+        <ol>
+          {howSteps.map((n, i) => (
+            <li class:list={["lpa-step", `lpa-tone-${STEPS[i].tone}`]}>
+              <div class="lpa-step-top">
+                <span class="lpa-step-n" aria-hidden="true">{n}</span>
+                <svg aria-hidden="true" viewBox="0 0 256 256"><path d={ICONS[STEPS[i].icon]} /></svg>
+              </div>
+              <h3 class="lpa-step-t">{t[`how.s${n}.title`]}</h3>
+              <p>{t[`how.s${n}.line`]}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p class="lpa-sources">{t.howSources}</p>
+    </div>
+  </section>
+
+  <section class="lpa-sec" id="lpa-form" aria-labelledby="lpa-form-h">
+    <form class="hp-in lpa-form" novalidate data-lpa-form>
+      <div class="lpa-find">
+        <h2 class="lpa-h2" id="lpa-form-h">{fmA}<mark>{fmM}</mark>{fmB}</h2>
+        <div class="lpa-search">
+          <ListingPicker id="lpa-search" label={t.searchLabel} listLabel={t.searchListLabel} change={t.searchChange} copy={listing} />
+        </div>
+        <p class="tl-err" id="lpa-business-err" data-err="business" tabindex="-1"></p>
+        <button type="button" class="lpa-linkbtn" aria-expanded="false" aria-controls="lpa-manual" data-lpa-manual-toggle>{t.manualToggle}</button>
+        <div class="lpa-manual" id="lpa-manual" hidden data-lpa-manual>
+          <label class="lpa-field">{t["manual.business"]}<input class="lpa-input" type="text" name="m-business" autocomplete="organization" maxlength="120" /></label>
+          <label class="lpa-field">{t["manual.address"]}<input class="lpa-input" type="text" name="m-address" autocomplete="street-address" maxlength="200" aria-describedby="lpa-address-err" /></label>
+          <p class="tl-err" id="lpa-address-err" data-err="address"></p>
+          <label class="lpa-field">{t["manual.phone"]}<input class="lpa-input" type="tel" name="m-phone" autocomplete="tel" maxlength="30" /></label>
+          <label class="lpa-field">{t["manual.website"]}<input class="lpa-input" type="url" name="m-website" autocomplete="url" maxlength="300" /></label>
+        </div>
+      </div>
+
+      <div class="lpa-card">
+        <div class="lpa-card-h">
+          <p class="lpa-card-name" data-lpa-card-name>{t.cardEmpty}</p>
+          <span class="lpa-card-from" data-lpa-card-from></span>
+        </div>
+        <p class="lpa-card-note" data-lpa-card-note>{t.cardEmptyNote}</p>
+        <dl class="lpa-card-dl">
+          <dt>{t["card.address"]}</dt><dd data-card="address">{t["card.missing"]}</dd>
+          <dt>{t["card.phone"]}</dt><dd data-card="phone">{t["card.missing"]}</dd>
+          <dt>{t["card.website"]}</dt><dd data-card="website">{t["card.missing"]}</dd>
+          <dt>{t["card.type"]}</dt><dd data-card="category">{t["card.missing"]}</dd>
+        </dl>
+        <div class="lpa-check">
+          <p class="lpa-strong">{t.checkTitle}</p>
+          <p class="lpa-check-note">{t.checkNote}</p>
+          <div class="lpa-check-grid">
+            <label class="lpa-field">{t["f.event"]}<select class="lpa-input" name="event" aria-describedby="lpa-event-err">
+              {events.map((e, i) => <option value={e.id} selected={i === 0}>{e.label}</option>)}
+            </select></label>
+            <label class="lpa-field">{t["f.county"]}<select class="lpa-input" name="county" aria-describedby="lpa-county-err">
+              {countyNames.map((c) => <option value={c} selected={c === DEFAULT_COUNTY}>{c}</option>)}
+            </select></label>
+            <p class="tl-err lpa-span" id="lpa-event-err" data-err="event"></p>
+            <p class="tl-err lpa-span" id="lpa-county-err" data-err="county"></p>
+            <label class="lpa-field lpa-span">{t["f.date"]}<input class="lpa-input" type="date" name="date" aria-describedby="lpa-date-hint lpa-date-err" /></label>
+            <p class="tl-note lpa-span" id="lpa-date-hint">{t["f.dateHint"]}</p>
+            <p class="tl-err lpa-span" id="lpa-date-err" data-err="date"></p>
+          </div>
+          <details class="lpa-opt">
+            <summary>{t.optTitle}</summary>
+            <p class="lpa-check-note">{t.optNote}</p>
+            <div class="lpa-check-grid">
+              {OPTIONAL.map((f) => (
+                <>
+                  <label class="lpa-field">{f.label}<input class="lpa-input" type={f.type} name={f.name} autocomplete={f.auto} inputmode={"inputmode" in f ? f.inputmode : undefined} aria-describedby={`lpa-${f.name}-err${"hint" in f ? ` lpa-${f.name}-hint` : ""}`} /></label>
+                  {"hint" in f && <p class="tl-note lpa-span" id={`lpa-${f.name}-hint`}>{f.hint}</p>}
+                  <p class="tl-err lpa-span" id={`lpa-${f.name}-err`} data-err={f.name}></p>
+                </>
+              ))}
+              <label class="lpa-field lpa-span">{t["opt.quote"]}<textarea class="lpa-input lpa-area" name="quote" rows="3" maxlength="400" aria-describedby="lpa-quote-hint"></textarea></label>
+              <p class="tl-note lpa-span" id="lpa-quote-hint">{t["opt.quoteHint"]}</p>
+              <label class="lpa-field lpa-span">{t["opt.details"]}<textarea class="lpa-input lpa-area" name="details" rows="2" maxlength="300" aria-describedby="lpa-details-hint"></textarea></label>
+              <p class="tl-note lpa-span" id="lpa-details-hint">{t["opt.detailsHint"]}</p>
+            </div>
+          </details>
+          <p class="tl-err" data-lpa-summary tabindex="-1"></p>
+          <noscript><p class="tl-note">{t.noScript}</p></noscript>
+          <button type="submit" class="lpa-btn lpa-btn-ink" data-lpa-build hidden>{t.buildButton}</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="lpa-sec lpa-tone-sand lpa-report" aria-labelledby="lpa-report-h" data-lpa-report hidden>
+    <div class="hp-in">
+      <h2 class="lpa-h2" id="lpa-report-h" tabindex="-1">{rpA}<mark>{rpM}</mark>{rpB}</h2>
+      <div class="lpa-report-grid">
+        <article class="lpa-release" data-lpa-release aria-labelledby="lpa-rel-h">
+          <div class="lpa-letter">
+            <div><p class="lpa-letter-name" data-rel="business"></p><p class="lpa-letter-addr" data-rel="address"></p></div>
+            <p class="lpa-letter-kind">{t.letterKind}<br /><span>{releaseCopy["release.state"]}</span></p>
+          </div>
+          <h3 class="lpa-rel-h" id="lpa-rel-h" data-rel="headline"></h3>
+          <p class="lpa-rel-sub" data-rel="subhead"></p>
+          <div class="lpa-rel-grid">
+            <div class="lpa-rel-body" data-rel="body"></div>
+            <div>
+              <figure class="lpa-photo">
+                <div class="lpa-photo-empty" data-lpa-photo-empty>
+                  <svg aria-hidden="true" viewBox="0 0 256 256"><path d={ICONS.storefront} /></svg>
+                  <span>{t.photoLabel}</span>
+                  <label class="lpa-linkbtn lpa-photo-pick">{t.photoButton}<input type="file" accept="image/*" class="tl-vh" data-lpa-photo /></label>
+                </div>
+                <img alt="" hidden data-lpa-photo-img />
+                <button type="button" class="lpa-linkbtn lpa-photo-remove" hidden data-lpa-photo-remove>{t.photoRemove}</button>
+              </figure>
+              <dl class="lpa-facts" data-rel="facts"></dl>
+            </div>
+          </div>
+        </article>
+        <aside class="lpa-side">
+          <button type="button" class="lpa-btn lpa-btn-ink" data-lpa-print>{t.actPdf}</button>
+          <a class="lpa-btn lpa-btn-line" href="mailto:" data-lpa-email>{t.actEmail}</a>
+          <button type="button" class="lpa-btn lpa-btn-line" data-lpa-copy>{t.actCopy}</button>
+          <h3 class="lpa-send-h">{t.sendTitle}</h3>
+          <p class="lpa-send-county" data-lpa-send-county>{fill(t.sendCounty, { county: DEFAULT_COUNTY })}</p>
+          <ul class="lpa-send" data-lpa-send>
+            {sendTo[DEFAULT_COUNTY].map((o) => (
+              <li><p class="lpa-strong">{o.name}</p><p class="lpa-send-c">{ui.send[o.channel as keyof typeof ui.send]}</p><a href={o.href} rel="noopener">{o.address}</a></li>
+            ))}
+          </ul>
+          <p class="tl-vh" role="status" aria-live="polite" data-lpa-said></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="lpa-sec lpa-tone-gold lpa-know" aria-labelledby="lpa-know-h">
+    <div class="hp-in">
+      <h2 class="lpa-h2" id="lpa-know-h">{t.knowTitle}</h2>
+      <div class="lpa-know-grid">
+        {know.map((n) => <div><h3>{t[`know.k${n}.title`]}</h3><p>{t[`know.k${n}.line`]}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <ToolProps name="lpa" value={{ ui, countyNames, sendTo, releaseCopy }} />
 </div>
 
 <style is:global>
-  /* Global so the plan the script builds is styled too; every selector is under .lpa (this tool only). */
-  .lpa .lpa-how { display:grid; gap:12px; max-width:760px; font-size:18px; }
-  .lpa .lpa-form { max-width:640px; }
-  .lpa .lpa-date { max-width:16em; }
-  .lpa .lpa-submit { justify-self:start; }
-  .lpa .lpa-steps { display:grid; gap:0; margin:0; padding:0 0 0 1.4em; border-top:2px solid var(--ink); max-width:900px; }
-  .lpa .lpa-step { padding:24px 0; border-bottom:1px solid var(--line); display:grid; gap:12px; }
-  .lpa .lpa-step::marker { font:800 22px/1 var(--disp); }
-  .lpa .lpa-step-h { font:800 clamp(21px,4vw,26px)/1.2 var(--disp); letter-spacing:-.015em; overflow-wrap:anywhere; }
-  .lpa .lpa-step p { overflow-wrap:anywhere; }
-  .lpa .lpa-k { font-weight:700; }
-  .lpa .lpa-src-a, .lpa .lpa-page { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
-  .lpa .lpa-hows { display:grid; gap:14px; list-style:none; margin:0; padding:0; }
-  .lpa .lpa-howi { display:grid; gap:6px; border-left:4px solid var(--ink); padding:2px 0 2px 14px; min-width:0; }
-  .lpa .lpa-org { font-weight:700; overflow-wrap:anywhere; }
-  .lpa .lpa-contact { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; overflow-wrap:anywhere; word-break:break-word; }
-  .lpa .lpa-acts { display:flex; flex-wrap:wrap; gap:10px; }
-  .lpa .lpa-acts .hp-btn { min-height:44px; }
-  .lpa .lpa-page { display:inline-flex; align-items:center; min-height:44px; font-size:15px; }
-  .lpa .lpa-late { color:var(--red); font-weight:600; }
-  .lpa .lpa-draft { display:grid; gap:8px; }
-  .lpa .lpa-draft textarea { min-height:180px; padding-block:12px; line-height:1.5; resize:vertical; width:100%; box-sizing:border-box; }
-  .lpa .lpa-list { display:grid; gap:10px; margin:0; padding:0 0 0 1.2em; }
-  .lpa .lpa-paid .lpa-list li { overflow-wrap:anywhere; }
-  .lpa .lpa-paid-l { font-weight:700; }
-  .lpa .lpa-follow { font:800 clamp(20px,4vw,24px)/1.25 var(--disp); }
-  .lpa .lpa-cta { display:grid; gap:20px; justify-items:start; }
-  .lpa .lpa-cta-t { font:800 clamp(26px,6vw,36px)/1.1 var(--disp); letter-spacing:-.025em; max-width:900px; }
+  /* Global so the release and lists the script builds are styled too; every selector is under .lpa
+     (this tool only). --lpa-char is the boards' dark band, mixed from the .hp tokens. */
+  .lpa { --lpa-char:color-mix(in srgb, var(--ink) 90%, var(--sand)); }
+  .lpa .lpa-sec { padding-block:56px; }
+  .lpa .lpa-h2 { margin:0; font:800 clamp(34px,5vw,56px)/1.02 var(--disp); letter-spacing:-.035em; }
+  .lpa .lpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .lpa .lpa-lead { margin:14px 0 0; font-size:19px; max-width:760px; }
+  .lpa .lpa-strong { font-weight:700; }
+  .lpa .lpa-sources { margin:26px 0 0; font-size:14px; color:var(--mut); }
+  .lpa .lpa-tone-gold { background:var(--gold); color:var(--ink); }
+  .lpa .lpa-tone-sand { background:var(--sand); color:var(--ink); }
+  .lpa .lpa-tone-cream { background:var(--cream); color:var(--ink); }
+  .lpa .lpa-tone-red { background:var(--red); color:var(--white); }
+  .lpa .lpa-tone-char { background:var(--lpa-char); color:var(--white); }
+  .lpa svg path { fill:currentColor; }
+
+  /* events: five full-width bands */
+  .lpa .lpa-sec-head { padding-top:56px; padding-bottom:32px; }
+  .lpa .lpa-bands { border-top:3px solid var(--ink); }
+  .lpa .lpa-band { border-bottom:3px solid var(--ink); }
+  .lpa .lpa-band-in { padding-block:36px; display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:center; }
+  .lpa .lpa-band-icon svg { display:block; width:96px; height:96px; }
+  .lpa .lpa-band-h { margin:0; font:800 clamp(30px,4.4vw,44px)/1 var(--disp); letter-spacing:-.03em; }
+  .lpa .lpa-band-text p { margin:12px 0 0; font-size:19px; }
+  .lpa .lpa-story { display:block; background:var(--white); color:var(--ink); border:3px solid var(--ink); padding:20px 22px; text-decoration:none; }
+  .lpa .lpa-story-src { display:block; font-size:14px; font-weight:700; color:var(--mut); }
+  .lpa .lpa-story-t { display:block; margin-top:6px; font:800 22px/1.15 var(--disp); text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
+  .lpa .lpa-story-go { display:block; margin-top:8px; font-size:15px; font-weight:700; }
+  .lpa .lpa-story:hover .lpa-story-t { color:var(--red); }
+
+  /* is it news: three columns */
+  .lpa .lpa-cols { margin-top:32px; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:stretch; }
+  .lpa .lpa-col { border:3px solid var(--ink); padding:26px 22px 10px; }
+  .lpa .lpa-col-h { display:flex; align-items:center; gap:14px; }
+  .lpa .lpa-col-h svg { width:54px; height:54px; flex:none; }
+  .lpa .lpa-col-h h3 { margin:0; font:800 30px/1.05 var(--disp); }
+  .lpa .lpa-col ul { margin:14px 0 0; padding:0; list-style:none; }
+  .lpa .lpa-col li { display:grid; grid-template-columns:52px minmax(0,1fr); gap:14px; align-items:start; padding:14px 0; border-bottom:1px solid rgba(18,18,18,.25); }
+  .lpa .lpa-col.lpa-tone-char li { border-bottom-color:rgba(255,255,255,.18); }
+  .lpa .lpa-col-i { width:52px; height:52px; box-sizing:border-box; background:var(--white); color:var(--ink); border:2px solid var(--ink); display:flex; align-items:center; justify-content:center; }
+  .lpa .lpa-col.lpa-tone-char .lpa-col-i { background:rgba(255,255,255,.1); color:var(--white); }
+  .lpa .lpa-col-i svg { width:30px; height:30px; }
+  .lpa .lpa-col-t { margin:0; font:800 21px/1.15 var(--disp); }
+  .lpa .lpa-col-l { margin:4px 0 0; font-size:16px; }
+
+  /* how: four step panels on a rail */
+  .lpa .lpa-steps { position:relative; margin-top:36px; }
+  .lpa .lpa-steps-line { display:none; }
+  .lpa .lpa-steps ol { position:relative; margin:0; padding:0; list-style:none; display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+  .lpa .lpa-step { border:3px solid var(--ink); padding:28px 26px 30px; display:flex; flex-direction:column; gap:16px; }
+  .lpa .lpa-step-top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .lpa .lpa-step-n { font:800 72px/.8 var(--disp); color:var(--red); }
+  .lpa .lpa-step.lpa-tone-char .lpa-step-n { color:var(--gold); }
+  .lpa .lpa-step-top svg { width:84px; height:84px; }
+  .lpa .lpa-step-t { margin:8px 0 0; font:800 28px/1.08 var(--disp); letter-spacing:-.02em; }
+  .lpa .lpa-step p { margin:0; font-size:17px; }
+
+  /* form */
+  .lpa .lpa-form { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; align-items:start; }
+  .lpa .lpa-search { margin-top:28px; }
+  .lpa .lpa-search .tl-listing { max-width:none; }
+  .lpa .lpa-search .tl-input { min-height:60px; font-size:18px; }
+  .lpa .lpa-linkbtn { margin-top:16px; padding:0; min-height:44px; border:0; background:none; font:700 17px/1.3 Inter,sans-serif; color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; display:inline-flex; align-items:center; }
+  .lpa .lpa-manual { margin-top:10px; display:grid; gap:12px; padding:18px; border:2px solid var(--ink); background:var(--cream); }
+  .lpa .lpa-field { display:flex; flex-direction:column; gap:6px; font-weight:700; min-width:0; }
+  .lpa .lpa-input { min-height:60px; padding:0 16px; border:2px solid var(--ink); border-radius:0; background:var(--white); color:var(--ink); font:400 18px/1.3 Inter,sans-serif; box-sizing:border-box; width:100%; }
+  .lpa select.lpa-input { appearance:none; padding-right:44px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center; }
+  .lpa .lpa-area { min-height:96px; padding-block:12px; resize:vertical; }
+  .lpa .lpa-card { border:3px solid var(--ink); background:var(--cream); }
+  .lpa .lpa-card-h { padding:22px 24px; border-bottom:2px solid var(--ink); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:12px; }
+  .lpa .lpa-card-name { margin:0; font:800 30px/1.1 var(--disp); overflow-wrap:anywhere; }
+  .lpa .lpa-card-from { font-size:15px; font-weight:700; }
+  .lpa .lpa-card-note { margin:12px 24px 0; font-size:15px; color:var(--mut); }
+  .lpa .lpa-card-note:empty { display:none; }
+  .lpa .lpa-card-dl { margin:0; padding:8px 24px; display:grid; grid-template-columns:110px minmax(0,1fr); font-size:17px; }
+  .lpa .lpa-card-dl :is(dt, dd) { margin:0; padding:10px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .lpa .lpa-card-dl dt { font-weight:700; }
+  .lpa .lpa-card-dl dd.lpa-none { color:var(--mut); }
+  .lpa .lpa-check { padding:18px 24px 24px; display:grid; gap:14px; border-top:2px solid var(--ink); background:var(--white); }
+  .lpa .lpa-check p { margin:0; }
+  .lpa .lpa-check-note { font-size:15px; color:var(--mut); }
+  .lpa .lpa-check-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+  .lpa .lpa-opt summary { display:inline-flex; align-items:center; min-height:44px; font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .lpa .lpa-opt[open] summary { margin-bottom:8px; }
+  .lpa .lpa-btn { display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:0 28px; box-sizing:border-box; border:2px solid var(--ink); font:700 17px/1.2 Inter,sans-serif; text-decoration:none; cursor:pointer; }
+  .lpa .lpa-btn-ink { background:var(--ink); color:var(--white); }
+  .lpa .lpa-btn-line { background:var(--white); color:var(--ink); }
+
+  /* the release */
+  .lpa .lpa-report-grid { margin-top:26px; display:grid; grid-template-columns:minmax(0,1fr); gap:32px; align-items:start; }
+  .lpa .lpa-release { background:var(--white); border:1px solid var(--line); box-shadow:0 0 0 10px var(--white), 0 0 0 11px var(--line); padding:28px 22px; margin:11px; min-width:0; }
+  .lpa .lpa-letter { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px 20px; padding-bottom:18px; border-bottom:3px solid var(--ink); }
+  .lpa .lpa-letter p { margin:0; }
+  .lpa .lpa-letter-name { font:800 26px/1.1 var(--disp); overflow-wrap:anywhere; }
+  .lpa .lpa-letter-addr { margin-top:2px; font-size:14px; color:var(--mut); }
+  .lpa .lpa-letter-kind { font-size:14px; font-weight:700; }
+  .lpa .lpa-letter-kind span { font-weight:500; color:var(--mut); }
+  .lpa .lpa-rel-h { margin:26px 0 0; font:800 clamp(28px,4vw,38px)/1.06 var(--disp); letter-spacing:-.025em; overflow-wrap:anywhere; }
+  .lpa .lpa-rel-sub { margin:10px 0 0; font-size:19px; color:var(--mut); }
+  .lpa .lpa-rel-sub:empty { display:none; }
+  .lpa .lpa-rel-grid { margin-top:24px; display:grid; grid-template-columns:minmax(0,1fr); gap:32px; align-items:start; }
+  .lpa .lpa-rel-body { display:grid; gap:14px; font-size:17px; line-height:1.6; overflow-wrap:anywhere; }
+  .lpa .lpa-rel-body p { margin:0; }
+  .lpa .lpa-rel-about { margin-top:6px; font-size:15px; color:var(--mut); }
+  .lpa .lpa-rel-end { text-align:center; font-weight:700; }
+  .lpa .lpa-photo { margin:0; }
+  .lpa .lpa-photo-empty { background:var(--sand); min-height:250px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--mut); padding:16px; text-align:center; }
+  .lpa .lpa-photo-empty svg { width:72px; height:72px; }
+  .lpa .lpa-photo-empty span { font-size:14px; font-weight:700; }
+  .lpa .lpa-photo-pick { margin-top:4px; font-size:15px; color:var(--ink); position:relative; }
+  .lpa .lpa-photo img { display:block; width:100%; height:auto; }
+  .lpa .lpa-facts { margin:18px 0 0; border-top:2px solid var(--ink); font-size:15px; }
+  .lpa .lpa-facts > div { display:grid; grid-template-columns:110px minmax(0,1fr); gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .lpa .lpa-facts dt { font-weight:700; }
+  .lpa .lpa-facts dd { margin:0; overflow-wrap:anywhere; }
+  .lpa .lpa-side { display:grid; gap:10px; align-content:start; min-width:0; }
+  .lpa .lpa-side .lpa-btn { width:100%; min-height:58px; }
+  .lpa .lpa-send-h { margin:22px 0 0; font:800 24px/1.2 var(--disp); }
+  .lpa .lpa-send-county { margin:0; font-size:15px; color:var(--mut); }
+  .lpa .lpa-send { margin:0; padding:0; list-style:none; }
+  .lpa .lpa-send li { border-top:2px solid var(--ink); padding:12px 0; }
+  .lpa .lpa-send p { margin:0; }
+  .lpa .lpa-send-c { font-size:14px; color:var(--mut); }
+  .lpa .lpa-send a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; word-break:break-word; }
+
+  /* good to know */
+  .lpa .lpa-know-grid { margin-top:26px; display:grid; grid-template-columns:minmax(0,1fr); border-top:3px solid var(--ink); }
+  .lpa .lpa-know-grid > div { padding:18px 28px 0 0; }
+  .lpa .lpa-know-grid h3 { margin:0; font:800 26px/1.15 var(--disp); }
+  .lpa .lpa-know-grid p { margin:8px 0 0; font-size:18px; }
+
   @media (min-width:768px) {
-    .lpa .lpa-cta { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:20px 40px; }
+    .lpa .lpa-sec { padding-block:72px; }
+    .lpa .lpa-sec-head { padding-top:72px; padding-bottom:36px; }
+    .lpa .lpa-band-in { padding-block:40px; grid-template-columns:150px minmax(0,1.1fr) minmax(0,.9fr); gap:40px; }
+    .lpa .lpa-band.lpa-flip .lpa-band-in { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) 150px; }
+    .lpa .lpa-band.lpa-flip .lpa-story { order:1; }
+    .lpa .lpa-band.lpa-flip .lpa-band-text { order:2; }
+    .lpa .lpa-band.lpa-flip .lpa-band-icon { order:3; }
+    .lpa .lpa-band-icon { display:flex; justify-content:center; }
+    .lpa .lpa-band-icon svg { width:150px; height:150px; }
+    .lpa .lpa-check-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .lpa .lpa-check-grid .lpa-span { grid-column:1 / -1; }
+    .lpa .lpa-release { padding:48px 52px; }
+    .lpa .lpa-know-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (min-width:1024px) {
+    .lpa .lpa-cols { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .lpa .lpa-steps-line { display:block; position:absolute; left:0; right:0; top:50%; height:6px; background:var(--ink); }
+    .lpa .lpa-steps ol { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .lpa .lpa-form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; }
+    .lpa .lpa-report-grid { grid-template-columns:minmax(0,1fr) 300px; gap:40px; }
+    .lpa .lpa-rel-grid { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+  }
+  /* Download PDF prints the release alone, through the browser's own Save as PDF. */
+  @media print {
+    body:has(.lpa [data-lpa-release][data-ready]) * { visibility:hidden; }
+    .lpa [data-lpa-release][data-ready], .lpa [data-lpa-release][data-ready] * { visibility:visible; }
+    .lpa [data-lpa-release][data-ready] { position:absolute; left:0; top:0; width:100%; margin:0; box-shadow:none; border:0; padding:0; }
+    .lpa [data-lpa-release] .lpa-photo-pick, .lpa [data-lpa-release] .lpa-photo-remove, .lpa [data-lpa-release] .lpa-photo-empty { display:none; }
   }
 </style>
 
 <script>
   import { copyText, readProps, setFieldError } from "@/lib/tools/client";
+  import { bindListingPicker } from "@/lib/tools/listing";
   import { fill } from "@/lib/tools/text";
-  import { buildPlan, countWords, localDay, validateInput, type How, type InputErrors, type Item, type Plan, type PlanCopy, type PlanInput } from "@/lib/tools/local-pr-angles/plan";
+  import { EMPTY_INPUT, buildRelease, localDay, mailtoFor, releaseText, validate, type Errors, type Outlet, type Release, type ReleaseCopy, type ReleaseInput } from "@/lib/tools/local-pr-angles/release";
 
-  type Props = { ui: Record<string, string>; planCopy: PlanCopy; countyNames: string[]; items: Item[] };
+  type Ui = {
+    err: Record<string, string>; errSummary: string; cardEmpty: string; cardEmptyNote: string; cardFromGoogle: string; cardManual: string;
+    cardMissing: string; letterKind: string; copied: string; copyFailed: string; sendCounty: string; send: Record<string, string>;
+  };
+  type Props = { ui: Ui; countyNames: string[]; sendTo: Record<string, Outlet[]>; releaseCopy: ReleaseCopy };
+  type Listing = { business: string; address: string; phone: string; website: string; category: string };
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
     const n = document.createElement(tag);
@@ -165,146 +446,205 @@ const ui = pick(t, [
     if (text !== undefined) n.textContent = text;
     return n;
   };
-  const link = (href: string, text: string, cls: string) => {
-    const a = el("a", cls, text);
-    a.href = href;
-    a.rel = "noopener";
-    a.target = "_blank";
-    return a;
-  };
-  const labelled = (label: string, text: string) => {
-    const p = el("p");
-    p.append(el("span", "lpa-k", `${label} `), text);
-    return p;
-  };
-
-  function howItem(h: How, ui: Record<string, string>): HTMLLIElement {
-    const li = el("li", "lpa-howi");
-    li.append(el("p", "lpa-org", `${h.org}: ${h.channel}`));
-    if (h.contact) li.append(el("p", "lpa-contact", h.contact));
-    const acts = el("div", "lpa-acts");
-    const copy = el("button", "hp-btn hp-btn-line", ui.copyButton);
-    copy.type = "button";
-    copy.dataset.copy = h.copy;
-    acts.append(copy, link(h.open, ui.openButton, "hp-btn hp-btn-line"));
-    li.append(acts);
-    if (h.members) li.append(el("p", undefined, h.members === "only" ? ui.membersOnly : ui.membersUnstated));
-    if (h.rule) li.append(el("p", undefined, fill(ui.ruleLine, { rule: h.rule })));
-    if (h.requestBy) {
-      li.append(el("p", "lpa-k", fill(ui.requestBy, { date: h.requestBy })));
-      if (h.late) li.append(el("p", "lpa-late", ui.lateNote));
-    }
-    li.append(link(h.page, fill(ui.checkedOn, { date: h.checked }), "lpa-page"));
-    return li;
-  }
-
-  function render(root: HTMLElement, plan: Plan, business: string, ui: Record<string, string>): void {
-    root.querySelector("[data-lpa-plan-h]")!.textContent = fill(ui.planFor, { business, county: plan.county });
-    root.querySelector("[data-lpa-intro]")!.textContent = plan.intro;
-    const steps = root.querySelector<HTMLOListElement>("[data-lpa-steps]")!;
-    steps.replaceChildren(...plan.steps.map((s, n) => {
-      const li = el("li", "lpa-step");
-      li.append(el("h3", "lpa-step-h", s.title));
-      if (s.note) li.append(el("p", undefined, s.note));
-      const why = labelled(ui.whyLabel, `${s.why} `);
-      why.append(link(s.source.url, s.source.label, "lpa-src-a"));
-      li.append(why, labelled(ui.benefitLabel, s.benefit));
-      if (s.how.length) {
-        li.append(el("p", "lpa-k", ui.howLabel));
-        const ul = el("ul", "lpa-hows");
-        ul.append(...s.how.map((h) => howItem(h, ui)));
-        li.append(ul);
-      }
-      if (s.draft) {
-        const box = el("div", "lpa-draft");
-        const id = `lpa-draft-${n}`;
-        const label = el("label", "tl-label", ui.draftLabel);
-        label.htmlFor = id;
-        const hint = el("p", "tl-note", ui.draftHint);
-        hint.id = `${id}-hint`;
-        const area = el("textarea", "tl-input");
-        area.id = id;
-        area.value = s.draft;
-        area.setAttribute("aria-describedby", `${id}-hint ${id}-words`);
-        const words = el("p", "tl-note", fill(ui.draftWords, { count: String(countWords(s.draft)) }));
-        words.id = `${id}-words`;
-        area.addEventListener("input", () => (words.textContent = fill(ui.draftWords, { count: String(countWords(area.value)) })));
-        const copy = el("button", "hp-btn hp-btn-line", ui.draftCopy);
-        copy.type = "button";
-        copy.dataset.copyFrom = id;
-        box.append(label, hint, area, words, copy);
-        li.append(box);
-      }
-      return li;
-    }));
-    const missing = root.querySelector<HTMLElement>("[data-lpa-missing]")!;
-    missing.hidden = plan.notConfirmed.length === 0;
-    root.querySelector("[data-lpa-missing-list]")!.replaceChildren(...plan.notConfirmed.map((m) => el("li", undefined, m)));
-    if (plan.steps.length === 0) root.querySelector("[data-lpa-missing-list]")!.append(el("li", undefined, ui.noneConfirmed));
-    const follow = root.querySelector<HTMLElement>("[data-lpa-follow]")!;
-    follow.hidden = !plan.followUp;
-    if (plan.followUp) root.querySelector("[data-lpa-follow-line]")!.textContent = fill(ui.followLine, plan.followUp);
-    const paid = root.querySelector<HTMLElement>("[data-lpa-paid]")!;
-    paid.hidden = plan.paid.length === 0;
-    root.querySelector("[data-lpa-paid-list]")!.replaceChildren(...plan.paid.map((p) => {
-      const li = el("li");
-      li.append(el("span", "lpa-paid-l", `${ui.paidLabel} `), `${p.org}: ${p.channel}. ${p.note} `, link(p.page, fill(ui.checkedOn, { date: p.checked }), "lpa-page"));
-      return li;
-    }));
-  }
 
   function setup(root: HTMLElement): void {
     if (root.dataset.lpaReady) return;
     root.dataset.lpaReady = "1";
-    const { ui, planCopy, countyNames, items } = readProps<Props>(root, "lpa");
-    const form = root.querySelector<HTMLFormElement>("[data-lpa-form]")!;
-    const plan = root.querySelector<HTMLElement>("[data-lpa-plan]")!;
-    const summary = root.querySelector<HTMLElement>("[data-lpa-summary]")!;
-    const said = root.querySelector<HTMLElement>("[data-lpa-said]")!;
+    const { ui, countyNames, sendTo, releaseCopy: rc } = readProps<Props>(root, "lpa");
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const hero = document.querySelector<HTMLElement>("[data-lpa-hero]");
+    const form = $<HTMLFormElement>("[data-lpa-form]");
+    const field = <T extends HTMLElement = HTMLInputElement>(name: string) => form.elements.namedItem(name) as unknown as T;
+    const report = $("[data-lpa-report]");
+    const release = $("[data-lpa-release]");
+    const said = $("[data-lpa-said]");
     const say = (m: string) => {
       said.textContent = "";
       requestAnimationFrame(() => (said.textContent = m));
     };
 
-    function showErrors(errors: InputErrors): void {
+    // ---- the hero's picks carry into the form (and the map lights up the county) ----
+    const heroCounty = hero?.querySelector<HTMLSelectElement>("[data-lpa-hero-county]") ?? null;
+    const mapTitle = hero?.querySelector<SVGTitleElement>("[data-lpa-map-title]") ?? null;
+    function syncFromHero(): void {
+      const ev = hero?.querySelector<HTMLInputElement>('input[name="lpa-hero-event"]:checked')?.value;
+      if (ev) field<HTMLSelectElement>("event").value = ev;
+      if (heroCounty) {
+        field<HTMLSelectElement>("county").value = heroCounty.value;
+        hero!.querySelectorAll<SVGPathElement>("path[data-county]").forEach((p) => p.classList.toggle("lpa-on", p.dataset.county === heroCounty.value));
+        if (mapTitle?.dataset.template) mapTitle.textContent = fill(mapTitle.dataset.template, { county: heroCounty.value });
+      }
+    }
+    hero?.addEventListener("change", syncFromHero);
+    hero?.querySelector("[data-lpa-hero-go]")?.addEventListener("click", () => {
+      syncFromHero();
+      requestAnimationFrame(() => (form.querySelector<HTMLInputElement>("[data-listing-input]") ?? form).focus({ preventScroll: true }));
+    });
+    syncFromHero();
+
+    // ---- the business: from Google, or typed in ----
+    let fromGoogle: Listing | null = null;
+    let manual = false;
+    const manualBox = $("[data-lpa-manual]");
+    const toggle = $<HTMLButtonElement>("[data-lpa-manual-toggle]");
+    const listingWrap = $<HTMLElement>("[data-tool-listing]");
+    const typed = (): Listing => ({
+      business: field("m-business").value, address: field("m-address").value, phone: field("m-phone").value, website: field("m-website").value, category: "",
+    });
+    const current = (): Listing => (manual ? typed() : (fromGoogle ?? { business: "", address: "", phone: "", website: "", category: "" }));
+    function paintCard(): void {
+      const b = current();
+      $("[data-lpa-card-name]").textContent = b.business.trim() || ui.cardEmpty;
+      $("[data-lpa-card-from]").textContent = b.business.trim() ? (manual ? ui.cardManual : ui.cardFromGoogle) : "";
+      $("[data-lpa-card-note]").textContent = b.business.trim() ? "" : ui.cardEmptyNote;
+      for (const k of ["address", "phone", "website", "category"] as const) {
+        const dd = $(`[data-card="${k}"]`);
+        dd.textContent = b[k].trim() || ui.cardMissing;
+        dd.classList.toggle("lpa-none", !b[k].trim());
+      }
+    }
+    bindListingPicker(listingWrap, {
+      onPick: (c) => {
+        manual = false;
+        fromGoogle = { business: c.name, address: c.detail, phone: "", website: "", category: "" };
+        paintCard();
+      },
+      onDetails: (d, c) => {
+        fromGoogle = {
+          business: d?.name ?? c.name, address: d?.address ?? c.detail, phone: d?.phone ?? "", website: d?.website ?? "", category: d?.category ?? "",
+        };
+        paintCard();
+        rebuild();
+      },
+      onClear: () => {
+        fromGoogle = null;
+        paintCard();
+      },
+    });
+    toggle.addEventListener("click", () => {
+      manual = manualBox.hidden;
+      manualBox.hidden = !manual;
+      toggle.setAttribute("aria-expanded", String(manual));
+      paintCard();
+      if (manual) field("m-business").focus();
+    });
+    manualBox.addEventListener("input", paintCard);
+
+    // ---- the release ----
+    function input(): ReleaseInput {
+      const b = current();
+      const v = (n: string) => field<HTMLInputElement>(n).value;
+      return {
+        ...EMPTY_INPUT, ...b, event: v("event"), county: v("county"), date: v("date"),
+        name: v("name"), title: v("title"), email: v("email"), quote: v("quote"), hours: v("hours"), jobs: v("jobs"), details: v("details"),
+      };
+    }
+    function showErrors(errors: Errors): void {
       root.querySelectorAll<HTMLElement>("[data-err]").forEach((errEl) => {
-        const f = errEl.dataset.err as keyof PlanInput;
-        const e = errors[f];
-        const control = form.elements.namedItem(f) as HTMLElement | null;
-        const text = e ? ui[`err.${e}`] : "";
+        const k = errEl.dataset.err as keyof ReleaseInput;
+        const e = errors[k];
+        const control = k === "business" ? listingWrap.querySelector<HTMLElement>("[data-listing-input]") : k === "address" ? field("m-address") : field<HTMLElement>(k);
+        const text = e ? ui.err[e] : "";
         if (control) setFieldError(control, errEl, text);
+        else errEl.textContent = text;
       });
       const n = Object.keys(errors).length;
-      summary.textContent = n ? fill(ui.errSummary, { count: String(n) }) : "";
+      $("[data-lpa-summary]").textContent = n ? fill(ui.errSummary, { count: String(n) }) : "";
     }
-
+    let built: Release | null = null;
+    function paintRelease(r: Release, county: string): void {
+      const set = (k: string, s: string) => (release.querySelector<HTMLElement>(`[data-rel="${k}"]`)!.textContent = s);
+      set("business", r.business);
+      set("address", r.address);
+      set("headline", r.headline);
+      set("subhead", r.subhead ?? "");
+      const body = release.querySelector<HTMLElement>('[data-rel="body"]')!;
+      const [first, ...rest] = r.paragraphs;
+      const lead = el("p");
+      lead.append(el("strong", undefined, r.dateline), ` ${first}`);
+      const colon = r.about.indexOf(":");
+      const about = el("p", "lpa-rel-about");
+      if (colon > 0) about.append(el("strong", undefined, r.about.slice(0, colon + 1)), r.about.slice(colon + 1));
+      else about.textContent = r.about;
+      body.replaceChildren(lead, ...rest.map((p) => el("p", undefined, p)), about, el("p", "lpa-rel-end", "###"));
+      const facts = release.querySelector<HTMLElement>('[data-rel="facts"]')!;
+      facts.replaceChildren(...r.facts.map((f) => {
+        const row = el("div");
+        const dd = el("dd");
+        f.lines.forEach((line, i) => dd.append(...(i ? [el("br"), line] : [line])));
+        row.append(el("dt", undefined, f.label), dd);
+        return row;
+      }));
+      $<HTMLAnchorElement>("[data-lpa-email]").href = mailtoFor(field("email").value, r, rc);
+      $("[data-lpa-send-county]").textContent = fill(ui.sendCounty, { county });
+      $("[data-lpa-send]").replaceChildren(...(sendTo[county] ?? []).map((o) => {
+        const li = el("li");
+        const a = el("a", undefined, o.address);
+        a.href = o.href;
+        a.rel = "noopener";
+        li.append(el("p", "lpa-strong", o.name), el("p", "lpa-send-c", ui.send[o.channel] ?? ""), a);
+        return li;
+      }));
+      release.dataset.ready = "1";
+    }
+    function rebuild(): void {
+      if (!built) return;
+      const values = input();
+      if (Object.keys(validate(values, countyNames)).length) return;
+      built = buildRelease(values, rc, localDay(new Date()));
+      paintRelease(built, values.county);
+    }
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const v = (k: keyof PlanInput) => (form.elements.namedItem(k) as HTMLInputElement).value.trim();
-      const input: PlanInput = { event: v("event"), county: v("county"), business: v("business"), date: v("date"), email: v("email") };
-      const errors = validateInput(input, countyNames);
+      const values = input();
+      const errors = validate(values, countyNames);
       showErrors(errors);
       if (Object.keys(errors).length) {
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        root.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        if (errors.business) $("#lpa-business-err").focus();
         return;
       }
-      // Capture only: the route validates and answers 202. Delivery is not connected, and the plan
-      // below does not wait for it or depend on it.
-      fetch("/api/pr-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }).catch(() => {});
-      render(root, buildPlan(input, items, planCopy, localDay(new Date())), input.business, ui);
-      plan.hidden = false;
-      root.querySelector<HTMLElement>("[data-lpa-plan-h]")!.focus();
+      built = buildRelease(values, rc, localDay(new Date()));
+      paintRelease(built, values.county);
+      report.hidden = false;
+      $("#lpa-report-h").focus();
+    });
+    form.addEventListener("input", () => rebuild());
+    form.addEventListener("change", () => rebuild());
+
+    // ---- the side actions ----
+    $("[data-lpa-print]").addEventListener("click", () => window.print());
+    $("[data-lpa-copy]").addEventListener("click", async () => {
+      if (!built) return;
+      say((await copyText(releaseText(built, rc))) ? ui.copied : ui.copyFailed);
     });
 
-    root.addEventListener("click", async (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>("button[data-copy], button[data-copy-from]");
-      if (!btn) return;
-      const text = btn.dataset.copy ?? root.querySelector<HTMLTextAreaElement>(`#${btn.dataset.copyFrom}`)?.value ?? "";
-      const done = await copyText(text);
-      say(done ? ui.copied : ui.copyFailed);
+    // ---- the visitor's own photo, shown in the release only (never uploaded) ----
+    const photo = $<HTMLInputElement>("[data-lpa-photo]");
+    const img = $<HTMLImageElement>("[data-lpa-photo-img]");
+    const empty = $("[data-lpa-photo-empty]");
+    const remove = $<HTMLButtonElement>("[data-lpa-photo-remove]");
+    photo.addEventListener("change", () => {
+      const file = photo.files?.[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(file);
+      img.alt = built?.business ?? "";
+      img.hidden = false;
+      empty.hidden = true;
+      remove.hidden = false;
+    });
+    remove.addEventListener("click", () => {
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.removeAttribute("src");
+      img.hidden = true;
+      empty.hidden = false;
+      remove.hidden = true;
+      photo.value = "";
     });
 
-    root.querySelector<HTMLButtonElement>("[data-lpa-submit]")!.hidden = false;
+    paintCard();
+    $<HTMLButtonElement>("[data-lpa-build]").hidden = false;
   }
 
   document.addEventListener("astro:page-load", () => {

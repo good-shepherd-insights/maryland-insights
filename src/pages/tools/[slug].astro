@@ -6,7 +6,7 @@ import ServiceFaq from "@/components/services/ServiceFaq.astro";
 import ToolHero from "@/components/tools/shared/ToolHero.astro";
 import { getSiteSettings } from "@/lib/sanity/queries";
 import { FAQ_KEYS, FAQ_TOKENS, PAGE_KEYS, PAGE_OPTIONAL_KEYS, PAGE_TOKENS, copy, getToolPageById, getToolPagePaths } from "@/lib/tools/content";
-import { toolFor } from "@/lib/tools/registry";
+import { heroFor, toolFor } from "@/lib/tools/registry";
 import "@/styles/home.css";
 import "@/styles/service.css";
 import "@/styles/tools.css";
@@ -19,6 +19,7 @@ export async function getStaticPaths() {
 const { id } = Astro.props as { id: string };
 const doc = await getToolPageById(id);
 const Tool = await toolFor(doc);
+const OwnHero = await heroFor(doc);
 const hero = copy(doc, PAGE_KEYS, { optional: PAGE_OPTIONAL_KEYS, tokens: PAGE_TOKENS });
 const faqs = doc.faqs ?? [];
 const faq = faqs.length > 0 ? copy(doc, FAQ_KEYS, { tokens: FAQ_TOKENS }) : null;
@@ -27,7 +28,7 @@ const settingsUi = (await getSiteSettings())?.ui ?? {};
 
 <Base title={doc.title} description={doc.description} ui={settingsUi} seoId={doc._id}>
   <div class="hp sp tl" data-tool={doc.tool}>
-    <ToolHero eyebrow={hero.heroEyebrow} title={hero.heroTitle} mark={hero.heroMark} lead={hero.heroLead} />
+    {OwnHero ? <OwnHero doc={doc} /> : <ToolHero eyebrow={hero.heroEyebrow} title={hero.heroTitle} mark={hero.heroMark} lead={hero.heroLead} />}
     <Tool doc={doc} />
     {faq && <ServiceFaq items={faqs} title={faq.faqTitle} ui={settingsUi.faqs} />}
   </div>

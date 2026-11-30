@@ -1,57 +1,66 @@
 /**
- * Server-only assembly for the local news plan tool: reads and validates the toolPage copy (every key,
- * with the tokens each may use), checks every step's "why" source is listed in the page's sources, and
- * filters the verified items. The page and the tests both build it here.
+ * Server-only assembly for the Local News Planner: reads and validates the toolPage copy (every key,
+ * with the tokens each may use) and works out, from the verified items, where to send a release in
+ * each county. Hero.astro, Tool.astro and the tests all build it here.
  */
-import { copy, copyLink, copyList, docName, type ToolPage } from "../content";
+import { copy, copyLink, type ToolPage } from "../content";
 import { counties } from "../data";
-import { EVENTS, PLAN_TOKENS, SOURCE_KEYS, usableItems, type Item, type PlanCopy, type RawItem } from "./plan";
+import { EVENTS, RELEASE_TOKENS, outletsFor, type Outlet, type RawItem } from "./release";
 import all from "./verified-all.json";
+
+export const verified = (all as { verified: RawItem[] }).verified;
+
+/** Story clippings in the events bands: five, each with a source line, a title and a link. */
+export const BANDS = ["opening", "location", "expansion", "liquor", "expert"] as const;
+const IS_NEWS = { likely: 5, maybe: 4, not: 4 } as const;
+const HOW_STEPS = 4;
+const KNOW = 3;
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 /** Page words shown as written. */
 export const PLAIN_KEYS = [
-  "howTitle", "formEyebrow", "formTitle", "formNote",
-  "f.event.label", "f.event.choose", "f.county.label", "f.county.choose", "f.business.label",
-  "f.date.label", "f.date.hint", "f.email.label",
-  "err.required", "err.email", "err.date", "submitButton", "noScript",
-  "planTitle", "whyLabel", "benefitLabel", "howLabel", "copyButton", "openButton", "copied", "copyFailed",
-  "draftLabel", "draftHint", "draftCopy", "notConfirmedTitle", "followTitle", "followStop", "lateNote", "membersOnly", "membersUnstated",
-  "paidTitle", "paidIntro", "paidLabel", "noneConfirmed",
-  "ctaText", "ctaButton", "ctaHref", "sourcesLabel",
+  "heroCountyLabel", "heroButton",
+  "eventsTitle", "eventsMark", "storyRead",
+  ...BANDS.flatMap((b) => [`band.${b}.title`, `band.${b}.line`, `band.${b}.action`, `band.${b}.source`, `band.${b}.story`]),
+  "isNewsTitle", "isNewsMark", "isNewsLead", "isNewsSources",
+  ...(Object.entries(IS_NEWS) as [string, number][]).flatMap(([c, n]) => [`isNews.${c}.title`, ...range(n).flatMap((i) => [`isNews.${c}.i${i}.title`, `isNews.${c}.i${i}.line`])]),
+  "howTitle", "howMark", "howSources",
+  ...range(HOW_STEPS).flatMap((i) => [`how.s${i}.title`, `how.s${i}.line`]),
+  "formTitle", "formMark", "searchLabel", "searchListLabel", "searchChange",
+  "search.searching", "search.none", "search.error", "search.unavailable", "search.rateLimited", "search.detailsError",
+  "manualToggle", "manual.business", "manual.address", "manual.phone", "manual.website",
+  "cardEmpty", "cardEmptyNote", "cardFromGoogle", "cardManual", "card.address", "card.phone", "card.website", "card.type", "card.missing",
+  "checkTitle", "checkNote", "f.event", "f.county", "f.date", "f.dateHint",
+  "optTitle", "optNote", "opt.name", "opt.title", "opt.email", "opt.emailHint", "opt.quote", "opt.quoteHint", "opt.hours", "opt.jobs", "opt.details", "opt.detailsHint",
+  "err.business", "err.required", "err.date", "err.email", "err.jobs", "err.quoteName", "buildButton", "noScript",
+  "reportTitle", "reportMark", "letterKind", "photoLabel", "photoButton", "photoRemove",
+  "actPdf", "actEmail", "actCopy", "copied", "copyFailed", "sendTitle",
+  "send.businessNews", "send.newsTip", "send.pressRelease", "send.patch",
+  "knowTitle", ...range(KNOW).flatMap((i) => [`know.k${i}.title`, `know.k${i}.line`]),
 ] as const;
 /** Page templates and the tokens each may use. */
 export const TEMPLATE_TOKENS = {
-  checkedOn: ["date"],
-  ruleLine: ["rule"],
-  requestBy: ["date"],
-  followLine: ["from", "to"],
-  draftWords: ["count"],
-  planFor: ["business", "county"],
+  heroMapLabel: ["county"],
+  "search.picked": ["name"],
   errSummary: ["count"],
+  sendCounty: ["county"],
 } as const;
 
 const none = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, [] as const]));
-/** The verified items the tool may use (see plan.ts usableItems). */
-export const items: Item[] = usableItems((all as { verified: RawItem[] }).verified);
 
 export function buildSetup(doc: ToolPage) {
-  const planKeys = Object.keys(PLAN_TOKENS);
-  const optional = ["step.ribbon.note", "step.patch.note", "step.ready.note"];
-  const t = copy(doc, [...PLAIN_KEYS, ...(Object.keys(TEMPLATE_TOKENS) as (keyof typeof TEMPLATE_TOKENS)[]), ...planKeys.filter((k) => !optional.includes(k))], {
-    optional,
-    tokens: { ...none(PLAIN_KEYS), ...TEMPLATE_TOKENS, ...PLAN_TOKENS },
+  const releaseKeys = Object.keys(RELEASE_TOKENS);
+  const t = copy(doc, [...PLAIN_KEYS, ...(Object.keys(TEMPLATE_TOKENS) as (keyof typeof TEMPLATE_TOKENS)[]), ...releaseKeys], {
+    tokens: { ...none(PLAIN_KEYS), ...TEMPLATE_TOKENS, ...RELEASE_TOKENS },
   }) as Record<string, string>;
-  const how = copyList(doc, "howStep", { min: 3 });
-
-  const sourceUrls = new Set((doc.sources ?? []).map((s) => s.url));
-  const planCopy: PlanCopy = Object.fromEntries(planKeys.filter((k) => t[k] !== undefined).map((k) => [k, t[k]]));
-  for (const key of SOURCE_KEYS) {
-    const url = copyLink(doc, key);
-    if (!sourceUrls.has(url)) throw new Error(`${docName(doc)}: copy "${key}" (${url}) must also be listed in the page's sources.`);
-    planCopy[key] = url;
-  }
-  const ctaHref = copyLink(doc, "ctaHref", { allowPath: true });
+  const stories = Object.fromEntries(BANDS.map((b) => [b, copyLink(doc, `band.${b}.href`)]));
   const countyNames = counties.map((c) => c.name).sort((a, b) => a.localeCompare(b));
-  const events = EVENTS.map((e) => ({ id: e, label: t[`event.${e}.label`] }));
-  return { t, how, ctaHref, planCopy, countyNames, events, items };
+  const events = EVENTS.map((id) => ({ id, label: t[`event.${id}`] }));
+  const sendTo: Record<string, Outlet[]> = Object.fromEntries(countyNames.map((c) => [c, outletsFor(c, verified)]));
+  const releaseCopy = Object.fromEntries(releaseKeys.map((k) => [k, t[k]]));
+  return { t, stories, countyNames, events, sendTo, releaseCopy, isNews: IS_NEWS, howSteps: range(HOW_STEPS), know: range(KNOW) };
 }
+
+/** The county the hero starts on. */
+export const DEFAULT_COUNTY = "Frederick County";

@@ -35,6 +35,9 @@ export type ListingDetails = {
   address: string | null;
   county: string | null;
   website: string | null;
+  /** The listing's phone number and Google's type label ("Bakery"), as the endpoint returns them. */
+  phone?: string | null;
+  category?: string | null;
   rating: number | null;
   reviewCount: number | null;
 };
@@ -93,6 +96,8 @@ export function readDetails(body: unknown): ListingDetails | null {
     address: text(b.address),
     county: text(b.county),
     website: text(b.website),
+    phone: text(b.phone),
+    category: text(b.category),
     rating: num(b.rating),
     reviewCount: num(b.reviewCount),
   };

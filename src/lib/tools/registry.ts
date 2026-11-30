@@ -41,3 +41,16 @@ export async function pickTool(registry: Map<string, Loader>, doc: Doc): Promise
 }
 
 export const toolFor = (doc: Doc) => pickTool(tools, doc);
+
+// A tool whose design puts controls in the opening section ships its own Hero.astro beside its
+// Tool.astro; the route renders it in place of the shared ToolHero, with the same { doc }. It must
+// render the page's <h1> from the heroTitle copy. Tools without one keep the shared hero.
+const heroFiles = import.meta.glob<{ default: Component }>("/src/layouts/components/tools/*/Hero.astro");
+// keyTools reads the folder name from a ".../<tool>/Tool.astro" path.
+const ownHeroes = keyTools(Object.fromEntries(Object.entries(heroFiles).map(([path, load]) => [path.replace(/Hero\.astro$/, "Tool.astro"), load])));
+
+/** The tool's own hero component, or null when the page uses the shared ToolHero. */
+export async function heroFor(doc: Doc): Promise<Component | null> {
+  const load = ownHeroes.get(doc.tool);
+  return load ? (await load()).default : null;
+}
