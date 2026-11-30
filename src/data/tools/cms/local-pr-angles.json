@@ -1,0 +1,572 @@
+{
+  "_id": "toolPage-local-pr-angles",
+  "_type": "toolPage",
+  "title": "Local PR angle finder",
+  "slug": {
+    "_type": "slug",
+    "current": "local-pr-angles"
+  },
+  "tool": "local-pr-angles",
+  "description": "Find where a Maryland ZIP code stands out from its county and get a ready pitch with a source line reporters can check. Free, by county and trade.",
+  "copy": [
+    {
+      "_key": "c1",
+      "key": "heroEyebrow",
+      "value": "Free tool: local PR angles"
+    },
+    {
+      "_key": "c2",
+      "key": "heroTitle",
+      "value": "Local stories reporters can check."
+    },
+    {
+      "_key": "c3",
+      "key": "heroMark",
+      "value": "reporters can check."
+    },
+    {
+      "_key": "c4",
+      "key": "heroLead",
+      "value": "Pick your county and your line of business. We find where a ZIP code area stands out from its county as a whole, write the pitch, and give you the source line a reporter can check."
+    },
+    {
+      "_key": "c5",
+      "key": "pickEyebrow",
+      "value": "Find your angle"
+    },
+    {
+      "_key": "c6",
+      "key": "pickTitle",
+      "value": "Where does a ZIP code stand out?"
+    },
+    {
+      "_key": "c7",
+      "key": "methodTitle",
+      "value": "How we find and rank angles"
+    },
+    {
+      "_key": "c8",
+      "key": "methodNote",
+      "value": "We compare every ZIP code area with land in the county against the county as a whole: homes built before 1980, occupied homes lived in by their owners, households online only through a cellular data plan, and median household income. A figure needs at least {minHomes} homes or households behind it and a gap of at least {minGap} percentage points ({minGap}% for income). We skip a share of 0% or 100%, and an income the Census Bureau publishes only as a top bracket. We rank gaps by how unusual they are, not by points alone, so a jump from 8% to 26% counts about as much as one from 35% to 70%. Each measure's strongest angle comes before any measure's second, angles for your business come first, and a ZIP area mostly in another county comes after those mostly in this one."
+    },
+    {
+      "_key": "c9",
+      "key": "pickLabel",
+      "value": "County"
+    },
+    {
+      "_key": "c10",
+      "key": "tradeLabel",
+      "value": "Your business"
+    },
+    {
+      "_key": "c11",
+      "key": "tradeHint",
+      "value": "Angles that matter most to your trade come first."
+    },
+    {
+      "_key": "c12",
+      "key": "tradeAny",
+      "value": "Any business"
+    },
+    {
+      "_key": "c13",
+      "key": "trade1Label",
+      "value": "Heating, cooling and plumbing"
+    },
+    {
+      "_key": "c14",
+      "key": "trade1Angles",
+      "value": "pre1980, beps, owner"
+    },
+    {
+      "_key": "c15",
+      "key": "trade2Label",
+      "value": "Roofing, windows and remodeling"
+    },
+    {
+      "_key": "c16",
+      "key": "trade2Angles",
+      "value": "pre1980, owner"
+    },
+    {
+      "_key": "c17",
+      "key": "trade3Label",
+      "value": "Solar and energy services"
+    },
+    {
+      "_key": "c18",
+      "key": "trade3Angles",
+      "value": "beps, owner, pre1980"
+    },
+    {
+      "_key": "c19",
+      "key": "trade4Label",
+      "value": "Internet, phone and computer help"
+    },
+    {
+      "_key": "c20",
+      "key": "trade4Angles",
+      "value": "cellOnly, income"
+    },
+    {
+      "_key": "c21",
+      "key": "trade5Label",
+      "value": "Real estate and property management"
+    },
+    {
+      "_key": "c22",
+      "key": "trade5Angles",
+      "value": "owner, income, pre1980"
+    },
+    {
+      "_key": "c23",
+      "key": "trade6Label",
+      "value": "Financial, legal and professional services"
+    },
+    {
+      "_key": "c24",
+      "key": "trade6Angles",
+      "value": "income, owner"
+    },
+    {
+      "_key": "c25",
+      "key": "trade7Label",
+      "value": "Commercial cleaning and facilities"
+    },
+    {
+      "_key": "c26",
+      "key": "trade7Angles",
+      "value": "beps"
+    },
+    {
+      "_key": "c27",
+      "key": "config.minHomes",
+      "value": "1000"
+    },
+    {
+      "_key": "c28",
+      "key": "config.minGap",
+      "value": "5"
+    },
+    {
+      "_key": "c29",
+      "key": "config.perMetric",
+      "value": "2"
+    },
+    {
+      "_key": "c30",
+      "key": "config.maxZipAngles",
+      "value": "6"
+    },
+    {
+      "_key": "c31",
+      "key": "config.incomeTopCode",
+      "value": "250001"
+    },
+    {
+      "_key": "c32",
+      "key": "leadEyebrow",
+      "value": "Strongest angle for your business"
+    },
+    {
+      "_key": "c33",
+      "key": "leadEyebrowAny",
+      "value": "Strongest angle in this county"
+    },
+    {
+      "_key": "c34",
+      "key": "moreTitle",
+      "value": "More angles in {county}"
+    },
+    {
+      "_key": "c35",
+      "key": "resultsLine",
+      "value": "{count} angles for {county}, strongest first."
+    },
+    {
+      "_key": "c36",
+      "key": "resultsTrade",
+      "value": "{count} angles for {county}, with those for {trade} first."
+    },
+    {
+      "_key": "c37",
+      "key": "copyButton",
+      "value": "Copy the pitch"
+    },
+    {
+      "_key": "c38",
+      "key": "copyHint",
+      "value": "Copies the headline, the pitch and the source line. Fill in the parts in square brackets before you send it."
+    },
+    {
+      "_key": "c39",
+      "key": "copied",
+      "value": "Pitch copied. Paste it into your email to the reporter."
+    },
+    {
+      "_key": "c40",
+      "key": "copiedShort",
+      "value": "Copied"
+    },
+    {
+      "_key": "c41",
+      "key": "copyFailed",
+      "value": "Your browser did not let us copy. The pitch is open under the story: select it, with the source line above it, and copy them by hand."
+    },
+    {
+      "_key": "c42",
+      "key": "pitchShow",
+      "value": "Read the pitch"
+    },
+    {
+      "_key": "c43",
+      "key": "pitchHide",
+      "value": "Hide the pitch"
+    },
+    {
+      "_key": "c44",
+      "key": "sourceLabel",
+      "value": "Source:"
+    },
+    {
+      "_key": "c45",
+      "key": "noScript",
+      "value": "Picking another county or business needs JavaScript. The angles below are for the first county in the list."
+    },
+    {
+      "_key": "c46",
+      "key": "loading",
+      "value": "Loading the figures for {county}."
+    },
+    {
+      "_key": "c47",
+      "key": "error",
+      "value": "We could not load the figures for {county}. Check your connection and reload the page."
+    },
+    {
+      "_key": "c48",
+      "key": "empty",
+      "value": "No ZIP code area in {county} stands out enough from the county to pitch."
+    },
+    {
+      "_key": "c49",
+      "key": "missing",
+      "value": "The Census Bureau published no estimates for {county}."
+    },
+    {
+      "_key": "c50",
+      "key": "angle.pre1980.high.label",
+      "value": "of homes in ZIP {zip} were built before 1980, against {countyValue} across {county}"
+    },
+    {
+      "_key": "c51",
+      "key": "angle.pre1980.high.headline",
+      "value": "ZIP {zip} has more older homes than {county} as a whole"
+    },
+    {
+      "_key": "c52",
+      "key": "angle.pre1980.high.story",
+      "value": "{zipValue} of the {base} homes in ZIP {zip} were built before 1980, against {countyValue} across {county}: {gap} percentage points higher."
+    },
+    {
+      "_key": "c53",
+      "key": "angle.pre1980.high.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that works in homes around ZIP {zip}. Census Bureau figures show that {zipValue} of the {base} homes there were built before 1980, against {countyValue} across {county}. I can talk about what owners of older homes in the area ask us about most, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c54",
+      "key": "angle.pre1980.low.label",
+      "value": "of homes in ZIP {zip} were built before 1980, against {countyValue} across {county}"
+    },
+    {
+      "_key": "c55",
+      "key": "angle.pre1980.low.headline",
+      "value": "ZIP {zip} has newer homes than {county} as a whole"
+    },
+    {
+      "_key": "c56",
+      "key": "angle.pre1980.low.story",
+      "value": "Only {zipValue} of the {base} homes in ZIP {zip} were built before 1980, against {countyValue} across {county}: {gap} percentage points lower."
+    },
+    {
+      "_key": "c57",
+      "key": "angle.pre1980.low.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that works in homes around ZIP {zip}. Census Bureau figures show that only {zipValue} of the {base} homes there were built before 1980, against {countyValue} across {county}. I can talk about what owners of newer homes in the area ask us about most, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c58",
+      "key": "angle.owner.high.label",
+      "value": "of occupied homes in ZIP {zip} are lived in by their owners, against {countyValue} across {county}"
+    },
+    {
+      "_key": "c59",
+      "key": "angle.owner.high.headline",
+      "value": "ZIP {zip} has more homeowners than {county} as a whole"
+    },
+    {
+      "_key": "c60",
+      "key": "angle.owner.high.story",
+      "value": "{zipValue} of the {base} occupied homes in ZIP {zip} are lived in by their owners, against {countyValue} across {county}: {gap} percentage points higher."
+    },
+    {
+      "_key": "c61",
+      "key": "angle.owner.high.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that serves ZIP {zip}. Census Bureau figures show that {zipValue} of the {base} occupied homes there are lived in by their owners, against {countyValue} across {county}. I can talk about what local homeowners ask us about most, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c62",
+      "key": "angle.owner.low.label",
+      "value": "of occupied homes in ZIP {zip} are lived in by their owners, against {countyValue} across {county}"
+    },
+    {
+      "_key": "c63",
+      "key": "angle.owner.low.headline",
+      "value": "ZIP {zip} has more renters than {county} as a whole"
+    },
+    {
+      "_key": "c64",
+      "key": "angle.owner.low.story",
+      "value": "Only {zipValue} of the {base} occupied homes in ZIP {zip} are lived in by their owners, against {countyValue} across {county}: {gap} percentage points lower. The rest are rented."
+    },
+    {
+      "_key": "c65",
+      "key": "angle.owner.low.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that serves ZIP {zip}. Census Bureau figures show that only {zipValue} of the {base} occupied homes there are lived in by their owners, against {countyValue} across {county}; the rest are rented. I can talk about what local renters and landlords ask us about most, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c66",
+      "key": "angle.cellOnly.high.label",
+      "value": "of households in ZIP {zip} get online only through a cellular data plan, against {countyValue} across {county}"
+    },
+    {
+      "_key": "c67",
+      "key": "angle.cellOnly.high.headline",
+      "value": "More households in ZIP {zip} rely on a phone plan alone for internet"
+    },
+    {
+      "_key": "c68",
+      "key": "angle.cellOnly.high.story",
+      "value": "{zipValue} of the {base} households in ZIP {zip} have a cellular data plan and no other type of internet subscription, against {countyValue} across {county}: {gap} percentage points higher."
+    },
+    {
+      "_key": "c69",
+      "key": "angle.cellOnly.high.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that serves ZIP {zip}. Census Bureau figures show that {zipValue} of the {base} households there get online only through a cellular data plan, with no other type of internet subscription, against {countyValue} across {county}. I can talk about what that means for local families and businesses, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c70",
+      "key": "angle.cellOnly.low.label",
+      "value": "of households in ZIP {zip} get online only through a cellular data plan, against {countyValue} across {county}"
+    },
+    {
+      "_key": "c71",
+      "key": "angle.cellOnly.low.headline",
+      "value": "Fewer households in ZIP {zip} rely on a phone plan alone for internet"
+    },
+    {
+      "_key": "c72",
+      "key": "angle.cellOnly.low.story",
+      "value": "Only {zipValue} of the {base} households in ZIP {zip} have a cellular data plan and no other type of internet subscription, against {countyValue} across {county}: {gap} percentage points lower."
+    },
+    {
+      "_key": "c73",
+      "key": "angle.cellOnly.low.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that serves ZIP {zip}. Census Bureau figures show that only {zipValue} of the {base} households there get online only through a cellular data plan, against {countyValue} across {county}. I can talk about how people in the area get online, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c74",
+      "key": "angle.income.high.label",
+      "value": "median household income in ZIP {zip}, against {countyValue} for {county}"
+    },
+    {
+      "_key": "c75",
+      "key": "angle.income.high.headline",
+      "value": "Household incomes in ZIP {zip} run above {county}'s"
+    },
+    {
+      "_key": "c76",
+      "key": "angle.income.high.story",
+      "value": "The median household income in ZIP {zip} is {zipValue}, against {countyValue} for {county}: {gap}% higher."
+    },
+    {
+      "_key": "c77",
+      "key": "angle.income.high.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that serves ZIP {zip}. Census Bureau figures put the median household income there at {zipValue}, against {countyValue} for {county}, {gap}% higher. I can talk about what households in the area ask us about most, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c78",
+      "key": "angle.income.low.label",
+      "value": "median household income in ZIP {zip}, against {countyValue} for {county}"
+    },
+    {
+      "_key": "c79",
+      "key": "angle.income.low.headline",
+      "value": "Household incomes in ZIP {zip} run below {county}'s"
+    },
+    {
+      "_key": "c80",
+      "key": "angle.income.low.story",
+      "value": "The median household income in ZIP {zip} is {zipValue}, against {countyValue} for {county}: {gap}% lower."
+    },
+    {
+      "_key": "c81",
+      "key": "angle.income.low.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business that serves ZIP {zip}. Census Bureau figures put the median household income there at {zipValue}, against {countyValue} for {county}, {gap}% lower. I can talk about what households in the area ask us about most, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c82",
+      "key": "angle.beps.label",
+      "value": "buildings in {county} on Maryland's list of buildings estimated to fall under its energy performance standards"
+    },
+    {
+      "_key": "c83",
+      "key": "angle.beps.headline",
+      "value": "{county} has {count} buildings on Maryland's building energy standards list"
+    },
+    {
+      "_key": "c84",
+      "key": "angle.beps.story",
+      "value": "Maryland's Building Energy Performance Standards apply to commercial and multifamily buildings of 35,000 square feet or larger, though some types can apply for an exemption. The state's covered-buildings dataset estimates {count} buildings of that size in {county}, out of {total} statewide. The type listed most often is “{topType}” ({topCount})."
+    },
+    {
+      "_key": "c85",
+      "key": "angle.beps.pitch",
+      "value": "Hello. I'm [your name] from [your business], a local business in {county}. Owners of commercial and multifamily buildings of 35,000 square feet or larger in Maryland must take action under the state's Building Energy Performance Standards, including an annual benchmarking report, and may need to improve their buildings over time to meet performance standards in the 2030s. The state's covered-buildings dataset estimates {count} buildings of that size in {county}. I can explain what the rules mean for local building owners, and I'm glad to share the source so you can check the figures. You can reach me at [phone or email]."
+    },
+    {
+      "_key": "c86",
+      "key": "source.pre1980",
+      "value": "U.S. Census Bureau, {dataset}, table B25034 (year structure built). ZIP Code Tabulation Area {zip}: {part} of {whole} homes built before 1980. {county}: {countyPart} of {countyWhole}."
+    },
+    {
+      "_key": "c87",
+      "key": "source.owner",
+      "value": "U.S. Census Bureau, {dataset}, table B25003 (tenure). ZIP Code Tabulation Area {zip}: {part} of {whole} occupied homes owner-occupied. {county}: {countyPart} of {countyWhole}."
+    },
+    {
+      "_key": "c88",
+      "key": "source.cellOnly",
+      "value": "U.S. Census Bureau, {dataset}, table B28002 (presence and types of internet subscriptions). ZIP Code Tabulation Area {zip}: {part} of {whole} households with a cellular data plan and no other type of internet subscription. {county}: {countyPart} of {countyWhole}."
+    },
+    {
+      "_key": "c89",
+      "key": "source.income",
+      "value": "U.S. Census Bureau, {dataset}, table B19013 (median household income in the past 12 months, inflation-adjusted). ZIP Code Tabulation Area {zip}: {zipValue}. {county}: {countyValue}."
+    },
+    {
+      "_key": "c90",
+      "key": "source.beps",
+      "value": "{dataset}. {county}: {count} of {total} buildings on the statewide list; retrieved {retrieved}."
+    },
+    {
+      "_key": "c91",
+      "key": "partialNote",
+      "value": "Most of ZIP {zip}'s land is in {mainCounty}, so its figures cover the whole ZIP area, not only the part in {county}."
+    },
+    {
+      "_key": "c92",
+      "key": "copyText",
+      "value": "{headline}\n\n{pitch}\n\nSource: {source}"
+    },
+    {
+      "_key": "c93",
+      "key": "ctaText",
+      "value": "Every angle comes with its source. Want help turning one into coverage?"
+    },
+    {
+      "_key": "c94",
+      "key": "ctaButton",
+      "value": "Talk to us"
+    },
+    {
+      "_key": "c95",
+      "key": "ctaHref",
+      "value": "/contact"
+    },
+    {
+      "_key": "c96",
+      "key": "sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "c97",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c98",
+      "key": "faqTitle",
+      "value": "Questions about local PR angles"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s1",
+      "label": "Census Data API: table B25034, Year Structure Built (ACS 2024 5-year)",
+      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B25034.html"
+    },
+    {
+      "_key": "s2",
+      "label": "Census Data API: table B25003, Tenure (ACS 2024 5-year)",
+      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B25003.html"
+    },
+    {
+      "_key": "s3",
+      "label": "Census Data API: table B28002, Presence and Types of Internet Subscriptions in Household",
+      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B28002.html"
+    },
+    {
+      "_key": "s4",
+      "label": "Census Data API: table B19013, Median Household Income",
+      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B19013.html"
+    },
+    {
+      "_key": "s5",
+      "label": "U.S. Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
+      "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
+    },
+    {
+      "_key": "s6",
+      "label": "Maryland Department of the Environment: Building Energy Performance Standards",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Pages/BEPS.aspx"
+    },
+    {
+      "_key": "s7",
+      "label": "Census Data API: Notes on ACS estimate and annotation values",
+      "url": "https://www.census.gov/data/developers/data-sets/acs-1year/notes-on-acs-estimate-and-annotation-values.html"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "f1",
+      "_type": "faqItem",
+      "question": "Where do the figures come from?",
+      "answer": "The home, household and income figures are the U.S. Census Bureau's American Community Survey 5-year estimates. The building count is the Maryland BEPS Covered Buildings dataset published on Maryland's open data portal. Each angle names the exact table and the counts it used."
+    },
+    {
+      "_key": "f2",
+      "_type": "faqItem",
+      "question": "Are these exact ZIP codes?",
+      "answer": "Close, not exact. The Census Bureau publishes figures for ZIP Code Tabulation Areas, which it builds from census blocks to represent the areas of ZIP codes. Figures always cover the whole ZIP area, even where it crosses a county line, and an area that lies mostly in another county is marked."
+    },
+    {
+      "_key": "f3",
+      "_type": "faqItem",
+      "question": "What should I check before I send a pitch?",
+      "answer": "Every American Community Survey estimate comes with a margin of error. Look up the table named in the source line for the ZIP area and the county before you send it, and say the figures are estimates."
+    },
+    {
+      "_key": "f4",
+      "_type": "faqItem",
+      "question": "Which buildings does the BEPS count cover?",
+      "answer": "Maryland's Building Energy Performance Standards apply to commercial and multifamily buildings of 35,000 square feet or larger. The state's covered-buildings dataset estimates which buildings meet that size from property and structure records, so check a specific building with the Maryland Department of the Environment."
+    },
+    {
+      "_key": "f5",
+      "_type": "faqItem",
+      "question": "Why are some of the richest ZIP areas missing from the income angles?",
+      "answer": "The Census Bureau does not publish an exact median when it falls in the top income bracket; it publishes the bracket instead. A gap measured from that figure would not be exact, so we leave those ZIP areas out of the income angles."
+    }
+  ]
+}
