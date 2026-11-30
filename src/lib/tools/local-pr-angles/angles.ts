@@ -1,8 +1,10 @@
 /**
- * Local PR angle finder (tool: local-pr-angles). Finds where a ZIP area stands out from its county
- * and turns each gap into a pitch a reporter can check. Pure functions shared by the tool's server
- * render and its browser script: figures come in as a county payload (src/lib/tools/county.ts, the
- * same shape /tools/data/<fips>.json serves), words come in as copy templates from the toolPage.
+ * Local PR tool (tool: local-pr-angles): the optional local context figures. Finds where a ZIP area
+ * stands out from its county and states each gap as one sourced sentence the owner may add to a pitch.
+ * A figure is never the story: the pitch is built around a news peg and a person (./pitch), and this
+ * only supplies context with its source line. Pure functions shared by the tool's server render and its
+ * browser script: figures come in as a county payload (src/lib/tools/county.ts, the same shape
+ * /tools/data/<fips>.json serves), words come in as copy templates from the toolPage.
  * Server-only assembly from the page document and data.ts is in ./setup.
  *
  * How unusual a gap is (used only to order angles):
@@ -51,7 +53,7 @@ const METRIC_FIELDS: Record<Metric, ShareDef | IncomeDef> = {
 
 // ---- copy keys -------------------------------------------------------------------------------
 
-const PARTS = ["label", "headline", "story", "pitch"] as const;
+const PARTS = ["fact"] as const;
 type Part = (typeof PARTS)[number];
 const ZIP_TOKENS = ["zip", "county", "zipValue", "countyValue", "gap", "base"] as const;
 const SHARE_SOURCE_TOKENS = ["dataset", "zip", "county", "part", "whole", "countyPart", "countyWhole"] as const;
@@ -63,8 +65,7 @@ export type AngleKey =
   | `angle.${Metric}.${Direction}.${Part}`
   | `angle.beps.${Part}`
   | `source.${AngleId}`
-  | "partialNote"
-  | "copyText";
+  | "partialNote";
 
 const zipKey = (m: Metric, d: Direction, p: Part): AngleKey => `angle.${m}.${d}.${p}`;
 /** Every template the angle cards fill, with the only tokens each may use. */
@@ -73,7 +74,7 @@ export const ANGLE_TOKENS: Record<AngleKey, readonly string[]> = Object.assign(
   Object.fromEntries(METRICS.flatMap((m) => DIRECTIONS.flatMap((d) => PARTS.map((p) => [zipKey(m, d, p), ZIP_TOKENS])))),
   Object.fromEntries(METRICS.map((m) => [`source.${m}`, METRIC_FIELDS[m].kind === "share" ? SHARE_SOURCE_TOKENS : INCOME_SOURCE_TOKENS])),
   Object.fromEntries(PARTS.map((p) => [`angle.beps.${p}`, BEPS_TOKENS])),
-  { "source.beps": BEPS_SOURCE_TOKENS, partialNote: ["zip", "county", "mainCounty"], copyText: ["headline", "pitch", "source"] },
+  { "source.beps": BEPS_SOURCE_TOKENS, partialNote: ["zip", "county", "mainCounty"] },
 );
 export const ANGLE_KEYS = Object.keys(ANGLE_TOKENS) as AngleKey[];
 export type AngleCopy = Record<AngleKey, string>;
@@ -246,19 +247,14 @@ export function findAngles(data: Payload, cfg: AnglesConfig, { bepsTotal, trade 
   return shown;
 }
 
-// ---- cards -----------------------------------------------------------------------------------
+// ---- context lines ----------------------------------------------------------------------------
 
+/** One figure as the owner may add it to a pitch: a sentence and the source line a reporter can check. */
 export type Card = {
   id: string;
   metric: AngleId;
-  big: string;
-  label: string;
-  headline: string;
-  story: string;
-  pitch: string;
+  fact: string;
   source: string;
-  /** What the copy button puts on the clipboard. */
-  copyText: string;
 };
 
 export type CardContext = {
@@ -279,31 +275,23 @@ export function card(angle: Angle, t: AngleCopy, ctx: CardContext): Card {
   if (angle.kind === "county") {
     const v = { county: ctx.county, count: num(angle.count), total: num(angle.total), topType: angle.topType ?? "", topCount: num(angle.topCount) };
     const source = fill(t["source.beps"], { dataset: ctx.datasets.beps, county: ctx.county, count: v.count, total: v.total, retrieved: ctx.bepsRetrieved });
-    const words = Object.fromEntries(PARTS.map((p) => [p, fill(t[`angle.beps.${p}`], v)])) as Record<Part, string>;
-    return { id: "beps", metric: "beps", big: v.count, ...words, source, copyText: fill(t.copyText, { headline: words.headline, pitch: words.pitch, source }) };
+    return { id: "beps", metric: "beps", fact: fill(t["angle.beps.fact"], v), source };
   }
   const income = METRIC_FIELDS[angle.metric].kind === "income";
   const show = (n: number) => (income ? formatMoney(n) : formatPercent(n)) ?? "";
   const v = { zip: angle.zip, county: ctx.county, zipValue: show(angle.zipValue), countyValue: show(angle.countyValue), gap: num(angle.gap), base: num(angle.base) };
-  const words = Object.fromEntries(PARTS.map((p) => [p, fill(t[zipKey(angle.metric, angle.direction, p)], v)])) as Record<Part, string>;
-  if (angle.mainCounty) {
-    const note = fill(t.partialNote, { zip: angle.zip, county: ctx.county, mainCounty: ctx.names[angle.mainCounty] ?? angle.mainCounty });
-    words.story = `${words.story} ${note}`;
-    words.pitch = `${words.pitch} ${note}`;
-  }
+  let fact = fill(t[zipKey(angle.metric, angle.direction, "fact")], v);
+  if (angle.mainCounty) fact = `${fact} ${fill(t.partialNote, { zip: angle.zip, county: ctx.county, mainCounty: ctx.names[angle.mainCounty] ?? angle.mainCounty })}`;
   const source = income
     ? fill(t[`source.${angle.metric}`], { dataset: ctx.datasets.homes, zip: angle.zip, county: ctx.county, zipValue: v.zipValue, countyValue: v.countyValue })
     : fill(t[`source.${angle.metric}`], { dataset: ctx.datasets.homes, zip: angle.zip, county: ctx.county, part: num(angle.part), whole: num(angle.base), countyPart: num(angle.countyPart), countyWhole: num(angle.countyBase) });
-  return {
-    id: `${angle.metric}-${angle.zip}`, metric: angle.metric, big: v.zipValue, ...words, source,
-    copyText: fill(t.copyText, { headline: words.headline, pitch: words.pitch, source }),
-  };
+  return { id: `${angle.metric}-${angle.zip}`, metric: angle.metric, fact, source };
 }
 
-// ---- the page --------------------------------------------------------------------------------
+// ---- the list ---------------------------------------------------------------------------------
 
-/** What the tool shows for one county and trade: lead card, the rest, and which state message (if any). */
-export type AnglesView = { lead: Card | null; rest: Card[]; state: "idle" | "empty" | "missing" };
+/** The figures offered for one county and trade, and which state message (if any) explains an empty list. */
+export type AnglesView = { items: Card[]; state: "idle" | "empty" | "missing" };
 
 /** Everything the server render and the browser script need besides the county data (built by ./setup). */
 export type AnglesSetup = {
@@ -316,12 +304,12 @@ export type AnglesSetup = {
   bepsTotal: number;
 };
 
-/** The cards for a county and a trade id ("" or unknown means no trade). */
+/** The context figures for a county and a trade id ("" or unknown means no trade), best first. */
 export function anglesView(data: Payload, setup: AnglesSetup, tradeId: string): AnglesView {
   const trade = setup.trades.find((t) => t.id === tradeId)?.angles ?? [];
   const angles = findAngles(data, setup.config, { bepsTotal: setup.bepsTotal, trade });
   const ctx: CardContext = { county: data.county.name, names: setup.names, datasets: setup.datasets, bepsRetrieved: setup.bepsRetrieved };
-  const cards = angles.map((a) => card(a, setup.copy, ctx));
-  const state = cards.length > 0 ? "idle" : data.county.homes ? "empty" : "missing";
-  return { lead: cards[0] ?? null, rest: cards.slice(1), state };
+  const items = angles.map((a) => card(a, setup.copy, ctx));
+  const state = items.length > 0 ? "idle" : data.county.homes ? "empty" : "missing";
+  return { items, state };
 }

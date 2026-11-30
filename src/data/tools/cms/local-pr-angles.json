@@ -7,495 +7,1155 @@
     "current": "local-pr-angles"
   },
   "tool": "local-pr-angles",
-  "description": "Get a Census-backed story idea for your Maryland ZIP Code and a pitch for local reporters. Local news coverage earns links from sites your town trusts.",
+  "description": "Pick a news peg and the right Maryland outlet, then write one short pitch to one reporter, with a named person to interview and one follow-up date.",
   "copy": [
     {
       "_key": "c1",
       "key": "heroEyebrow",
-      "value": "Free tool: local PR angles"
+      "value": "Free tool: local news pitch"
     },
     {
       "_key": "c2",
       "key": "heroTitle",
-      "value": "Get your business into the local news."
+      "value": "Send one good pitch to the right local reporter"
     },
     {
       "_key": "c3",
       "key": "heroMark",
-      "value": "the local news"
+      "value": "the right local reporter"
     },
     {
       "_key": "c4",
       "key": "heroLead",
-      "value": "Local news coverage puts your business on sites your town already trusts, and Google counts links to a business when it ranks local results. We find where your ZIP Code stands out and write the pitch."
+      "value": "Pick your county and the reason your story is news now. We point you to the one Maryland outlet and channel that fits, then help you write a short, plain email to one reporter, with a named person they can interview."
     },
     {
       "_key": "c5",
       "key": "pickEyebrow",
-      "value": "Find your angle"
+      "value": "Step 1"
     },
     {
       "_key": "c6",
       "key": "pickTitle",
-      "value": "Find a ZIP Code that stands out from your county"
+      "value": "Your county and your business"
     },
     {
       "_key": "c7",
-      "key": "methodTitle",
-      "value": "How we find and rank angles"
-    },
-    {
-      "_key": "c8",
-      "key": "methodNote",
-      "value": "We compare every ZIP Code Tabulation Area (the Census Bureau's version of a ZIP Code) with land in the county against the county as a whole, using American Community Survey 5-year estimates: homes built before 1980, occupied homes lived in by their owners, households online only through a cellular data plan, and median household income. A figure needs at least {minHomes} homes or households behind it and a gap of at least {minGap} percentage points ({minGap}% for income). We skip a share of 0% or 100%, and an income the Census Bureau publishes only as an open-ended top or bottom bracket ($250,000 or more, $2,500 or less). We rank gaps by how unusual they are, not by points alone, so a jump from 8% to 26% counts about as much as one from 35% to 70%. Each measure's strongest angle comes before any measure's second, angles for your business come first, and a ZIP Code mostly in another county comes after those mostly in this one."
-    },
-    {
-      "_key": "c9",
       "key": "pickLabel",
       "value": "County"
     },
     {
-      "_key": "c10",
+      "_key": "c8",
+      "key": "pickHint",
+      "value": "We list the outlets that cover it."
+    },
+    {
+      "_key": "c9",
       "key": "tradeLabel",
       "value": "Your business"
     },
     {
-      "_key": "c11",
+      "_key": "c10",
       "key": "tradeHint",
-      "value": "Angles that matter most to your trade come first."
+      "value": "Dates on the calendar that fit your trade are marked."
     },
     {
-      "_key": "c12",
+      "_key": "c11",
       "key": "tradeAny",
       "value": "Any business"
     },
     {
-      "_key": "c13",
+      "_key": "c12",
       "key": "trade1Label",
       "value": "Heating, cooling and plumbing"
     },
     {
-      "_key": "c14",
+      "_key": "c13",
       "key": "trade1Angles",
       "value": "pre1980, beps, owner"
     },
     {
-      "_key": "c15",
+      "_key": "c14",
       "key": "trade2Label",
       "value": "Roofing, windows and remodeling"
     },
     {
-      "_key": "c16",
+      "_key": "c15",
       "key": "trade2Angles",
       "value": "pre1980, owner"
     },
     {
-      "_key": "c17",
+      "_key": "c16",
       "key": "trade3Label",
       "value": "Solar and energy services"
     },
     {
-      "_key": "c18",
+      "_key": "c17",
       "key": "trade3Angles",
       "value": "beps, owner, pre1980"
     },
     {
-      "_key": "c19",
+      "_key": "c18",
       "key": "trade4Label",
       "value": "Internet, phone and computer help"
     },
     {
-      "_key": "c20",
+      "_key": "c19",
       "key": "trade4Angles",
       "value": "cellOnly, income"
     },
     {
-      "_key": "c21",
+      "_key": "c20",
       "key": "trade5Label",
       "value": "Real estate and property management"
     },
     {
-      "_key": "c22",
+      "_key": "c21",
       "key": "trade5Angles",
       "value": "owner, income, pre1980"
     },
     {
-      "_key": "c23",
+      "_key": "c22",
       "key": "trade6Label",
       "value": "Financial, legal and professional services"
     },
     {
-      "_key": "c24",
+      "_key": "c23",
       "key": "trade6Angles",
       "value": "income, owner"
     },
     {
-      "_key": "c25",
+      "_key": "c24",
       "key": "trade7Label",
       "value": "Commercial cleaning and facilities"
     },
     {
-      "_key": "c26",
+      "_key": "c25",
       "key": "trade7Angles",
       "value": "beps"
     },
     {
-      "_key": "c27",
+      "_key": "c26",
       "key": "config.minHomes",
       "value": "1000"
     },
     {
-      "_key": "c28",
+      "_key": "c27",
       "key": "config.minGap",
       "value": "5"
     },
     {
-      "_key": "c29",
+      "_key": "c28",
       "key": "config.perMetric",
       "value": "2"
     },
     {
-      "_key": "c30",
+      "_key": "c29",
       "key": "config.maxZipAngles",
       "value": "6"
     },
     {
+      "_key": "c30",
+      "key": "pegEyebrow",
+      "value": "Step 2"
+    },
+    {
+      "_key": "c31",
+      "key": "pegTitle",
+      "value": "Pick the reason your story runs now"
+    },
+    {
       "_key": "c32",
-      "key": "leadEyebrow",
-      "value": "Strongest angle for your business"
+      "key": "pegIntro",
+      "value": "A reporter needs a reason to run your story now. Most Maryland news starts from an announcement or an event, according to a 2024 University of Maryland study of the state's local news. Pick the one reason that fits."
     },
     {
       "_key": "c33",
-      "key": "leadEyebrowAny",
-      "value": "Strongest angle in this county"
+      "key": "pegDatedTitle",
+      "value": "Dates on the calendar"
     },
     {
       "_key": "c34",
-      "key": "moreTitle",
-      "value": "More angles in {county}"
+      "key": "pegOwnerTitle",
+      "value": "News from your business"
     },
     {
       "_key": "c35",
-      "key": "resultsLine",
-      "value": "{count} angles for {county}, strongest first."
+      "key": "pegFitsLabel",
+      "value": "Fits:"
     },
     {
       "_key": "c36",
-      "key": "resultsTrade",
-      "value": "{count} angles for {county}, with those for {trade} first."
+      "key": "pegFitsYours",
+      "value": "Fits your business."
     },
     {
       "_key": "c37",
-      "key": "copyButton",
-      "value": "Copy the pitch"
+      "key": "pegWhenItHappens",
+      "value": "No set date. Pitch it the day it happens."
     },
     {
       "_key": "c38",
-      "key": "copyHint",
-      "value": "Copies the headline, pitch and source line. Fill in every part in square brackets, then email it to the local paper's news desk or the reporter who covers business or your town, with the headline as the subject. No reply in a week? Send one short follow-up."
+      "key": "pegSourceLink",
+      "value": "Where this comes from"
     },
     {
       "_key": "c39",
-      "key": "copied",
-      "value": "Pitch copied. Paste it into an email to the reporter and use the headline as the subject line."
+      "key": "pegNext",
+      "value": "Next due date: {date}."
     },
     {
       "_key": "c40",
+      "key": "peg.sdat.label",
+      "value": "Annual report due to the State Department of Assessments and Taxation (SDAT)"
+    },
+    {
+      "_key": "c41",
+      "key": "peg.sdat.detail",
+      "value": "Every Maryland corporation, limited liability company (LLC) and other registered business entity that existed on January 1 files a Form 1 annual report with SDAT by April 15. A business that is forfeited cannot legally operate in Maryland. Our research found no 2024 to 2026 news stories about the deadline itself, though that does not prove none ran. Suggestion: offer to explain what owners need to do, in the weeks before the date."
+    },
+    {
+      "_key": "c42",
+      "key": "peg.sdat.trades",
+      "value": "6"
+    },
+    {
+      "_key": "c43",
+      "key": "peg.sdat.source",
+      "value": "https://dat.maryland.gov/businesses/Pages/default.aspx"
+    },
+    {
+      "_key": "c44",
+      "key": "peg.sdat.line",
+      "value": "Maryland businesses' annual reports are due to the State Department of Assessments and Taxation on {date}."
+    },
+    {
+      "_key": "c45",
+      "key": "peg.beps.label",
+      "value": "Building energy report due to the Maryland Department of the Environment (MDE)"
+    },
+    {
+      "_key": "c46",
+      "key": "peg.beps.detail",
+      "value": "Owners of buildings of 35,000 square feet or more covered by Maryland's Building Energy Performance Standards (BEPS) send MDE a yearly energy benchmarking report by June 1. When The Daily Record covered a court ruling on the rules in April 2026, it quoted no contractor or consultant. Suggestion: offer what you see on the ground."
+    },
+    {
+      "_key": "c47",
+      "key": "peg.beps.trades",
+      "value": "1, 3, 5, 7"
+    },
+    {
+      "_key": "c48",
+      "key": "peg.beps.source",
+      "value": "https://regs.maryland.gov/us/md/exec/comar/26.28.02.02"
+    },
+    {
+      "_key": "c49",
+      "key": "peg.beps.line",
+      "value": "Owners of buildings covered by Maryland's Building Energy Performance Standards owe the Maryland Department of the Environment their yearly energy benchmarking report by {date}."
+    },
+    {
+      "_key": "c50",
+      "key": "peg.heat.label",
+      "value": "Heat wave"
+    },
+    {
+      "_key": "c51",
+      "key": "peg.heat.detail",
+      "value": "During heat waves, WJZ and WTOP (both in July 2023) and WMDT each quoted someone from a local heating and cooling business. Offer a person who can explain what is happening and what households can do."
+    },
+    {
+      "_key": "c52",
+      "key": "peg.heat.trades",
+      "value": "1"
+    },
+    {
+      "_key": "c53",
+      "key": "peg.heat.source",
+      "value": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
+    },
+    {
+      "_key": "c54",
+      "key": "peg.cold.label",
+      "value": "Cold snap"
+    },
+    {
+      "_key": "c55",
+      "key": "peg.cold.detail",
+      "value": "Weather that strains furnaces and pipes. The coverage we found was of heat waves, so treat this one as a suggestion: offer a person who can explain what is happening and what households can do."
+    },
+    {
+      "_key": "c56",
+      "key": "peg.cold.trades",
+      "value": "1"
+    },
+    {
+      "_key": "c57",
+      "key": "peg.opening.label",
+      "value": "Opening, expansion or new location"
+    },
+    {
+      "_key": "c58",
+      "key": "peg.opening.detail",
+      "value": "A new or bigger place to shop, eat or get work done in town. Give the address and the date."
+    },
+    {
+      "_key": "c59",
+      "key": "peg.hiring.label",
+      "value": "Hiring"
+    },
+    {
+      "_key": "c60",
+      "key": "peg.hiring.detail",
+      "value": "New jobs in town. Give the number: how many people a story affects is one of the things editors weigh."
+    },
+    {
+      "_key": "c61",
+      "key": "peg.hiring.line",
+      "value": "That is {jobs} jobs in {town}."
+    },
+    {
+      "_key": "c62",
+      "key": "peg.expert.label",
+      "value": "Your view on something already in the news"
+    },
+    {
+      "_key": "c63",
+      "key": "peg.expert.detail",
+      "value": "A local story is running and you can explain it from your own work. Name the story you are responding to."
+    },
+    {
+      "_key": "c64",
+      "key": "peg.expert.line",
+      "value": "I am writing about {story}."
+    },
+    {
+      "_key": "c65",
+      "key": "peg.milestone.label",
+      "value": "Milestone or anniversary"
+    },
+    {
+      "_key": "c66",
+      "key": "peg.milestone.detail",
+      "value": "Years in business or another milestone. This is usually an announcement, so it goes to the outlet's community news, not to a reporter. If it comes with news, such as new jobs, pick that reason instead."
+    },
+    {
+      "_key": "c67",
+      "key": "peg.people.label",
+      "value": "New hire, promotion or award"
+    },
+    {
+      "_key": "c68",
+      "key": "peg.people.detail",
+      "value": "People news goes to the outlet's people-news or community page, not to a reporter."
+    },
+    {
+      "_key": "c69",
+      "key": "peg.event.label",
+      "value": "An event open to the public"
+    },
+    {
+      "_key": "c70",
+      "key": "peg.event.detail",
+      "value": "Events go to the outlet's calendar. Give the date, time, place and cost."
+    },
+    {
+      "_key": "c71",
+      "key": "route.news",
+      "value": "Goes to a reporter or news desk, as a one-to-one email."
+    },
+    {
+      "_key": "c72",
+      "key": "route.community",
+      "value": "Goes to the outlet's community news page or address."
+    },
+    {
+      "_key": "c73",
+      "key": "route.people",
+      "value": "Goes to the outlet's people-news page, or its community news."
+    },
+    {
+      "_key": "c74",
+      "key": "route.calendar",
+      "value": "Goes to the outlet's events calendar, or its community news."
+    },
+    {
+      "_key": "c75",
+      "key": "outletEyebrow",
+      "value": "Step 3"
+    },
+    {
+      "_key": "c76",
+      "key": "outletTitle",
+      "value": "Pick one outlet"
+    },
+    {
+      "_key": "c77",
+      "key": "outletIntro",
+      "value": "Send each pitch to one outlet and one person. In Muck Rack's State of Journalism 2026 survey, 88% of journalists said they delete pitches that have nothing to do with what they cover, and 50% delete ones that look like a mass email. Read a few of the outlet's recent stories first and find the reporter who covers your town or your kind of business."
+    },
+    {
+      "_key": "c78",
+      "key": "outletRoute.news",
+      "value": "Your reason is news, so these are each outlet's channels for news: a business reporter where the outlet names one, then its news desk or press-release address."
+    },
+    {
+      "_key": "c79",
+      "key": "outletRoute.community",
+      "value": "This is an announcement, so these are each outlet's community news channels. Send it there, not to a reporter."
+    },
+    {
+      "_key": "c80",
+      "key": "outletRoute.people",
+      "value": "This is people news, so these are each outlet's people-news channels, or its community news where it has none."
+    },
+    {
+      "_key": "c81",
+      "key": "outletRoute.calendar",
+      "value": "This is an event, so these are each outlet's events calendar, or its community news where it has no calendar."
+    },
+    {
+      "_key": "c82",
+      "key": "thinNote",
+      "value": "{county} is in a part of Maryland with little local news coverage, according to a 2024 University of Maryland study, so this list leans on regional papers, TV stations, Patch and statewide outlets."
+    },
+    {
+      "_key": "c83",
+      "key": "outletNone",
+      "value": "We found no outlet covering {county} with a channel for this kind of item. Pick another reason in step 2, or look at a neighboring county."
+    },
+    {
+      "_key": "c84",
+      "key": "outletColName",
+      "value": "Outlet"
+    },
+    {
+      "_key": "c85",
+      "key": "outletColCovers",
+      "value": "Covers"
+    },
+    {
+      "_key": "c86",
+      "key": "outletColSend",
+      "value": "Where to send it"
+    },
+    {
+      "_key": "c87",
+      "key": "outletColRules",
+      "value": "Their rules"
+    },
+    {
+      "_key": "c88",
+      "key": "outletColChecked",
+      "value": "Checked"
+    },
+    {
+      "_key": "c89",
+      "key": "outletPickLabel",
+      "value": "Send to {outlet}"
+    },
+    {
+      "_key": "c90",
+      "key": "status.confirmed",
+      "value": "Confirmed active"
+    },
+    {
+      "_key": "c91",
+      "key": "status.contactPage",
+      "value": "Contact page found"
+    },
+    {
+      "_key": "c92",
+      "key": "status.unverified",
+      "value": "Not confirmed"
+    },
+    {
+      "_key": "c93",
+      "key": "checkedOn",
+      "value": "{status}, {date}"
+    },
+    {
+      "_key": "c94",
+      "key": "unverifiedWarn",
+      "value": "We could not confirm this channel is current. Open the outlet's own contact page and check before you send."
+    },
+    {
+      "_key": "c95",
+      "key": "outletSourceLink",
+      "value": "Outlet's contact page"
+    },
+    {
+      "_key": "c96",
+      "key": "outletOther",
+      "value": "Other channels at this outlet"
+    },
+    {
+      "_key": "c97",
+      "key": "outletNoRules",
+      "value": "None published"
+    },
+    {
+      "_key": "c98",
+      "key": "channel.newsTip",
+      "value": "News tips"
+    },
+    {
+      "_key": "c99",
+      "key": "channel.pressRelease",
+      "value": "Press releases"
+    },
+    {
+      "_key": "c100",
+      "key": "channel.businessDesk",
+      "value": "Business reporter"
+    },
+    {
+      "_key": "c101",
+      "key": "channel.community",
+      "value": "Community news"
+    },
+    {
+      "_key": "c102",
+      "key": "channel.people",
+      "value": "People news"
+    },
+    {
+      "_key": "c103",
+      "key": "channel.calendar",
+      "value": "Events calendar"
+    },
+    {
+      "_key": "c104",
+      "key": "channel.letters",
+      "value": "Letters and opinion"
+    },
+    {
+      "_key": "c105",
+      "key": "formEyebrow",
+      "value": "Step 4"
+    },
+    {
+      "_key": "c106",
+      "key": "formTitle",
+      "value": "Write one pitch for one person"
+    },
+    {
+      "_key": "c107",
+      "key": "formIntro",
+      "value": "Fill in each part. The pitch is built only when the parts reporters look for are there: who in which town is affected, and a person they can interview. Nothing is sent from this page. You copy the text and send it from your own email."
+    },
+    {
+      "_key": "c108",
+      "key": "f.reporter.label",
+      "value": "Reporter or desk name"
+    },
+    {
+      "_key": "c109",
+      "key": "f.reporter.hint",
+      "value": "The reporter who covers your town or your kind of business, from the outlet's recent stories. If you cannot find one, name the desk, such as the business desk."
+    },
+    {
+      "_key": "c110",
+      "key": "f.yourName.label",
+      "value": "Your name"
+    },
+    {
+      "_key": "c111",
+      "key": "f.business.label",
+      "value": "Business name"
+    },
+    {
+      "_key": "c112",
+      "key": "f.town.label",
+      "value": "Town or neighborhood"
+    },
+    {
+      "_key": "c113",
+      "key": "f.town.hint",
+      "value": "The place the story is about."
+    },
+    {
+      "_key": "c114",
+      "key": "f.impact.label",
+      "value": "Who in that town is affected, and how"
+    },
+    {
+      "_key": "c115",
+      "key": "f.impact.hint",
+      "value": "One sentence that names the town or county. It goes first in the pitch. In Muck Rack's State of Journalism 2026 survey, 78% of journalists said a pitch is relevant when it directly affects the community their audience belongs to."
+    },
+    {
+      "_key": "c116",
+      "key": "f.headline.label",
+      "value": "Your story in one line"
+    },
+    {
+      "_key": "c117",
+      "key": "f.headline.hint",
+      "value": "Becomes the subject line, after the town name. Plain facts, no sales words."
+    },
+    {
+      "_key": "c118",
+      "key": "f.newsLine.label",
+      "value": "What is happening, in one or two sentences"
+    },
+    {
+      "_key": "c119",
+      "key": "f.newsLine.hint",
+      "value": "What, where and when. For example: We open a second shop at 12 Main Street on March 3."
+    },
+    {
+      "_key": "c120",
+      "key": "f.jobs.label",
+      "value": "How many jobs"
+    },
+    {
+      "_key": "c121",
+      "key": "f.jobs.hint",
+      "value": "A whole number."
+    },
+    {
+      "_key": "c122",
+      "key": "f.story.label",
+      "value": "The news story you are responding to"
+    },
+    {
+      "_key": "c123",
+      "key": "f.story.hint",
+      "value": "Its headline, outlet and date, or a link."
+    },
+    {
+      "_key": "c124",
+      "key": "f.person.label",
+      "value": "Person a reporter can interview"
+    },
+    {
+      "_key": "c125",
+      "key": "f.person.hint",
+      "value": "You or someone on your staff, by name. In the same survey, 58% of journalists said a pitch should offer interview access."
+    },
+    {
+      "_key": "c126",
+      "key": "f.role.label",
+      "value": "Their role"
+    },
+    {
+      "_key": "c127",
+      "key": "f.when.label",
+      "value": "When they can talk"
+    },
+    {
+      "_key": "c128",
+      "key": "f.when.hint",
+      "value": "Days and times, such as weekdays from 8 a.m. to noon."
+    },
+    {
+      "_key": "c129",
+      "key": "f.photos.label",
+      "value": "Photos or video"
+    },
+    {
+      "_key": "c130",
+      "key": "f.photos.hint",
+      "value": "In the same survey, 37% of journalists said a pitch should offer high-resolution images. TV stations need something to film."
+    },
+    {
+      "_key": "c131",
+      "key": "f.photos.photos",
+      "value": "I can send high-resolution photos"
+    },
+    {
+      "_key": "c132",
+      "key": "f.photos.video",
+      "value": "Photos, and a reporter can film on site"
+    },
+    {
+      "_key": "c133",
+      "key": "f.photos.none",
+      "value": "No photos or video"
+    },
+    {
+      "_key": "c134",
+      "key": "f.exclusive.label",
+      "value": "Offer this outlet the story first"
+    },
+    {
+      "_key": "c135",
+      "key": "f.exclusive.hint",
+      "value": "The pitch says you have not sent it anywhere else. In the same survey, 33% of journalists said a pitch should offer exclusive or embargoed content. If you offer it, wait for their answer before you pitch another outlet."
+    },
+    {
+      "_key": "c136",
+      "key": "f.context.label",
+      "value": "Add a local figure (optional)"
+    },
+    {
+      "_key": "c137",
+      "key": "f.context.hint",
+      "value": "A Census Bureau figure for a ZIP Code in your county, with its source line. It adds context; it is not the story. The Maryland Department of Planning already publishes county tables, so add a sentence of your own on what the figure means for people in your town."
+    },
+    {
+      "_key": "c138",
+      "key": "f.context.none",
+      "value": "No figure"
+    },
+    {
+      "_key": "c139",
+      "key": "f.contact.label",
+      "value": "Phone or email for the reporter (optional)"
+    },
+    {
+      "_key": "c140",
+      "key": "f.contact.hint",
+      "value": "Goes under your name."
+    },
+    {
+      "_key": "c141",
+      "key": "err.required",
+      "value": "Fill this in."
+    },
+    {
+      "_key": "c142",
+      "key": "err.jobs",
+      "value": "Enter the number of jobs as a whole number."
+    },
+    {
+      "_key": "c143",
+      "key": "err.outlet",
+      "value": "Pick one outlet in step 3."
+    },
+    {
+      "_key": "c144",
+      "key": "err.peg",
+      "value": "Pick a reason in step 2."
+    },
+    {
+      "_key": "c145",
+      "key": "err.place",
+      "value": "Name {town} or {county} in this sentence, so the reporter sees who is affected."
+    },
+    {
+      "_key": "c146",
+      "key": "errSummary",
+      "value": "Parts still missing: {count}."
+    },
+    {
+      "_key": "c147",
+      "key": "buildButton",
+      "value": "Build the pitch"
+    },
+    {
+      "_key": "c148",
+      "key": "pitch.subject",
+      "value": "{town}: {headline}"
+    },
+    {
+      "_key": "c149",
+      "key": "pitch.greeting",
+      "value": "Hello {name},"
+    },
+    {
+      "_key": "c150",
+      "key": "pitch.person",
+      "value": "{person}, {role}, can talk with you {when}"
+    },
+    {
+      "_key": "c151",
+      "key": "submit.person",
+      "value": "For questions, contact {person}, {role}, {when}"
+    },
+    {
+      "_key": "c152",
+      "key": "pitch.photos.photos",
+      "value": "I can send high-resolution photos."
+    },
+    {
+      "_key": "c153",
+      "key": "pitch.photos.video",
+      "value": "I can send high-resolution photos, and you are welcome to film on site."
+    },
+    {
+      "_key": "c154",
+      "key": "pitch.exclusive",
+      "value": "I am offering this story to {outlet} first and have not sent it to any other outlet."
+    },
+    {
+      "_key": "c155",
+      "key": "pitch.context",
+      "value": "{fact} Source: {source}."
+    },
+    {
+      "_key": "c156",
+      "key": "pitch.signoff",
+      "value": "Thank you,\n{yourName}\n{business}\n{contact}"
+    },
+    {
+      "_key": "c157",
+      "key": "outTitle",
+      "value": "Your pitch"
+    },
+    {
+      "_key": "c158",
+      "key": "outSendToLabel",
+      "value": "Send it to"
+    },
+    {
+      "_key": "c159",
+      "key": "outSubjectLabel",
+      "value": "Subject"
+    },
+    {
+      "_key": "c160",
+      "key": "outBodyLabel",
+      "value": "Email"
+    },
+    {
+      "_key": "c161",
+      "key": "outBodyHint",
+      "value": "Edit it here. The word count and the check for sales words update as you type."
+    },
+    {
+      "_key": "c162",
+      "key": "outWords",
+      "value": "{count} words. Keep it under {limit}."
+    },
+    {
+      "_key": "c163",
+      "key": "outWordsOver",
+      "value": "{count} words. Cut it to under {limit}: in Muck Rack's surveys, 69% of journalists said they want pitches that short."
+    },
+    {
+      "_key": "c164",
+      "key": "outPromo",
+      "value": "Reads as promotional: {words}. In Muck Rack's State of Journalism 2026 survey, 71% of journalists said they delete overly promotional pitches. Say what happened and who it affects instead."
+    },
+    {
+      "_key": "c165",
+      "key": "outAi",
+      "value": "Rewrite it in your own words before you send it. In Cision's 2026 survey of journalists, 53% said they oppose pitches written by AI. This text comes from a fill-in form, and it will read like one until you make it yours."
+    },
+    {
+      "_key": "c166",
+      "key": "copyButton",
+      "value": "Copy subject and email"
+    },
+    {
+      "_key": "c167",
+      "key": "copied",
+      "value": "Pitch copied. Paste it into a new email from your own account, or into the outlet's form."
+    },
+    {
+      "_key": "c168",
       "key": "copiedShort",
       "value": "Copied"
     },
     {
-      "_key": "c41",
+      "_key": "c169",
       "key": "copyFailed",
-      "value": "Your browser did not let us copy. The pitch is open under the story: select it, with the source line above it, and copy them by hand."
+      "value": "Your browser did not let us copy. Select the subject and the email text by hand and copy them."
     },
     {
-      "_key": "c42",
-      "key": "pitchShow",
-      "value": "Read the pitch"
+      "_key": "c170",
+      "key": "outSendTips",
+      "value": "Send it from your own email, to one person. Send it before noon if you can: in Muck Rack's surveys, most journalists said they prefer pitches in the morning. If the channel is a form, paste the text into the form."
     },
     {
-      "_key": "c43",
-      "key": "pitchHide",
-      "value": "Hide the pitch"
+      "_key": "c171",
+      "key": "outFollowTitle",
+      "value": "Follow up once"
     },
     {
-      "_key": "c44",
-      "key": "sourceLabel",
-      "value": "Source:"
+      "_key": "c172",
+      "key": "outFollow",
+      "value": "No reply? Send one short follow-up between {from} and {to}."
     },
     {
-      "_key": "c45",
+      "_key": "c173",
+      "key": "outStop",
+      "value": "Then stop. In Muck Rack's State of Journalism 2026 survey, 46% of journalists said they delete pitches sent repeatedly without a reply, and 54% said they seldom or never reply to pitches at all. No reply is common. Take your next piece of news to the same reporter, or to another outlet."
+    },
+    {
+      "_key": "c174",
+      "key": "outBuilt",
+      "value": "Pitch built: {count} words."
+    },
+    {
+      "_key": "c175",
+      "key": "rulesTitle",
+      "value": "What journalists say a pitch should offer"
+    },
+    {
+      "_key": "c176",
+      "key": "rulesNote",
+      "value": "From Muck Rack's State of Journalism 2026, a survey of 897 journalists by a PR-software company, sent to its own database. It is an opt-in survey with no response rate, so read the shares as a direction, not exact figures."
+    },
+    {
+      "_key": "c177",
+      "key": "rule1",
+      "value": "Clear relevance to what they cover: 70%."
+    },
+    {
+      "_key": "c178",
+      "key": "rule2",
+      "value": "Access to a person to interview: 58%."
+    },
+    {
+      "_key": "c179",
+      "key": "rule3",
+      "value": "Original data or research: 40%."
+    },
+    {
+      "_key": "c180",
+      "key": "rule4",
+      "value": "High-resolution images: 37%."
+    },
+    {
+      "_key": "c181",
+      "key": "rule5",
+      "value": "Exclusive or embargoed content: 33%."
+    },
+    {
+      "_key": "c182",
+      "key": "rule6",
+      "value": "Pre-written quotes: 14%. A real person to talk to counts for far more."
+    },
+    {
+      "_key": "c183",
       "key": "noScript",
-      "value": "Picking another county or business needs JavaScript. The angles below are for the first county in the list."
+      "value": "Picking a county, a reason and an outlet, and building the pitch, need JavaScript. The outlets below are the news channels for the first county in the list."
     },
     {
-      "_key": "c46",
+      "_key": "c184",
       "key": "loading",
-      "value": "Loading the figures for {county}."
+      "value": "Loading the local figures for {county}."
     },
     {
-      "_key": "c47",
+      "_key": "c185",
       "key": "error",
-      "value": "We could not load the figures for {county}. Check your connection and reload the page."
+      "value": "We could not load the local figures for {county}. The rest of the tool still works. Reload the page to try again."
     },
     {
-      "_key": "c48",
+      "_key": "c186",
       "key": "empty",
-      "value": "No ZIP Code in {county} stands out enough from the county as a whole to pitch."
+      "value": "No ZIP Code in {county} stands out enough from the county as a whole to offer as a figure."
     },
     {
-      "_key": "c49",
+      "_key": "c187",
       "key": "missing",
       "value": "The Census Bureau published no estimates for {county}."
     },
     {
-      "_key": "c50",
-      "key": "angle.pre1980.high.label",
-      "value": "of homes in ZIP {zip} were built before 1980, against {countyValue} across {county}"
+      "_key": "c188",
+      "key": "angle.pre1980.high.fact",
+      "value": "Census Bureau estimates show {zipValue} of the {base} homes in ZIP Code {zip} were built before 1980, against {countyValue} across {county}."
     },
     {
-      "_key": "c51",
-      "key": "angle.pre1980.high.headline",
-      "value": "{zipValue} of homes in ZIP Code {zip} were built before 1980"
+      "_key": "c189",
+      "key": "angle.pre1980.low.fact",
+      "value": "Census Bureau estimates show only {zipValue} of the {base} homes in ZIP Code {zip} were built before 1980, against {countyValue} across {county}."
     },
     {
-      "_key": "c52",
-      "key": "angle.pre1980.high.story",
-      "value": "{zipValue} of the {base} homes in ZIP Code {zip} were built before 1980, against {countyValue} across {county}: {gap} percentage points higher. You can tell a reporter what owning an older home here involves, from the jobs you do."
+      "_key": "c190",
+      "key": "angle.owner.high.fact",
+      "value": "Census Bureau estimates show {zipValue} of the {base} occupied homes in ZIP Code {zip} are lived in by their owners, against {countyValue} across {county}."
     },
     {
-      "_key": "c53",
-      "key": "angle.pre1980.high.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We work on homes around ZIP Code {zip}, where Census Bureau estimates show {zipValue} of the {base} homes were built before 1980, against {countyValue} across {county}. If you are planning a story on older homes in the area, I can explain the repairs and upgrades we see most in houses that age, such as [one or two real examples from your jobs], and what owners can check themselves. The source line is below. You can reach me at [phone or email]."
+      "_key": "c191",
+      "key": "angle.owner.low.fact",
+      "value": "Census Bureau estimates show only {zipValue} of the {base} occupied homes in ZIP Code {zip} are lived in by their owners, against {countyValue} across {county}; the rest are rented."
     },
     {
-      "_key": "c54",
-      "key": "angle.pre1980.low.label",
-      "value": "of homes in ZIP {zip} were built before 1980, against {countyValue} across {county}"
+      "_key": "c192",
+      "key": "angle.cellOnly.high.fact",
+      "value": "Census Bureau estimates show {zipValue} of the {base} households in ZIP Code {zip} get online only through a cellular data plan, against {countyValue} across {county}."
     },
     {
-      "_key": "c55",
-      "key": "angle.pre1980.low.headline",
-      "value": "Fewer homes in ZIP Code {zip} date from before 1980 than across {county}"
+      "_key": "c193",
+      "key": "angle.cellOnly.low.fact",
+      "value": "Census Bureau estimates show only {zipValue} of the {base} households in ZIP Code {zip} get online only through a cellular data plan, against {countyValue} across {county}."
     },
     {
-      "_key": "c56",
-      "key": "angle.pre1980.low.story",
-      "value": "Only {zipValue} of the {base} homes in ZIP Code {zip} were built before 1980, against {countyValue} across {county}: {gap} percentage points lower. You can tell a reporter what owners of newer homes ask you that owners of older ones don't."
+      "_key": "c194",
+      "key": "angle.income.high.fact",
+      "value": "Census Bureau estimates put the median household income in ZIP Code {zip} at {zipValue}, {gap}% above the {countyValue} for {county}."
     },
     {
-      "_key": "c57",
-      "key": "angle.pre1980.low.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We work on homes around ZIP Code {zip}, where Census Bureau estimates show only {zipValue} of the {base} homes were built before 1980, against {countyValue} across {county}. I can talk about the questions owners of these newer homes bring us, such as [the first big repair or replacement you see most], and how they differ from older houses elsewhere in the county. The source line is below. You can reach me at [phone or email]."
+      "_key": "c195",
+      "key": "angle.income.low.fact",
+      "value": "Census Bureau estimates put the median household income in ZIP Code {zip} at {zipValue}, {gap}% below the {countyValue} for {county}."
     },
     {
-      "_key": "c58",
-      "key": "angle.owner.high.label",
-      "value": "of occupied homes in ZIP {zip} are lived in by their owners, against {countyValue} across {county}"
+      "_key": "c196",
+      "key": "angle.beps.fact",
+      "value": "The state's covered-buildings list estimates {count} buildings in {county} fall under Maryland's Building Energy Performance Standards (BEPS), out of {total} statewide."
     },
     {
-      "_key": "c59",
-      "key": "angle.owner.high.headline",
-      "value": "{zipValue} of households in ZIP Code {zip} own their home, more than across {county}"
-    },
-    {
-      "_key": "c60",
-      "key": "angle.owner.high.story",
-      "value": "{zipValue} of the {base} occupied homes in ZIP Code {zip} are lived in by their owners, against {countyValue} across {county}: {gap} percentage points higher. You can tell a reporter what these owners ask you to fix, add or plan for."
-    },
-    {
-      "_key": "c61",
-      "key": "angle.owner.high.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We serve ZIP Code {zip}, where Census Bureau estimates show {zipValue} of the {base} occupied homes are lived in by their owners, against {countyValue} across {county}. I can talk about what homeowners here ask us for most, such as [your most common job or question], and [one thing you think every owner here should know]. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c62",
-      "key": "angle.owner.low.label",
-      "value": "of occupied homes in ZIP {zip} are lived in by their owners, against {countyValue} across {county}"
-    },
-    {
-      "_key": "c63",
-      "key": "angle.owner.low.headline",
-      "value": "ZIP Code {zip} has more renters than {county} as a whole"
-    },
-    {
-      "_key": "c64",
-      "key": "angle.owner.low.story",
-      "value": "Only {zipValue} of the {base} occupied homes in ZIP Code {zip} are lived in by their owners, against {countyValue} across {county}: {gap} percentage points lower. The rest are rented. You can tell a reporter how repairs and services work when a landlord and a tenant share the decisions."
-    },
-    {
-      "_key": "c65",
-      "key": "angle.owner.low.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We serve ZIP Code {zip}, where Census Bureau estimates show only {zipValue} of the {base} occupied homes are lived in by their owners, against {countyValue} across {county}; the rest are rented. I can talk about how work gets done in rented homes here, such as [who usually calls you, landlord or tenant] and [a common problem], and what renters and landlords can each do. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c66",
-      "key": "angle.cellOnly.high.label",
-      "value": "of households in ZIP {zip} get online only through a cellular data plan, against {countyValue} across {county}"
-    },
-    {
-      "_key": "c67",
-      "key": "angle.cellOnly.high.headline",
-      "value": "{zipValue} of households in ZIP Code {zip} get online only through a phone plan"
-    },
-    {
-      "_key": "c68",
-      "key": "angle.cellOnly.high.story",
-      "value": "{zipValue} of the {base} households in ZIP Code {zip} have a cellular data plan and no other type of internet subscription, against {countyValue} across {county}: {gap} percentage points higher. You can tell a reporter what help these households need."
-    },
-    {
-      "_key": "c69",
-      "key": "angle.cellOnly.high.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We serve ZIP Code {zip}, where Census Bureau estimates show {zipValue} of the {base} households get online only through a cellular data plan, with no other type of internet subscription, against {countyValue} across {county}. I can talk about what we see when people rely on a phone for everything online, such as [a common problem you help with], and [the home internet options you know are available here]. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c70",
-      "key": "angle.cellOnly.low.label",
-      "value": "of households in ZIP {zip} get online only through a cellular data plan, against {countyValue} across {county}"
-    },
-    {
-      "_key": "c71",
-      "key": "angle.cellOnly.low.headline",
-      "value": "Only {zipValue} of households in ZIP Code {zip} rely on a phone plan alone for internet"
-    },
-    {
-      "_key": "c72",
-      "key": "angle.cellOnly.low.story",
-      "value": "Only {zipValue} of the {base} households in ZIP Code {zip} have a cellular data plan and no other type of internet subscription, against {countyValue} across {county}: {gap} percentage points lower. You can tell a reporter about the home network and device questions you hear here."
-    },
-    {
-      "_key": "c73",
-      "key": "angle.cellOnly.low.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We serve ZIP Code {zip}, where Census Bureau estimates show only {zipValue} of the {base} households get online only through a cellular data plan, against {countyValue} across {county}. I can talk about the home internet and computer questions people here bring us, such as [Wi-Fi coverage, security or setting up devices]. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c74",
-      "key": "angle.income.high.label",
-      "value": "median household income in ZIP {zip}, against {countyValue} for {county}"
-    },
-    {
-      "_key": "c75",
-      "key": "angle.income.high.headline",
-      "value": "Household incomes in ZIP Code {zip} run {gap}% above {county}'s"
-    },
-    {
-      "_key": "c76",
-      "key": "angle.income.high.story",
-      "value": "The median household income in ZIP Code {zip} is {zipValue}, against {countyValue} for {county}: {gap}% higher. You can tell a reporter what households here hire local businesses for."
-    },
-    {
-      "_key": "c77",
-      "key": "angle.income.high.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We serve ZIP Code {zip}, where Census Bureau estimates put the median household income at {zipValue}, against {countyValue} for {county}, {gap}% higher. I can talk about what customers here ask us for, such as [a service you sell more of in this area], and what they expect when they hire a local business. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c78",
-      "key": "angle.income.low.label",
-      "value": "median household income in ZIP {zip}, against {countyValue} for {county}"
-    },
-    {
-      "_key": "c79",
-      "key": "angle.income.low.headline",
-      "value": "Household incomes in ZIP Code {zip} run {gap}% below {county}'s"
-    },
-    {
-      "_key": "c80",
-      "key": "angle.income.low.story",
-      "value": "The median household income in ZIP Code {zip} is {zipValue}, against {countyValue} for {county}: {gap}% lower. You can tell a reporter how households here weigh cost when they need help."
-    },
-    {
-      "_key": "c81",
-      "key": "angle.income.low.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business]. We serve ZIP Code {zip}, where Census Bureau estimates put the median household income at {zipValue}, against {countyValue} for {county}, {gap}% lower. I can talk about how customers here weigh cost, such as [the questions you get about price, payment plans or lower-cost options], and [any discount or program you offer]. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c82",
-      "key": "angle.beps.label",
-      "value": "buildings in {county} the state estimates fall under its Building Energy Performance Standards (BEPS)"
-    },
-    {
-      "_key": "c83",
-      "key": "angle.beps.headline",
-      "value": "An estimated {count} buildings in {county} fall under Maryland's building energy rules"
-    },
-    {
-      "_key": "c84",
-      "key": "angle.beps.story",
-      "value": "Maryland's Building Energy Performance Standards (BEPS) apply to commercial and multifamily buildings of 35,000 square feet or larger, though some types, such as hospitals, K-12 schools and manufacturing buildings, can ask for an exemption. Owners must report their building's energy use every year and may need to improve their buildings to meet performance standards in the 2030s. The state's covered-buildings dataset estimates {count} such buildings in {county}, out of {total} statewide. The type listed most often is “{topType}” ({topCount}). You can tell a reporter what the rules mean for local building owners, from the work you do."
-    },
-    {
-      "_key": "c85",
-      "key": "angle.beps.pitch",
-      "value": "Hello [reporter's name]. I'm [your name], [your role] at [your business] in {county}. Under Maryland's Building Energy Performance Standards (BEPS), owners of commercial and multifamily buildings of 35,000 square feet or larger must send the state an annual benchmarking report on their energy use, and may need to improve their buildings to meet performance standards in the 2030s. The state's covered-buildings dataset estimates {count} such buildings in {county}, most often listed as “{topType}”. I can explain what owners here are doing to comply, such as [the work or reporting you help with], and what they should do first. The source line is below. You can reach me at [phone or email]."
-    },
-    {
-      "_key": "c86",
+      "_key": "c197",
       "key": "source.pre1980",
-      "value": "U.S. Census Bureau, {dataset}, table B25034 (year structure built). ZIP Code Tabulation Area {zip}: {part} of {whole} homes built before 1980. {county}: {countyPart} of {countyWhole}."
+      "value": "U.S. Census Bureau, {dataset}, table B25034 (year structure built), ZIP Code Tabulation Area {zip} and {county}"
     },
     {
-      "_key": "c87",
+      "_key": "c198",
       "key": "source.owner",
-      "value": "U.S. Census Bureau, {dataset}, table B25003 (tenure). ZIP Code Tabulation Area {zip}: {part} of {whole} occupied homes owner-occupied. {county}: {countyPart} of {countyWhole}."
+      "value": "U.S. Census Bureau, {dataset}, table B25003 (tenure), ZIP Code Tabulation Area {zip} and {county}"
     },
     {
-      "_key": "c88",
+      "_key": "c199",
       "key": "source.cellOnly",
-      "value": "U.S. Census Bureau, {dataset}, table B28002 (presence and types of internet subscriptions). ZIP Code Tabulation Area {zip}: {part} of {whole} households with a cellular data plan and no other type of internet subscription. {county}: {countyPart} of {countyWhole}."
+      "value": "U.S. Census Bureau, {dataset}, table B28002 (internet subscriptions), ZIP Code Tabulation Area {zip} and {county}"
     },
     {
-      "_key": "c89",
+      "_key": "c200",
       "key": "source.income",
-      "value": "U.S. Census Bureau, {dataset}, table B19013 (median household income in the past 12 months, inflation-adjusted). ZIP Code Tabulation Area {zip}: {zipValue}. {county}: {countyValue}."
+      "value": "U.S. Census Bureau, {dataset}, table B19013 (median household income), ZIP Code Tabulation Area {zip} and {county}"
     },
     {
-      "_key": "c90",
+      "_key": "c201",
       "key": "source.beps",
-      "value": "{dataset}. {county}: {count} of {total} buildings on the statewide list; retrieved {retrieved}."
+      "value": "{dataset}, retrieved {retrieved}"
     },
     {
-      "_key": "c91",
+      "_key": "c202",
       "key": "partialNote",
-      "value": "Most of ZIP Code {zip}'s land is in {mainCounty}, so the figures cover the whole ZIP Code, not only the part in {county}."
+      "value": "Most of ZIP Code {zip} lies in {mainCounty}, so the figure covers the whole ZIP Code, not only the part in {county}."
     },
     {
-      "_key": "c92",
-      "key": "copyText",
-      "value": "{headline}\n\n{pitch}\n\nSource: {source}"
-    },
-    {
-      "_key": "c93",
+      "_key": "c203",
       "key": "ctaText",
-      "value": "Every angle comes with its source. Want help pitching it and getting the coverage to link back to your site?"
+      "value": "If you want someone to read your pitch before you send it, talk to us."
     },
     {
-      "_key": "c94",
+      "_key": "c204",
       "key": "ctaButton",
       "value": "Talk to us"
     },
     {
-      "_key": "c95",
+      "_key": "c205",
       "key": "ctaHref",
       "value": "/contact"
     },
     {
-      "_key": "c96",
+      "_key": "c206",
       "key": "sourcesLabel",
       "value": "Sources"
     },
     {
-      "_key": "c97",
+      "_key": "c207",
       "key": "fetched",
       "value": "retrieved {date}"
     },
     {
-      "_key": "c98",
+      "_key": "c208",
       "key": "faqTitle",
-      "value": "Questions about local PR angles"
+      "value": "Questions about pitching local news"
     }
   ],
   "sources": [
+    {
+      "_key": "srcMuckRack",
+      "label": "Muck Rack: State of Journalism 2026 (survey of journalists by a PR-software company)",
+      "url": "https://media.muckrack.com/documents/State_of_Journalism_2026_1.pdf"
+    },
+    {
+      "_key": "srcCision",
+      "label": "Cision: 2026 State of the Media (survey of journalists by a PR-software company), via AAP",
+      "url": "https://www.aap.com.au/aapreleases/cision20260513ae56180/"
+    },
+    {
+      "_key": "srcMerrill",
+      "label": "University of Maryland Merrill College: Maryland Local News Ecosystem Study (2024)",
+      "url": "https://merrill.umd.edu/articles/merrill-college-releases-inaugural-maryland-local-news-ecosystem-study"
+    },
+    {
+      "_key": "srcPoynter",
+      "label": "Poynter: University of Maryland study on Maryland's local news (April 19, 2024)",
+      "url": "https://www.poynter.org/business-work/2024/university-maryland-merrill-college-journalism-local-news-crisis-study/"
+    },
+    {
+      "_key": "srcHarcup",
+      "label": "Harcup and O'Neill: What is news? News values revisited (2017)",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/95423/11/WRRO_95423.pdf"
+    },
+    {
+      "_key": "srcGoogleLocal",
+      "label": "Google Business Profile Help: Tips to improve your local ranking on Google",
+      "url": "https://support.google.com/business/answer/7091?hl=en"
+    },
+    {
+      "_key": "srcGoogleSpam",
+      "label": "Google Search Central: Spam policies for Google web search",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies"
+    },
+    {
+      "_key": "srcSdat",
+      "label": "Maryland State Department of Assessments and Taxation: Businesses (annual report due April 15)",
+      "url": "https://dat.maryland.gov/businesses/Pages/default.aspx"
+    },
+    {
+      "_key": "srcGoodStanding",
+      "label": "Maryland Business Express: Maintain good standing status",
+      "url": "https://businessexpress.maryland.gov/manage/maintain-good-standing-status"
+    },
+    {
+      "_key": "srcBepsRule",
+      "label": "COMAR 26.28.02.02: BEPS reporting requirements (June 1 reports)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.02.02"
+    },
+    {
+      "_key": "srcBeps",
+      "label": "Maryland Department of the Environment: Building Energy Performance Standards",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Pages/BEPS.aspx"
+    },
+    {
+      "_key": "srcDailyRecordBeps",
+      "label": "The Daily Record: Federal judge upholds Maryland regulation phasing out gas appliances (April 2, 2026)",
+      "url": "https://thedailyrecord.com/2026/04/02/federal-judge-upholds-maryland-regulation-phasing-out-gas-appliances/"
+    },
+    {
+      "_key": "srcWjzHeat",
+      "label": "CBS News Baltimore (WJZ): air conditioning repairs during a heat wave (July 2023)",
+      "url": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
+    },
+    {
+      "_key": "srcWtopHeat",
+      "label": "WTOP: Rush is on for air conditioner repairs (July 2023)",
+      "url": "https://wtop.com/lifestyle/2023/07/rush-is-on-for-air-conditioner-repairs"
+    },
+    {
+      "_key": "srcWmdtHeat",
+      "label": "WMDT: heating and cooling technician on a heat wave",
+      "url": "https://www.wmdt.com/?p=1627534"
+    },
+    {
+      "_key": "srcReynolds",
+      "label": "Reynolds Center for Business Journalism: Reporter's tip sheet on surveys",
+      "url": "https://businessjournalism.org/2017/01/survey/"
+    },
+    {
+      "_key": "srcMdPlanning",
+      "label": "Maryland Department of Planning: Maryland Ranks, American Community Survey 2024",
+      "url": "https://planning.maryland.gov/MSDC/Documents/American_Community_Survey/2024/Maryland-Ranks_2024.pdf"
+    },
+    {
+      "_key": "srcPatch",
+      "label": "Patch: How to post events (Towson), including the $20 featured option",
+      "url": "https://patch.com/maryland/towson/how-post-events-towson-patch"
+    },
+    {
+      "_key": "srcBayNet",
+      "label": "TheBayNet: Contact us (tips form and commercial article option)",
+      "url": "https://thebaynet.com/contact-us/"
+    },
+    {
+      "_key": "srcBtm",
+      "label": "The Daily Record: Introducing BTM Business Connect (June 2024)",
+      "url": "https://thedailyrecord.com/2024/06/10/introducing-btm-business-connect-a-new-format-for-press-releases/"
+    },
+    {
+      "_key": "srcDailyRecord",
+      "label": "The Daily Record: Contact us (Movers & Shakers and calendar forms)",
+      "url": "https://thedailyrecord.com/contact-us/"
+    },
     {
       "_key": "s1",
       "label": "Census Data API: table B25034, Year Structure Built (ACS 2024 5-year)",
@@ -520,31 +1180,6 @@
       "_key": "s5",
       "label": "U.S. Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
       "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
-    },
-    {
-      "_key": "s6",
-      "label": "Maryland Department of the Environment: Building Energy Performance Standards",
-      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Pages/BEPS.aspx"
-    },
-    {
-      "_key": "s7",
-      "label": "Census Data API: Notes on ACS estimate and annotation values (linked from the ACS 5-year API page)",
-      "url": "https://www.census.gov/data/developers/data-sets/acs-1year/notes-on-acs-estimate-and-annotation-values.html"
-    },
-    {
-      "_key": "s8",
-      "label": "Google Business Profile Help: Tips to improve your local ranking on Google",
-      "url": "https://support.google.com/business/answer/7091"
-    },
-    {
-      "_key": "s9",
-      "label": "Google Search Central: AI features and your website",
-      "url": "https://developers.google.com/search/docs/appearance/ai-features"
-    },
-    {
-      "_key": "s10",
-      "label": "Maryland Department of the Environment: COMAR 26.28 Building Energy Performance Standards, what you need to know (fact sheet, July 2024)",
-      "url": "https://mde.maryland.gov/programs/regulations/air/Documents/BEPS/2024/Maryland%20BEPS%20Fact%20Sheet_July%202024.pdf"
     }
   ],
   "faqs": [
@@ -552,67 +1187,61 @@
       "_key": "whatItDoes",
       "_type": "faqItem",
       "question": "What does this tool do?",
-      "answer": "It compares each ZIP Code in your county with the county as a whole, using U.S. Census Bureau figures on home age, homeownership, phone-only internet and household income, plus the state's count of buildings under Maryland's Building Energy Performance Standards (BEPS). Where a ZIP Code stands out, it writes a story idea and a pitch you can send to a local reporter, with a source line the reporter can check."
+      "answer": "It helps you send one pitch to one Maryland news outlet. You pick your county, the reason your story is news now, and one outlet from a list of the channels Maryland outlets publish for news, community items, people news and events. Then you fill in a short form and get a plain email to one reporter, or a submission for the outlet's community or calendar page. It does not send anything, write press releases or promise coverage."
     },
     {
-      "_key": "whyPitch",
+      "_key": "whyCoverage",
       "_type": "faqItem",
-      "question": "Why would my business pitch a local reporter?",
-      "answer": "A story in a local paper or on a local news site puts your business in front of people in town through a source they already read and trust, and the article can link to your website. Google says how well known a business is (it calls this prominence) is one of the main factors in its local results, and that this is based on things like how many websites link to your business and how many reviews you have. Google also says the same search basics apply to its AI Overviews and AI Mode. Coverage is never guaranteed: the reporter decides."
+      "question": "Why does local news coverage help a business?",
+      "answer": "A story puts your business in front of people in your area through a source they already read. Keep the search benefit in proportion. Google's help page on local results says a business's prominence is \"based on info like how many websites link to your business and how many reviews you have.\" A link a reporter chooses to put in a story is not among the examples in Google's spam rules. Google's spam policies count links in \"press releases distributed on other sites,\" and paid links that pass ranking credit, as link spam, so a wire release or a paid placement should not be expected to help. No published study measures what a local news link does for a small business's rankings."
     },
     {
-      "_key": "whoFor",
+      "_key": "chooseOutlet",
       "_type": "faqItem",
-      "question": "Which businesses is it for?",
-      "answer": "Any Maryland business that serves customers in a local area. Pick your trade and the angles most useful to it come first: older homes for heating, plumbing, roofing and remodeling; Building Energy Performance Standards (BEPS) buildings for energy and facilities work; phone-only internet for tech help; homeownership and income for real estate, financial and legal services."
+      "question": "How do I choose the outlet?",
+      "answer": "Pick the one whose readers are the people your story affects, then the person there who covers your town or your kind of business; a few of the outlet's recent stories will show you who that is. The list shows each outlet's published channel for your kind of item, its stated rules, and how far we could check it in November 2026. Where we could not confirm a channel, we say so: check the outlet's own contact page first. In counties with few outlets of their own, such as Caroline, the list leans on regional papers, TV stations and Patch."
     },
     {
-      "_key": "whyReporter",
+      "_key": "whatToPut",
       "_type": "faqItem",
-      "question": "Why would a reporter care about these figures?",
-      "answer": "A reporter needs a reason a story matters to their readers. A figure that shows one part of town differs from the rest of the county, with a source they can check, gives them that reason. You add what the figures can't: what you see in your own work there."
+      "question": "What should a pitch include?",
+      "answer": "Lead with who in your town is affected. Name a person from your business who can be interviewed, and when. Say whether you have photos. Keep it under 200 words and leave out sales language. In Muck Rack's State of Journalism 2026, a survey of journalists by a PR-software company, 70% wanted clear relevance to their coverage, 58% interview access, 40% original data or research and 37% high-resolution images, and 71% said they delete overly promotional pitches. In Cision's 2026 survey, also by a PR-software company, 53% said they oppose AI-generated pitches. Both are opt-in surveys, so read them as a direction. Do not run your own online poll and pitch the results as findings: business reporters are taught that a poll run on an organization's own website is slanted."
     },
     {
-      "_key": "nextStep",
+      "_key": "followUp",
       "_type": "faqItem",
-      "question": "Who do I send the pitch to, and what happens next?",
-      "answer": "Send it to the local paper or news site that covers your town: the reporter who covers business or your area, or the newsroom's news tips email, often listed on its contact page. Put the headline in the subject line, fill in every part in square brackets, and only promise what you can say from your own work. If you hear nothing in about a week, send one short follow-up, then try another outlet or another angle."
+      "question": "When and how should I follow up?",
+      "answer": "Once, 3 to 7 days after you send the pitch, then stop. In Muck Rack's surveys, 50% of journalists said one follow-up is ideal and 51% said it should come 3 to 7 days later, and 46% said they delete pitches sent repeatedly without a reply. Silence is common: 54% said they seldom or never reply to pitches."
     },
     {
       "_key": "cost",
       "_type": "faqItem",
-      "question": "Does it cost anything?",
-      "answer": "No. The tool is free to use."
+      "question": "What does it cost?",
+      "answer": "Nothing. The tool is free, and nothing you type is sent anywhere: the pitch stays in your browser until you copy it."
     },
     {
-      "_key": "f1",
+      "_key": "routing",
       "_type": "faqItem",
-      "question": "Where do the figures come from?",
-      "answer": "The home, household and income figures are the U.S. Census Bureau's American Community Survey 5-year estimates. The building count is the Maryland Building Energy Performance Standards (BEPS) Covered Buildings dataset published on Maryland's open data portal. Each angle names the exact table and the counts it used."
+      "question": "Why are some items sent to community pages instead of reporters?",
+      "answer": "Maryland outlets publish separate channels for news, community items, people news and events. The Frederick News-Post, The Star Democrat, the Cecil Whig and Southern Maryland News each list their own. The Daily Record takes people announcements through its Movers & Shakers form, and Patch lets you post Neighbor News and events yourself. Sending an anniversary, a new hire or an event to the channel the outlet set up for it is what the outlet asks for."
     },
     {
-      "_key": "f2",
+      "_key": "paid",
       "_type": "faqItem",
-      "question": "Are these exact ZIP Codes?",
-      "answer": "Close, not exact. The Census Bureau publishes figures for ZIP Code Tabulation Areas (ZCTAs), which it builds from census blocks to represent the areas of ZIP Codes. Figures always cover the whole ZIP Code area, even where it crosses a county line, and an area that lies mostly in another county is marked."
+      "question": "Should I pay for a press release or a featured listing?",
+      "answer": "This tool does not point you to paid options. Some Maryland outlets sell them: Patch charges $20 to feature an event, TheBayNet offers a commercial article, and The Daily Record's parent company sells a press-release format. A paid placement is advertising, not news coverage, and Google's spam policies treat paid links that pass ranking credit as link spam."
     },
     {
-      "_key": "f3",
+      "_key": "guarantee",
       "_type": "faqItem",
-      "question": "What should I check before I send a pitch?",
-      "answer": "Every American Community Survey estimate comes with a margin of error. Look up the table named in the source line for the ZIP area and the county before you send it, and say the figures are estimates."
+      "question": "Will this get my business covered?",
+      "answer": "No one can promise that. Reporters decide, and no published study measures how many pitches become stories. The surveys do show what gets a pitch deleted: nothing to do with the reporter's coverage, promotional language, and emails that look like they went to everyone."
     },
     {
-      "_key": "f4",
+      "_key": "figures",
       "_type": "faqItem",
-      "question": "Which buildings does the Building Energy Performance Standards (BEPS) count cover?",
-      "answer": "Maryland's Building Energy Performance Standards (BEPS) apply to commercial and multifamily buildings of 35,000 square feet or larger. The state's covered-buildings dataset estimates which buildings meet that size from property and structure records, so check a specific building with the Maryland Department of the Environment."
-    },
-    {
-      "_key": "f5",
-      "_type": "faqItem",
-      "question": "Why are some of the richest ZIP areas missing from the income angles?",
-      "answer": "The Census Bureau does not publish an exact median when it falls in the open-ended top or bottom income bracket ($250,000 or more, $2,500 or less); it publishes the bracket instead. A gap measured from that figure would not be exact, so we leave those ZIP areas out of the income angles."
+      "question": "Where do the local figures come from?",
+      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for ZIP Code Tabulation Areas (the Census Bureau's version of ZIP Codes), and from the Maryland Department of the Environment's list of buildings covered by the Building Energy Performance Standards (BEPS). A figure is optional context with its source line, never the story. Each estimate has a margin of error, so call it an estimate."
     }
   ]
 }

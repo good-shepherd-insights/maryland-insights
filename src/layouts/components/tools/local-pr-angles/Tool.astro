@@ -1,37 +1,62 @@
 ---
-// Tool 10: local PR angles. Finds where a ZIP area stands out from its county (ACS shares and income)
-// plus the county's BEPS covered-building count, and writes each as a pitch a reporter can check, with
-// the exact source line for the figures used. Every word is the toolPage's Sanity copy; every figure is
-// data.ts at build or /tools/data/<fips>.json after a county pick.
-// Logic: src/lib/tools/local-pr-angles/angles.ts; copy and setup: ./setup.ts there.
+// Tool 10: local PR. Routes one Maryland business story to one outlet and one person, built around a
+// news peg: pick the county and trade, the reason the story runs now, one outlet from the directory
+// (only channels for this kind of item), then fill in a short form that will not build the pitch until
+// it names who in which town is affected and a person to interview. The owner copies the text and sends
+// it from their own email; nothing is sent from the page. Every word is the toolPage's Sanity copy; the
+// outlets are ./outlets.json (src/lib/tools/local-pr-angles); the optional local figures are data.ts at
+// build or /tools/data/<fips>.json after a county pick.
+// Logic: src/lib/tools/local-pr-angles/{pitch,outlets,angles}.ts; copy and setup: ./setup.ts there.
 import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import type { ToolProps as Props } from "@/lib/tools/content";
+import { copyList, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties } from "@/lib/tools/data";
-import { formatNumber } from "@/lib/tools/format";
+import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
 import { anglesView } from "@/lib/tools/local-pr-angles/angles";
+import { CHANNEL_TYPES, ROUTES, STATUSES, isThin, outletDirectory, outletsFor, rowView, type RowLabels } from "@/lib/tools/local-pr-angles/outlets";
+import { PHOTO_CHOICES, WORD_LIMIT, localDay, nextDate } from "@/lib/tools/local-pr-angles/pitch";
 import { buildSetup } from "@/lib/tools/local-pr-angles/setup";
 
 const { doc } = Astro.props as Props;
-const { t, ctaHref, setup } = buildSetup(doc);
+const { t, ctaHref, setup, pegs, pitchCopy } = buildSetup(doc);
+const rules = copyList(doc, "rule", { min: 3 });
 
 const first = counties[0];
 const data = countyPayload(first.fips);
-const view = anglesView(data, setup, "");
+const context = anglesView(data, setup, "");
+const month = (s: string) => formatDate(s, "month") ?? s;
+const labels: RowLabels = {
+  status: Object.fromEntries(STATUSES.map((s) => [s, t[`status.${s}`]])) as RowLabels["status"],
+  channel: Object.fromEntries(CHANNEL_TYPES.map((c) => [c, t[`channel.${c}`]])) as RowLabels["channel"],
+  checkedOn: t.checkedOn,
+};
+const rows = outletsFor(first.fips, "news").map((m) => rowView(m, labels, month));
+const today = localDay(new Date());
+const tradeName = Object.fromEntries(setup.trades.map((tr) => [tr.id, tr.label]));
+const fitsText = (ids: string[]) => `${t.pegFitsLabel} ${ids.map((id) => tradeName[id]).join("; ")}`;
+const groups = [
+  { id: "dated", title: t.pegDatedTitle, list: pegs.filter((p) => p.kind !== "owner") },
+  { id: "owner", title: t.pegOwnerTitle, list: pegs.filter((p) => p.kind === "owner") },
+];
 const messages = { loading: t.loading, error: t.error, empty: t.empty, missing: t.missing };
 const ui = {
-  moreTitle: t.moreTitle, copied: t.copied, copiedShort: t.copiedShort, copyFailed: t.copyFailed,
-  pitchShow: t.pitchShow, pitchHide: t.pitchHide, leadEyebrow: t.leadEyebrow, leadEyebrowAny: t.leadEyebrowAny,
-  resultsLine: t.resultsLine, resultsTrade: t.resultsTrade,
+  ...pick(t, [
+    "pegNext", "pegFitsYours", "outletNone", "thinNote", "outletPickLabel", "outletSourceLink", "outletOther", "outletNoRules", "unverifiedWarn",
+    "err.required", "err.jobs", "err.outlet", "err.peg", "err.place", "errSummary",
+    "outWords", "outWordsOver", "outPromo", "outFollow", "outBuilt", "copied", "copiedShort", "copyFailed", "f.context.none",
+  ]),
+  route: Object.fromEntries(ROUTES.map((r) => [r, t[`outletRoute.${r}`]])),
+  routeShort: Object.fromEntries(ROUTES.map((r) => [r, t[`route.${r}`]])),
 };
+const field = (id: string) => ({ id: `lpa-${id}`, hint: `lpa-${id}-hint`, err: `lpa-${id}-err` });
 ---
 
 <div class="lpa" data-lpa aria-busy="false">
-  <section class="tl-sec-s lpa-pick" aria-labelledby="lpa-pick-h">
+  <section class="tl-sec-s" aria-labelledby="lpa-pick-h">
     <div class="hp-in tl-stack">
       <div>
         <p class="sp-eyebrow">{t.pickEyebrow}</p>
@@ -49,85 +74,259 @@ const ui = {
         </div>
       </div>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
-      <ToolStatus messages={messages} state={view.state} />
       <p class="tl-vh" role="status" aria-live="polite" data-lpa-said></p>
     </div>
   </section>
 
-  <section class="tl-sec hp-ink" aria-labelledby="lpa-lead-h" data-lpa-lead hidden={!view.lead}>
-    <div class="hp-in lpa-lead-in tl-results">
-      <div class="lpa-lead-text tl-stack">
-        <div>
-          <p class="sp-eyebrow" data-lpa-eyebrow>{t.leadEyebrowAny}</p>
-          <h2 class="sp-h2 sp-h2-s" id="lpa-lead-h" data-lpa-f="headline">{view.lead?.headline}</h2>
-        </div>
-        <p class="tl-lead" data-lpa-f="story">{view.lead?.story}</p>
-        <p class="tl-note"><strong>{t.sourceLabel}</strong> <span data-lpa-f="source">{view.lead?.source}</span></p>
-        <details class="lpa-pitch">
-          <summary data-show={t.pitchShow} data-hide={t.pitchHide}>{t.pitchShow}</summary>
-          <p data-lpa-f="pitch">{view.lead?.pitch}</p>
-        </details>
-        <div class="lpa-copy-row">
-          <button type="button" class="hp-btn hp-btn-gold" data-lpa-copy={view.lead?.copyText ?? ""} aria-describedby="lpa-lead-h lpa-copy-hint">{t.copyButton}</button>
-          <p class="tl-note" id="lpa-copy-hint">{t.copyHint}</p>
-        </div>
-      </div>
-      <div class="lpa-lead-fig">
-        <p class="lpa-big-gold" data-lpa-f="big">{view.lead?.big}</p>
-        <p class="lpa-big-l" data-lpa-f="label">{view.lead?.label}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="tl-sec" aria-labelledby="lpa-more-h" data-lpa-more hidden={view.rest.length === 0}>
+  <section class="tl-sec hp-sand" aria-labelledby="lpa-peg-h">
     <div class="hp-in tl-stack">
-      <h2 class="sp-h2 sp-h2-s" id="lpa-more-h" data-lpa-more-title>{fill(t.moreTitle, { county: data.county.name })}</h2>
-      <ol class="lpa-list tl-results" data-lpa-list>
-        {view.rest.map((c) => (
-          <li class="lpa-item">
-            <div class="lpa-text">
-              <h3 class="sp-label" id={`lpa-a-${c.id}`} data-lpa-f="headline">{c.headline}</h3>
-              <p data-lpa-f="story">{c.story}</p>
-              <p class="tl-note"><strong>{t.sourceLabel}</strong> <span data-lpa-f="source">{c.source}</span></p>
-              <details class="lpa-pitch">
-                <summary data-show={t.pitchShow} data-hide={t.pitchHide}>{t.pitchShow}</summary>
-                <p data-lpa-f="pitch">{c.pitch}</p>
-              </details>
-            </div>
-            <div class="lpa-fig">
-              <p class="lpa-big" data-lpa-f="big">{c.big}</p>
-              <p class="lpa-big-l" data-lpa-f="label">{c.label}</p>
-            </div>
-            <button type="button" class="hp-btn hp-btn-line lpa-copy" data-lpa-copy={c.copyText} aria-describedby={`lpa-a-${c.id} lpa-copy-hint`}>{t.copyButton}</button>
-          </li>
+      <div>
+        <p class="sp-eyebrow">{t.pegEyebrow}</p>
+        <h2 class="sp-h2 sp-h2-s" id="lpa-peg-h" tabindex="-1">{t.pegTitle}</h2>
+      </div>
+      <p class="tl-lead">{t.pegIntro}</p>
+      <div class="lpa-pegs">
+        {groups.map((g) => (
+          <fieldset class="lpa-group" data-lpa-group={g.id}>
+            <legend class="sp-label">{g.title}</legend>
+            <ul class="lpa-peg-list">
+              {g.list.map((p) => (
+                <li class="lpa-peg" data-peg={p.id} data-route={p.route} data-trades={p.trades.join(",")}>
+                  <label class="lpa-choice">
+                    <input type="radio" name="lpa-peg" value={p.id} aria-describedby={`lpa-peg-${p.id}-d`} />
+                    <span class="lpa-choice-l">{p.label}</span>
+                  </label>
+                  <div class="lpa-peg-d" id={`lpa-peg-${p.id}-d`}>
+                    <p>{p.detail}</p>
+                    {p.date && <p class="lpa-peg-date" data-month={p.date.month} data-day={p.date.day}>{fill(t.pegNext, { date: formatDate(nextDate(p.date.month, p.date.day, today))! })}</p>}
+                    {p.kind === "seasonal" && <p class="lpa-peg-date">{t.pegWhenItHappens}</p>}
+                    {p.trades.length > 0 && <p class="tl-note">{fitsText(p.trades)}</p>}
+                    <p class="lpa-fits" data-lpa-fits hidden>{t.pegFitsYours}</p>
+                    <p class="tl-note">{t[`route.${p.route}`]}</p>
+                  </div>
+                  {p.source && <p class="tl-note lpa-peg-src"><a href={p.source} rel="noopener">{t.pegSourceLink}</a></p>}
+                </li>
+              ))}
+            </ul>
+          </fieldset>
         ))}
-      </ol>
+      </div>
     </div>
   </section>
 
-  <template data-lpa-item>
-    <li class="lpa-item">
-      <div class="lpa-text">
-        <h3 class="sp-label" data-lpa-f="headline"></h3>
-        <p data-lpa-f="story"></p>
-        <p class="tl-note"><strong>{t.sourceLabel}</strong> <span data-lpa-f="source"></span></p>
-        <details class="lpa-pitch">
-          <summary data-show={t.pitchShow} data-hide={t.pitchHide}>{t.pitchShow}</summary>
-          <p data-lpa-f="pitch"></p>
-        </details>
-      </div>
-      <div class="lpa-fig">
-        <p class="lpa-big" data-lpa-f="big"></p>
-        <p class="lpa-big-l" data-lpa-f="label"></p>
-      </div>
-      <button type="button" class="hp-btn hp-btn-line lpa-copy" data-lpa-copy="">{t.copyButton}</button>
-    </li>
-  </template>
-
-  <section class="tl-sec hp-sand" aria-labelledby="lpa-method-h">
+  <section class="tl-sec" aria-labelledby="lpa-outlet-h">
     <div class="hp-in tl-stack">
-      <h2 class="sp-h2 sp-h2-s" id="lpa-method-h">{t.methodTitle}</h2>
-      <p class="lpa-method">{fill(t.methodNote, { minHomes: formatNumber(setup.config.minHomes)!, minGap: formatNumber(setup.config.minGap)! })}</p>
+      <div>
+        <p class="sp-eyebrow">{t.outletEyebrow}</p>
+        <h2 class="sp-h2 sp-h2-s" id="lpa-outlet-h" tabindex="-1">{t.outletTitle}</h2>
+      </div>
+      <p class="tl-lead">{t.outletIntro}</p>
+      <p class="lpa-route" data-lpa-route>{t["outletRoute.news"]}</p>
+      <p class="lpa-thin" data-lpa-thin hidden={!isThin(first.fips)}>{fill(t.thinNote, { county: first.name })}</p>
+      <p class="tl-status" data-state="empty" data-lpa-none hidden>{fill(t.outletNone, { county: first.name })}</p>
+      <fieldset class="lpa-outlets" data-lpa-outlets-set>
+        <legend class="tl-vh">{t.outletTitle}</legend>
+        <table class="tl-table tl-table-stack lpa-table">
+          <thead>
+            <tr><th scope="col">{t.outletColName}</th><th scope="col">{t.outletColCovers}</th><th scope="col">{t.outletColSend}</th><th scope="col">{t.outletColRules}</th><th scope="col">{t.outletColChecked}</th></tr>
+          </thead>
+          <tbody data-lpa-rows>
+            {rows.map((r) => (
+              <tr data-outlet={r.id}>
+                <th scope="row">
+                  <label class="lpa-choice">
+                    <input type="radio" name="lpa-outlet" value={r.id} aria-label={fill(t.outletPickLabel, { outlet: r.name })} />
+                    <span class="lpa-choice-l">{r.name}</span>
+                  </label>
+                </th>
+                <td data-label={t.outletColCovers}>{r.covers}</td>
+                <td data-label={t.outletColSend}>
+                  <ul class="lpa-ch">
+                    {r.send.map((c) => (
+                      <li><span class="lpa-ch-t">{c.type}</span> <a href={c.href} rel="noopener">{c.address}</a>{c.person && <> ({c.person})</>}<span class="lpa-ch-l">{c.label}</span>{c.rules.map((x) => <span class="lpa-ch-r">{x}</span>)}</li>
+                    ))}
+                  </ul>
+                  {r.other.length > 0 && (
+                    <details class="lpa-other">
+                      <summary>{t.outletOther}</summary>
+                      <ul class="lpa-ch">
+                        {r.other.map((c) => (
+                          <li><span class="lpa-ch-t">{c.type}</span> <a href={c.href} rel="noopener">{c.address}</a>{c.person && <> ({c.person})</>}<span class="lpa-ch-l">{c.label}</span>{c.rules.map((x) => <span class="lpa-ch-r">{x}</span>)}</li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </td>
+                <td data-label={t.outletColRules}>
+                  {r.rules.length > 0 ? <ul class="lpa-rules">{r.rules.map((x) => <li>{x}</li>)}</ul> : <span class="tl-none">{t.outletNoRules}</span>}
+                  {r.notes && <p class="tl-note">{r.notes}</p>}
+                </td>
+                <td data-label={t.outletColChecked}>
+                  <span>{r.checked}</span>
+                  {r.warn && <p class="lpa-warn">{t.unverifiedWarn}</p>}
+                  <a class="lpa-src" href={r.sourceUrl} rel="noopener">{t.outletSourceLink}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-cream" aria-labelledby="lpa-form-h">
+    <div class="hp-in tl-stack">
+      <div>
+        <p class="sp-eyebrow">{t.formEyebrow}</p>
+        <h2 class="sp-h2 sp-h2-s" id="lpa-form-h">{t.formTitle}</h2>
+      </div>
+      <p class="tl-lead">{t.formIntro}</p>
+      <form class="tl-form lpa-form" novalidate data-lpa-form aria-labelledby="lpa-form-h">
+        <p class="tl-err" id="lpa-peg-err" data-err="peg" tabindex="-1"></p>
+        <p class="tl-err" id="lpa-outlet-err" data-err="outlet" tabindex="-1"></p>
+
+        <div class="tl-field" data-lpa-only="news">
+          <label class="tl-label" for={field("reporter").id}>{t["f.reporter.label"]}</label>
+          <p class="tl-note" id={field("reporter").hint}>{t["f.reporter.hint"]}</p>
+          <input class="tl-input" id={field("reporter").id} name="reporter" type="text" autocomplete="off" aria-describedby={`${field("reporter").hint} ${field("reporter").err}`} />
+          <p class="tl-err" id={field("reporter").err} data-err="reporter"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("yourName").id}>{t["f.yourName.label"]}</label>
+          <input class="tl-input" id={field("yourName").id} name="yourName" type="text" autocomplete="name" aria-describedby={field("yourName").err} />
+          <p class="tl-err" id={field("yourName").err} data-err="yourName"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("business").id}>{t["f.business.label"]}</label>
+          <input class="tl-input" id={field("business").id} name="business" type="text" autocomplete="organization" aria-describedby={field("business").err} />
+          <p class="tl-err" id={field("business").err} data-err="business"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("town").id}>{t["f.town.label"]}</label>
+          <p class="tl-note" id={field("town").hint}>{t["f.town.hint"]}</p>
+          <input class="tl-input" id={field("town").id} name="town" type="text" autocomplete="off" aria-describedby={`${field("town").hint} ${field("town").err}`} />
+          <p class="tl-err" id={field("town").err} data-err="town"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("impact").id}>{t["f.impact.label"]}</label>
+          <p class="tl-note" id={field("impact").hint}>{t["f.impact.hint"]}</p>
+          <textarea class="tl-input lpa-area" id={field("impact").id} name="impact" rows="3" aria-describedby={`${field("impact").hint} ${field("impact").err}`}></textarea>
+          <p class="tl-err" id={field("impact").err} data-err="impact"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("headline").id}>{t["f.headline.label"]}</label>
+          <p class="tl-note" id={field("headline").hint}>{t["f.headline.hint"]}</p>
+          <input class="tl-input" id={field("headline").id} name="headline" type="text" autocomplete="off" aria-describedby={`${field("headline").hint} ${field("headline").err}`} />
+          <p class="tl-err" id={field("headline").err} data-err="headline"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("newsLine").id}>{t["f.newsLine.label"]}</label>
+          <p class="tl-note" id={field("newsLine").hint}>{t["f.newsLine.hint"]}</p>
+          <textarea class="tl-input lpa-area" id={field("newsLine").id} name="newsLine" rows="3" aria-describedby={`${field("newsLine").hint} ${field("newsLine").err}`}></textarea>
+          <p class="tl-err" id={field("newsLine").err} data-err="newsLine"></p>
+        </div>
+        <div class="tl-field" data-lpa-need="jobs" hidden>
+          <label class="tl-label" for={field("jobs").id}>{t["f.jobs.label"]}</label>
+          <p class="tl-note" id={field("jobs").hint}>{t["f.jobs.hint"]}</p>
+          <input class="tl-input lpa-short" id={field("jobs").id} name="jobs" type="text" inputmode="numeric" autocomplete="off" aria-describedby={`${field("jobs").hint} ${field("jobs").err}`} />
+          <p class="tl-err" id={field("jobs").err} data-err="jobs"></p>
+        </div>
+        <div class="tl-field" data-lpa-need="story" hidden>
+          <label class="tl-label" for={field("story").id}>{t["f.story.label"]}</label>
+          <p class="tl-note" id={field("story").hint}>{t["f.story.hint"]}</p>
+          <input class="tl-input" id={field("story").id} name="story" type="text" autocomplete="off" aria-describedby={`${field("story").hint} ${field("story").err}`} />
+          <p class="tl-err" id={field("story").err} data-err="story"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("person").id}>{t["f.person.label"]}</label>
+          <p class="tl-note" id={field("person").hint}>{t["f.person.hint"]}</p>
+          <input class="tl-input" id={field("person").id} name="person" type="text" autocomplete="off" aria-describedby={`${field("person").hint} ${field("person").err}`} />
+          <p class="tl-err" id={field("person").err} data-err="person"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("role").id}>{t["f.role.label"]}</label>
+          <input class="tl-input" id={field("role").id} name="role" type="text" autocomplete="off" aria-describedby={field("role").err} />
+          <p class="tl-err" id={field("role").err} data-err="role"></p>
+        </div>
+        <div class="tl-field">
+          <label class="tl-label" for={field("when").id}>{t["f.when.label"]}</label>
+          <p class="tl-note" id={field("when").hint}>{t["f.when.hint"]}</p>
+          <input class="tl-input" id={field("when").id} name="when" type="text" autocomplete="off" aria-describedby={`${field("when").hint} ${field("when").err}`} />
+          <p class="tl-err" id={field("when").err} data-err="when"></p>
+        </div>
+        <fieldset class="tl-field lpa-set" aria-describedby={`${field("photos").hint} ${field("photos").err}`} data-lpa-photos>
+          <legend class="tl-label">{t["f.photos.label"]}</legend>
+          <p class="tl-note" id={field("photos").hint}>{t["f.photos.hint"]}</p>
+          {PHOTO_CHOICES.map((c) => (
+            <label class="lpa-choice"><input type="radio" name="photos" value={c} /> <span>{t[`f.photos.${c}`]}</span></label>
+          ))}
+          <p class="tl-err" id={field("photos").err} data-err="photos"></p>
+        </fieldset>
+        <div class="tl-field" data-lpa-only="news">
+          <label class="lpa-choice"><input type="checkbox" name="exclusive" aria-describedby={field("exclusive").hint} /> <span class="tl-label">{t["f.exclusive.label"]}</span></label>
+          <p class="tl-note" id={field("exclusive").hint}>{t["f.exclusive.hint"]}</p>
+        </div>
+        <fieldset class="tl-field lpa-set" aria-describedby={field("context").hint}>
+          <legend class="tl-label">{t["f.context.label"]}</legend>
+          <p class="tl-note" id={field("context").hint}>{t["f.context.hint"]}</p>
+          <ToolStatus messages={messages} state={context.state === "idle" ? "idle" : context.state} />
+          <ul class="lpa-context tl-results" data-lpa-context>
+            <li><label class="lpa-choice"><input type="radio" name="context" value="" checked /> <span>{t["f.context.none"]}</span></label></li>
+            {context.items.map((c) => (
+              <li><label class="lpa-choice"><input type="radio" name="context" value={c.id} /> <span>{c.fact}<span class="lpa-ctx-src">{c.source}</span></span></label></li>
+            ))}
+          </ul>
+        </fieldset>
+        <div class="tl-field">
+          <label class="tl-label" for={field("contact").id}>{t["f.contact.label"]}</label>
+          <p class="tl-note" id={field("contact").hint}>{t["f.contact.hint"]}</p>
+          <input class="tl-input" id={field("contact").id} name="contact" type="text" autocomplete="off" aria-describedby={field("contact").hint} />
+        </div>
+        <p class="tl-err" data-lpa-summary tabindex="-1"></p>
+        <button type="submit" class="hp-btn hp-btn-ink lpa-build" data-lpa-build hidden>{t.buildButton}</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-ink" aria-labelledby="lpa-out-h" data-lpa-out hidden>
+    <div class="hp-in tl-stack">
+      <h2 class="sp-h2 sp-h2-s" id="lpa-out-h" tabindex="-1">{t.outTitle}</h2>
+      <div class="tl-panel">
+        <p class="tl-label">{t.outSendToLabel}</p>
+        <p class="lpa-sendto"><span data-lpa-to-outlet></span> <a data-lpa-to-link rel="noopener"></a></p>
+        <p class="lpa-warn" data-lpa-to-warn hidden>{t.unverifiedWarn}</p>
+      </div>
+      <div class="tl-field">
+        <label class="tl-label" for="lpa-subject">{t.outSubjectLabel}</label>
+        <input class="tl-input" id="lpa-subject" type="text" data-lpa-subject />
+      </div>
+      <div class="tl-field">
+        <label class="tl-label" for="lpa-body">{t.outBodyLabel}</label>
+        <p class="tl-note" id="lpa-body-hint">{t.outBodyHint}</p>
+        <textarea class="tl-input lpa-body" id="lpa-body" rows="16" aria-describedby="lpa-body-hint lpa-words lpa-promo" data-lpa-body></textarea>
+        <p class="lpa-words" id="lpa-words" data-lpa-words></p>
+        <p class="lpa-promo" id="lpa-promo" data-lpa-promo></p>
+      </div>
+      <p class="lpa-ai">{t.outAi}</p>
+      <div class="lpa-copy-row">
+        <button type="button" class="hp-btn hp-btn-gold" data-lpa-copy>{t.copyButton}</button>
+      </div>
+      <p>{t.outSendTips}</p>
+      <div class="tl-panel">
+        <h3 class="sp-label">{t.outFollowTitle}</h3>
+        <p class="lpa-follow" data-lpa-follow></p>
+        <p>{t.outStop}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-sand" aria-labelledby="lpa-rules-h">
+    <div class="hp-in tl-stack">
+      <h2 class="sp-h2 sp-h2-s" id="lpa-rules-h">{t.rulesTitle}</h2>
+      <p class="tl-note">{t.rulesNote}</p>
+      <ul class="tl-rules">
+        {rules.map((r) => <li>{r}</li>)}
+      </ul>
     </div>
   </section>
 
@@ -143,83 +342,333 @@ const ui = {
       <SourceLine label={t.sourcesLabel} used={["homes", "beps", "places"]} refs={doc.sources} fetched={t.fetched} />
     </div>
   </section>
-  <ToolProps name="lpa" value={{ setup, ui }} />
+  <ToolProps name="lpa" value={{ setup, pegs, pitchCopy, ui, labels, directory: outletDirectory, limit: WORD_LIMIT, initialCards: context.items }} />
 </div>
 
-<style>
-  .lpa-pickers { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
-  .lpa-pickers :global(.tl-pick) { max-width:none; }
-  .lpa-lead-in { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
-  .lpa-lead-fig { order:-1; }
-  .lpa-big-gold { font:800 clamp(56px,8vw,128px)/.95 var(--disp); letter-spacing:-.045em; color:var(--gold); white-space:nowrap; }
-  .lpa-big { font:800 clamp(40px,4.4vw,56px)/1 var(--disp); letter-spacing:-.04em; color:var(--red); white-space:nowrap; }
-  .lpa-big-l { font-size:16px; padding-top:8px; color:var(--mut); max-width:22em; }
-  .hp-ink .lpa-big-l { color:var(--on-ink-mut); font-size:18px; }
-  .lpa-copy-row { display:grid; gap:10px; justify-items:start; }
-  .lpa-list { display:grid; border-top:2px solid var(--ink); list-style:none; padding:0; margin:0; }
-  .lpa-item { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"fig" "text" "btn"; gap:16px; padding:28px 0; border-bottom:1px solid var(--line); }
-  .lpa-fig { grid-area:fig; }
-  .lpa-text { grid-area:text; display:grid; gap:8px; align-content:start; }
-  .lpa-copy { grid-area:btn; justify-self:start; }
-  .lpa-pitch summary { display:inline-flex; align-items:center; gap:10px; min-height:44px; font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:3px; list-style:none; }
-  .lpa-pitch summary::-webkit-details-marker { display:none; }
-  .lpa-pitch summary::before { content:"+"; display:inline-grid; place-items:center; width:24px; height:24px; border:2px solid currentColor; font:800 18px/1 var(--disp); text-decoration:none; }
-  .lpa-pitch[open] summary::before { content:"\2212"; }
-  .lpa-pitch p { border-left:2px solid currentColor; padding:4px 0 4px 16px; max-width:760px; white-space:pre-line; }
-  .lpa-method { font-size:18px; max-width:900px; }
-  .lpa-cta { display:grid; gap:20px; justify-items:start; }
-  .lpa-cta-t { font:800 clamp(26px,6vw,36px)/1.1 var(--disp); letter-spacing:-.025em; max-width:900px; }
+<style is:global>
+  /* Global so script-built rows and figures are styled too; every selector is under .lpa (this tool only). */
+  .lpa .lpa-pickers { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+  .lpa .lpa-pickers .tl-pick { max-width:none; }
+  .lpa .lpa-pegs { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; }
+  .lpa .lpa-group { border:0; margin:0; padding:0; min-width:0; display:grid; gap:12px; }
+  .lpa .lpa-peg-list { display:grid; border-top:2px solid var(--ink); list-style:none; margin:0; padding:0; }
+  .lpa .lpa-peg { display:grid; gap:6px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .lpa .lpa-peg-d { display:grid; gap:6px; padding-left:36px; max-width:760px; }
+  .lpa .lpa-peg-src { padding-left:36px; }
+  .lpa :is(.lpa-peg-src a, .lpa-src, .lpa-sendto a, .lpa-ch a) { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+  .lpa :is(.lpa-peg-src a, .lpa-src, .lpa-ch a) { display:inline-flex; align-items:center; min-height:44px; }
+  .lpa .lpa-peg-date, .lpa .lpa-fits { font-weight:700; }
+  .lpa .lpa-choice { display:flex; align-items:flex-start; gap:12px; min-height:44px; padding-block:10px; box-sizing:border-box; cursor:pointer; }
+  .lpa .lpa-choice input { appearance:none; flex:none; width:22px; height:22px; margin:1px 0 0; border:2px solid var(--ink); border-radius:0; background:var(--white); }
+  .lpa .lpa-choice input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px var(--white); }
+  .lpa .lpa-choice:has(input:checked) .lpa-choice-l { text-decoration:underline; text-underline-offset:4px; }
+  .lpa .lpa-choice-l { font-weight:700; font-size:18px; overflow-wrap:anywhere; }
+  .lpa .lpa-route { font-size:18px; font-weight:600; max-width:900px; }
+  .lpa .lpa-thin { border-left:4px solid var(--ink); padding:4px 0 4px 16px; max-width:900px; }
+  .lpa .lpa-outlets { border:0; margin:0; padding:0; min-width:0; }
+  .lpa .lpa-table :is(td, th) { overflow-wrap:anywhere; }
+  .lpa .lpa-table tbody th { font-weight:700; min-width:12em; }
+  .lpa :is(.lpa-ch, .lpa-rules) { display:grid; gap:10px; list-style:none; margin:0; padding:0; }
+  .lpa .lpa-ch li { display:grid; gap:2px; }
+  .lpa .lpa-ch-t { font-weight:700; }
+  .lpa :is(.lpa-ch-l, .lpa-ch-r) { font-size:15px; color:var(--mut); }
+  .lpa .lpa-other summary { display:inline-flex; align-items:center; min-height:44px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .lpa .lpa-warn { border-left:4px solid var(--red); padding:4px 0 4px 12px; font-weight:600; color:var(--red); }
+  .lpa .hp-ink .lpa-warn { border-color:var(--gold); color:var(--gold); }
+  .lpa .lpa-form { max-width:760px; }
+  .lpa .lpa-set { border:0; margin:0; padding:0; min-width:0; }
+  .lpa .lpa-area { min-height:96px; padding-block:12px; line-height:1.4; resize:vertical; }
+  .lpa .lpa-short { max-width:12em; }
+  .lpa .lpa-context { display:grid; list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+  .lpa .lpa-context li { border-bottom:1px solid var(--line); }
+  .lpa .lpa-context .lpa-choice > span { display:grid; gap:4px; }
+  .lpa .lpa-ctx-src { font-size:14px; color:var(--mut); }
+  .lpa .lpa-build { justify-self:start; }
+  .lpa .lpa-sendto { font-size:18px; font-weight:600; overflow-wrap:anywhere; }
+  .lpa .lpa-body { min-height:320px; padding-block:14px; line-height:1.5; resize:vertical; white-space:pre-wrap; }
+  .lpa .lpa-words { font-weight:700; }
+  .lpa .lpa-words[data-over="true"], .lpa .lpa-promo { color:var(--gold); font-weight:600; }
+  .lpa .lpa-promo:empty { display:none; }
+  .lpa .lpa-ai { font-size:18px; border-left:4px solid var(--gold); padding:4px 0 4px 16px; max-width:760px; }
+  .lpa .lpa-copy-row { display:grid; justify-items:start; }
+  .lpa .lpa-follow { font:800 clamp(20px,4vw,26px)/1.25 var(--disp); letter-spacing:-.01em; }
+  .lpa .lpa-cta { display:grid; gap:20px; justify-items:start; }
+  .lpa .lpa-cta-t { font:800 clamp(26px,6vw,36px)/1.1 var(--disp); letter-spacing:-.025em; max-width:900px; }
+  @media (max-width:639.98px) {
+    .lpa .lpa-table tbody th { min-width:0; }
+    .lpa .lpa-peg-d, .lpa .lpa-peg-src { padding-left:34px; }
+  }
   @media (min-width:768px) {
-    .lpa-pickers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:960px; align-items:end; }
-    .lpa-item { grid-template-columns:minmax(0,max-content) minmax(0,1fr); grid-template-areas:"fig text" "fig btn"; gap:16px 40px; }
-    .lpa-fig { min-width:180px; }
-    .lpa-cta { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:20px 40px; }
+    .lpa .lpa-pickers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:960px; align-items:end; }
+    .lpa .lpa-cta { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:20px 40px; }
   }
   @media (min-width:1024px) {
-    .lpa-lead-in { grid-template-columns:minmax(0,max-content) minmax(0,1fr); gap:56px; align-items:start; }
-    .lpa-item { grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto; grid-template-areas:"fig text btn"; align-items:start; }
+    .lpa .lpa-pegs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px; }
   }
 </style>
 
 <script>
-  import { copyText, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
-  import { anglesView, type AnglesSetup, type Card } from "@/lib/tools/local-pr-angles/angles";
+  import { copyText, readProps, setFieldError, setStatus, watchCounty, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { formatDate } from "@/lib/tools/format";
   import { fill } from "@/lib/tools/text";
+  import { anglesView, type AnglesSetup, type Card } from "@/lib/tools/local-pr-angles/angles";
+  import { isThin, outletsFor, rowView, type ChannelView, type Directory, type Route, type RowLabels, type RowView } from "@/lib/tools/local-pr-angles/outlets";
+  import { PEG_DEFS, buildPitch, countWords, followUpWindow, isPeg, localDay, nextDate, promoFlags, type Errors, type Field, type PitchCopy, type PitchInput } from "@/lib/tools/local-pr-angles/pitch";
+  import type { PegView } from "@/lib/tools/local-pr-angles/setup";
 
-  type Ui = {
-    moreTitle: string; copied: string; copiedShort: string; copyFailed: string; pitchShow: string; pitchHide: string;
-    leadEyebrow: string; leadEyebrowAny: string; resultsLine: string; resultsTrade: string;
+  type Ui = Record<
+    | "pegNext" | "pegFitsYours" | "outletNone" | "thinNote" | "outletPickLabel" | "outletSourceLink" | "outletOther" | "outletNoRules" | "unverifiedWarn"
+    | "err.required" | "err.jobs" | "err.outlet" | "err.peg" | "err.place" | "errSummary"
+    | "outWords" | "outWordsOver" | "outPromo" | "outFollow" | "outBuilt" | "copied" | "copiedShort" | "copyFailed" | "f.context.none",
+    string
+  > & { route: Record<Route, string>; routeShort: Record<Route, string> };
+  type Props = { setup: AnglesSetup; pegs: PegView[]; pitchCopy: PitchCopy; ui: Ui; labels: RowLabels; directory: Directory; limit: number; initialCards: Card[] };
+
+  const month = (s: string) => formatDate(s, "month") ?? s;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
   };
 
-  /** Put a card's words into the [data-lpa-f] fields of `el`. */
-  function paintCard(el: HTMLElement, c: Card): void {
-    for (const f of ["big", "label", "headline", "story", "source", "pitch"] as const) {
-      const node = el.querySelector<HTMLElement>(`[data-lpa-f="${f}"]`);
-      if (node) node.textContent = c[f];
+  /** One channel line, the same markup the server renders. */
+  function channelItem(c: ChannelView): HTMLLIElement {
+    const li = el("li");
+    const a = el("a", undefined, c.address);
+    a.href = c.href;
+    a.rel = "noopener";
+    li.append(el("span", "lpa-ch-t", c.type), " ", a);
+    if (c.person) li.append(` (${c.person})`);
+    li.append(el("span", "lpa-ch-l", c.label));
+    for (const r of c.rules) li.append(el("span", "lpa-ch-r", r));
+    return li;
+  }
+
+  function rowElement(r: RowView, ui: Ui, cols: string[]): HTMLTableRowElement {
+    const tr = el("tr");
+    tr.dataset.outlet = r.id;
+    const th = el("th");
+    th.scope = "row";
+    const label = el("label", "lpa-choice");
+    const input = el("input");
+    input.type = "radio";
+    input.name = "lpa-outlet";
+    input.value = r.id;
+    input.setAttribute("aria-label", fill(ui.outletPickLabel, { outlet: r.name }));
+    label.append(input, el("span", "lpa-choice-l", r.name));
+    th.append(label);
+
+    const covers = el("td", undefined, r.covers);
+    covers.dataset.label = cols[0];
+
+    const send = el("td");
+    send.dataset.label = cols[1];
+    const list = el("ul", "lpa-ch");
+    list.append(...r.send.map(channelItem));
+    send.append(list);
+    if (r.other.length) {
+      const details = el("details", "lpa-other");
+      const other = el("ul", "lpa-ch");
+      other.append(...r.other.map(channelItem));
+      details.append(el("summary", undefined, ui.outletOther), other);
+      send.append(details);
     }
-    const btn = el.querySelector<HTMLButtonElement>("[data-lpa-copy]");
-    if (btn) btn.dataset.lpaCopy = c.copyText;
+
+    const rules = el("td");
+    rules.dataset.label = cols[2];
+    if (r.rules.length) {
+      const ul = el("ul", "lpa-rules");
+      ul.append(...r.rules.map((x) => el("li", undefined, x)));
+      rules.append(ul);
+    } else rules.append(el("span", "tl-none", ui.outletNoRules));
+    if (r.notes) rules.append(el("p", "tl-note", r.notes));
+
+    const checked = el("td");
+    checked.dataset.label = cols[3];
+    checked.append(el("span", undefined, r.checked));
+    if (r.warn) checked.append(el("p", "lpa-warn", ui.unverifiedWarn));
+    const src = el("a", "lpa-src", ui.outletSourceLink);
+    src.href = r.sourceUrl;
+    src.rel = "noopener";
+    checked.append(src);
+
+    tr.append(th, covers, send, rules, checked);
+    return tr;
   }
 
   function setup(root: HTMLElement): void {
     if (root.dataset.lpaReady) return;
     root.dataset.lpaReady = "1";
-    const { setup: s, ui } = readProps<{ setup: AnglesSetup; ui: Ui }>(root, "lpa");
-    const status = root.querySelector<HTMLElement>("[data-tool-status]");
-    const trade = root.querySelector<HTMLSelectElement>("[data-lpa-trade]")!;
-    const lead = root.querySelector<HTMLElement>("[data-lpa-lead]")!;
-    const eyebrow = root.querySelector<HTMLElement>("[data-lpa-eyebrow]")!;
-    const more = root.querySelector<HTMLElement>("[data-lpa-more]")!;
-    const moreTitle = root.querySelector<HTMLElement>("[data-lpa-more-title]")!;
-    const list = root.querySelector<HTMLOListElement>("[data-lpa-list]")!;
-    const tpl = root.querySelector<HTMLTemplateElement>("template[data-lpa-item]")!;
-    const said = root.querySelector<HTMLElement>("[data-lpa-said]")!;
+    const p = readProps<Props>(root, "lpa");
+    const { ui } = p;
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const trade = $<HTMLSelectElement>("[data-lpa-trade]");
+    const countySelect = $<HTMLSelectElement>("[data-tool-county] select");
+    const form = $<HTMLFormElement>("[data-lpa-form]");
+    const rowsEl = $<HTMLTableSectionElement>("[data-lpa-rows]");
+    const table = $<HTMLElement>("[data-lpa-outlets-set]");
+    const routeLine = $("[data-lpa-route]");
+    const thin = $("[data-lpa-thin]");
+    const noneBox = $("[data-lpa-none]");
+    const contextList = $<HTMLUListElement>("[data-lpa-context]");
+    const status = root.querySelector<HTMLElement>(".lpa-set [data-tool-status]");
+    const out = $("[data-lpa-out]");
+    const subject = $<HTMLInputElement>("[data-lpa-subject]");
+    const body = $<HTMLTextAreaElement>("[data-lpa-body]");
+    const words = $("[data-lpa-words]");
+    const promo = $("[data-lpa-promo]");
+    const said = $("[data-lpa-said]");
+    const summary = $("[data-lpa-summary]");
+    const cols = Array.from(root.querySelectorAll<HTMLTableCellElement>(".lpa-table thead th")).slice(1).map((th) => th.textContent ?? "");
+    let fips = countySelect.value;
     let data: CountyPayload | null = null;
+    // The figures rendered at build, until the county data arrives.
+    let cards: Card[] = p.initialCards;
+    let builtOutlet: string | null = null;
 
     const say = (message: string) => {
       said.textContent = "";
       requestAnimationFrame(() => (said.textContent = message));
     };
+    // By the county being shown, not the select: a shared ?county= link may reach us before the picker updates it.
+    const countyName = () => Array.from(countySelect.options).find((o) => o.value === fips)?.textContent?.trim() ?? "";
+    const pegId = () => root.querySelector<HTMLInputElement>('input[name="lpa-peg"]:checked')?.value ?? "";
+    const route = (): Route => (isPeg(pegId()) ? PEG_DEFS[pegId() as keyof typeof PEG_DEFS].route : "news");
+    const outletId = () => root.querySelector<HTMLInputElement>('input[name="lpa-outlet"]:checked')?.value ?? "";
+
+    // Next due dates as of the visitor's own today, not the build's.
+    const today = localDay(new Date());
+    root.querySelectorAll<HTMLElement>(".lpa-peg-date[data-month]").forEach((node) => {
+      const date = nextDate(Number(node.dataset.month), Number(node.dataset.day), today);
+      node.textContent = fill(ui.pegNext, { date: formatDate(date) ?? date });
+    });
+
+    function renderOutlets(): void {
+      const r = route();
+      const keep = outletId();
+      const matches = outletsFor(fips, r, p.directory);
+      rowsEl.replaceChildren(...matches.map((m) => rowElement(rowView(m, p.labels, month), ui, cols)));
+      const again = rowsEl.querySelector<HTMLInputElement>(`input[value="${CSS.escape(keep)}"]`);
+      if (again) again.checked = true;
+      routeLine.textContent = ui.route[r];
+      thin.hidden = !isThin(fips, p.directory);
+      thin.textContent = fill(ui.thinNote, { county: countyName() });
+      noneBox.hidden = matches.length > 0;
+      noneBox.textContent = fill(ui.outletNone, { county: countyName() });
+      table.hidden = matches.length === 0;
+    }
+
+    function renderFits(): void {
+      root.querySelectorAll<HTMLElement>("[data-peg]").forEach((li) => {
+        const fits = li.querySelector<HTMLElement>("[data-lpa-fits]");
+        const ids = (li.dataset.trades ?? "").split(",").filter(Boolean);
+        if (fits) fits.hidden = !(trade.value && ids.includes(trade.value));
+      });
+    }
+
+    function renderContext(): void {
+      if (!data) return;
+      const view = anglesView(data, p.setup, trade.value);
+      const kept = root.querySelector<HTMLInputElement>('input[name="context"]:checked')?.value ?? "";
+      cards = view.items;
+      if (!["loading", "error"].includes(status?.dataset.state ?? "")) setStatus(status, view.state, { county: data.county.name });
+      const item = (value: string, text: string, source?: string) => {
+        const li = el("li");
+        const label = el("label", "lpa-choice");
+        const input = el("input");
+        input.type = "radio";
+        input.name = "context";
+        input.value = value;
+        const span = el("span", undefined, text);
+        if (source) span.append(el("span", "lpa-ctx-src", source));
+        label.append(input, " ", span);
+        li.append(label);
+        return li;
+      };
+      contextList.replaceChildren(item("", ui["f.context.none"]), ...cards.map((c) => item(c.id, c.fact, c.source)));
+      const pickBack = contextList.querySelector<HTMLInputElement>(`input[value="${CSS.escape(kept)}"]`) ?? contextList.querySelector<HTMLInputElement>('input[value=""]')!;
+      pickBack.checked = true;
+    }
+
+    function renderPegFields(): void {
+      const id = pegId();
+      const def = isPeg(id) ? PEG_DEFS[id] : null;
+      root.querySelectorAll<HTMLElement>("[data-lpa-need]").forEach((f) => (f.hidden = def?.needs !== f.dataset.lpaNeed));
+      root.querySelectorAll<HTMLElement>("[data-lpa-only]").forEach((f) => (f.hidden = (def?.route ?? "news") !== f.dataset.lpaOnly));
+    }
+
+    function input(): PitchInput {
+      const v = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? "";
+      const photos = form.querySelector<HTMLInputElement>('input[name="photos"]:checked')?.value ?? "";
+      return {
+        peg: pegId(), outlet: outletId(), reporter: v("reporter"), yourName: v("yourName"), business: v("business"),
+        headline: v("headline"), newsLine: v("newsLine"), town: v("town"), impact: v("impact"), person: v("person"),
+        role: v("role"), when: v("when"), photos, jobs: v("jobs"), story: v("story"), contact: v("contact"),
+        exclusive: form.querySelector<HTMLInputElement>('input[name="exclusive"]')?.checked ?? false,
+      };
+    }
+
+    function showErrors(errors: Errors, values: PitchInput): void {
+      const message = (f: Field, e: string) => (e === "place" ? fill(ui["err.place"], { town: values.town.trim(), county: countyName() }) : e === "jobs" ? ui["err.jobs"] : f === "peg" ? ui["err.peg"] : f === "outlet" ? ui["err.outlet"] : ui["err.required"]);
+      root.querySelectorAll<HTMLElement>("[data-err]").forEach((errEl) => {
+        const f = errEl.dataset.err as Field;
+        const e = errors[f];
+        const control = f === "photos" ? root.querySelector<HTMLElement>("[data-lpa-photos]") : f === "peg" || f === "outlet" ? null : (form.elements.namedItem(f) as HTMLElement | null);
+        if (control) setFieldError(control, errEl, e ? message(f, e) : "");
+        else errEl.textContent = e ? message(f, e) : "";
+      });
+      const n = Object.keys(errors).length;
+      summary.textContent = n ? fill(ui.errSummary, { count: String(n) }) : "";
+    }
+
+    function updateChecks(): void {
+      const n = countWords(body.value);
+      words.textContent = fill(n > p.limit ? ui.outWordsOver : ui.outWords, { count: String(n), limit: String(p.limit) });
+      words.dataset.over = String(n > p.limit);
+      const flags = promoFlags(`${subject.value}\n${body.value}`);
+      promo.textContent = flags.length ? fill(ui.outPromo, { words: flags.join(", ") }) : "";
+    }
+
+    function build(): void {
+      const values = input();
+      const peg = p.pegs.find((x) => x.id === values.peg);
+      const outlet = p.directory.outlets.find((o) => o.id === values.outlet);
+      const picked = cards.find((c) => c.id === (form.querySelector<HTMLInputElement>('input[name="context"]:checked')?.value ?? ""));
+      const result = buildPitch(values, p.pitchCopy, {
+        county: countyName(),
+        outletName: outlet?.name ?? "",
+        pegLine: peg?.line,
+        pegDate: peg?.date ? (formatDate(nextDate(peg.date.month, peg.date.day, today)) ?? "") : undefined,
+        context: picked ? { fact: picked.fact, source: picked.source } : null,
+      });
+      if (!result.ok) {
+        showErrors(result.errors, values);
+        out.hidden = true;
+        const firstField = (["peg", "outlet"] as const).find((f) => result.errors[f]);
+        if (firstField) root.querySelector<HTMLElement>(`#lpa-${firstField}-err`)?.focus();
+        else form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        return;
+      }
+      showErrors({}, values);
+      const match = outletsFor(fips, result.pitch.route, p.directory).find((m) => m.outlet.id === values.outlet)!;
+      const row = rowView(match, p.labels, month);
+      const to = row.send[0];
+      $("[data-lpa-to-outlet]").textContent = `${row.name}, ${to.type}${to.person ? ` (${to.person})` : ""}:`;
+      const link = $<HTMLAnchorElement>("[data-lpa-to-link]");
+      link.href = to.href;
+      link.textContent = to.address;
+      $("[data-lpa-to-warn]").hidden = !row.warn;
+      subject.value = result.pitch.subject;
+      body.value = result.pitch.body;
+      const win = followUpWindow(localDay(new Date()));
+      $("[data-lpa-follow]").textContent = fill(ui.outFollow, { from: formatDate(win.from) ?? win.from, to: formatDate(win.to) ?? win.to });
+      updateChecks();
+      builtOutlet = values.outlet;
+      out.hidden = false;
+      $("#lpa-out-h").focus();
+      say(fill(ui.outBuilt, { count: String(result.pitch.words) }));
+    }
 
     // A shared link may ask for a trade (?trade=<id>), as CountyPicker does for the county.
     try {
@@ -229,78 +678,64 @@ const ui = {
       /* keep the default */
     }
 
-    function render(announce: boolean): void {
-      if (!data) return;
-      const view = anglesView(data, s, trade.value);
-      const values = { county: data.county.name };
-      // Leave a loading or error message alone: a trade change must not hide it.
-      if (!["loading", "error"].includes(status?.dataset.state ?? "")) setStatus(status, view.state, values);
-      lead.hidden = !view.lead;
-      if (view.lead) paintCard(lead, view.lead);
-      eyebrow.textContent = trade.value ? ui.leadEyebrow : ui.leadEyebrowAny;
-      more.hidden = view.rest.length === 0;
-      moreTitle.textContent = fill(ui.moreTitle, values);
-      list.replaceChildren(
-        ...view.rest.map((c) => {
-          const li = (tpl.content.firstElementChild as HTMLLIElement).cloneNode(true) as HTMLLIElement;
-          paintCard(li, c);
-          const h = li.querySelector<HTMLElement>('[data-lpa-f="headline"]')!;
-          h.id = `lpa-a-${c.id}`;
-          li.querySelector("[data-lpa-copy]")!.setAttribute("aria-describedby", `${h.id} lpa-copy-hint`);
-          return li;
-        }),
-      );
-      const count = String((view.lead ? 1 : 0) + view.rest.length);
-      const label = trade.selectedOptions[0]?.textContent?.trim() ?? "";
-      if (announce && view.state === "idle") say(trade.value ? fill(ui.resultsTrade, { count, county: data.county.name, trade: label }) : fill(ui.resultsLine, { count, county: data.county.name }));
-    }
-
-    root.addEventListener("toggle", (e) => {
-      const details = e.target as HTMLDetailsElement;
-      const summary = details.querySelector<HTMLElement>(":scope > summary");
-      if (summary) summary.textContent = details.open ? (summary.dataset.hide ?? ui.pitchHide) : (summary.dataset.show ?? ui.pitchShow);
-    }, true);
-
-    root.addEventListener("click", async (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>("[data-lpa-copy]");
-      if (!btn || !btn.dataset.lpaCopy) return;
-      const done = await copyText(btn.dataset.lpaCopy);
-      say(done ? ui.copied : ui.copyFailed);
-      if (done) {
-        // Say it on the button too, for sighted visitors, then put the label back.
-        const label = btn.dataset.lpaLabel ?? btn.textContent ?? "";
-        btn.dataset.lpaLabel = label;
-        btn.textContent = ui.copiedShort;
-        window.setTimeout(() => (btn.textContent = label), 2500);
-      } else {
-        // Open the pitch so it can be selected by hand.
-        const details = btn.closest(".lpa-item, [data-lpa-lead]")?.querySelector("details");
-        if (details) details.open = true;
+    root.addEventListener("change", (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target.name === "lpa-peg") {
+        renderPegFields();
+        renderOutlets();
       }
+      // The pitch on screen was for another reason or recipient: take it away rather than leave it stale.
+      if (target.name === "lpa-peg" || (target.name === "lpa-outlet" && outletId() !== builtOutlet)) out.hidden = true;
     });
-
     trade.addEventListener("change", () => {
       const url = new URL(location.href);
       if (trade.value) url.searchParams.set("trade", trade.value);
       else url.searchParams.delete("trade");
       history.replaceState(history.state, "", url);
-      render(true);
+      renderFits();
+      renderContext();
+    });
+    body.addEventListener("input", updateChecks);
+    subject.addEventListener("input", updateChecks);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      build();
+    });
+    $("[data-lpa-copy]").addEventListener("click", async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      const done = await copyText(`${subject.value}\n\n${body.value}`);
+      say(done ? ui.copied : ui.copyFailed);
+      if (done) {
+        const label = btn.dataset.lpaLabel ?? btn.textContent ?? "";
+        btn.dataset.lpaLabel = label;
+        btn.textContent = ui.copiedShort;
+        window.setTimeout(() => (btn.textContent = label), 2500);
+      } else body.select();
     });
 
+    watchCounty(root, (next) => {
+      fips = next;
+      renderOutlets();
+      out.hidden = true;
+    });
     watchCountyData(root, {
       status,
       onData: (payload) => {
-        const first = data === null;
         data = payload;
-        render(!first);
+        renderContext();
       },
       onError: () => {
         // The figures on screen belong to another county now: take them away.
         data = null;
-        lead.hidden = true;
-        more.hidden = true;
+        cards = [];
+        contextList.replaceChildren(contextList.firstElementChild!);
+        (contextList.querySelector<HTMLInputElement>("input") as HTMLInputElement).checked = true;
       },
     });
+
+    renderFits();
+    renderPegFields();
+    $<HTMLButtonElement>("[data-lpa-build]").hidden = false;
   }
 
   document.addEventListener("astro:page-load", () => {

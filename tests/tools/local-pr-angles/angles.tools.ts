@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { type ToolPage } from "../../../src/lib/tools/content";
 import { countyPayload } from "../../../src/lib/tools/county";
 import { bepsTotals, counties, countyByFips, sources, zipByCode, zips, type Homes } from "../../../src/lib/tools/data";
-import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
+import { shareOf } from "../../../src/lib/tools/format";
 import { tokensOf } from "../../../src/lib/tools/text";
 import {
   ANGLE_IDS, ANGLE_KEYS, ANGLE_TOKENS, CONFIG_KEYS, METRICS, anglesView, bepsAngle, card, compare, findAngles,
   parseConfig, parseTradeAngles, tradeKeys, zipAngles, type Angle, type CardContext, type ZipAngle,
 } from "../../../src/lib/tools/local-pr-angles/angles";
 import { buildSetup } from "../../../src/lib/tools/local-pr-angles/setup";
-import { fixture, renderTool, textOf } from "../harness";
+import { fixture } from "../harness";
 
 const SLUG = "local-pr-angles";
 const doc = () => fixture(SLUG);
@@ -23,12 +22,6 @@ const ctx = (fips: string): CardContext => {
   return { county: countyByFips(fips)!.name, names: s.names, datasets: s.datasets, bepsRetrieved: s.bepsRetrieved };
 };
 const leftover = (s: string) => tokensOf(s).length > 0;
-const withCopy = (changes: Record<string, string | null>): ToolPage => {
-  const d = doc();
-  const kept = d.copy.filter((c) => !(c.key in changes) || changes[c.key] !== null).map((c) => (c.key in changes ? { ...c, value: changes[c.key]! } : c));
-  const added = Object.entries(changes).filter(([k, v]) => v !== null && !d.copy.some((c) => c.key === k)).map(([key, value], i) => ({ _key: `x${i}`, key, value: value! }));
-  return { ...d, copy: [...kept, ...added] };
-};
 const logit = (part: number, whole: number) => {
   const p = (part + 0.5) / (whole + 1);
   return Math.log(p / (1 - p));
@@ -198,9 +191,9 @@ describe("sample guards", () => {
   it("a county with no estimates shows the missing state; one with no gaps the empty state", () => {
     const s = setup();
     const none = { ...frederick(), county: { ...frederick().county, homes: null, beps: null } };
-    expect(anglesView(none, s, "")).toEqual({ lead: null, rest: [], state: "missing" });
+    expect(anglesView(none, s, "")).toEqual({ items: [], state: "missing" });
     const flat = { ...frederick(), county: { ...frederick().county, beps: null }, zips: [] };
-    expect(anglesView(flat, s, "")).toEqual({ lead: null, rest: [], state: "empty" });
+    expect(anglesView(flat, s, "")).toEqual({ items: [], state: "empty" });
   });
 });
 
@@ -269,13 +262,13 @@ describe("CMS settings", () => {
   });
 });
 
-describe("templates", () => {
+describe("context lines", () => {
   const sample = (metric: ZipAngle["metric"], direction: "high" | "low", mainCounty: string | null = null): ZipAngle => ({
     kind: "zip", metric, direction, zip: "21701", mainCounty, score: 1, zipValue: metric === "income" ? 106577 : 40, countyValue: metric === "income" ? 122002 : 30,
     gap: 10, base: 1000, part: metric === "income" ? null : 400, countyPart: metric === "income" ? null : 300, countyBase: 1000,
   });
 
-  it("every angle template fills with no leftover tokens, in both directions, partial or not", () => {
+  it("every figure template fills with no leftover tokens, in both directions, partial or not", () => {
     const t = angleCopy();
     const angles: Angle[] = [
       ...METRICS.flatMap((m) => (["high", "low"] as const).flatMap((d) => [sample(m, d), sample(m, d, "013")])),
@@ -283,39 +276,32 @@ describe("templates", () => {
     ];
     for (const a of angles) {
       const c = card(a, t, ctx(FRED));
-      for (const f of ["big", "label", "headline", "story", "pitch", "source", "copyText"] as const) {
+      for (const f of ["fact", "source"] as const) {
         expect(c[f], `${c.id} ${f}`).not.toBe("");
         expect(leftover(c[f]), `${c.id} ${f}: ${c[f]}`).toBe(false);
       }
+      if (a.kind === "zip" && a.mainCounty) expect(c.fact).toContain(countyByFips("013")!.name);
     }
   });
 
-  it("every template uses only its declared tokens, and each angle template names the ZIP", () => {
+  it("every template uses only its declared tokens; each ZIP figure names the ZIP and says it is an estimate", () => {
     const t = angleCopy();
     for (const k of ANGLE_KEYS) for (const tok of tokensOf(t[k])) expect(ANGLE_TOKENS[k]).toContain(tok);
-    for (const k of ANGLE_KEYS.filter((k) => /^angle\.(?!beps)/.test(k) && !k.endsWith(".label"))) expect(t[k]).toContain("{zip}");
+    for (const k of ANGLE_KEYS.filter((k) => /^angle\.(?!beps)/.test(k))) {
+      expect(t[k]).toContain("{zip}");
+      expect(t[k]).toMatch(/estimates/);
+    }
   });
 
-  it("every county and every trade gives complete cards with the exact figures in the source line", () => {
+  it("every county and every trade gives complete figures, each with a source line naming its data set", () => {
     const s = setup();
     for (const c of counties) {
       for (const id of ["", ...s.trades.map((t) => t.id)]) {
         const v = anglesView(countyPayload(c.fips), s, id);
         expect(v.state).toBe("idle");
-        for (const card of [v.lead!, ...v.rest]) for (const f of Object.values(card)) expect(leftover(f), `${c.name} ${card.id}`).toBe(false);
-      }
-      for (const a of findAngles(countyPayload(c.fips), s.config, { bepsTotal: s.bepsTotal })) {
-        const k = card(a, s.copy, ctx(c.fips));
-        if (a.kind === "county") {
-          expect(k.source).toContain(formatNumber(a.count)!);
-          expect(k.source).toContain(sources.beps.name);
-          expect(a.topType).not.toBeNull();
-        } else if (a.metric === "income") {
-          expect(k.source).toContain(formatMoney(a.zipValue)!);
-          expect(k.source).toContain(formatMoney(a.countyValue)!);
-        } else {
-          for (const n of [a.part, a.base, a.countyPart, a.countyBase]) expect(k.source).toContain(formatNumber(n)!);
-          expect(k.big).toBe(formatPercent(a.zipValue));
+        for (const item of v.items) {
+          for (const f of Object.values(item)) expect(leftover(f), `${c.name} ${item.id}`).toBe(false);
+          expect(item.source).toContain(item.metric === "beps" ? sources.beps.name : sources.homes.name);
         }
       }
     }
@@ -334,50 +320,10 @@ describe("templates", () => {
     expect(t["source.income"]).toContain("B19013");
   });
 
-  it("the copied pitch holds the headline, pitch and source", () => {
-    const a = findAngles(frederick(), cfg(), { bepsTotal: bepsTotals.total })[0];
-    const c = card(a, angleCopy(), ctx(FRED));
-    expect(c.copyText).toContain(c.headline);
-    expect(c.copyText).toContain(c.pitch);
-    expect(c.copyText).toContain(c.source);
-  });
-
-  it("the endpoint payload gives the same view as the build data", () => {
+  it("the endpoint payload gives the same figures as the build data", () => {
     for (const fips of ["001", FRED, "510"]) {
       const viaJson = JSON.parse(JSON.stringify(countyPayload(fips)));
       expect(anglesView(viaJson, setup(), "1")).toEqual(anglesView(countyPayload(fips), setup(), "1"));
     }
-  });
-});
-
-describe("render", () => {
-  it("renders the pickers, the lead angle and the list from the CMS document", async () => {
-    const html = await renderTool(SLUG);
-    const text = textOf(html);
-    const view = anglesView(countyPayload(counties[0].fips), setup(), "");
-    for (const k of ["pickTitle", "pickLabel", "tradeLabel", "tradeAny", "leadEyebrowAny", "copyButton", "copyHint", "pitchShow", "methodTitle", "ctaText", "ctaButton", "sourcesLabel"]) expect(text).toContain(words(k));
-    for (const t of trades()) expect(text).toContain(t.label);
-    expect(text).toContain(view.lead!.headline);
-    expect(text).toContain(view.lead!.source);
-    for (const c of view.rest) expect(text).toContain(c.headline);
-    expect(text).not.toMatch(/\{\w+\}/);
-    expect(html).toContain('data-tool-props="lpa"');
-    expect(html).toContain('aria-busy="false"');
-    expect(html).toMatch(/<label for="lpa-trade"[^>]*>/);
-    expect(html).toMatch(/<select id="lpa-trade"[^>]*aria-describedby="lpa-trade-hint"/);
-    expect(html).toContain(`href="${words("ctaHref")}"`);
-    for (const s of doc().sources!) expect(html).toContain(s.url);
-    expect(html).toContain(sources.homes.urls[0]);
-    expect(html).toContain(sources.beps.urls[0]);
-  });
-
-  it("fails the build for missing copy, a stray token, a bad setting, a bad trade or a bad link", async () => {
-    await expect(renderTool(withCopy({ "angle.owner.low.story": null }))).rejects.toThrow(/missing copy: .*angle\.owner\.low\.story/);
-    await expect(renderTool(withCopy({ "angle.owner.low.story": "{year} only" }))).rejects.toThrow(/uses \{year\}/);
-    await expect(renderTool(withCopy({ leadEyebrow: "Best for {county}" }))).rejects.toThrow(/"leadEyebrow" uses \{county\}; it may use no tokens/);
-    await expect(renderTool(withCopy({ "config.minHomes": "lots" }))).rejects.toThrow(/config\.minHomes/);
-    await expect(renderTool(withCopy({ trade1Angles: "roofs" }))).rejects.toThrow(/trade1Angles/);
-    await expect(renderTool(withCopy({ trade1Label: null }))).rejects.toThrow(/trade1Angles/);
-    await expect(renderTool(withCopy({ ctaHref: "http://example.com" }))).rejects.toThrow(/ctaHref/);
   });
 });

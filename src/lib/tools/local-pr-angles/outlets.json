@@ -1,0 +1,424 @@
+{
+  "about": "Maryland outlets and the channels they publish for news, community items, people news and events. Built only from the Maryland outlet research of November 2026 (mi-research: research_notes/Local news coverage for Maryland businesses/maryland_outlets.md). status: confirmed = the outlet's own page loaded and showed 2025 or 2026 activity; contactPage = the outlet's own contact page loaded, activity not checked; unverified = the channel comes from a secondary source or the page could not be loaded. Left out on purpose: outlets with no channel found (WBAL, WRC, WDVM, Capital Gazette, Carroll County Times, The Aegis, Baltimore Business Journal, Washington Business Journal, MoCo Show, Bethesda Today, Montgomery Community Media, Salisbury Daily Times, AFRO, Garrett County Republican, Maryland Matters), the WJZ email address that pointed to a Denver station, themocoshow.com (a parked domain), OC Today's editor@oceancitytoday.net (domain did not resolve on 2026-11-30), and closed papers (Bay Weekly, Brunswick Citizen, Laurel Leader, Bowie Blade, The Dagger contact page 404).",
+  "lastChecked": "2026-11",
+  "thin": ["001", "011", "019", "023", "029", "033", "035", "039"],
+  "outlets": [
+    {
+      "id": "baltimore-sun",
+      "name": "The Baltimore Sun",
+      "kind": "paper",
+      "scope": "local",
+      "covers": "Daily paper for Baltimore City. The same owner publishes the Towson Times, Carroll County Times, The Aegis and Howard County Times, which list no channels of their own that we could find, so their news goes through the Sun's contacts.",
+      "counties": ["510", "005", "013", "025", "027"],
+      "status": "confirmed",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.baltimoresun.com/contact-us/",
+      "channels": [
+        { "type": "newsTip", "label": "News tips", "email": "newstips@baltimoresun.com" },
+        { "type": "pressRelease", "label": "Press releases go to one reporter or editor from the staff directory", "url": "https://www.baltimoresun.com/contact-us/", "rules": ["Press releases: \"email to a specific reporter or editor\" in the staff directory."] },
+        { "type": "community", "label": "Community news", "email": "community@baltsun.com" },
+        { "type": "letters", "label": "Letter to the editor", "url": "https://www.baltimoresun.com/submit-letter-to-editor/" },
+        { "type": "letters", "label": "Op-ed", "url": "https://www.baltimoresun.com/submit-op-ed/" }
+      ]
+    },
+    {
+      "id": "baltimore-banner",
+      "name": "The Baltimore Banner",
+      "kind": "digital",
+      "scope": "local",
+      "covers": "Nonprofit daily news site for Baltimore City, with a Prince George's County page.",
+      "counties": ["510", "033"],
+      "status": "confirmed",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.thebanner.com/contact-us/",
+      "notes": "No published press-release instructions on the contact page. Tip line: 410-246-8000 ext. 1217.",
+      "channels": [
+        { "type": "newsTip", "label": "News tips", "email": "tips@thebanner.com", "rules": ["\"Got a news tip? Send information to tips@thebanner.com, call our tip line at 410-246-8000 ext. 1217, or contact one of our journalists listed below.\""] }
+      ]
+    },
+    {
+      "id": "baltimore-brew",
+      "name": "Baltimore Brew",
+      "kind": "digital",
+      "scope": "local",
+      "covers": "Independent news site for Baltimore City.",
+      "counties": ["510"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.baltimorebrew.com/contact/",
+      "notes": "No stated rules. Phone: 410-802-4990.",
+      "channels": [
+        { "type": "newsTip", "label": "Editors", "email": "editors@baltimorebrew.com" }
+      ]
+    },
+    {
+      "id": "daily-record",
+      "name": "The Daily Record",
+      "kind": "business",
+      "scope": "statewide",
+      "covers": "Statewide business and legal news, published in Baltimore.",
+      "counties": ["001", "003", "005", "009", "011", "013", "015", "017", "019", "021", "023", "025", "027", "029", "031", "033", "035", "037", "039", "041", "043", "045", "047", "510"],
+      "status": "confirmed",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://thedailyrecord.com/contact-us/",
+      "notes": "Its parent company also sells \"BTM Business Connect\", a release format that appears to be paid. A paid placement is advertising, not coverage.",
+      "channels": [
+        { "type": "newsTip", "label": "Submit a story", "url": "https://thedailyrecord.com/submit-a-story/" },
+        { "type": "people", "label": "Movers & Shakers (people announcements)", "url": "https://thedailyrecord.com/movers-shakers-submission/" },
+        { "type": "calendar", "label": "Business calendar", "url": "https://thedailyrecord.com/calendar-entry/" }
+      ]
+    },
+    {
+      "id": "wbff-fox45",
+      "name": "FOX45 (WBFF)",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Baltimore TV station. Covers Baltimore City and Baltimore, Anne Arundel, Harford, Howard and Carroll counties.",
+      "counties": ["510", "005", "003", "025", "027", "013"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://foxbaltimore.com/station/contact",
+      "notes": "News tip line: 410-467-5595. No format rules published.",
+      "channels": [
+        { "type": "pressRelease", "label": "Press releases", "email": "news@foxbaltimore.com", "rules": ["\"Send All Press Releases To\" news@foxbaltimore.com."] }
+      ]
+    },
+    {
+      "id": "wmar-2",
+      "name": "WMAR-2 News",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Baltimore TV station. Covers Baltimore City and Baltimore, Anne Arundel, Harford, Howard and Carroll counties.",
+      "counties": ["510", "005", "003", "025", "027", "013"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://support.wmar2news.com/support/solutions/articles/5000845068-have-a-news-tip-or-story-suggestion-",
+      "notes": "The station's tip page was last changed in January 2020. Tip line: (410) 435-8477.",
+      "channels": [
+        { "type": "newsTip", "label": "Newsroom", "email": "newsroom@wmar.com", "rules": ["\"Please provide all of your contact information along with details of the situation and any documentation you may have.\""] }
+      ]
+    },
+    {
+      "id": "wjz-13",
+      "name": "WJZ (CBS News Baltimore)",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Baltimore TV station. Covers Baltimore City and Baltimore, Anne Arundel, Harford, Howard and Carroll counties.",
+      "counties": ["510", "005", "003", "025", "027", "013"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.cbsnews.com/baltimore/news-tip/",
+      "notes": "When we checked, the tip page showed another station's email address, so use the form or call the assignment desk at 410-578-7568.",
+      "channels": [
+        { "type": "newsTip", "label": "News tip form", "url": "https://www.cbsnews.com/baltimore/news-tip/" }
+      ]
+    },
+    {
+      "id": "wjla-7",
+      "name": "WJLA 7News",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Washington, D.C., TV station. Covers Montgomery, Prince George's, Frederick, Charles, Calvert and St. Mary's counties.",
+      "counties": ["031", "033", "021", "017", "009", "037"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://wjla.com/station/contact",
+      "notes": "Tip line: 703-236-9480.",
+      "channels": [
+        { "type": "pressRelease", "label": "Press releases", "email": "newsdesk@wjla.com", "rules": ["\"Send All Press Releases To\" newsdesk@wjla.com."] },
+        { "type": "newsTip", "label": "News tip form", "url": "https://wjla.com/station/submit-tip" }
+      ]
+    },
+    {
+      "id": "fox5-dc",
+      "name": "FOX 5 DC (WTTG)",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Washington, D.C., TV station with studios in Bethesda. Covers Montgomery, Prince George's, Frederick, Charles, Calvert and St. Mary's counties.",
+      "counties": ["031", "033", "021", "017", "009", "037"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.fox5dc.com/contact-us",
+      "notes": "News desk: (202) 895-3000.",
+      "channels": [
+        { "type": "newsTip", "label": "News tips", "email": "fox5dc@fox.com", "rules": ["Subject line: \"Contact FOX 5: News tips\"."] }
+      ]
+    },
+    {
+      "id": "wboc-16",
+      "name": "WBOC",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Eastern Shore TV station with newsrooms in Salisbury and Cambridge, and a news section for each Maryland county it covers.",
+      "counties": ["045", "047", "039", "019", "011", "041", "035", "029"],
+      "status": "confirmed",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.wboc.com/contact-us/",
+      "channels": [
+        { "type": "pressRelease", "label": "Press releases and story ideas", "email": "news@wboc.com" },
+        { "type": "newsTip", "label": "Report It form", "url": "https://www.wboc.com/news/report-it/" }
+      ]
+    },
+    {
+      "id": "wmdt-47",
+      "name": "WMDT 47 ABC",
+      "kind": "tv",
+      "scope": "regional",
+      "covers": "Salisbury TV station for the lower Eastern Shore.",
+      "counties": ["045", "039", "047"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.wmdt.com/contact-us/",
+      "notes": "News director: Mike Lawrence, mike_lawrence@wmdt.com.",
+      "channels": [
+        { "type": "newsTip", "label": "Submit a story", "url": "https://www.wmdt.com/about-us/submit-a-story/" },
+        { "type": "calendar", "label": "Community calendar", "url": "https://www.wmdt.com/local-events/" }
+      ]
+    },
+    {
+      "id": "frederick-news-post",
+      "name": "The Frederick News-Post",
+      "kind": "paper",
+      "scope": "local",
+      "covers": "Daily paper for Frederick County.",
+      "counties": ["021"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.fredericknewspost.com/site/contact.html",
+      "channels": [
+        { "type": "businessDesk", "label": "Business reporter", "email": "rmarshall@newspost.com", "person": "Ryan Marshall", "rules": ["Phone: 240-215-8625."] },
+        { "type": "newsTip", "label": "City desk (news tips)", "email": "citydesk@newspost.com" },
+        { "type": "pressRelease", "label": "Press releases, story ideas, club and school news", "url": "https://fnpsites.net/submit-news/" },
+        { "type": "community", "label": "Neighbors (community news)", "email": "community@newspost.com" },
+        { "type": "calendar", "label": "Events", "url": "https://hub.cityspark.com/event/submission/FrederickNewsPost" },
+        { "type": "letters", "label": "Letters to the editor", "email": "letters@newspost.com" }
+      ]
+    },
+    {
+      "id": "herald-mail",
+      "name": "The Herald-Mail",
+      "kind": "paper",
+      "scope": "local",
+      "covers": "Daily paper for Hagerstown and Washington County.",
+      "counties": ["043"],
+      "status": "unverified",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://business.hagerstown.org/press-releases/Details/the-herald-mail-is-growing-its-local-news-send-your-news-to-us-256959",
+      "notes": "The paper's own site blocked our check. This address comes from an undated announcement reposted by the Hagerstown chamber.",
+      "channels": [
+        { "type": "pressRelease", "label": "News from readers, organizations and businesses", "email": "community@herald-mail.com", "rules": ["Businesses are invited to send news \"for consideration\"."] },
+        { "type": "community", "label": "Community news", "email": "community@herald-mail.com" }
+      ]
+    },
+    {
+      "id": "cecil-whig",
+      "name": "Cecil Whig",
+      "kind": "paper",
+      "scope": "local",
+      "covers": "Cecil County paper, published \"every Wednesday and Friday, except holidays\".",
+      "counties": ["015"],
+      "status": "confirmed",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.cecildaily.com/site/contact.html",
+      "rules": ["Deadline: \"2 business days prior, 5 p.m.\""],
+      "channels": [
+        { "type": "newsTip", "label": "Senior editor", "email": "jshannon@chespub.com", "person": "Josh Shannon" },
+        { "type": "pressRelease", "label": "News and photos form", "url": "https://www.cecildaily.com/site/forms/online_services/submit_news/" },
+        { "type": "community", "label": "\"All other submissions\"", "email": "accent@cecilwhig.com" },
+        { "type": "letters", "label": "Letters to the editor", "email": "letters@cecilwhig.com", "rules": ["400 words.", "\"Letters must include the writer's name, address and telephone number.\""] }
+      ]
+    },
+    {
+      "id": "star-democrat",
+      "name": "The Star Democrat",
+      "kind": "paper",
+      "scope": "regional",
+      "covers": "Daily paper in Easton for Talbot County and the Mid-Shore: Queen Anne's, Caroline, Kent and Dorchester counties.",
+      "counties": ["041", "035", "011", "029", "019"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.stardem.com/site/contact.html",
+      "rules": ["Deadline: \"2 business days prior, 5 p.m.\""],
+      "channels": [
+        { "type": "businessDesk", "label": "Business news", "email": "business@stardem.com" },
+        { "type": "pressRelease", "label": "News (\"All other submissions\")", "email": "news@stardem.com" },
+        { "type": "community", "label": "Community news", "email": "community@stardem.com" },
+        { "type": "letters", "label": "Letters to the editor", "email": "letters@stardem.com", "rules": ["Subject line: \"Letter to the Editor\".", "400 words or fewer.", "\"Letters must include the writer's name, address and telephone number.\""] }
+      ]
+    },
+    {
+      "id": "southern-maryland-news",
+      "name": "Southern Maryland News",
+      "kind": "paper",
+      "scope": "regional",
+      "covers": "Papers for Charles (Maryland Independent), St. Mary's (The Enterprise) and Calvert (The Calvert Recorder) counties, plus the Enquirer-Gazette in Prince George's County.",
+      "counties": ["017", "037", "009", "033"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.somdnews.com/site/contact.html",
+      "channels": [
+        { "type": "pressRelease", "label": "News and photos form", "url": "https://www.somdnews.com/site/forms/online_services/submit_photoandnews/" },
+        { "type": "community", "label": "Announcements form", "url": "https://www.somdnews.com/site/forms/announcements/" },
+        { "type": "letters", "label": "Letter to the editor form", "url": "https://www.somdnews.com/site/forms/online_services/letter_editor" }
+      ]
+    },
+    {
+      "id": "thebaynet",
+      "name": "TheBayNet",
+      "kind": "digital",
+      "scope": "regional",
+      "covers": "News site for St. Mary's, Calvert, Charles, Prince George's and Anne Arundel counties.",
+      "counties": ["037", "009", "017", "033", "003"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://thebaynet.com/contact-us/",
+      "notes": "Phone: 240-309-4009; text: 240-760-1872. The site also offers \"Submit a Commercial Article\", which appears to be paid. A paid article is advertising, not coverage.",
+      "channels": [
+        { "type": "newsTip", "label": "News tips or pitch form", "url": "https://thebaynet.com/submit-a-tip-pitch/" }
+      ]
+    },
+    {
+      "id": "cumberland-times-news",
+      "name": "Cumberland Times-News",
+      "kind": "paper",
+      "scope": "regional",
+      "covers": "Daily paper for Allegany and Garrett counties.",
+      "counties": ["001", "023"],
+      "status": "unverified",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://www.times-news.com/site/contact.html",
+      "notes": "Its contact page turned us away (too many requests) when we checked, so we could not see which address takes news. Open the page and look before you send.",
+      "channels": [
+        { "type": "newsTip", "label": "Contact page", "url": "https://www.times-news.com/site/contact.html" }
+      ]
+    },
+    {
+      "id": "patch-baltimore-county",
+      "name": "Patch (Towson, Perry Hall, Catonsville and other Baltimore County editions)",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news sites. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["005"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/towson/how-post-events-towson-patch",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Post an event (Towson how-to)", "url": "https://patch.com/maryland/towson/how-post-events-towson-patch" }
+      ]
+    },
+    {
+      "id": "patch-anne-arundel",
+      "name": "Patch (Annapolis, Glen Burnie, Severna Park and other Anne Arundel editions)",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news sites. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["003"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/glenburnie/how-post-your-news-patch",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post your news (Glen Burnie how-to)", "url": "https://patch.com/maryland/glenburnie/how-post-your-news-patch" },
+        { "type": "calendar", "label": "Post an event", "url": "https://patch.com/info/posting-instructions" }
+      ]
+    },
+    {
+      "id": "patch-carroll",
+      "name": "Patch (Eldersburg and Westminster)",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news sites. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["013"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/eldersburg/how-post-your-events-eldersburg-patch-0",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Post an event (Eldersburg how-to)", "url": "https://patch.com/maryland/eldersburg/how-post-your-events-eldersburg-patch-0" }
+      ]
+    },
+    {
+      "id": "patch-harford",
+      "name": "Patch (Bel Air and Abingdon)",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news sites. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["025"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/belair/dont-let-your-bel-air-event-go-unnoticed-post-it-patch",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Post an event (Bel Air how-to)", "url": "https://patch.com/maryland/belair/dont-let-your-bel-air-event-go-unnoticed-post-it-patch" }
+      ]
+    },
+    {
+      "id": "patch-howard",
+      "name": "Patch (Ellicott City, Columbia and Elkridge)",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news sites. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["027"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/elkridge/patch-101-how-to-add-calendar-events-df6f8191",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Add a calendar event (Elkridge how-to)", "url": "https://patch.com/maryland/elkridge/patch-101-how-to-add-calendar-events-df6f8191" }
+      ]
+    },
+    {
+      "id": "patch-montgomery",
+      "name": "Patch (Bethesda-Chevy Chase, Rockville, Gaithersburg, Silver Spring and other Montgomery editions)",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news sites. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["031"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/rockville/dont-let-your-rockville-event-go-unnoticed-post-it-patch",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Post an event (Rockville how-to)", "url": "https://patch.com/maryland/rockville/dont-let-your-rockville-event-go-unnoticed-post-it-patch" }
+      ]
+    },
+    {
+      "id": "patch-hagerstown",
+      "name": "Hagerstown Patch",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news site for Hagerstown. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["043"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/hagerstown-md",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Hagerstown Patch (add an event from the page)", "url": "https://patch.com/maryland/hagerstown-md" }
+      ]
+    },
+    {
+      "id": "patch-crisfield",
+      "name": "Crisfield Patch",
+      "kind": "patch",
+      "scope": "local",
+      "covers": "Self-serve local news site for Crisfield and Somerset County. You post your own item; it is labeled \"Neighbor News\".",
+      "counties": ["039"],
+      "status": "contactPage",
+      "lastChecked": "2026-11",
+      "sourceUrl": "https://patch.com/maryland/crisfield-md",
+      "rules": ["Free account needed.", "Events post free on up to three Patch sites; the \"$20 to feature it\" option is a paid placement, and you do not need it."],
+      "channels": [
+        { "type": "community", "label": "Post a Neighbor News item", "url": "https://patch.com/info/posting-instructions" },
+        { "type": "calendar", "label": "Crisfield Patch (add an event from the page)", "url": "https://patch.com/maryland/crisfield-md" }
+      ]
+    }
+  ]
+}
