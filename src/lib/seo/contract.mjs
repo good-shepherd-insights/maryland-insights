@@ -28,6 +28,7 @@ export const ROUTES = {
   aboutPage: "/about",
   servicesPage: "/services",
   servicePage: "/services/{slug}",
+  toolPage: "/tools/{slug}",
   featurePage: "/features/{slug}",
   integrationsPage: "/integrations",
   toolsPage: "/tools",

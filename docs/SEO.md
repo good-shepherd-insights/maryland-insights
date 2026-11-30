@@ -13,7 +13,7 @@ SEO sits outside page documents, so publishing an old page draft cannot erase it
 
 ## Adding a page
 
-Publish it, then deploy. Nothing else is needed for `servicePage`, `featurePage`, `blogPost`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
+Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `blogPost`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
 
 ## What happens when data is wrong
 
@@ -69,7 +69,7 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
-| `docType` | string | required; one of: home, aboutPage, servicesPage, servicePage, featurePage, integrationsPage, toolsPage, faqsPage, contactPage, blogPage, blogPost, legalPage | The page type these defaults apply to. Every type needs exactly one entry. |
+| `docType` | string | required; one of: home, aboutPage, servicesPage, servicePage, toolPage, featurePage, integrationsPage, toolsPage, faqsPage, contactPage, blogPage, blogPost, legalPage | The page type these defaults apply to. Every type needs exactly one entry. |
 | `title` | template | required; up to 120 characters | Title pattern. {title} is the page's own title. Example: `{title} | Maryland Insights` |
 | `description` | template | required; up to 200 characters | Description pattern. {description} is the page's own description, cut at a sentence or word to fit 160 characters. Example: `{description}` |
 | `jsonLd` | list | required; 1 to 10 items | Structured data every page of this type gets. Must include schemaWebPage. |

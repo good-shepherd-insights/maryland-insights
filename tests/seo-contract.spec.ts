@@ -83,7 +83,7 @@ describe("a new page needs no SEO work", () => {
     const r = run((w) => { for (let i = 0; i < 500; i++) w.pages.push(page("servicePage", `s-${i}`, { faqs: [faq(`Q${i}?`)] })); });
     for (const p of r.pages) buildHead(p, r.w.site);
     expect(lines([...r.stop, ...r.report])).toBe("");
-    expect(r.pages.length).toBe(512);
+    expect(r.pages.length).toBe(500 + Object.keys(ROUTES).length);
     expect(performance.now() - start).toBeLessThan(2000);
   });
   it("finds FAQs in a section design that does not exist yet, and in linked documents", () => {
