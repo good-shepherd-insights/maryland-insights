@@ -1,0 +1,259 @@
+---
+// Tool 04: buildings covered by Maryland's Building Energy Performance Standards. Statewide figures,
+// a county map shaded by covered-building count with a ranked list, and a county picker that loads
+// the county's property types and largest buildings. Every word is the toolPage's Sanity copy; every
+// figure is MDE's covered-buildings list via data.ts (build) or /tools/data/<fips>.json (after a pick).
+import BarList from "@/components/tools/shared/BarList.astro";
+import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import StatRow from "@/components/tools/shared/StatRow.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import shapes from "@/lib/pages/counties.json";
+import { countyPanel, legendTicks, mapCounties, mapViewBox, maxCount, rankCounties, statewide, type PanelCopy } from "@/lib/tools/beps";
+import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { bepsTotals, counties } from "@/lib/tools/data";
+import { formatDate, formatNumber } from "@/lib/tools/format";
+import { fill } from "@/lib/tools/text";
+
+const { doc } = Astro.props as Props;
+
+const PLAIN = [
+  "statsLabel", "statTotal", "statTop", "statUnassigned", "statUnassignedNote", "statUpdated", "statMissing",
+  "mapEyebrow", "mapTitle", "mapLead", "mapAlt", "legendTitle", "legendMissing", "rankTitle", "rankHint",
+  "countyEyebrow", "countyTitle", "pickLabel", "typesTitle", "largestTitle",
+  "colAddress", "colCity", "colZip", "colType", "colSqft", "noAddress", "cellMissing",
+  "rulesEyebrow", "rulesTitle", "rules.size", "rules.campus", "rules.benchmark", "rules.verify", "rules.fee",
+  "rules.standards", "rules.exempt", "rules.listCheck", "rules.montgomery", "rules.estimate",
+  "sourcesLabel",
+] as const;
+const OPTIONAL = ["pickHint"] as const;
+const TEMPLATED = {
+  statTopNote: ["county"],
+  unassignedLine: ["unassigned", "total", "inCounties"],
+  mapTip: ["county", "count"],
+  loading: ["county"],
+  error: ["county"],
+  countyLine: ["county", "count"],
+  countyEmpty: ["county"],
+  countyMissing: ["county"],
+  typesOther: ["count"],
+  largestCaption: ["county"],
+  fetched: ["date"],
+} as const;
+const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
+  optional: OPTIONAL,
+  tokens: { ...Object.fromEntries([...PLAIN, ...OPTIONAL].map((k) => [k, []])), ...TEMPLATED },
+});
+
+// Statewide figures, map and ranking.
+const list = counties.map((c) => ({ fips: c.fips, name: c.name, buildings: c.beps?.buildings ?? null }));
+const ranked = rankCounties(list);
+const state = statewide(list, bepsTotals);
+const max = maxCount(list);
+const map = mapCounties(ranked, shapes);
+const viewBox = mapViewBox(shapes);
+const ticks = legendTicks(max).map((k) => ({ ...k, label: formatNumber(k.value) }));
+const anyMissing = ranked.some((c) => c.shade === null);
+const updated = formatDate(bepsTotals.updated);
+
+const stats = [
+  { key: "total", label: t.statTotal, value: formatNumber(state.total) },
+  { key: "top", label: t.statTop, value: formatNumber(state.top?.buildings), note: state.top ? fill(t.statTopNote, { county: state.top.name }) : undefined },
+  { key: "unassigned", label: t.statUnassigned, value: formatNumber(state.unassigned), note: t.statUnassignedNote },
+  { key: "updated", label: t.statUpdated, value: updated },
+];
+const unassignedLine =
+  state.total !== null
+    ? fill(t.unassignedLine, { unassigned: formatNumber(state.unassigned) ?? "", total: formatNumber(state.total) ?? "", inCounties: formatNumber(state.inCounties) ?? "" })
+    : null;
+const rankItems = ranked.map((c) => ({ label: c.name, value: c.buildings, display: formatNumber(c.buildings), href: `?county=${c.fips}#beps-county` }));
+
+// The county panel, prerendered for the picker's default county and redrawn by the script.
+const panelCopy: PanelCopy = { countyLine: t.countyLine, countyEmpty: t.countyEmpty, countyMissing: t.countyMissing, typesOther: t.typesOther, noAddress: t.noAddress };
+const first = counties[0];
+const panel = countyPanel(first.name, first.beps, panelCopy);
+const scriptCopy = { ...panelCopy, largestCaption: t.largestCaption, cellMissing: t.cellMissing };
+const cols = [
+  { key: "address", label: t.colAddress, num: false },
+  { key: "city", label: t.colCity, num: false },
+  { key: "zip", label: t.colZip, num: false },
+  { key: "type", label: t.colType, num: false },
+  { key: "sqft", label: t.colSqft, num: true },
+] as const;
+const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify", "rules.fee", "rules.standards", "rules.exempt", "rules.listCheck", "rules.montgomery", "rules.estimate"] as const).map((k) => ({ key: k, text: t[k] }));
+---
+
+<section class="tl-sec" aria-labelledby="beps-map-h">
+  <div class="hp-in tl-stack">
+    <div>
+      <p class="sp-eyebrow">{t.mapEyebrow}</p>
+      <h2 class="sp-h2" id="beps-map-h">{t.mapTitle}</h2>
+    </div>
+    <p class="tl-lead">{t.mapLead}</p>
+    <StatRow items={stats} missing={t.statMissing} label={t.statsLabel} />
+    {unassignedLine && <p class="tl-note">{unassignedLine}</p>}
+
+    <div class="tl-two">
+      <figure class="beps-map">
+        <svg viewBox={viewBox} role="img" aria-labelledby="beps-map-t" preserveAspectRatio="xMidYMid meet">
+          <title id="beps-map-t">{t.mapAlt}</title>
+          {map.map((c) => (
+            <path
+              d={c.d}
+              class:list={["beps-c", { "beps-c-none": c.shade === null }]}
+              style={c.shade === null ? undefined : `--s:${Math.round(c.shade * 1000) / 1000}`}
+              data-fips={c.fips}
+            >
+              <title>{fill(t.mapTip, { county: c.name, count: formatNumber(c.buildings) ?? t.statMissing })}</title>
+            </path>
+          ))}
+        </svg>
+        <figcaption class="beps-legend">
+          <span class="tl-label">{t.legendTitle}</span>
+          <span class="beps-ramp" aria-hidden="true"></span>
+          <ol class="beps-ticks">
+            {ticks.map((k) => <li style={`--at:${Math.round(k.at * 1000) / 1000}`}>{k.label}</li>)}
+          </ol>
+          {anyMissing && <span class="beps-none-key"><span class="beps-sw" aria-hidden="true"></span>{t.legendMissing}</span>}
+        </figcaption>
+      </figure>
+
+      <div class="tl-stack beps-rank">
+        <div>
+          <h3 class="sp-label" id="beps-rank-h">{t.rankTitle}</h3>
+          <p class="tl-note">{t.rankHint}</p>
+        </div>
+        <BarList items={rankItems} missing={t.statMissing} label={t.rankTitle} max={max} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tl-sec hp-sand" id="beps-county" aria-labelledby="beps-county-h" aria-busy="false" data-beps>
+  <div class="hp-in tl-stack">
+    <div>
+      <p class="sp-eyebrow">{t.countyEyebrow}</p>
+      <h2 class="sp-h2" id="beps-county-h">{t.countyTitle}</h2>
+    </div>
+    <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} />
+    <ToolStatus messages={{ loading: t.loading, error: t.error }} />
+    <p class="beps-line" aria-live="polite" data-beps-line>{panel.line}</p>
+
+    <div class="tl-stack" data-beps-detail hidden={panel.state !== "ok"}>
+      <div class="tl-stack">
+        <h3 class="sp-label" id="beps-types-h">{t.typesTitle}</h3>
+        <BarList items={panel.bars} missing={t.cellMissing} label={t.typesTitle} id="beps-types" />
+      </div>
+      <div class="tl-stack">
+        <h3 class="sp-label">{t.largestTitle}</h3>
+        <div class="tl-table-wrap beps-table">
+          <table class="tl-table">
+            <caption class="beps-cap" data-beps-cap>{fill(t.largestCaption, { county: first.name })}</caption>
+            <thead>
+              <tr>{cols.map((c) => <th scope="col" class:list={{ "tl-num": c.num }}>{c.label}</th>)}</tr>
+            </thead>
+            <tbody data-beps-rows>
+              {panel.rows.map((r) => (
+                <tr>
+                  {cols.map((c) => (
+                    <td class:list={{ "tl-num": c.num, "tl-none": r[c.key] === null }}>{r[c.key] ?? t.cellMissing}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <ToolProps name="beps" value={{ copy: scriptCopy, cols: cols.map((c) => ({ key: c.key, num: c.num })) }} />
+  </div>
+</section>
+
+<section class="tl-sec" aria-labelledby="beps-rules-h">
+  <div class="hp-in tl-stack">
+    <div>
+      <p class="sp-eyebrow">{t.rulesEyebrow}</p>
+      <h2 class="sp-h2" id="beps-rules-h">{t.rulesTitle}</h2>
+    </div>
+    <ul class="beps-rules">
+      {rules.map((r) => <li>{r.text}</li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="tl-sec-s">
+  <div class="hp-in">
+    <SourceLine label={t.sourcesLabel} used={["beps"]} refs={doc.sources} fetched={t.fetched} />
+  </div>
+</section>
+
+<style>
+  .beps-map { display:grid; gap:16px; margin:0; align-content:start; }
+  .beps-map svg { width:100%; height:auto; display:block; }
+  .beps-c { fill:color-mix(in srgb, var(--red) calc(var(--s, 0) * 100%), var(--sand)); stroke:var(--ink); stroke-width:.8; stroke-linejoin:round; }
+  .beps-c-none, .beps-sw { fill:#fff; background:#fff; }
+  .beps-legend { display:grid; gap:8px; max-width:420px; }
+  .beps-ramp { display:block; height:14px; border:1px solid var(--ink); background:linear-gradient(to right, var(--sand), var(--red)); }
+  .beps-ticks { position:relative; height:1.4em; font-size:15px; font-variant-numeric:tabular-nums; }
+  .beps-ticks li { position:absolute; left:calc(var(--at) * 100%); transform:translateX(calc(var(--at) * -100%)); white-space:nowrap; }
+  .beps-none-key { display:inline-flex; align-items:center; gap:8px; font-size:15px; }
+  .beps-sw { display:inline-block; width:18px; height:14px; border:1px solid var(--ink); }
+  :global(.tl) .beps-line { font:800 clamp(24px,5vw,34px)/1.15 var(--disp); letter-spacing:-.02em; }
+  :global(.tl) .beps-cap { text-align:left; padding:12px 0; font-weight:600; }
+  .beps-table td:first-child { min-width:12em; }
+  [aria-busy="true"] :is(.beps-line, .beps-table) { opacity:.45; }
+  :global(.tl) .beps-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
+  :global(.tl) .beps-rules li { padding:16px 0; border-bottom:1px solid var(--line); font-size:18px; }
+  @media (min-width:768px) { .beps-map { position:sticky; top:140px; align-self:start; } }
+</style>
+
+<script>
+  import { countyPanel, type PanelCopy } from "@/lib/tools/beps";
+  import { readProps, renderBars, watchCountyData } from "@/lib/tools/client";
+  import { fill } from "@/lib/tools/text";
+
+  type Col = { key: "address" | "city" | "zip" | "type" | "sqft"; num: boolean };
+  type Props = { copy: PanelCopy & { largestCaption: string; cellMissing: string }; cols: Col[] };
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.bepsReady) return;
+    root.dataset.bepsReady = "1";
+    const { copy: c, cols } = readProps<Props>(root, "beps");
+    const line = root.querySelector<HTMLElement>("[data-beps-line]");
+    const detail = root.querySelector<HTMLElement>("[data-beps-detail]");
+    const bars = root.querySelector<HTMLElement>("#beps-types");
+    const cap = root.querySelector<HTMLElement>("[data-beps-cap]");
+    const body = root.querySelector<HTMLElement>("[data-beps-rows]");
+    const status = root.querySelector<HTMLElement>("[data-tool-status]");
+
+    watchCountyData(root, {
+      status,
+      onData: ({ county }) => {
+        const panel = countyPanel(county.name, county.beps, c);
+        if (line) line.textContent = panel.line;
+        if (detail) detail.hidden = panel.state !== "ok";
+        renderBars(bars, panel.bars);
+        if (cap) cap.textContent = fill(c.largestCaption, { county: county.name });
+        body?.replaceChildren(
+          ...panel.rows.map((r) => {
+            const tr = document.createElement("tr");
+            for (const col of cols) {
+              const td = document.createElement("td");
+              const v = r[col.key];
+              td.textContent = v ?? c.cellMissing;
+              if (col.num) td.classList.add("tl-num");
+              if (v === null) td.classList.add("tl-none");
+              tr.append(td);
+            }
+            return tr;
+          }),
+        );
+      },
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-beps]").forEach(setup);
+  });
+</script>

@@ -1,0 +1,490 @@
+---
+// Tool 08: town page planner. The visitor picks a county (or lists ZIPs), a trade and what to rank
+// by; ZIP areas are ranked into Build now / Next / Later (src/lib/tools/planner.ts), each card with
+// the figure that sets its page apart and a page title from the copy. With a website, the shared
+// /api/tool-sitepages route marks the ZIPs that already have a page. Every word is the toolPage's
+// Sanity copy; every figure comes from /tools/data/<fips>.json (prerendered for the first county).
+import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { countyPayload } from "@/lib/tools/county";
+import { counties, industries, zips } from "@/lib/tools/data";
+import { fill } from "@/lib/tools/text";
+import {
+  MAX_ZIPS,
+  RANK_BY,
+  VIEW_TEMPLATES,
+  countyInputs,
+  planView,
+  rankZips,
+  titleTradeKey,
+  tradeKey,
+  zipCounties,
+  type RankBy,
+  type Tier,
+  type ViewCopy,
+} from "@/lib/tools/planner";
+
+const { doc } = Astro.props as Props;
+
+const trades = Object.keys(industries).sort();
+const rankKey: Record<RankBy, string> = { pre1980: "rankPre1980", units: "rankUnits", owner: "rankOwner" };
+const tierKey: Record<Tier, { title: string; note: string }> = {
+  now: { title: "tierNow", note: "tierNowNote" },
+  next: { title: "tierNext", note: "tierNextNote" },
+  later: { title: "tierLater", note: "tierLaterNote" },
+};
+
+const PLAIN = [
+  "formEyebrow", "formTitle", "formLead", "noScript",
+  "countyLabel", "countyHint", "zipsLabel", "tradeLabel", "rankByLabel", "siteLabel", "siteHint", "runLabel",
+  "errZipsInvalid", "errSite",
+  "planEyebrow", "planTitle", "planEmpty",
+  "tierNow", "tierNext", "tierLater", "tierNowNote", "tierNextNote", "tierLaterNote", "tierEmpty",
+  "factNone", "titleLabel", "siteFound", "siteMissing", "siteRateLimited", "siteTruncated",
+  "adviceTitle", "adviceBody", "sourcesLabel",
+  ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
+] as const;
+const TEMPLATED = {
+  ...VIEW_TEMPLATES,
+  zipsHint: ["max"],
+  errZipsTooMany: ["max"],
+  errZipsUnknown: ["zips"],
+  planFor: ["area", "trade", "measure"],
+  listArea: ["zips"],
+  planLoading: ["county"],
+  planError: ["county"],
+  siteLoading: ["site"],
+  siteError: ["site"],
+  siteNotFound: ["site"],
+  siteBadRequest: ["site"],
+  siteSummary: ["found", "total", "site"],
+  fetched: ["date"],
+} as const;
+const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
+  tokens: { ...Object.fromEntries(PLAIN.map((k) => [k, []])), ...TEMPLATED },
+});
+const text = t as Record<string, string>;
+const viewCopy: ViewCopy = Object.fromEntries([...Object.keys(VIEW_TEMPLATES), "factNone"].map((k) => [k, text[k]])) as ViewCopy;
+
+// The prerendered plan: the picker's first county, the first trade, ranked by older homes.
+const firstCounty = counties[0].fips;
+const defaultTrade = trades.includes("238220") ? "238220" : trades[0];
+const defaultBy: RankBy = "pre1980";
+const payload = countyPayload(firstCounty);
+const view = planView(rankZips(countyInputs(payload), defaultBy), text[titleTradeKey(defaultTrade)], viewCopy);
+const caption = fill(t.planFor, { area: payload.county.name, trade: text[tradeKey(defaultTrade)], measure: text[rankKey[defaultBy]] });
+
+// Words for the script. Templates stay templates; the script fills them.
+const scriptKeys = Object.keys(text).filter((k) => !["formEyebrow", "formTitle", "formLead", "noScript", "countyLabel", "countyHint", "zipsLabel", "zipsHint", "tradeLabel", "rankByLabel", "siteLabel", "siteHint", "runLabel", "planEyebrow", "planTitle", "adviceTitle", "adviceBody", "sourcesLabel", "fetched"].includes(k));
+const props = {
+  copy: Object.fromEntries(scriptKeys.map((k) => [k, text[k]])),
+  index: zipCounties(zips),
+  max: MAX_ZIPS,
+  rankKey,
+};
+---
+
+<div class="pp" data-pp aria-busy="false">
+  <section class="tl-sec" aria-labelledby="pp-form-h">
+    <div class="hp-in tl-stack">
+      <div>
+        <p class="sp-eyebrow">{t.formEyebrow}</p>
+        <h2 class="sp-h2" id="pp-form-h">{t.formTitle}</h2>
+      </div>
+      <p class="tl-lead">{t.formLead}</p>
+      <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+
+      <form class="pp-form" novalidate data-pp-form aria-labelledby="pp-form-h">
+        <CountyPicker label={t.countyLabel} hint={t.countyHint} value={firstCounty} id="pp-county" />
+
+        <div class="pp-field">
+          <label class="tl-label" for="pp-zips">{t.zipsLabel}</label>
+          <p class="sp-small" id="pp-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
+          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength="200" aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
+          <p class="pp-err" id="pp-zips-err" data-pp-zips-err></p>
+        </div>
+
+        <div class="pp-field">
+          <label class="tl-label" for="pp-trade">{t.tradeLabel}</label>
+          <select class="tl-input pp-select" id="pp-trade" name="trade" data-pp-trade>
+            {trades.map((naics) => <option value={naics} selected={naics === defaultTrade}>{text[tradeKey(naics)]}</option>)}
+          </select>
+        </div>
+
+        <fieldset class="pp-field pp-by" data-pp-by>
+          <legend class="tl-label">{t.rankByLabel}</legend>
+          {RANK_BY.map((by) => (
+            <label class="pp-radio">
+              <input type="radio" name="by" value={by} checked={by === defaultBy} />
+              <span>{text[rankKey[by]]}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div class="pp-field">
+          <label class="tl-label" for="pp-site">{t.siteLabel}</label>
+          <p class="sp-small" id="pp-site-hint">{t.siteHint}</p>
+          <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="300" aria-describedby="pp-site-hint pp-site-err" data-pp-site />
+          <p class="pp-err" id="pp-site-err" data-pp-site-err></p>
+        </div>
+
+        <button type="submit" class="hp-btn hp-btn-ink pp-run">{t.runLabel}</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-sand" aria-labelledby="pp-plan-h">
+    <div class="hp-in tl-stack">
+      <div>
+        <p class="sp-eyebrow">{t.planEyebrow}</p>
+        <h2 class="sp-h2" id="pp-plan-h" tabindex="-1">{t.planTitle}</h2>
+      </div>
+      <p class="pp-cap" data-pp-cap>{caption}</p>
+      <ToolStatus messages={{ loading: t.planLoading, error: t.planError, empty: t.planEmpty }} state={view.total === 0 ? "empty" : "idle"} id="pp-plan-status" />
+      <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
+      <p class="pp-sum" data-pp-site-sum hidden></p>
+      <p class="tl-note" data-pp-truncated hidden>{t.siteTruncated}</p>
+
+      <div class="pp-tiers" data-pp-tiers>
+        {view.tiers.map((tier) => (
+          <section class="pp-tier" aria-labelledby={`pp-tier-${tier.tier}`} data-pp-tier={tier.tier}>
+            <h3 class="pp-tier-h" id={`pp-tier-${tier.tier}`}>{text[tierKey[tier.tier].title]}</h3>
+            <p class="tl-note">{text[tierKey[tier.tier].note]}</p>
+            <p class="pp-count" data-pp-count>{tier.count}</p>
+            <ul class="pp-cards" data-pp-cards data-empty={t.tierEmpty}>
+              {tier.cards.length === 0 && <li class="pp-empty tl-none">{t.tierEmpty}</li>}
+              {tier.cards.map((card) => (
+                <li class="pp-card" data-zip={card.zip}>
+                  <p class="pp-rank">{card.rank}</p>
+                  <h4 class="pp-zip">{card.label}</h4>
+                  <p class="pp-metric">{card.metric}</p>
+                  {card.note && <p class="pp-note tl-note">{card.note}</p>}
+                  <p class:list={["pp-fact", { "tl-none": card.factMissing }]}>{card.fact}</p>
+                  <p class="pp-title"><span class="pp-k">{t.titleLabel}</span> <span class="pp-t">{card.title}</span></p>
+                  <div class="pp-site" data-pp-site hidden></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div class="pp-notes" data-pp-notes>
+        {view.notes.map((n) => <p class="tl-note">{n}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-ink" aria-labelledby="pp-advice-h">
+    <div class="hp-in tl-stack">
+      <h2 class="sp-h2" id="pp-advice-h">{t.adviceTitle}</h2>
+      <p class="tl-lead">{t.adviceBody}</p>
+    </div>
+  </section>
+
+  <section class="tl-sec-s">
+    <div class="hp-in tl-stack">
+      <SourceLine label={t.sourcesLabel} used={["homes", "sales", "places"]} refs={doc.sources} fetched={t.fetched} />
+    </div>
+  </section>
+  <ToolProps name="pp" value={props} />
+</div>
+
+<style is:global>
+  .tl .pp-form { display:grid; gap:24px; max-width:640px; }
+  .tl .pp-field { display:grid; gap:8px; }
+  .tl .pp-by { border:0; padding:0; margin:0; }
+  .tl .pp-by legend { padding:0 0 8px; }
+  .tl .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
+  .tl .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:#fff; flex:none; }
+  .tl .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 3px #fff; }
+  .tl .pp-select { appearance:auto; }
+  .tl .pp-err { color:var(--red); font-weight:600; font-size:15px; }
+  .tl .pp-err:empty, .tl .pp-sum:empty { display:none; }
+  .tl .pp-run { justify-self:start; }
+  .tl .pp-cap, .tl .pp-sum { font:800 clamp(20px,4vw,26px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
+  .tl .pp-tiers { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
+  .tl .pp-tier { display:grid; gap:10px; align-content:start; border-top:2px solid var(--ink); padding-top:16px; }
+  .tl .pp-tier-h { font:800 28px/1.05 var(--disp); letter-spacing:-.03em; }
+  .tl [data-pp-tier="now"] .pp-tier-h { background:var(--gold); justify-self:start; padding:0 .16em; }
+  .tl .pp-count { font-weight:700; }
+  .tl .pp-cards { display:grid; gap:12px; }
+  .tl .pp-card { display:grid; gap:6px; background:#fff; border:2px solid var(--ink); padding:16px; }
+  .tl .pp-rank { font-weight:700; font-size:14px; color:var(--mut); }
+  .tl .pp-zip { font:800 24px/1.1 var(--disp); letter-spacing:-.02em; }
+  .tl .pp-metric { font-weight:700; }
+  .tl .pp-fact { border-top:1px solid var(--line); padding-top:8px; }
+  .tl .pp-title { border-top:1px solid var(--line); padding-top:8px; font-size:15px; }
+  .tl .pp-k { display:block; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .tl .pp-t { font-weight:600; }
+  .tl .pp-site { border-top:2px solid var(--ink); padding-top:8px; font-size:15px; font-weight:600; }
+  .tl .pp-site[data-found="false"] { color:var(--red); }
+  .tl .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; font-weight:500; }
+  .tl .pp-empty { padding:12px 0; }
+  .tl .pp-notes { display:grid; gap:8px; }
+  .tl .pp-notes:empty { display:none; }
+  .tl [aria-busy="true"] :is(.pp-tiers, .pp-cap) { opacity:.45; }
+  @media (min-width:900px) { .tl .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
+</style>
+
+<script>
+  import { loadCounty, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { siteHost, sitePagesPath, type SitePagesResult } from "@/lib/tools/sitepages";
+  import { fill } from "@/lib/tools/text";
+  import {
+    checkZipList,
+    countyInputs,
+    isRankBy,
+    listInputs,
+    planView,
+    rankZips,
+    safePageHref,
+    siteCoverage,
+    sitePagesByZip,
+    titleTradeKey,
+    tradeKey,
+    type CardView,
+    type PlanInput,
+    type RankBy,
+    type ViewCopy,
+    type ZipCounties,
+  } from "@/lib/tools/planner";
+
+  type Props = { copy: Record<string, string>; index: ZipCounties; max: number; rankKey: Record<RankBy, string> };
+  type Area = { key: string; label: string; inputs: PlanInput[]; query: { county: string } | { zips: string[] } };
+
+  const SITE_ERRORS: Record<string, string> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.ppReady) return;
+    root.dataset.ppReady = "1";
+    const { copy: c, index, max, rankKey } = readProps<Props>(root, "pp");
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const form = $<HTMLFormElement>("[data-pp-form]");
+    const zipsField = $<HTMLInputElement>("[data-pp-zips]");
+    const zipsErr = $<HTMLElement>("[data-pp-zips-err]");
+    const tradeField = $<HTMLSelectElement>("[data-pp-trade]");
+    const siteField = $<HTMLInputElement>("[data-pp-site]");
+    const siteErr = $<HTMLElement>("[data-pp-site-err]");
+    const planStatus = $<HTMLElement>("#pp-plan-status");
+    const siteStatus = $<HTMLElement>("#pp-site-status");
+    const cap = $<HTMLElement>("[data-pp-cap]");
+    const sum = $<HTMLElement>("[data-pp-site-sum]");
+    const truncated = $<HTMLElement>("[data-pp-truncated]");
+    const notes = $<HTMLElement>("[data-pp-notes]");
+    if (!form || !zipsField || !tradeField || !siteField) return;
+    const zipsInput: HTMLInputElement = zipsField;
+    const tradeSelect: HTMLSelectElement = tradeField;
+    const siteInput: HTMLInputElement = siteField;
+    const viewCopy = c as unknown as ViewCopy;
+
+    let countyArea: Area | null = null;
+    let listArea: Area | null = null;
+    let site: { areaKey: string; host: string; result: SitePagesResult } | null = null;
+    let siteRun = 0;
+    let listRun = 0;
+
+    const area = () => listArea ?? countyArea;
+    const rankBy = (): RankBy => {
+      const v = root.querySelector<HTMLInputElement>('[data-pp-by] input[name="by"]:checked')?.value;
+      return isRankBy(v) ? v : "pre1980";
+    };
+    const busy = (on: boolean) => root.setAttribute("aria-busy", String(on));
+
+    function siteLine(card: HTMLElement, zip: string): void {
+      const box = card.querySelector<HTMLElement>("[data-pp-site]");
+      const a = area();
+      if (!box) return;
+      if (!site || !a || site.areaKey !== a.key) {
+        box.hidden = true;
+        box.replaceChildren();
+        return;
+      }
+      const pages = sitePagesByZip(site.result).get(zip) ?? [];
+      box.hidden = false;
+      box.dataset.found = String(pages.length > 0);
+      if (!pages.length) {
+        box.textContent = c.siteMissing;
+        return;
+      }
+      const label = document.createElement("span");
+      label.textContent = c.siteFound;
+      box.replaceChildren(label);
+      for (const url of pages) {
+        const href = safePageHref(url);
+        if (!href) continue;
+        const link = document.createElement("a");
+        link.href = href;
+        link.rel = "noopener nofollow";
+        link.textContent = new URL(href).pathname;
+        box.append(" ", link);
+      }
+    }
+
+    function cardEl(card: CardView): HTMLLIElement {
+      const li = document.createElement("li");
+      li.className = "pp-card";
+      li.dataset.zip = card.zip;
+      const p = (cls: string, text: string, tag = "p") => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+      li.append(p("pp-rank", card.rank), p("pp-zip", card.label, "h4"), p("pp-metric", card.metric));
+      if (card.note) li.append(p("pp-note tl-note", card.note));
+      li.append(p(card.factMissing ? "pp-fact tl-none" : "pp-fact", card.fact));
+      const title = p("pp-title", "");
+      title.append(p("pp-k", c.titleLabel, "span"), " ", p("pp-t", card.title, "span"));
+      const siteBox = document.createElement("div");
+      siteBox.className = "pp-site";
+      siteBox.dataset.ppSite = "";
+      siteBox.hidden = true;
+      li.append(title, siteBox);
+      siteLine(li, card.zip);
+      return li;
+    }
+
+    function draw(): void {
+      const a = area();
+      if (!a) return;
+      const by = rankBy();
+      const naics = tradeSelect.value;
+      const view = planView(rankZips(a.inputs, by), c[titleTradeKey(naics)], viewCopy);
+      if (cap) cap.textContent = fill(c.planFor, { area: a.label, trade: c[tradeKey(naics)], measure: c[rankKey[by]] });
+      for (const tier of view.tiers) {
+        const section = root.querySelector<HTMLElement>(`[data-pp-tier="${tier.tier}"]`);
+        const list = section?.querySelector<HTMLElement>("[data-pp-cards]");
+        const count = section?.querySelector<HTMLElement>("[data-pp-count]");
+        if (count) count.textContent = tier.count;
+        if (!list) continue;
+        list.replaceChildren(
+          ...(tier.cards.length
+            ? tier.cards.map(cardEl)
+            : [Object.assign(document.createElement("li"), { className: "pp-empty tl-none", textContent: list.dataset.empty ?? "" })]),
+        );
+      }
+      notes?.replaceChildren(...view.notes.map((n) => Object.assign(document.createElement("p"), { className: "tl-note", textContent: n })));
+      if (view.total === 0) setStatus(planStatus, "empty");
+      else if (planStatus?.dataset.state === "empty") setStatus(planStatus, "idle");
+      drawSiteSummary(view.tiers.flatMap((t) => t.cards.map((card) => card.zip)));
+    }
+
+    function drawSiteSummary(planned: string[]): void {
+      const a = area();
+      const current = site && a && site.areaKey === a.key ? site : null;
+      if (sum) {
+        const cov = current ? siteCoverage(planned, sitePagesByZip(current.result)) : null;
+        sum.hidden = !cov;
+        sum.textContent = cov && current ? fill(c.siteSummary, { found: cov.found, total: cov.total, site: current.host }) : "";
+      }
+      if (truncated) truncated.hidden = !current?.result.truncated;
+    }
+
+    // County mode: follow the picker; a pick clears any listed ZIPs.
+    watchCountyData(root, {
+      status: planStatus,
+      onData: (data: CountyPayload) => {
+        countyArea = { key: `county:${data.county.fips}`, label: data.county.name, inputs: countyInputs(data), query: { county: data.county.fips } };
+        if (listArea) {
+          listRun++;
+          listArea = null;
+          zipsInput.value = "";
+        }
+        draw();
+      },
+    });
+
+    tradeSelect.addEventListener("change", draw);
+    root.querySelectorAll<HTMLInputElement>('[data-pp-by] input[name="by"]').forEach((r) => r.addEventListener("change", draw));
+
+    async function planList(value: string): Promise<boolean> {
+      const mine = ++listRun;
+      if (zipsErr) zipsErr.textContent = "";
+      zipsInput.removeAttribute("aria-invalid");
+      if (!value.trim()) {
+        listArea = null;
+        draw();
+        return true;
+      }
+      const checked = checkZipList(value, index);
+      if (!checked.ok) {
+        const msg =
+          checked.error === "too-many" ? fill(c.errZipsTooMany, { max }) : checked.error === "unknown" ? fill(c.errZipsUnknown, { zips: checked.unknown.join(", ") }) : c.errZipsInvalid;
+        if (zipsErr) zipsErr.textContent = msg;
+        zipsInput.setAttribute("aria-invalid", "true");
+        zipsInput.focus();
+        return false;
+      }
+      const label = fill(c.listArea, { zips: checked.zips.join(", ") });
+      setStatus(planStatus, "loading", { county: label });
+      busy(true);
+      try {
+        const payloads = await Promise.all(checked.counties.map((f) => loadCounty(f)));
+        if (mine !== listRun) return false;
+        listArea = { key: `zips:${checked.zips.join(",")}`, label, inputs: listInputs(checked.zips, payloads), query: { zips: checked.zips } };
+        setStatus(planStatus, "idle");
+        draw();
+        return true;
+      } catch {
+        if (mine !== listRun) return false;
+        setStatus(planStatus, "error", { county: label });
+        return false;
+      } finally {
+        if (mine === listRun) busy(false);
+      }
+    }
+
+    async function checkSite(): Promise<void> {
+      const mine = ++siteRun;
+      if (siteErr) siteErr.textContent = "";
+      siteInput.removeAttribute("aria-invalid");
+      const raw = siteInput.value.trim();
+      if (!raw) {
+        site = null;
+        setStatus(siteStatus, "idle");
+        draw();
+        return;
+      }
+      const host = siteHost(raw);
+      if (!host) {
+        if (siteErr) siteErr.textContent = c.errSite;
+        siteInput.setAttribute("aria-invalid", "true");
+        return;
+      }
+      const a = area();
+      if (!a) return;
+      setStatus(siteStatus, "loading", { site: host });
+      const query = "county" in a.query ? { site: host, zips: null, county: a.query.county } : { site: host, zips: a.query.zips, county: null };
+      try {
+        const res = await fetch(sitePagesPath(query), { headers: { Accept: "application/json" } });
+        if (mine !== siteRun) return;
+        if (!res.ok) {
+          const code = ((await res.json().catch(() => ({}))) as { error?: unknown }).error;
+          const key = typeof code === "string" ? SITE_ERRORS[code] : undefined;
+          if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
+          setStatus(siteStatus, "error");
+          return;
+        }
+        const result = (await res.json()) as SitePagesResult;
+        if (mine !== siteRun || !Array.isArray(result?.zips)) return;
+        site = { areaKey: a.key, host, result };
+        setStatus(siteStatus, "idle");
+        draw();
+      } catch {
+        if (mine !== siteRun) return;
+        if (siteStatus) siteStatus.dataset.msgError = fill(c.siteError, { site: host });
+        setStatus(siteStatus, "error");
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!(await planList(zipsInput.value))) return;
+      await checkSite();
+      $<HTMLElement>("#pp-plan-h")?.focus();
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-pp]");
+    if (root) setup(root);
+  });
+</script>

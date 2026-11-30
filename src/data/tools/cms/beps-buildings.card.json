@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-beps-buildings",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "BEPS covered buildings",
+  "description": "Every county's count of buildings under Maryland's Building Energy Performance Standards, by property type, with the largest in each.",
+  "tag": "Map",
+  "link": "/tools/beps-buildings"
+}

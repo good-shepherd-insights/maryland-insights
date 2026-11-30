@@ -1,0 +1,807 @@
+---
+// Tool 07: visibility audit. The visitor picks their Google listing (/api/business-lookup), gives
+// their website, trade and up to 12 ZIPs served. Their side: listing checks and map rank from
+// /api/tool-scan, and area pages on their site from /api/tool-sitepages. Their market: homes,
+// pre-1980 homes, owner-occupied homes and firms of the trade in those ZIPs, from
+// /tools/data/<fips>.json. Every word is the toolPage's Sanity copy; every figure comes from data
+// or a live answer, after the visitor runs the audit.
+import BarList from "@/components/tools/shared/BarList.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import StatRow from "@/components/tools/shared/StatRow.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { counties, industries, zips } from "@/lib/tools/data";
+import { fill } from "@/lib/tools/text";
+import { DATA_CHECKS, SIGNIN_CHECKS } from "@/lib/tools/scan-query";
+import { MAX_ZIPS, phraseKey, tradeKey, zipIndex } from "@/lib/tools/visibility-audit/audit";
+
+const { doc } = Astro.props as Props;
+
+const trades = Object.keys(industries).sort();
+const checkIds = [...DATA_CHECKS, ...SIGNIN_CHECKS];
+
+const PLAIN = [
+  "formEyebrow", "formTitle", "formLead", "noScript",
+  "listingLabel", "listingHint", "listingListLabel", "listingSearching", "listingNone", "listingError",
+  "listingUnavailable", "listingRateLimited", "listingChange", "listingDetailsError",
+  "siteLabel", "siteHint", "tradeLabel", "zipsLabel", "runLabel",
+  "errZipsEmpty", "errZipsInvalid", "errSite",
+  "youEyebrow", "youTitle", "youLabel", "youMissing", "rowChecks", "rowRank", "rowReviews", "rowPages",
+  "noListing", "noSite", "scanLoading", "scanError", "scanRateLimited", "scanNotConfigured", "scanNotFound", "scanBadRequest",
+  "siteRateLimited",
+  "checksTitle", "checkPass", "checkFail", "checkSignin",
+  "marketEyebrow", "marketTitle", "statsLabel", "statHomes", "statPre1980", "statOwner", "statMissing",
+  "barsTitle",
+  "tableTitle", "colZip", "colRank", "colPage", "colHomes", "colPre1980", "colOwner", "colFirms",
+  "cellMissing", "rankNone", "rankFailed", "rankSkipped", "pageNone", "pageSkipped",
+  "placesTitle", "placesFound", "placesMissing", "placesEmpty", "sitemapTruncated",
+  "sourcesLabel", "liveNote",
+  ...trades.map(tradeKey), ...trades.map(phraseKey), ...checkIds.map((id) => `check.${id}`),
+] as const;
+const OPTIONAL = ["ctaTitle", "ctaLabel", "ctaHref"] as const;
+const TEMPLATED = {
+  zipsHint: ["max"],
+  errZipsTooMany: ["max"],
+  errZipsUnknown: ["zips"],
+  listingPicked: ["name"],
+  rowChecksValue: ["passed", "total"],
+  rowRankValue: ["rank"],
+  rowRankNote: ["found", "checked"],
+  rowRankNone: ["depth"],
+  rowReviewsValue: ["count"],
+  rowReviewsRating: ["rating"],
+  rowPagesValue: ["found", "total"],
+  siteLoading: ["site"],
+  siteError: ["site"],
+  siteNotFound: ["site"],
+  siteBadRequest: ["site"],
+  statFirms: ["trade"],
+  statOwnerNote: ["share"],
+  sumPartial: ["count"],
+  marketLoading: ["county"],
+  marketError: ["county"],
+  countyLine: ["firms", "trade", "county", "homes", "perFirm"],
+  countyLineNoFirms: ["trade", "county"],
+  tableCaption: ["trade"],
+  rankAt: ["rank"],
+  placesLead: ["site", "pages", "sitemaps"],
+  fetched: ["date"],
+} as const;
+const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
+  optional: OPTIONAL,
+  tokens: { ...Object.fromEntries([...PLAIN, ...OPTIONAL].map((k) => [k, []])), ...TEMPLATED },
+});
+const text = t as Record<string, string>;
+
+// The call to action is optional; a link that is neither on this site nor https fails the build.
+const cta = t.ctaTitle && t.ctaLabel && t.ctaHref ? { title: t.ctaTitle, label: t.ctaLabel, href: t.ctaHref } : null;
+if (cta && !/^\/(?!\/)/.test(cta.href) && !/^https:\/\//.test(cta.href)) {
+  throw new Error(`toolPage "${doc.slug.current}": copy "ctaHref" must be a path on this site or an https URL, not "${cta.href}".`);
+}
+
+const tradeOptions = trades.map((naics) => ({ naics, label: text[tradeKey(naics)] }));
+const defaultTrade = trades.includes("238220") ? "238220" : trades[0];
+
+// Words and settings for the script. Templates stay templates; the script fills them.
+const scriptCopy = Object.fromEntries(
+  Object.keys(text)
+    .filter((k) => !["formEyebrow", "formTitle", "formLead", "noScript", "sourcesLabel", "fetched", "ctaTitle", "ctaLabel", "ctaHref"].includes(k))
+    .map((k) => [k, text[k]]),
+);
+const props = { copy: scriptCopy, index: zipIndex(zips), names: Object.fromEntries(counties.map((c) => [c.fips, c.name])), max: MAX_ZIPS };
+
+const stat = (key: string, label: string) => ({ key, label, value: null });
+const youStats = [stat("checks", t.rowChecks), stat("rank", t.rowRank), stat("reviews", t.rowReviews), stat("pages", t.rowPages)];
+const marketStats = [
+  stat("homes", t.statHomes),
+  stat("pre1980", t.statPre1980),
+  stat("owner", t.statOwner),
+  stat("firms", fill(t.statFirms, { trade: text[tradeKey(defaultTrade)] })),
+];
+const cols = [
+  { key: "zip", label: t.colZip, num: false },
+  { key: "rank", label: t.colRank, num: false },
+  { key: "page", label: t.colPage, num: false },
+  { key: "homes", label: t.colHomes, num: true },
+  { key: "pre1980", label: t.colPre1980, num: true },
+  { key: "owner", label: t.colOwner, num: true },
+  { key: "firms", label: t.colFirms, num: true },
+];
+---
+
+<div class="va" data-va aria-busy="false">
+  <section class="tl-sec" aria-labelledby="va-form-h">
+    <div class="hp-in tl-stack">
+      <div>
+        <p class="sp-eyebrow">{t.formEyebrow}</p>
+        <h2 class="sp-h2" id="va-form-h">{t.formTitle}</h2>
+      </div>
+      <p class="tl-lead">{t.formLead}</p>
+      <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+
+      <form class="va-form" novalidate data-va-form aria-labelledby="va-form-h">
+        <div class="va-field va-listing">
+          <label class="tl-label" for="va-listing">{t.listingLabel}</label>
+          <p class="sp-small" id="va-listing-hint">{t.listingHint}</p>
+          <div class="va-combo">
+            <input
+              class="tl-input"
+              id="va-listing"
+              type="text"
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="false"
+              aria-autocomplete="list"
+              aria-controls="va-listing-list"
+              aria-describedby="va-listing-hint va-listing-msg"
+              maxlength="80"
+              data-va-listing
+            />
+            <ul class="va-list" id="va-listing-list" role="listbox" aria-label={t.listingListLabel} hidden data-va-list></ul>
+          </div>
+          <p class="va-msg" id="va-listing-msg" aria-live="polite" data-va-listing-msg></p>
+          <div class="va-picked" hidden data-va-picked>
+            <p class="va-picked-name" data-va-picked-name></p>
+            <button type="button" class="hp-btn hp-btn-line" data-va-change>{t.listingChange}</button>
+          </div>
+        </div>
+
+        <div class="va-field">
+          <label class="tl-label" for="va-site">{t.siteLabel}</label>
+          <p class="sp-small" id="va-site-hint">{t.siteHint}</p>
+          <input class="tl-input" id="va-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="300" aria-describedby="va-site-hint va-site-err" data-va-site />
+          <p class="va-err" id="va-site-err" data-va-site-err></p>
+        </div>
+
+        <div class="va-field">
+          <label class="tl-label" for="va-trade">{t.tradeLabel}</label>
+          <select class="tl-input va-select" id="va-trade" name="trade" data-va-trade>
+            {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === defaultTrade}>{o.label}</option>)}
+          </select>
+        </div>
+
+        <div class="va-field">
+          <label class="tl-label" for="va-zips">{t.zipsLabel}</label>
+          <p class="sp-small" id="va-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
+          <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength="200" aria-describedby="va-zips-hint va-zips-err" data-va-zips />
+          <p class="va-err" id="va-zips-err" data-va-zips-err></p>
+        </div>
+
+        <button type="submit" class="hp-btn hp-btn-ink va-run">{t.runLabel}</button>
+      </form>
+    </div>
+  </section>
+
+  <div hidden data-va-results>
+    <section class="tl-sec hp-sand" aria-labelledby="va-you-h" data-va-you>
+      <div class="hp-in tl-stack">
+        <div>
+          <p class="sp-eyebrow">{t.youEyebrow}</p>
+          <h2 class="sp-h2" id="va-you-h" tabindex="-1">{t.youTitle}</h2>
+        </div>
+        <ToolStatus messages={{ loading: t.scanLoading, error: t.scanError, empty: t.noListing }} id="va-scan-status" />
+        <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError, empty: t.noSite }} id="va-site-status" />
+        <StatRow items={youStats} missing={t.youMissing} label={t.youLabel} />
+        <div class="tl-stack" hidden data-va-checks-wrap>
+          <h3 class="sp-label">{t.checksTitle}</h3>
+          <ul class="va-checks" data-va-checks></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="va-market-h" data-va-market>
+      <div class="hp-in tl-stack">
+        <div>
+          <p class="sp-eyebrow">{t.marketEyebrow}</p>
+          <h2 class="sp-h2" id="va-market-h">{t.marketTitle}</h2>
+        </div>
+        <ToolStatus messages={{ loading: t.marketLoading, error: t.marketError }} id="va-market-status" />
+        <StatRow items={marketStats} missing={t.statMissing} label={t.statsLabel} />
+        <p class="tl-note" hidden data-va-partial></p>
+        <p class="va-line" data-va-county-line></p>
+        <div class="tl-stack">
+          <h3 class="sp-label" id="va-bars-h">{t.barsTitle}</h3>
+          <BarList items={[]} missing={t.statMissing} label={t.barsTitle} id="va-bars" />
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-sec hp-sand" aria-labelledby="va-table-h">
+      <div class="hp-in tl-stack">
+        <h2 class="sp-h2 sp-h2-s" id="va-table-h">{t.tableTitle}</h2>
+        <div class="tl-table-wrap">
+          <table class="tl-table">
+            <caption class="va-cap" data-va-cap></caption>
+            <thead>
+              <tr>{cols.map((c) => <th scope="col" class:list={{ "tl-num": c.num }}>{c.label}</th>)}</tr>
+            </thead>
+            <tbody data-va-rows></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="va-places-h" hidden data-va-places>
+      <div class="hp-in tl-stack">
+        <h2 class="sp-h2 sp-h2-s" id="va-places-h">{t.placesTitle}</h2>
+        <p class="tl-note" data-va-places-lead></p>
+        <p class="tl-note" hidden data-va-truncated>{t.sitemapTruncated}</p>
+        <div class="tl-two">
+          <div class="tl-panel">
+            <h3 class="sp-label">{t.placesFound}</h3>
+            <ul class="va-places" data-va-found></ul>
+          </div>
+          <div class="tl-panel">
+            <h3 class="sp-label">{t.placesMissing}</h3>
+            <ul class="va-places va-missing" data-va-missing></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {cta && (
+      <section class="tl-sec hp-ink" aria-labelledby="va-cta-h">
+        <div class="hp-in tl-stack">
+          <h2 class="sp-h2" id="va-cta-h">{cta.title}</h2>
+          <a class="hp-btn hp-btn-gold va-cta" href={cta.href}>{cta.label}</a>
+        </div>
+      </section>
+    )}
+  </div>
+
+  <section class="tl-sec-s">
+    <div class="hp-in tl-stack">
+      <p class="tl-note">{t.liveNote}</p>
+      <SourceLine label={t.sourcesLabel} used={["homes", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
+    </div>
+  </section>
+  <ToolProps name="va" value={props} />
+</div>
+
+<style>
+  .va-form { display:grid; gap:24px; max-width:640px; }
+  .va-field { display:grid; gap:8px; }
+  .va-combo { position:relative; }
+  .va-list { position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:-2px; max-height:18rem; overflow-y:auto; background:#fff; border:2px solid var(--ink); }
+  .va-list li { padding:12px 16px; min-height:44px; box-sizing:border-box; cursor:pointer; border-bottom:1px solid var(--line); }
+  .va-list li[aria-selected="true"], .va-list li:hover { background:var(--gold); }
+  .va-list li[aria-disabled="true"] { cursor:default; background:#fff; color:var(--mut); }
+  .va-list small { display:block; color:var(--mut); font-size:14px; }
+  .va-msg:empty, .va-err:empty { display:none; }
+  .va-err { color:var(--red); font-weight:600; font-size:15px; }
+  .va-picked { display:grid; gap:12px; justify-items:start; border-top:2px solid var(--ink); padding-top:14px; }
+  .va-picked-name { font:800 22px/1.2 var(--disp); letter-spacing:-.02em; }
+  .va-run, .va-cta { justify-self:start; }
+  :global(.tl) .va-select { appearance:auto; }
+  :global(.tl) .va-line { font:800 clamp(22px,4.5vw,30px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
+  :global(.tl) .va-line:empty { display:none; }
+  :global(.tl) .va-cap { text-align:left; padding:12px 0; font-weight:600; }
+  .va-checks, .va-places { display:grid; border-top:2px solid var(--ink); }
+  .va-checks li, .va-places li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .va-checks b { font-weight:700; }
+  .va-checks .va-fail { color:var(--red); }
+  .va-places a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; }
+  [aria-busy="true"] :is(.tl-table, .va-line, .va-checks) { opacity:.45; }
+  :global(.tl) .tl-table a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+</style>
+
+<script>
+  import { loadCounty, readProps, renderBars, setStat, setStatus, type CountyPayload } from "@/lib/tools/client";
+  import { formatNumber, formatPercent } from "@/lib/tools/format";
+  import { normalizePhrase, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
+  import { siteHost, sitePagesPath, type SitePagesResult } from "@/lib/tools/sitepages";
+  import { fill } from "@/lib/tools/text";
+  import {
+    checkZips,
+    countiesFor,
+    countyContext,
+    errorCode,
+    marketRows,
+    marketTotals,
+    pagesOf,
+    phraseKey,
+    rankByZip,
+    safeHref,
+    shortUrl,
+    tradeKey,
+    visibilityOf,
+    type MarketRow,
+    type ZipIndex,
+  } from "@/lib/tools/visibility-audit/audit";
+
+  type Props = { copy: Record<string, string>; index: ZipIndex; names: Record<string, string>; max: number };
+  type Suggestion = { placeId: string; name: string; detail: string };
+  type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };
+
+  const SCAN_ERRORS: Record<string, string> = {
+    "rate-limited": "scanRateLimited",
+    "not-configured": "scanNotConfigured",
+    "not-found": "scanNotFound",
+    "bad-request": "scanBadRequest",
+  };
+  const SITE_ERRORS: Record<string, string> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.vaReady) return;
+    root.dataset.vaReady = "1";
+    const { copy: c, index, names, max } = readProps<Props>(root, "va");
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+
+    const form = $<HTMLFormElement>("[data-va-form]");
+    const listingInput = $<HTMLInputElement>("[data-va-listing]");
+    const list = $<HTMLUListElement>("[data-va-list]");
+    const listingMsg = $<HTMLElement>("[data-va-listing-msg]");
+    const picked = $<HTMLElement>("[data-va-picked]");
+    const pickedName = $<HTMLElement>("[data-va-picked-name]");
+    const change = $<HTMLButtonElement>("[data-va-change]");
+    const siteInput = $<HTMLInputElement>("[data-va-site]");
+    const siteErr = $<HTMLElement>("[data-va-site-err]");
+    const tradeSelect = $<HTMLSelectElement>("[data-va-trade]");
+    const zipsInput = $<HTMLInputElement>("[data-va-zips]");
+    const zipsErr = $<HTMLElement>("[data-va-zips-err]");
+    const results = $<HTMLElement>("[data-va-results]");
+    const scanStatus = $<HTMLElement>("#va-scan-status");
+    const siteStatus = $<HTMLElement>("#va-site-status");
+    const marketStatus = $<HTMLElement>("#va-market-status");
+    if (!form || !listingInput || !list || !siteInput || !tradeSelect || !zipsInput || !results) return;
+
+    /* ---------- listing search (POST /api/business-lookup) ---------- */
+
+    let place: { id: string; name: string } | null = null;
+    let session = "";
+    let suggestions: Suggestion[] = [];
+    let active = -1;
+    let typed = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const newSession = () => (typeof crypto.randomUUID === "function" ? crypto.randomUUID() : "");
+    const lookupError = (status: number) => (status === 503 ? c.listingUnavailable : status === 429 ? c.listingRateLimited : c.listingError);
+
+    const say = (msg: string) => {
+      if (listingMsg) listingMsg.textContent = msg;
+    };
+    const closeList = () => {
+      list.hidden = true;
+      listingInput.setAttribute("aria-expanded", "false");
+      listingInput.removeAttribute("aria-activedescendant");
+      active = -1;
+    };
+    const mark = (i: number) => {
+      active = i;
+      list.querySelectorAll<HTMLElement>("[role=option]").forEach((el, n) => el.setAttribute("aria-selected", String(n === i)));
+      const el = i >= 0 ? list.querySelector<HTMLElement>(`#va-opt-${i}`) : null;
+      if (el) {
+        listingInput.setAttribute("aria-activedescendant", el.id);
+        el.scrollIntoView({ block: "nearest" });
+      } else listingInput.removeAttribute("aria-activedescendant");
+    };
+    const showList = (items: Suggestion[]) => {
+      suggestions = items;
+      list.replaceChildren(
+        ...(items.length
+          ? items.map((s, i) => {
+              const li = document.createElement("li");
+              li.id = `va-opt-${i}`;
+              li.setAttribute("role", "option");
+              li.setAttribute("aria-selected", "false");
+              li.textContent = s.name;
+              if (s.detail) {
+                const small = document.createElement("small");
+                small.textContent = s.detail;
+                li.append(small);
+              }
+              li.addEventListener("mousedown", (e) => e.preventDefault());
+              li.addEventListener("click", () => choose(i));
+              return li;
+            })
+          : [Object.assign(document.createElement("li"), { textContent: c.listingNone })]),
+      );
+      if (!items.length) list.firstElementChild?.setAttribute("aria-disabled", "true");
+      list.hidden = false;
+      listingInput.setAttribute("aria-expanded", "true");
+      active = -1;
+    };
+
+    const search = async (query: string) => {
+      const mine = ++typed;
+      say(c.listingSearching);
+      session ||= newSession();
+      try {
+        const res = await fetch("/api/business-lookup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "autocomplete", query, ...(session ? { session } : {}) }),
+        });
+        if (mine !== typed) return;
+        if (!res.ok) {
+          closeList();
+          say(lookupError(res.status));
+          return;
+        }
+        const body: unknown = await res.json();
+        const items = (Array.isArray(body) ? body : []).filter(
+          (s): s is Suggestion => !!s && typeof s.placeId === "string" && typeof s.name === "string" && typeof s.detail === "string",
+        );
+        say("");
+        showList(items);
+      } catch {
+        if (mine === typed) {
+          closeList();
+          say(c.listingError);
+        }
+      }
+    };
+
+    const showPicked = (name: string) => {
+      if (pickedName) pickedName.textContent = fill(c.listingPicked, { name });
+      if (picked) picked.hidden = false;
+      listingInput.value = name;
+    };
+
+    const siteField: HTMLInputElement = siteInput;
+    async function choose(i: number): Promise<void> {
+      const s = suggestions[i];
+      if (!s) return;
+      closeList();
+      place = { id: s.placeId, name: s.name };
+      showPicked(s.name);
+      say("");
+      // The details call ends the billing session and gives the listing's website.
+      const ended = session;
+      session = "";
+      try {
+        const res = await fetch("/api/business-lookup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: "details", placeId: s.placeId, ...(ended ? { session: ended } : {}) }),
+        });
+        if (!res.ok) {
+          if (res.status !== 422) say(c.listingDetailsError);
+          return;
+        }
+        const body = (await res.json()) as { placeId?: unknown; website?: unknown };
+        if (typeof body.placeId === "string" && body.placeId) place = { id: body.placeId, name: s.name };
+        const host = siteHost(body.website);
+        if (host && !siteField.value.trim()) siteField.value = host;
+      } catch {
+        say(c.listingDetailsError);
+      }
+    }
+
+    listingInput.addEventListener("input", () => {
+      place = null;
+      if (picked) picked.hidden = true;
+      clearTimeout(timer);
+      const q = listingInput.value.trim();
+      if (q.length < 3) {
+        typed++;
+        closeList();
+        say("");
+        return;
+      }
+      timer = setTimeout(() => void search(q), 300);
+    });
+    listingInput.addEventListener("keydown", (e) => {
+      if (list.hidden || !suggestions.length) {
+        if (e.key === "Escape") closeList();
+        return;
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        mark((active + 1) % suggestions.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        mark(active <= 0 ? suggestions.length - 1 : active - 1);
+      } else if (e.key === "Enter" && active >= 0) {
+        e.preventDefault();
+        void choose(active);
+      } else if (e.key === "Escape") closeList();
+    });
+    listingInput.addEventListener("blur", () => setTimeout(closeList, 150));
+    change?.addEventListener("click", () => {
+      place = null;
+      if (picked) picked.hidden = true;
+      listingInput.value = "";
+      listingInput.focus();
+    });
+
+    /* ---------- the audit ---------- */
+
+    let run = 0;
+    let zips: string[] = [];
+    let naics = tradeSelect.value;
+    let site: string | null = null;
+    let market: Side<{ rows: MarketRow[]; payloads: CountyPayload[] }> = { state: "skipped" };
+    let scan: Side<ScanResult> = { state: "skipped" };
+    let pages: Side<SitePagesResult> = { state: "skipped" };
+
+    const n = (v: number | null) => formatNumber(v);
+    const busy = () => root.setAttribute("aria-busy", String([market, scan, pages].some((s) => s.state === "loading")));
+    const statusFor = (el: HTMLElement | null, key: string, values: Record<string, string> = {}) => {
+      if (!el) return;
+      el.dataset.msgError = fill(c[key], values);
+      setStatus(el, "error");
+    };
+    const setNote = (key: string, note: string | null) => {
+      const row = root.querySelector<HTMLElement>(`[data-va-you] [data-stat="${key}"]`);
+      if (!row) return;
+      let dd = row.querySelector<HTMLElement>("dd.tl-note");
+      if (!note) return dd?.remove();
+      if (!dd) {
+        dd = document.createElement("dd");
+        dd.className = "tl-note";
+        row.append(dd);
+      }
+      dd.textContent = note;
+    };
+    const you = root.querySelector<HTMLElement>("[data-va-you]");
+    const marketEl = root.querySelector<HTMLElement>("[data-va-market]");
+
+    function drawYou(): void {
+      if (!you) return;
+      const v = scan.state === "done" ? visibilityOf(scan.data) : null;
+      setStat(you, "checks", v ? fill(c.rowChecksValue, { passed: v.checksPassed, total: v.checksTotal }) : null);
+      setStat(you, "rank", v ? (v.avgRank !== null ? fill(c.rowRankValue, { rank: formatNumber(v.avgRank, 1) ?? "" }) : fill(c.rowRankNone, { depth: v.depth })) : null);
+      setNote("rank", v && v.checked > 0 ? fill(c.rowRankNote, { found: v.found, checked: v.checked }) : null);
+      setStat(you, "reviews", v ? fill(c.rowReviewsValue, { count: n(v.reviews) ?? "" }) : null);
+      setNote("reviews", v && v.rating !== null ? fill(c.rowReviewsRating, { rating: formatNumber(v.rating, 1) ?? "" }) : null);
+      const p = pages.state === "done" ? pagesOf(pages.data) : null;
+      setStat(you, "pages", p ? fill(c.rowPagesValue, { found: p.zipsFound, total: p.zips }) : null);
+
+      const wrap = root.querySelector<HTMLElement>("[data-va-checks-wrap]");
+      const ul = root.querySelector<HTMLElement>("[data-va-checks]");
+      if (wrap) wrap.hidden = scan.state !== "done";
+      if (ul && scan.state === "done") ul.replaceChildren(...scan.data.checks.map(checkItem));
+    }
+
+    function checkItem(check: Check): HTMLLIElement {
+      const li = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = c[`check.${check.id}`] ?? check.id;
+      const state = document.createElement("b");
+      state.textContent = check.state === "pass" ? c.checkPass : check.state === "fail" ? c.checkFail : c.checkSignin;
+      if (check.state === "fail") state.className = "va-fail";
+      li.append(name, state);
+      return li;
+    }
+
+    function drawMarket(): void {
+      if (!marketEl) return;
+      const rows = market.state === "done" ? market.data.rows : [];
+      const totals = market.state === "done" ? marketTotals(rows) : null;
+      setStat(marketEl, "homes", totals ? n(totals.homes.total) : null);
+      setStat(marketEl, "pre1980", totals ? n(totals.pre1980.total) : null);
+      setStat(marketEl, "owner", totals ? n(totals.owner.total) : null);
+      setStat(marketEl, "firms", totals ? n(totals.firms.total) : null);
+      const firmsLabel = marketEl.querySelector<HTMLElement>('[data-stat="firms"] dt');
+      if (firmsLabel) firmsLabel.textContent = fill(c.statFirms, { trade: c[tradeKey(naics)] });
+      const ownerRow = marketEl.querySelector<HTMLElement>('[data-stat="owner"]');
+      if (ownerRow) {
+        let dd = ownerRow.querySelector<HTMLElement>("dd.tl-note");
+        const share = totals ? formatPercent(totals.ownerShare) : null;
+        if (share) {
+          if (!dd) ownerRow.append((dd = Object.assign(document.createElement("dd"), { className: "tl-note" })));
+          dd.textContent = fill(c.statOwnerNote, { share });
+        } else dd?.remove();
+      }
+      const missing = totals ? Math.max(totals.homes.missing, totals.pre1980.missing, totals.owner.missing) : 0;
+      const partial = root.querySelector<HTMLElement>("[data-va-partial]");
+      if (partial) {
+        partial.hidden = missing === 0;
+        partial.textContent = missing ? fill(c.sumPartial, { count: missing }) : "";
+      }
+      renderBars(
+        root.querySelector<HTMLElement>("#va-bars"),
+        rows.map((r) => ({ label: r.zip, value: r.pre1980, display: n(r.pre1980) })),
+      );
+      const line = root.querySelector<HTMLElement>("[data-va-county-line]");
+      if (line) {
+        const ctx = market.state === "done" && market.data.payloads[0] ? countyContext(market.data.payloads[0], naics) : null;
+        const trade = c[tradeKey(naics)];
+        line.textContent = !ctx
+          ? ""
+          : ctx.firms !== null && ctx.homesPerFirm !== null
+            ? fill(c.countyLine, { firms: n(ctx.firms) ?? "", trade, county: ctx.name, homes: n(ctx.homes) ?? "", perFirm: n(ctx.homesPerFirm) ?? "" })
+            : fill(c.countyLineNoFirms, { trade, county: ctx.name });
+      }
+    }
+
+    function cell(text: string | null, num = false): HTMLTableCellElement {
+      const td = document.createElement("td");
+      td.textContent = text ?? c.cellMissing;
+      if (num) td.classList.add("tl-num");
+      if (text === null) td.classList.add("tl-none");
+      return td;
+    }
+
+    function drawTable(): void {
+      const cap = root.querySelector<HTMLElement>("[data-va-cap]");
+      if (cap) cap.textContent = fill(c.tableCaption, { trade: c[tradeKey(naics)] });
+      const body = root.querySelector<HTMLElement>("[data-va-rows]");
+      if (!body) return;
+      const ranks = scan.state === "done" ? rankByZip(scan.data.rank.points) : null;
+      const byZip = pages.state === "done" ? pagesOf(pages.data).byZip : null;
+      const rows = market.state === "done" ? market.data.rows : zips.map((zip) => ({ zip, homes: null, pre1980: null, owner: null, firms: null }) as MarketRow);
+      body.replaceChildren(
+        ...rows.map((r) => {
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          th.scope = "row";
+          th.textContent = r.zip;
+          const point = ranks?.get(r.zip);
+          const rank = !ranks ? c.rankSkipped : !point || !point.ok ? c.rankFailed : point.rank === null ? c.rankNone : fill(c.rankAt, { rank: point.rank });
+          const pageTd = document.createElement("td");
+          const href = byZip ? safeHref(byZip.get(r.zip)?.[0]) : null;
+          if (href) {
+            const a = document.createElement("a");
+            a.href = href;
+            a.rel = "nofollow noopener noreferrer";
+            a.textContent = shortUrl(href);
+            pageTd.append(a);
+          } else {
+            pageTd.textContent = byZip ? c.pageNone : c.pageSkipped;
+            pageTd.classList.add("tl-none");
+          }
+          tr.append(th, cell(rank), pageTd, cell(n(r.homes), true), cell(n(r.pre1980), true), cell(n(r.owner), true), cell(n(r.firms), true));
+          return tr;
+        }),
+      );
+    }
+
+    function drawPlaces(): void {
+      const section = root.querySelector<HTMLElement>("[data-va-places]");
+      if (!section) return;
+      section.hidden = pages.state !== "done";
+      if (pages.state !== "done") return;
+      const data = pages.data;
+      const lead = root.querySelector<HTMLElement>("[data-va-places-lead]");
+      if (lead) lead.textContent = fill(c.placesLead, { site: data.site, pages: n(data.pages) ?? "", sitemaps: n(data.sitemaps.length) ?? "" });
+      const trunc = root.querySelector<HTMLElement>("[data-va-truncated]");
+      if (trunc) trunc.hidden = !data.truncated;
+      const found = data.places.filter((p) => p.pages.length > 0);
+      const missing = data.places.filter((p) => p.pages.length === 0);
+      const foundUl = root.querySelector<HTMLElement>("[data-va-found]");
+      foundUl?.replaceChildren(
+        ...(found.length
+          ? found.map((p) => {
+              const li = document.createElement("li");
+              const name = document.createElement("span");
+              name.textContent = p.name;
+              li.append(name);
+              const href = safeHref(p.pages[0]);
+              if (href) {
+                const a = document.createElement("a");
+                a.href = href;
+                a.rel = "nofollow noopener noreferrer";
+                a.textContent = shortUrl(href);
+                li.append(a);
+              }
+              return li;
+            })
+          : [Object.assign(document.createElement("li"), { textContent: c.placesEmpty, className: "tl-none" })]),
+      );
+      root.querySelector<HTMLElement>("[data-va-missing]")?.replaceChildren(...missing.map((p) => Object.assign(document.createElement("li"), { textContent: p.name })));
+    }
+
+    const draw = () => {
+      drawYou();
+      drawMarket();
+      drawTable();
+      drawPlaces();
+      busy();
+    };
+
+    async function getJson(url: string): Promise<{ ok: true; body: unknown } | { ok: false; code: string }> {
+      try {
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        const body: unknown = await res.json().catch(() => null);
+        return res.ok ? { ok: true, body } : { ok: false, code: errorCode(body) };
+      } catch {
+        return { ok: false, code: "upstream-failed" };
+      }
+    }
+
+    function start(): void {
+      const mine = ++run;
+      const current = () => mine === run;
+      const fips = countiesFor(zips, index);
+      const nameValues = { county: names[fips[0]] ?? fips[0] ?? "" };
+
+      market = { state: "loading" };
+      setStatus(marketStatus, "loading", nameValues);
+      Promise.all(fips.map((f) => loadCounty(f))).then(
+        (payloads) => {
+          if (!current()) return;
+          market = { state: "done", data: { rows: marketRows(zips, payloads, naics), payloads } };
+          setStatus(marketStatus, "idle");
+          draw();
+        },
+        () => {
+          if (!current()) return;
+          market = { state: "error" };
+          setStatus(marketStatus, "error", nameValues);
+          draw();
+        },
+      );
+
+      const phrase = normalizePhrase(c[phraseKey(naics)]);
+      if (place && !phrase) {
+        scan = { state: "error" };
+        statusFor(scanStatus, "scanError");
+      } else if (place && phrase) {
+        scan = { state: "loading" };
+        setStatus(scanStatus, "loading");
+        getJson(scanPath({ place: place.id, phrase, zips, county: null })).then((r) => {
+          if (!current()) return;
+          if (r.ok) {
+            scan = { state: "done", data: r.body as ScanResult };
+            setStatus(scanStatus, "idle");
+          } else {
+            scan = { state: "error" };
+            statusFor(scanStatus, SCAN_ERRORS[r.code] ?? "scanError");
+          }
+          draw();
+        });
+      } else {
+        scan = { state: "skipped" };
+        setStatus(scanStatus, "empty");
+      }
+
+      if (site) {
+        const host = site;
+        pages = { state: "loading" };
+        setStatus(siteStatus, "loading", { site: host });
+        getJson(sitePagesPath({ site: host, zips, county: null })).then((r) => {
+          if (!current()) return;
+          if (r.ok) {
+            pages = { state: "done", data: r.body as SitePagesResult };
+            setStatus(siteStatus, "idle");
+          } else {
+            pages = { state: "error" };
+            statusFor(siteStatus, SITE_ERRORS[r.code] ?? "siteError", { site: host });
+          }
+          draw();
+        });
+      } else {
+        pages = { state: "skipped" };
+        setStatus(siteStatus, "empty");
+      }
+      draw();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const checked = checkZips(zipsInput.value, index);
+      const zipMsg = checked.ok
+        ? ""
+        : checked.error === "empty"
+          ? c.errZipsEmpty
+          : checked.error === "too-many"
+            ? fill(c.errZipsTooMany, { max })
+            : checked.error === "unknown"
+              ? fill(c.errZipsUnknown, { zips: checked.unknown.join(", ") })
+              : c.errZipsInvalid;
+      const rawSite = siteInput.value.trim();
+      const host = rawSite ? siteHost(rawSite) : null;
+      const siteMsg = rawSite && !host ? c.errSite : "";
+      if (zipsErr) zipsErr.textContent = zipMsg;
+      if (siteErr) siteErr.textContent = siteMsg;
+      zipsInput.setAttribute("aria-invalid", String(!!zipMsg));
+      siteInput.setAttribute("aria-invalid", String(!!siteMsg));
+      if (!checked.ok) return zipsInput.focus();
+      if (siteMsg) return siteInput.focus();
+
+      zips = checked.zips;
+      zipsInput.value = zips.join(", ");
+      naics = tradeSelect.value;
+      site = host;
+      results.hidden = false;
+      start();
+      root.querySelector<HTMLElement>("#va-you-h")?.focus();
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-va]").forEach(setup);
+  });
+</script>

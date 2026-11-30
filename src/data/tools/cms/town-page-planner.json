@@ -1,0 +1,427 @@
+{
+  "_id": "toolPage-town-page-planner",
+  "_type": "toolPage",
+  "title": "Town page planner",
+  "slug": {
+    "_type": "slug",
+    "current": "town-page-planner"
+  },
+  "tool": "town-page-planner",
+  "description": "Rank Maryland ZIP areas for your service-area pages by older, owner-occupied or total homes, with a local fact for each page.",
+  "copy": [
+    {
+      "_key": "c00",
+      "key": "heroEyebrow",
+      "value": "Free tool for home-service contractors"
+    },
+    {
+      "_key": "c01",
+      "key": "heroTitle",
+      "value": "Which town pages should you build first?"
+    },
+    {
+      "_key": "c02",
+      "key": "heroMark",
+      "value": "build first"
+    },
+    {
+      "_key": "c03",
+      "key": "heroLead",
+      "value": "Rank the ZIP areas you serve by the homes most likely to need your trade, then plan one service-area page for each, with a local figure that makes every page different from the rest."
+    },
+    {
+      "_key": "c04",
+      "key": "formEyebrow",
+      "value": "Plan your pages"
+    },
+    {
+      "_key": "c05",
+      "key": "formTitle",
+      "value": "Pick an area, a trade and what matters"
+    },
+    {
+      "_key": "c06",
+      "key": "formLead",
+      "value": "Start with a county, or list the ZIP codes you serve. Add your website to see which ZIP areas already have a page."
+    },
+    {
+      "_key": "c07",
+      "key": "noScript",
+      "value": "The plan below is for the first county in the list. Turn on JavaScript to plan another county, your own ZIP codes, or check your website."
+    },
+    {
+      "_key": "c08",
+      "key": "countyLabel",
+      "value": "County"
+    },
+    {
+      "_key": "c09",
+      "key": "countyHint",
+      "value": "Plans the ZIP areas whose land is mostly in this county. Listing ZIP codes below plans those instead."
+    },
+    {
+      "_key": "c10",
+      "key": "zipsLabel",
+      "value": "Or list your ZIP codes"
+    },
+    {
+      "_key": "c11",
+      "key": "zipsHint",
+      "value": "Optional. Up to {max} Maryland ZIP codes, separated by commas or spaces."
+    },
+    {
+      "_key": "c12",
+      "key": "errZipsInvalid",
+      "value": "Enter five-digit ZIP codes, separated by commas or spaces."
+    },
+    {
+      "_key": "c13",
+      "key": "errZipsTooMany",
+      "value": "List no more than {max} ZIP codes."
+    },
+    {
+      "_key": "c14",
+      "key": "errZipsUnknown",
+      "value": "We have no figures for these ZIP codes: {zips}. Check them, or remove them to plan the rest."
+    },
+    {
+      "_key": "c15",
+      "key": "tradeLabel",
+      "value": "Your trade"
+    },
+    {
+      "_key": "c16",
+      "key": "trade238220",
+      "value": "Plumbing and HVAC"
+    },
+    {
+      "_key": "c17",
+      "key": "trade238160",
+      "value": "Roofing"
+    },
+    {
+      "_key": "c18",
+      "key": "trade238210",
+      "value": "Electrical"
+    },
+    {
+      "_key": "c19",
+      "key": "titleTrade238220",
+      "value": "Plumbing and HVAC Services"
+    },
+    {
+      "_key": "c20",
+      "key": "titleTrade238160",
+      "value": "Roofing Services"
+    },
+    {
+      "_key": "c21",
+      "key": "titleTrade238210",
+      "value": "Electrician Services"
+    },
+    {
+      "_key": "c22",
+      "key": "rankByLabel",
+      "value": "Rank ZIP areas by"
+    },
+    {
+      "_key": "c23",
+      "key": "rankPre1980",
+      "value": "homes built before 1980"
+    },
+    {
+      "_key": "c24",
+      "key": "rankUnits",
+      "value": "all homes"
+    },
+    {
+      "_key": "c25",
+      "key": "rankOwner",
+      "value": "owner-occupied homes"
+    },
+    {
+      "_key": "c26",
+      "key": "siteLabel",
+      "value": "Your website (optional)"
+    },
+    {
+      "_key": "c27",
+      "key": "siteHint",
+      "value": "We read your site's sitemap to see which ZIP areas already have a page. Nothing is stored."
+    },
+    {
+      "_key": "c28",
+      "key": "errSite",
+      "value": "Enter a website address, such as example.com."
+    },
+    {
+      "_key": "c29",
+      "key": "runLabel",
+      "value": "Plan my pages"
+    },
+    {
+      "_key": "c30",
+      "key": "planEyebrow",
+      "value": "Your page plan"
+    },
+    {
+      "_key": "c31",
+      "key": "planTitle",
+      "value": "Build now, next and later"
+    },
+    {
+      "_key": "c32",
+      "key": "planFor",
+      "value": "{area}: {trade} pages, ranked by {measure}"
+    },
+    {
+      "_key": "c33",
+      "key": "listArea",
+      "value": "ZIP codes {zips}"
+    },
+    {
+      "_key": "c34",
+      "key": "planLoading",
+      "value": "Loading the figures for {county}."
+    },
+    {
+      "_key": "c35",
+      "key": "planError",
+      "value": "We could not load the figures for {county}. Try again in a moment."
+    },
+    {
+      "_key": "c36",
+      "key": "planEmpty",
+      "value": "None of these ZIP areas has a Census estimate to rank by. Try another county or measure."
+    },
+    {
+      "_key": "c37",
+      "key": "tierNow",
+      "value": "Build now"
+    },
+    {
+      "_key": "c38",
+      "key": "tierNext",
+      "value": "Next"
+    },
+    {
+      "_key": "c39",
+      "key": "tierLater",
+      "value": "Later"
+    },
+    {
+      "_key": "c40",
+      "key": "tierNowNote",
+      "value": "The top third of these ZIP areas by your measure."
+    },
+    {
+      "_key": "c41",
+      "key": "tierNextNote",
+      "value": "The middle third."
+    },
+    {
+      "_key": "c42",
+      "key": "tierLaterNote",
+      "value": "The last third. Build these once the others are live."
+    },
+    {
+      "_key": "c43",
+      "key": "tierCount",
+      "value": "{count} ZIP areas"
+    },
+    {
+      "_key": "c44",
+      "key": "tierEmpty",
+      "value": "No ZIP areas in this group."
+    },
+    {
+      "_key": "c45",
+      "key": "rankLabel",
+      "value": "#{rank}"
+    },
+    {
+      "_key": "c46",
+      "key": "zipLabel",
+      "value": "ZIP {zip}"
+    },
+    {
+      "_key": "c47",
+      "key": "metricPre1980",
+      "value": "{count} homes built before 1980"
+    },
+    {
+      "_key": "c48",
+      "key": "metricUnits",
+      "value": "{count} homes"
+    },
+    {
+      "_key": "c49",
+      "key": "metricOwner",
+      "value": "{count} owner-occupied homes"
+    },
+    {
+      "_key": "c50",
+      "key": "notePre1980",
+      "value": "{share} of its {homes} homes"
+    },
+    {
+      "_key": "c51",
+      "key": "noteOwner",
+      "value": "{share} of its occupied homes"
+    },
+    {
+      "_key": "c52",
+      "key": "factPre1980Share",
+      "value": "Page fact: {share} of homes here were built before 1980, against {countyShare} across {county}."
+    },
+    {
+      "_key": "c53",
+      "key": "factOwnerShare",
+      "value": "Page fact: {share} of occupied homes here are lived in by their owners, against {countyShare} across {county}."
+    },
+    {
+      "_key": "c54",
+      "key": "factSaleMedian",
+      "value": "Page fact: recorded home sales here have a median price of {median}, across {sales} sales."
+    },
+    {
+      "_key": "c55",
+      "key": "factHomes",
+      "value": "Page fact: this ZIP area has {homes} homes."
+    },
+    {
+      "_key": "c56",
+      "key": "factNone",
+      "value": "No figure sets this ZIP area apart. Give its page a local detail of your own."
+    },
+    {
+      "_key": "c57",
+      "key": "titleLabel",
+      "value": "Suggested page title"
+    },
+    {
+      "_key": "c58",
+      "key": "titlePattern",
+      "value": "{trade} in {county}, MD {zip}"
+    },
+    {
+      "_key": "c59",
+      "key": "excludedMissing",
+      "value": "Left out: {count} ZIP areas with no Census estimate for this measure ({zips})."
+    },
+    {
+      "_key": "c60",
+      "key": "excludedNoHomes",
+      "value": "Left out: {count} ZIP areas with no homes on record, such as post office box or campus ZIP codes ({zips})."
+    },
+    {
+      "_key": "c61",
+      "key": "siteLoading",
+      "value": "Reading the sitemap of {site}."
+    },
+    {
+      "_key": "c62",
+      "key": "siteError",
+      "value": "We could not read {site}. Check the address and try again."
+    },
+    {
+      "_key": "c63",
+      "key": "siteNotFound",
+      "value": "We found no sitemap on {site}, so we cannot tell which pages it has."
+    },
+    {
+      "_key": "c64",
+      "key": "siteBadRequest",
+      "value": "We cannot check {site}. Enter your public website address."
+    },
+    {
+      "_key": "c65",
+      "key": "siteRateLimited",
+      "value": "Too many website checks from your connection. Try again in a few minutes."
+    },
+    {
+      "_key": "c66",
+      "key": "siteSummary",
+      "value": "{found} of {total} planned ZIP areas already have a page on {site}."
+    },
+    {
+      "_key": "c67",
+      "key": "siteTruncated",
+      "value": "Your sitemap is large, so we read only part of it. Some pages may be missing from these results."
+    },
+    {
+      "_key": "c68",
+      "key": "siteFound",
+      "value": "Already on your site:"
+    },
+    {
+      "_key": "c69",
+      "key": "siteMissing",
+      "value": "No page for this ZIP area on your site yet."
+    },
+    {
+      "_key": "c70",
+      "key": "adviceTitle",
+      "value": "Give each page its own fact"
+    },
+    {
+      "_key": "c71",
+      "key": "adviceBody",
+      "value": "Google's spam policies name pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages, as doorway abuse. Swapping the town name on one template is exactly that. Lead each page with its own local figure and the work you do there."
+    },
+    {
+      "_key": "c72",
+      "key": "sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "c73",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c74",
+      "key": "faqTitle",
+      "value": "Questions about the page planner"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s00",
+      "label": "Google Search Central: spam policies, doorway abuse",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#doorways"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "f00",
+      "_type": "faqItem",
+      "question": "How are ZIP areas sorted into Build now, Next and Later?",
+      "answer": "ZIP areas are ranked by the measure you pick, most first. The top third is Build now, the middle third Next and the last third Later; when they do not divide evenly, the earlier groups take the extra. Ties go to the ZIP area with more homes, then the lower ZIP code."
+    },
+    {
+      "_key": "f01",
+      "_type": "faqItem",
+      "question": "Which measure should I rank by?",
+      "answer": "Pick the one that fits your work: homes built before 1980 for repair and replacement work on older houses, owner-occupied homes when the owner decides on the job, or all homes for the size of each market."
+    },
+    {
+      "_key": "f02",
+      "_type": "faqItem",
+      "question": "Why are some ZIP areas left out?",
+      "answer": "A ZIP area is left out when the Census Bureau published no estimate for the measure, or when it has no homes on record, as with some post office box and campus ZIP codes. The plan lists every ZIP area it left out."
+    },
+    {
+      "_key": "f03",
+      "_type": "faqItem",
+      "question": "Which ZIP areas count as part of a county?",
+      "answer": "Each ZIP area belongs to the county that holds most of its land, using the Census Bureau's ZIP-to-county relationship file. A ZIP area that only touches a county is planned with its main county; list it yourself to include it."
+    },
+    {
+      "_key": "f04",
+      "_type": "faqItem",
+      "question": "How does the website check work?",
+      "answer": "We read the sitemap your site publishes and look for page addresses or titles that carry each ZIP code. A page that names a town but not its ZIP code is not counted, so check the ZIP areas marked as missing before you build."
+    }
+  ]
+}
