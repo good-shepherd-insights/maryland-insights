@@ -35,3 +35,9 @@ export type StatItem = {
 /** States the shared ToolStatus message can show. "idle" hides it. */
 export type ToolState = "idle" | "loading" | "empty" | "error" | "missing";
 export const TOOL_STATES: readonly ToolState[] = ["idle", "loading", "empty", "error", "missing"];
+
+/**
+ * A suggested floor for the share (0 to 1) of a ZIP area's land in a county before a tool lists it
+ * under that county (5%): below it the ZIP only grazes the county. See CountyZip.share in ./county.
+ */
+export const MIN_PIECE_SHARE = 0.05;

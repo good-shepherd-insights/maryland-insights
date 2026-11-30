@@ -17,11 +17,28 @@ export const meta = {
   name: `American Community Survey ${YEAR - 4}–${YEAR} 5-year estimates`,
   urls: [`https://api.census.gov/data/${YEAR}/acs/acs5`],
   tables: ["B25001", "B25003", "B25034", "B19013", "B28002"],
-  note: "pre1980 sums homes built in 1979 or earlier. null means the Census Bureau published no estimate.",
+  note:
+    "pre1980 sums homes built in 1979 or earlier. null means the Census Bureau published no estimate. " +
+    "Median household income (B19013) is top- and bottom-coded: the API's jam value 250001 means \"$250,000 or more\" and 2499 means \"$2,500 or less\" " +
+    "(ACS Summary File handbook, table 5.2), so income holds 250000 with incomeCapped true, or 2500 with incomeFloored true; never print them as exact.",
+  incomeTop: 250000,
+  incomeBottom: 2500,
 };
 
-function record(row) {
+/** B19013 jam values (census.gov ACS Summary File handbook 2021, table 5.2 "Jam Values for Medians"). */
+export const INCOME_JAM = { top: { jam: 250001, value: 250000 }, bottom: { jam: 2499, value: 2500 } };
+
+/** Median income as stored: the value, and whether it is the open-ended top or bottom interval. */
+export function income(value) {
+  const n = count(value);
+  if (n === INCOME_JAM.top.jam) return { income: INCOME_JAM.top.value, incomeCapped: true, incomeFloored: false };
+  if (n === INCOME_JAM.bottom.jam) return { income: INCOME_JAM.bottom.value, incomeCapped: false, incomeFloored: true };
+  return { income: n, incomeCapped: false, incomeFloored: false };
+}
+
+export function record(row) {
   const out = Object.fromEntries(Object.entries(VARS).map(([k, v]) => [k, count(row[v])]));
+  Object.assign(out, income(row[VARS.income]));
   const parts = BUILT_BEFORE_1980.map((v) => count(row[v]));
   out.pre1980 = parts.includes(null) ? null : parts.reduce((a, b) => a + b, 0);
   return out;
