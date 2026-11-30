@@ -20,6 +20,11 @@ export const SCAN_LIMITS = {
   radiusM: 5000,
   /** Text Search calls in flight at once. */
   concurrency: 8,
+  /**
+   * Total time for a scan, in ms: searches not started by (budget - one search timeout) are skipped and
+   * shown as not checked, so the route answers before the host's function limit (Montgomery has ~48 points).
+   */
+  budgetMs: 25000,
   phraseMin: 2,
   phraseMax: 80,
 } as const;
@@ -95,7 +100,10 @@ export function scanPath(query: ScanQuery, base = "/api/tool-scan"): string {
 
 /** Audit checks read from the public listing. */
 export const DATA_CHECKS = ["status", "category", "hours", "photos", "website", "reviews", "reviewLink"] as const;
-/** Checks only the owner can see, through Google's sign-in-only Business Profile tools. */
+/**
+ * Checks the scan cannot make: the facts are public on the listing, but the Places API does not return them;
+ * only Google's Business Profile APIs do, with the owner's sign-in.
+ */
 export const SIGNIN_CHECKS = ["serviceArea", "posts", "replies"] as const;
 export type CheckId = (typeof DATA_CHECKS)[number] | (typeof SIGNIN_CHECKS)[number];
 
@@ -154,21 +162,30 @@ export type ScanResult = {
 export type ScanError = "bad-request" | "not-found" | "rate-limited" | "upstream-failed" | "not-configured";
 export const SCAN_ERRORS: readonly ScanError[] = ["bad-request", "not-found", "rate-limited", "upstream-failed", "not-configured"];
 
-/** Rank band for display: top 3, 4 to 10, 11 to the depth, not found, or not checked. */
+/**
+ * The positions shown as the top band (highlighted, and counted in the summary): Google's map pack shows
+ * three listings. Copy names the band with a {top} token filled from this, never with a written number.
+ */
+export const RANK_TOP = 3;
+/** The second band's last position (the first page of a typical list of results). */
+export const RANK_NEAR = 10;
+
+/** Rank band for display: top RANK_TOP ("top3"), up to RANK_NEAR, up to the depth, not found, or not checked. */
 export type RankBand = "top3" | "top10" | "top20" | "none" | "failed";
 export function rankBand(point: Pick<RankPoint, "rank" | "ok">): RankBand {
   if (!point.ok) return "failed";
   if (point.rank === null) return "none";
-  return point.rank <= 3 ? "top3" : point.rank <= 10 ? "top10" : "top20";
+  return point.rank <= RANK_TOP ? "top3" : point.rank <= RANK_NEAR ? "top10" : "top20";
 }
 
-/** Counts behind the rank summary. */
-export function rankSummary(points: readonly RankPoint[]): { checked: number; found: number; top3: number; failed: number } {
+/** Counts behind the rank summary. `top3` counts points in the top RANK_TOP (`top` says how many that is). */
+export function rankSummary(points: readonly RankPoint[]): { checked: number; found: number; top3: number; failed: number; top: number } {
   const checked = points.filter((p) => p.ok);
   return {
     checked: checked.length,
     found: checked.filter((p) => p.rank !== null).length,
-    top3: checked.filter((p) => p.rank !== null && p.rank <= 3).length,
+    top3: checked.filter((p) => p.rank !== null && p.rank <= RANK_TOP).length,
     failed: points.length - checked.length,
+    top: RANK_TOP,
   };
 }

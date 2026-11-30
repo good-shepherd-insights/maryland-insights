@@ -341,7 +341,7 @@ describe("http helpers", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response('{"ok":1}')).mockResolvedValueOnce(new Response("secret body", { status: 403 })).mockRejectedValueOnce(new Error("down")));
     expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: true, data: { ok: 1 } });
-    expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: false, status: 403 });
+    expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: false, status: 403, body: "secret body" }); // the body stays on the server, for telling error kinds apart
     expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: false, status: 0 });
   });
 });

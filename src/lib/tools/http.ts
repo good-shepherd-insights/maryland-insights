@@ -83,7 +83,11 @@ export function cleanText(value: unknown, max: number): string | null {
   return v === "" ? null : v.slice(0, max);
 }
 
-export type Upstream<T> = { ok: true; data: T } | { ok: false; status: number };
+/**
+ * An upstream answer. A failure carries the HTTP status (0 when there was no answer) and, for logging
+ * and for telling error kinds apart on the server, the start of the error body (never shown to visitors).
+ */
+export type Upstream<T> = { ok: true; data: T } | { ok: false; status: number; body?: string };
 
 /**
  * Fetch JSON from a fixed upstream API with a timeout. Failures are logged with a bounded
@@ -96,7 +100,7 @@ export async function upstreamJson<T>(label: string, url: string, init: RequestI
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       console.error(`[${label}] ${res.status}: ${body.slice(0, 300)}`);
-      return { ok: false, status: res.status };
+      return { ok: false, status: res.status, body: body.slice(0, 1000) };
     }
     return { ok: true, data: (await res.json()) as T };
   } catch (error) {
