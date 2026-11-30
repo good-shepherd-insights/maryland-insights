@@ -2,7 +2,7 @@
  * One county's tool data, as served at /tools/data/<fips>.json (src/pages/tools/data/[fips].json.ts).
  * Browser scripts load it with loadCounty() from ./client, so no page ships every county's data.
  */
-import { counties, countyByFips, zips as allZips, type County, type Zip } from "./data";
+import { counties, countyByFips, landShareIn, zips as allZips, type County, type Zip } from "./data";
 
 /**
  * A ZIP in the payload. `county` is the FIPS holding most of its land; `partial` is true when
@@ -28,7 +28,7 @@ export function countyPayload(fips: string): CountyPayload {
   if (!county) throw new Error(`No Maryland county has FIPS ${fips}.`);
   const zips = allZips
     .filter((z) => z.county === fips || z.counties.includes(fips))
-    .map((z) => ({ ...z, partial: z.county !== fips, share: z.landShare[fips] ?? 0 }))
+    .map((z) => ({ ...z, partial: z.county !== fips, share: landShareIn(z, fips) }))
     .sort((a, b) => a.zip.localeCompare(b.zip));
   return { county, zips };
 }

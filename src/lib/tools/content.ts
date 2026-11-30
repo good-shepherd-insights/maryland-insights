@@ -9,6 +9,8 @@ import { PAGE_LIST_QUERY } from "@/lib/seo/contract.mjs";
 import { pickPages } from "@/lib/seo/pages.mjs";
 import { tokensOf } from "./text";
 
+export { tradeKey } from "./text";
+
 export type CopyEntry = { _key: string; key: string; value: string };
 export type SourceRef = { _key: string; label: string; url: string };
 export type FaqItem = { _key: string; _type: "faqItem"; question: string; answer: string };
@@ -40,7 +42,8 @@ export const FAQ_TOKENS = { faqTitle: [] } as const;
 
 const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const KEY = /^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*)*$/;
-const where = (doc: { _id?: unknown; slug?: { current?: unknown } } | null | undefined) =>
+/** How build errors name a document: `toolPage "zip-demand-report" (toolPage-zip-demand-report)`. Safe on a malformed one. */
+export const docName = (doc: { _id?: unknown; slug?: { current?: unknown } } | null | undefined) =>
   `toolPage "${String(doc?.slug?.current ?? "?")}" (${String(doc?._id ?? "no _id")})`;
 
 /** Problems with the `_key`s of a list: Sanity needs one on every item, unique within the list. */
@@ -98,7 +101,7 @@ export function problemsOf(doc: unknown): string[] {
 /** The document, typed, or a build error listing everything wrong with it. */
 export function assertToolPage(doc: unknown): ToolPage {
   const problems = problemsOf(doc);
-  if (problems.length) throw new Error(`${where(doc as any)} cannot be built:\n- ${problems.join("\n- ")}`);
+  if (problems.length) throw new Error(`${docName(doc as any)} cannot be built:\n- ${problems.join("\n- ")}`);
   return doc as ToolPage;
 }
 
@@ -148,9 +151,19 @@ export function copy<const K extends string, const O extends string = never>(
   }
   if (missing.length || badTokens.length) {
     const lines = [...(missing.length ? [`missing copy: ${missing.join(", ")}`] : []), ...badTokens];
-    throw new Error(`${where(doc)} (tool "${doc.tool}"):\n- ${lines.join("\n- ")}`);
+    throw new Error(`${docName(doc)} (tool "${doc.tool}"):\n- ${lines.join("\n- ")}`);
   }
   return out as Record<K, string> & Partial<Record<O, string>>;
+}
+
+/**
+ * The entries of a copy record named by `keys`, for the words a tool hands its script or view.
+ * With `strip`, each key loses that prefix: pick(t, ["bidError.empty"], "bidError.") gives { empty: ... }.
+ */
+export function pick<const K extends string>(t: Partial<Record<string, string>>, keys: readonly K[]): Record<K, string>;
+export function pick(t: Partial<Record<string, string>>, keys: readonly string[], strip: string): Record<string, string>;
+export function pick(t: Partial<Record<string, string>>, keys: readonly string[], strip = ""): Record<string, string> {
+  return Object.fromEntries(keys.map((k) => [k.startsWith(strip) ? k.slice(strip.length) : k, t[k] as string]));
 }
 
 /** Published toolPage documents, by the same rules every other page type uses. */
@@ -188,8 +201,6 @@ export async function getToolPage(slug: string): Promise<ToolPage> {
   if (!id) throw new Error(`No published toolPage has the slug "${slug}".`);
   return getToolPageById(id);
 }
-
-const docName = (doc: ToolPage) => `toolPage "${doc.slug.current}" (${doc._id})`;
 
 /**
  * A link target from copy, checked at build so an editor's typo fails the build instead of

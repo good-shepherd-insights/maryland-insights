@@ -7,6 +7,7 @@
 import type { CountyPayload, CountyZip } from "../county";
 import type { County, Homes, Sales } from "../data";
 import { formatMoney, formatNumber, formatPercent, shareOf } from "../format";
+import { ownerShare, pre1980Share } from "../measures";
 import { parseZipList } from "../scan-query";
 import { SITEPAGES_LIMITS, type SitePagesResult } from "../sitepages";
 import { fill } from "../text";
@@ -108,12 +109,8 @@ export type Fact =
   | { kind: "homes"; homes: number };
 export type FactKind = Fact["kind"];
 
-/** Unrounded percent, or null when either side is missing or the whole is zero. */
-const ratio = (part: number | null | undefined, whole: number | null | undefined) => (num(part) && num(whole) && whole > 0 ? (100 * part) / whole : null);
-/** Share of homes built before 1980 (of homes with a known year built), unrounded. */
-export const pre1980Share = (h: Homes | null | undefined) => ratio(h?.pre1980, h?.builtTotal);
-/** Share of occupied homes lived in by their owner, unrounded. */
-export const ownerShare = (h: Homes | null | undefined) => ratio(h?.owner, h?.occupied);
+/** The planner compares shares unrounded (./measures with `exact`) and rounds only when it shows one. */
+const EXACT = { exact: true } as const;
 
 /** Whether a ZIP has enough homes for its shares to be quoted at all. */
 export const quotable = (h: Homes | null | undefined) => (measureOf(h, "units") ?? 0) >= MIN_HOMES;
@@ -151,8 +148,8 @@ export function distinctFact(z: PlanInput, by: RankBy): Fact | null {
     shares.push({ kind, share, countyShare, county: z.county.name, gap: Math.abs(share - countyShare) });
   };
   if (quotable(z.homes)) {
-    if (by !== "pre1980") add("pre1980Share", pre1980Share(z.homes), pre1980Share(z.county.homes));
-    if (by !== "owner") add("ownerShare", ownerShare(z.homes), ownerShare(z.county.homes));
+    if (by !== "pre1980") add("pre1980Share", pre1980Share(z.homes, EXACT), pre1980Share(z.county.homes, EXACT));
+    if (by !== "owner") add("ownerShare", ownerShare(z.homes, EXACT), ownerShare(z.county.homes, EXACT));
   }
   shares.sort((a, b) => b.gap - a.gap || a.kind.localeCompare(b.kind));
   if (shares.length) {
@@ -272,7 +269,7 @@ export function factText(fact: Fact | null, c: ViewCopy, since: string): string 
 function cardNote(z: Ranked, by: RankBy, c: ViewCopy): string | null {
   if (by === "units") return null;
   if (!quotable(z.homes)) return fill(c.noteSmall, { homes: formatNumber(z.units) ?? "", min: formatNumber(MIN_HOMES) ?? "" });
-  const share = shareText(by === "pre1980" ? pre1980Share(z.homes) : ownerShare(z.homes), c);
+  const share = shareText(by === "pre1980" ? pre1980Share(z.homes, EXACT) : ownerShare(z.homes, EXACT), c);
   if (!share) return null;
   return by === "pre1980" ? fill(c.notePre1980, { share, homes: formatNumber(z.units) ?? "" }) : fill(c.noteOwner, { share });
 }
@@ -323,6 +320,6 @@ export function siteCoverage(planned: readonly string[], pages: Map<string, stri
   return { found: planned.filter((z) => (pages.get(z)?.length ?? 0) > 0).length, total: planned.length };
 }
 
-/** Copy keys for a trade: its select label and its words in page titles. */
-export const tradeKey = (naics: string) => `trade${naics}`;
+/** Copy keys for a trade: its select label (tradeKey, shared in ../text) and its words in page titles. */
+export { tradeKey } from "../text";
 export const titleTradeKey = (naics: string) => `titleTrade${naics}`;

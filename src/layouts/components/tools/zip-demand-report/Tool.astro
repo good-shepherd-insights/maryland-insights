@@ -10,12 +10,12 @@ import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ZipRowView from "./ZipRow.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
-import { REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, tradeKey, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+import { REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
 
 const { doc } = Astro.props as Props;
 
@@ -44,7 +44,7 @@ const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "note
 }) as Record<string, string>;
 
 const reportCopy = {
-  ...Object.fromEntries(REPORT_KEYS.map((k) => [k, t[k]])),
+  ...pick(t, REPORT_KEYS),
   trades: Object.fromEntries(naicsCodes.map((n) => [n, t[tradeKey(n)]])),
 } as ReportCopy;
 const places: Places = Object.fromEntries(counties.map((c) => [c.fips, { name: c.name, jurs: c.jurs }]));

@@ -7,7 +7,8 @@
  */
 import type { County, Homes } from "../data";
 import type { CountyZip } from "../county";
-import { formatDate, formatMoney, formatNumber, formatPercent, shareOf } from "../format";
+import { formatDate, formatMoney, formatNumber, formatPercent } from "../format";
+import { firmsFor, formatIncome, ownerShare, pre1980Share } from "../measures";
 import { fill } from "../text";
 import { barRows, type StatItem } from "../view";
 
@@ -21,10 +22,12 @@ export const REPORT_TOKENS = {
   statPre1980: ["year"],
   statOwner: [],
   statIncome: [],
+  incomeTop: ["amount"],
+  incomeBottom: ["amount"],
   statFirms: ["trade"],
   caption: ["county", "count", "homes"],
   colFirms: ["trade"],
-  salesCount: ["count"],
+  salesCount: ["sales"],
   salesElsewhere: ["county"],
   partialTitle: ["county"],
   mostlyIn: ["county"],
@@ -34,9 +37,6 @@ export type ReportCopyKey = keyof typeof REPORT_TOKENS;
 export const REPORT_KEYS = Object.keys(REPORT_TOKENS) as ReportCopyKey[];
 /** The view's copy, plus each trade's name by NAICS code (copy keys trade<code>). */
 export type ReportCopy = Record<ReportCopyKey, string> & { trades: Record<string, string> };
-
-/** The copy key holding a trade's name: "trade238160". */
-export const tradeKey = (naics: string) => `trade${naics}`;
 
 /** Each county by FIPS: its name and SDAT jurisdiction code (to name the county behind a sales median). */
 export type Places = Record<string, { name: string; jurs: string }>;
@@ -57,9 +57,9 @@ export type ZipRow = {
   owner: string | null;
   income: string | null;
   sale: string | null;
-  /** "1,720 sales", or null when there is no sales median. */
+  /** "From the latest recorded sale of each of 1,720 homes", or null when there is no sales median. */
   saleCount: string | null;
-  /** Names the county a sales median comes from when it is not the ZIP's own county, else null. */
+  /** Names the county that recorded most of a ZIP's sales when it is not the ZIP's own county, else null. */
   saleWhere: string | null;
   /** Firm count; null when the Census Bureau published no figure (shows firmsNone or missing). */
   firms: string | null;
@@ -91,18 +91,6 @@ export type ReportView = {
 export const STAT_KEYS = ["homes", "pre1980", "owner", "income", "firms"] as const;
 
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
-
-/** Built-before-1980 share of homes with a known year built, as a whole percent, or null. */
-export const pre1980Share = (h: Homes | null) => shareOf(h?.pre1980, h?.builtTotal);
-/** Owner-occupied share of occupied homes, as a whole percent, or null. */
-export const ownerShare = (h: Homes | null) => shareOf(h?.owner, h?.occupied);
-
-/** A firm count for a trade: the number, "none published" (no entry), or missing (published as null). */
-export function firmsOf(firms: Partial<Record<string, number | null>>, naics: string): { n: number | null; none: boolean } {
-  if (!Object.hasOwn(firms, naics) || firms[naics] === undefined) return { n: null, none: true };
-  const n = firms[naics];
-  return { n: finite(n) ? n : null, none: false };
-}
 
 /** Most homes first; ZIPs with no homes figure last; ties by ZIP code. */
 export function byHomes<T extends { zip: string; homes: Homes | null }>(list: readonly T[]): T[] {
@@ -141,7 +129,8 @@ export function salesFrom(period: string): string {
 function zipRow(z: CountyZip, naics: string, c: ReportCopy, places: Places): ZipRow {
   const pre = pre1980Share(z.homes);
   const [bar] = barRows([{ label: z.zip, value: pre, display: null }], 100);
-  const f = firmsOf(z.firms, naics);
+  const f = firmsFor(z.firms, naics);
+  const income = { top: c.incomeTop, bottom: c.incomeBottom };
   const home = places[z.county];
   const salesIn = z.sales ? Object.values(places).find((p) => p.jurs === z.sales!.jurs) : undefined;
   return {
@@ -150,9 +139,9 @@ function zipRow(z: CountyZip, naics: string, c: ReportCopy, places: Places): Zip
     pre1980: formatPercent(pre),
     pre1980Width: bar.width,
     owner: formatPercent(ownerShare(z.homes)),
-    income: formatMoney(z.homes?.income),
+    income: formatIncome(z.homes, income),
     sale: formatMoney(z.sales?.median),
-    saleCount: z.sales && finite(z.sales.sales) ? fill(c.salesCount, { count: formatNumber(z.sales.sales)! }) : null,
+    saleCount: z.sales && finite(z.sales.sales) ? fill(c.salesCount, { sales: formatNumber(z.sales.sales)! }) : null,
     saleWhere: z.sales && salesIn && salesIn.jurs !== home?.jurs ? fill(c.salesElsewhere, { county: salesIn.name }) : null,
     firms: formatNumber(f.n),
     firmsNone: f.none,
@@ -166,7 +155,7 @@ export function reportView(data: ReportData, naics: string, c: ReportCopy, place
   if (!trade) throw new Error(`zip-demand-report: no trade name for NAICS ${naics}.`);
   const { county } = data;
   const h = county.homes;
-  const f = firmsOf(county.firms, naics);
+  const f = firmsFor(county.firms, naics);
   const inCounty = byHomes(data.zips.filter((z) => !z.partial));
   const partial = byHomes(data.zips.filter((z) => z.partial));
   const homes = total(inCounty.map((z) => z.homes?.units));
@@ -177,7 +166,7 @@ export function reportView(data: ReportData, naics: string, c: ReportCopy, place
       { key: "homes", label: c.statHomes, value: formatNumber(h?.units) },
       { key: "pre1980", label: fill(c.statPre1980, { year }), value: formatPercent(pre1980Share(h)) },
       { key: "owner", label: c.statOwner, value: formatPercent(ownerShare(h)) },
-      { key: "income", label: c.statIncome, value: formatMoney(h?.income) },
+      { key: "income", label: c.statIncome, value: formatIncome(h, { top: c.incomeTop, bottom: c.incomeBottom }) },
       { key: "firms", label: fill(c.statFirms, { trade }), value: f.none ? c.firmsNone : formatNumber(f.n) },
     ],
     colFirms: fill(c.colFirms, { trade }),

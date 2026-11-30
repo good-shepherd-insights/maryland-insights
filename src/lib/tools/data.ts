@@ -18,6 +18,7 @@ export type Homes = {
    * Median household income (ACS B19013). The Census Bureau top-codes it: when `incomeCapped` is true the
    * median is "$250,000 or more" and `income` holds 250000, so print it with the page's own "or more" copy,
    * never as an exact figure. Likewise `incomeFloored` means "$2,500 or less" (`income` is 2500).
+   * Print it only through formatIncome() (./measures), which honours both flags.
    */
   income: number | null;
   /** Always set on data from this module; optional in the type so hand-built Homes (tests) stay valid. */
@@ -147,3 +148,5 @@ export const zipsInCounty = (fips: string) => zips.filter((z) => z.county === fi
 
 /** Share as a whole percent, or null when either side is missing or the whole is zero. One rule, kept in ./format. */
 export { shareOf as share } from "./format";
+/** The derived figures (older-homes and owner shares, firms for a trade, income as printed), kept in ./measures so browser code can import them without the data files. */
+export { firmsFor, formatIncome, ownerShare, pre1980Share, type IncomeWords } from "./measures";

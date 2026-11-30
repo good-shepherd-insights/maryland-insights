@@ -140,6 +140,16 @@
       "value": "Median household income"
     },
     {
+      "_key": "c54",
+      "key": "incomeTop",
+      "value": "{amount} or more"
+    },
+    {
+      "_key": "c55",
+      "key": "incomeBottom",
+      "value": "{amount} or less"
+    },
+    {
       "_key": "c26",
       "key": "statFirms",
       "value": "{trade} based in the county"
@@ -197,12 +207,12 @@
     {
       "_key": "c37",
       "key": "salesCount",
-      "value": "{count} sales"
+      "value": "From the latest recorded sale of each of {sales} homes"
     },
     {
       "_key": "c38",
       "key": "salesElsewhere",
-      "value": "From {county} records only"
+      "value": "Most sales recorded in {county}"
     },
     {
       "_key": "c39",
@@ -227,7 +237,7 @@
     {
       "_key": "c43",
       "key": "noteHomes",
-      "value": "Homes counts every housing unit, lived in or empty, as estimated by the Census Bureau's American Community Survey. Its estimates pool several years of survey answers, so they describe a recent period rather than a single day."
+      "value": "Homes counts every housing unit, lived in or empty, as estimated by the Census Bureau's American Community Survey. Its estimates pool several years of survey answers, so they describe a recent period rather than a single day. Every estimate has a margin of error, which can be large for ZIP areas with few homes."
     },
     {
       "_key": "c44",
@@ -242,12 +252,12 @@
     {
       "_key": "c46",
       "key": "noteIncome",
-      "value": "Median household income is the American Community Survey's estimate for the households living in the area."
+      "value": "Median household income is the American Community Survey's estimate for the households living in the area. The Census Bureau does not publish a median above $250,000 or below $2,500; those areas show '$250,000 or more' or '$2,500 or less'."
     },
     {
       "_key": "c47",
       "key": "noteSales",
-      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of recorded sales behind it. Where a ZIP Code crosses a county line, the figures come from the one county that recorded the most of its sales, and sales recorded in other counties are left out; when that county is not the one the ZIP area is listed under, the price names it."
+      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of homes behind it, each at its latest recorded sale: a property sold twice counts once, at its later price. Where a ZIP Code crosses a county line, the price and count cover the whole ZIP Code, sales in every county included; when most of its sales were recorded in another county, the price names that county."
     },
     {
       "_key": "c48",

@@ -41,7 +41,13 @@ export function formatPercent(n: Maybe, digits = 0): string | null {
  * so it never loads the data files.
  */
 export function shareOf(part: Maybe, whole: Maybe): number | null {
-  return !ok(part) || !ok(whole) || whole === 0 ? null : Math.round((100 * part) / whole);
+  const exact = percentOf(part, whole);
+  return exact === null ? null : Math.round(exact);
+}
+
+/** The same share unrounded (37.5 for 3 of 8), for comparing shares before they are shown. Same null rule. */
+export function percentOf(part: Maybe, whole: Maybe): number | null {
+  return !ok(part) || !ok(whole) || whole === 0 ? null : (100 * part) / whole;
 }
 
 /** "37%" of a whole, or null. */

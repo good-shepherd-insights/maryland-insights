@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { copy, type ToolPage } from "../../../src/lib/tools/content";
+import { copy, pick, tradeKey, type ToolPage } from "../../../src/lib/tools/content";
 import { countyPayload, type CountyZip } from "../../../src/lib/tools/county";
 import { counties, countyByFips, industries, sources, zipsInCounty } from "../../../src/lib/tools/data";
 import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
 import {
-  REPORT_KEYS, REPORT_TOKENS, builtBefore, byHomes, firmsOf, ownerShare, pre1980Share, reportView, salesFrom, total, tradeKey,
+  REPORT_KEYS, REPORT_TOKENS, builtBefore, byHomes, reportView, salesFrom, total,
   type Places, type ReportCopy,
 } from "../../../src/lib/tools/zip-demand-report/report";
+import { firmsFor, formatIncome, ownerShare, pre1980Share } from "../../../src/lib/tools/measures";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "zip-demand-report";
@@ -15,7 +16,7 @@ const NAICS = Object.keys(industries);
 const reportCopy = (d: ToolPage = doc()): ReportCopy => {
   const keys = [...REPORT_KEYS, ...NAICS.map(tradeKey)];
   const t = copy(d, keys, { tokens: REPORT_TOKENS }) as Record<string, string>;
-  return { ...Object.fromEntries(REPORT_KEYS.map((k) => [k, t[k]])), trades: Object.fromEntries(NAICS.map((n) => [n, t[tradeKey(n)]])) } as ReportCopy;
+  return { ...pick(t, REPORT_KEYS), trades: Object.fromEntries(NAICS.map((n) => [n, t[tradeKey(n)]])) } as ReportCopy;
 };
 const places: Places = Object.fromEntries(counties.map((c) => [c.fips, { name: c.name, jurs: c.jurs }]));
 const words = (k: string) => doc().copy.find((c) => c.key === k)!.value;
@@ -41,10 +42,22 @@ describe("rules", () => {
   });
 
   it("firms: a number, none published (no entry), or missing (published as null)", () => {
-    expect(firmsOf({ [ROOF]: 5 }, ROOF)).toEqual({ n: 5, none: false });
-    expect(firmsOf({}, ROOF)).toEqual({ n: null, none: true });
-    expect(firmsOf({ [ROOF]: null }, ROOF)).toEqual({ n: null, none: false });
-    expect(firmsOf({ [ROOF]: 0 }, ROOF)).toEqual({ n: 0, none: false });
+    expect(firmsFor({ [ROOF]: 5 }, ROOF)).toEqual({ n: 5, none: false });
+    expect(firmsFor({}, ROOF)).toEqual({ n: null, none: true });
+    expect(firmsFor(null, ROOF)).toEqual({ n: null, none: true });
+    expect(firmsFor({ [ROOF]: null }, ROOF)).toEqual({ n: null, none: false });
+    expect(firmsFor({ [ROOF]: 0 }, ROOF)).toEqual({ n: 0, none: false });
+  });
+
+  it("income: exact when the Census Bureau publishes it, the copy's open-ended words when it is capped", () => {
+    const h = fred().homes!;
+    const w = { top: "{amount} or more", bottom: "{amount} or less" };
+    expect(formatIncome(h, w)).toBe(formatMoney(h.income));
+    expect(formatIncome({ ...h, income: 250000, incomeCapped: true }, w)).toBe("$250,000 or more");
+    expect(formatIncome({ ...h, income: 2500, incomeFloored: true }, w)).toBe("$2,500 or less");
+    // Without the words a capped median is never printed as an exact figure.
+    expect(formatIncome({ ...h, income: 250000, incomeCapped: true })).toBeNull();
+    expect(formatIncome({ ...h, income: null })).toBeNull();
   });
 
   it("sorts by homes, most first, unknown last, ties by ZIP", () => {
@@ -84,6 +97,7 @@ describe("Frederick County report", () => {
     expect(stat(v, "pre1980")).toBe(formatPercent(shareOf(c.homes!.pre1980, c.homes!.builtTotal)));
     expect(stat(v, "owner")).toBe(formatPercent(shareOf(c.homes!.owner, c.homes!.occupied)));
     expect(stat(v, "income")).toBe(formatMoney(c.homes!.income));
+    expect(c.homes!.incomeCapped).toBe(false);
     expect(stat(v, "firms")).toBe(formatNumber(c.firms[PLUMB]));
     expect(v.stats.find((s) => s.key === "firms")!.label).toBe(`${words(tradeKey(PLUMB))} based in the county`);
     expect(v.colFirms).toBe(words(tradeKey(PLUMB)));
@@ -107,9 +121,9 @@ describe("Frederick County report", () => {
       expect(r.homes).toBe(formatNumber(z.homes?.units));
       expect(r.pre1980).toBe(formatPercent(shareOf(z.homes?.pre1980, z.homes?.builtTotal)));
       expect(r.owner).toBe(formatPercent(shareOf(z.homes?.owner, z.homes?.occupied)));
-      expect(r.income).toBe(formatMoney(z.homes?.income));
+      expect(r.income).toBe(z.homes?.incomeCapped ? `${formatMoney(z.homes.income)} or more` : formatMoney(z.homes?.income));
       expect(r.sale).toBe(formatMoney(z.sales?.median));
-      expect(r.saleCount).toBe(z.sales ? `${formatNumber(z.sales.sales)} sales` : null);
+      expect(r.saleCount).toBe(z.sales ? `From the latest recorded sale of each of ${formatNumber(z.sales.sales)} homes` : null);
       expect(r.firms).toBe(formatNumber(z.firms[PLUMB]));
       expect(r.firmsNone).toBe(z.firms[PLUMB] === undefined);
       expect(r.mostlyIn).toBeNull();
@@ -118,13 +132,20 @@ describe("Frederick County report", () => {
     }
   });
 
-  it("names the county behind a sales median when it is not the ZIP's own", () => {
+  it("prints a top-coded median income as '$250,000 or more', never as an exact $250,000", () => {
+    const capped = zipsInCounty("031").filter((z) => z.homes?.incomeCapped);
+    expect(capped.length).toBeGreaterThan(0);
+    const v = reportView(countyPayload("031"), PLUMB, reportCopy(), places, YEAR);
+    for (const z of capped) expect(v.rows.find((r) => r.zip === z.zip)!.income).toBe("$250,000 or more");
+  });
+
+  it("names the county that recorded most of a ZIP's sales when it is not the ZIP's own", () => {
     const v = view();
     const odd = zipsInCounty(FRED).filter((z) => z.sales && z.sales.jurs !== fred().jurs);
     expect(odd.length).toBeGreaterThan(0);
     for (const z of odd) {
       const where = counties.find((c) => c.jurs === z.sales!.jurs)!.name;
-      expect(v.rows.find((r) => r.zip === z.zip)!.saleWhere).toBe(`From ${where} records only`);
+      expect(v.rows.find((r) => r.zip === z.zip)!.saleWhere).toBe(`Most sales recorded in ${where}`);
     }
     for (const r of v.rows.filter((r) => !odd.some((z) => z.zip === r.zip))) expect(r.saleWhere).toBeNull();
   });

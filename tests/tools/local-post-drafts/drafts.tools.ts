@@ -73,6 +73,13 @@ describe("figures", () => {
     expect(figuresOf({ zip: "00000", homes: homes({ units: MIN_HOMES, builtTotal: MIN_HOMES }) }, frederick).homes).toBe(formatNumber(MIN_HOMES));
   });
 
+  it("a top- or bottom-coded income is not stated as an exact figure (20854 is '$250,000 or more')", () => {
+    const z = zipByCode("20854")!;
+    expect(z.homes!.incomeCapped).toBe(true);
+    expect(figuresOf(z, { name: "Montgomery County", homes: null }).income).toBeNull();
+    expect(figuresOf({ zip: "1", homes: homes({ income: 2500, incomeFloored: true }) }, { name: "C", homes: null }).income).toBeNull();
+  });
+
   it("a share that rounds to none or all is not stated", () => {
     const f = figuresOf({ zip: "1", homes: homes({ units: 1000, builtTotal: 1000, pre1980: 2, occupied: 660, owner: 657 }) }, { name: "C", homes: null });
     expect(f.pre1980Share).toBeNull(); // 0.2% rounds to 0%
