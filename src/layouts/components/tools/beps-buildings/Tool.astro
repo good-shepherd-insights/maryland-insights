@@ -22,7 +22,7 @@ const PLAIN = [
   "statsLabel", "statTotal", "statTop", "statUnassigned", "statUnassignedNote", "statUpdated", "statMissing",
   "mapEyebrow", "mapTitle", "mapLead", "mapAlt", "legendTitle", "legendMissing", "rankTitle", "rankHint",
   "countyEyebrow", "countyTitle", "pickLabel", "typesTitle", "largestTitle",
-  "colAddress", "colCity", "colZip", "colType", "colSqft", "noAddress", "cellMissing",
+  "largestNote", "colAddress", "colType", "colSqft", "noAddress", "cellMissing",
   "rulesEyebrow", "rulesTitle", "rules.size", "rules.campus", "rules.benchmark", "rules.verify", "rules.fee",
   "rules.standards", "rules.exempt", "rules.listCheck", "rules.montgomery", "rules.estimate",
   "sourcesLabel",
@@ -34,6 +34,7 @@ const TEMPLATED = {
   mapTip: ["county", "count"],
   loading: ["county"],
   error: ["county"],
+  countyFailed: ["county"],
   countyLine: ["county", "count"],
   countyEmpty: ["county"],
   countyMissing: ["county"],
@@ -73,14 +74,7 @@ const rankItems = ranked.map((c) => ({ label: c.name, value: c.buildings, displa
 const panelCopy: PanelCopy = { countyLine: t.countyLine, countyEmpty: t.countyEmpty, countyMissing: t.countyMissing, typesOther: t.typesOther, noAddress: t.noAddress };
 const first = counties[0];
 const panel = countyPanel(first.name, first.beps, panelCopy);
-const scriptCopy = { ...panelCopy, largestCaption: t.largestCaption, cellMissing: t.cellMissing };
-const cols = [
-  { key: "address", label: t.colAddress, num: false },
-  { key: "city", label: t.colCity, num: false },
-  { key: "zip", label: t.colZip, num: false },
-  { key: "type", label: t.colType, num: false },
-  { key: "sqft", label: t.colSqft, num: true },
-] as const;
+const scriptCopy = { ...panelCopy, largestCaption: t.largestCaption, cellMissing: t.cellMissing, countyFailed: t.countyFailed };
 const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify", "rules.fee", "rules.standards", "rules.exempt", "rules.listCheck", "rules.montgomery", "rules.estimate"] as const).map((k) => ({ key: k, text: t[k] }));
 ---
 
@@ -138,7 +132,7 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
     </div>
     <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} />
     <ToolStatus messages={{ loading: t.loading, error: t.error }} />
-    <p class="beps-line" aria-live="polite" data-beps-line>{panel.line}</p>
+    <p class="beps-line" data-beps-line>{panel.line}</p>
 
     <div class="tl-stack" data-beps-detail hidden={panel.state !== "ok"}>
       <div class="tl-stack">
@@ -151,22 +145,23 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
           <table class="tl-table">
             <caption class="beps-cap" data-beps-cap>{fill(t.largestCaption, { county: first.name })}</caption>
             <thead>
-              <tr>{cols.map((c) => <th scope="col" class:list={{ "tl-num": c.num }}>{c.label}</th>)}</tr>
+              <tr><th scope="col">{t.colAddress}</th><th scope="col">{t.colType}</th><th scope="col" class="tl-num">{t.colSqft}</th></tr>
             </thead>
             <tbody data-beps-rows>
               {panel.rows.map((r) => (
                 <tr>
-                  {cols.map((c) => (
-                    <td class:list={{ "tl-num": c.num, "tl-none": r[c.key] === null }}>{r[c.key] ?? t.cellMissing}</td>
-                  ))}
+                  <td class="beps-addr">{r.address}{r.place && <span class="beps-place">{r.place}</span>}</td>
+                  <td class:list={{ "tl-none": r.type === null }}>{r.type ?? t.cellMissing}</td>
+                  <td class:list={["tl-num", { "tl-none": r.sqft === null }]}>{r.sqft ?? t.cellMissing}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <p class="tl-note">{t.largestNote}</p>
       </div>
     </div>
-    <ToolProps name="beps" value={{ copy: scriptCopy, cols: cols.map((c) => ({ key: c.key, num: c.num })) }} />
+    <ToolProps name="beps" value={{ copy: scriptCopy }} />
   </div>
 </section>
 
@@ -192,7 +187,7 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
   .beps-map { display:grid; gap:16px; margin:0; align-content:start; }
   .beps-map svg { width:100%; height:auto; display:block; }
   .beps-c { fill:color-mix(in srgb, var(--red) calc(var(--s, 0) * 100%), var(--sand)); stroke:var(--ink); stroke-width:.8; stroke-linejoin:round; }
-  .beps-c-none, .beps-sw { fill:#fff; background:#fff; }
+  .beps-c-none, .beps-sw { fill:var(--cream); background:var(--cream); }
   .beps-legend { display:grid; gap:8px; max-width:420px; }
   .beps-ramp { display:block; height:14px; border:1px solid var(--ink); background:linear-gradient(to right, var(--sand), var(--red)); }
   .beps-ticks { position:relative; height:1.4em; font-size:15px; font-variant-numeric:tabular-nums; }
@@ -201,7 +196,11 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
   .beps-sw { display:inline-block; width:18px; height:14px; border:1px solid var(--ink); }
   :global(.tl) .beps-line { font:800 clamp(24px,5vw,34px)/1.15 var(--disp); letter-spacing:-.02em; }
   :global(.tl) .beps-cap { text-align:left; padding:12px 0; font-weight:600; }
-  .beps-table td:first-child { min-width:12em; }
+  .beps-table :global(td) { overflow-wrap:break-word; }
+  .beps-table :global(td.tl-num) { white-space:nowrap; }
+  .beps-table :global(.beps-place) { display:block; font-size:15px; color:var(--mut); }
+  @media (max-width:767px) { :global(.tl) .beps-table :global(:is(th, td)) { padding-right:10px; font-size:15px; } }
+  @media (min-width:768px) { .beps-table :global(td.beps-addr) { min-width:14em; } }
   [aria-busy="true"] :is(.beps-line, .beps-table) { opacity:.45; }
   :global(.tl) .beps-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
   :global(.tl) .beps-rules li { padding:16px 0; border-bottom:1px solid var(--line); font-size:18px; }
@@ -209,23 +208,46 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
 </style>
 
 <script>
-  import { countyPanel, type PanelCopy } from "@/lib/tools/beps";
+  import { countyPanel, type BuildingRow, type PanelCopy } from "@/lib/tools/beps";
   import { readProps, renderBars, watchCountyData } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
 
-  type Col = { key: "address" | "city" | "zip" | "type" | "sqft"; num: boolean };
-  type Props = { copy: PanelCopy & { largestCaption: string; cellMissing: string }; cols: Col[] };
+  type Props = { copy: PanelCopy & { largestCaption: string; cellMissing: string; countyFailed: string } };
+
+  function cell(text: string | null, missing: string, num = false): HTMLTableCellElement {
+    const td = document.createElement("td");
+    td.textContent = text ?? missing;
+    if (num) td.classList.add("tl-num");
+    if (text === null) td.classList.add("tl-none");
+    return td;
+  }
+
+  function row(r: BuildingRow, missing: string): HTMLTableRowElement {
+    const tr = document.createElement("tr");
+    const addr = document.createElement("td");
+    addr.className = "beps-addr";
+    addr.textContent = r.address;
+    if (r.place) {
+      const place = document.createElement("span");
+      place.className = "beps-place";
+      place.textContent = r.place;
+      addr.append(place);
+    }
+    tr.append(addr, cell(r.type, missing), cell(r.sqft, missing, true));
+    return tr;
+  }
 
   function setup(root: HTMLElement): void {
     if (root.dataset.bepsReady) return;
     root.dataset.bepsReady = "1";
-    const { copy: c, cols } = readProps<Props>(root, "beps");
+    const { copy: c } = readProps<Props>(root, "beps");
     const line = root.querySelector<HTMLElement>("[data-beps-line]");
     const detail = root.querySelector<HTMLElement>("[data-beps-detail]");
     const bars = root.querySelector<HTMLElement>("#beps-types");
     const cap = root.querySelector<HTMLElement>("[data-beps-cap]");
     const body = root.querySelector<HTMLElement>("[data-beps-rows]");
     const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    const select = root.querySelector<HTMLSelectElement>("[data-tool-county] select");
 
     watchCountyData(root, {
       status,
@@ -235,21 +257,29 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
         if (detail) detail.hidden = panel.state !== "ok";
         renderBars(bars, panel.bars);
         if (cap) cap.textContent = fill(c.largestCaption, { county: county.name });
-        body?.replaceChildren(
-          ...panel.rows.map((r) => {
-            const tr = document.createElement("tr");
-            for (const col of cols) {
-              const td = document.createElement("td");
-              const v = r[col.key];
-              td.textContent = v ?? c.cellMissing;
-              if (col.num) td.classList.add("tl-num");
-              if (v === null) td.classList.add("tl-none");
-              tr.append(td);
-            }
-            return tr;
-          }),
-        );
+        body?.replaceChildren(...panel.rows.map((r) => row(r, c.cellMissing)));
       },
+      // The status box says what failed; drop the previous county's figures so they are not read as this one's.
+      onError: (_error, fips) => {
+        const name = Array.from(select?.options ?? []).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
+        if (line) line.textContent = fill(c.countyFailed, { county: name });
+        if (detail) detail.hidden = true;
+      },
+    });
+
+    // A county in the ranked list picks it here instead of reloading the page (the link is the no-JS fallback).
+    document.querySelector(".beps-rank")?.addEventListener("click", (e) => {
+      const link = (e.target as Element | null)?.closest<HTMLAnchorElement>("a.tl-bar-l");
+      const fips = link ? new URL(link.href).searchParams.get("county") : null;
+      if (!select || !fips || !Array.from(select.options).some((o) => o.value === fips)) return;
+      if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)) return;
+      e.preventDefault();
+      if (select.value !== fips) {
+        select.value = fips;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      root.scrollIntoView({ block: "start" });
+      select.focus({ preventScroll: true });
     });
   }
 

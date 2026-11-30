@@ -150,6 +150,11 @@
       "value": "The figures for {county} did not load. Check your connection and choose the county again."
     },
     {
+      "_key": "c57",
+      "key": "countyFailed",
+      "value": "No figures loaded for {county}."
+    },
+    {
       "_key": "c28",
       "key": "countyLine",
       "value": "{county}: {count} covered buildings"
@@ -185,19 +190,14 @@
       "value": "The largest covered buildings in {county}, by estimated floor area"
     },
     {
+      "_key": "c58",
+      "key": "largestNote",
+      "value": "Floor areas are shown as MDE publishes them. A few are far larger than the building could be, so check a figure before relying on it."
+    },
+    {
       "_key": "c35",
       "key": "colAddress",
       "value": "Address"
-    },
-    {
-      "_key": "c36",
-      "key": "colCity",
-      "value": "City"
-    },
-    {
-      "_key": "c37",
-      "key": "colZip",
-      "value": "ZIP"
     },
     {
       "_key": "c38",
@@ -277,7 +277,7 @@
     {
       "_key": "c53",
       "key": "rules.estimate",
-      "value": "The list is MDE's estimate of buildings of 35,000 square feet or more, built from Maryland Department of Planning property and parcel records and FEMA's USA Structures data, so floor areas and property types are estimates too."
+      "value": "MDE says the building information on its BEPS Portal is often an estimate based on state data, updated with what owners report in ENERGY STAR Portfolio Manager, so floor areas and property types here are estimates too."
     },
     {
       "_key": "c54",
@@ -310,6 +310,11 @@
       "_key": "s2",
       "label": "MDE: BEPS Coverage Status Flowchart and How to Get Started (PDF)",
       "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Documents/BEPS/Coverage%20Status%20and%20Getting%20Started.pdf"
+    },
+    {
+      "_key": "s3",
+      "label": "MDE: Building Energy Performance Standards Frequently Asked Questions (PDF)",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Documents/BEPS%20materials/BEPS_FAQ.pdf"
     }
   ],
   "faqs": [

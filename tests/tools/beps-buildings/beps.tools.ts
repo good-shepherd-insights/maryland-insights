@@ -4,6 +4,8 @@ import {
   countyPanel,
   countyState,
   largestBuildings,
+  placeOf,
+  zipOf,
   legendTicks,
   mapCounties,
   mapViewBox,
@@ -154,8 +156,23 @@ describe("county panel", () => {
     expect(p.line).toBe(fill(t.countyLine, { county: "Test County", count: "30" }));
     expect(p.bars).toHaveLength(11);
     expect(p.bars[10]).toEqual({ label: fill(t.typesOther, { count: "3" }), value: 6, display: "6" });
-    expect(p.rows[0]).toEqual({ address: "9 Big Rd", city: "City", zip: "21001", type: "Hotel", sqft: "900,000" });
-    expect(p.rows[2]).toEqual({ address: t.noAddress, city: null, zip: null, type: null, sqft: null });
+    expect(p.rows[0]).toEqual({ address: "9 Big Rd", place: "City 21001", type: "Hotel", sqft: "900,000" });
+    expect(p.rows[2]).toEqual({ address: t.noAddress, place: null, type: null, sqft: null });
+  });
+  it("lets slashed property types wrap", () => {
+    const p = countyPanel("Test County", { buildings: 1, types: { "College/University": 1 }, largest: [{ address: "1 A St", city: null, zip: null, type: "College/University", sqft: 50000 }] }, panelCopy);
+    expect(p.rows[0].type).toBe("College/\u200BUniversity");
+  });
+  it("treats a ZIP of zeros as not listed", () => {
+    expect(zipOf("00000")).toBeNull();
+    expect(zipOf(" 0 ")).toBeNull();
+    expect(zipOf("")).toBeNull();
+    expect(zipOf("21001")).toBe("21001");
+    expect(placeOf(null, "00000")).toBeNull();
+    expect(placeOf("Town", "00000")).toBe("Town");
+    expect(placeOf(null, "21001")).toBe("21001");
+    const p = countyPanel("Test County", { buildings: 1, types: { Office: 1 }, largest: [{ address: null, city: null, zip: "00000", type: "Office", sqft: 50000 }] }, panelCopy);
+    expect(p.rows[0].place).toBeNull();
   });
   it("says so for a county with zero buildings, and for one with no entry", () => {
     const zero = countyPanel("Empty County", { buildings: 0, types: {}, largest: [] }, panelCopy);
