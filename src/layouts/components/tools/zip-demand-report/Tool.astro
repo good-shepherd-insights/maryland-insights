@@ -89,7 +89,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   <section class="tl-sec-s hp-sand zdr-sheet" aria-labelledby="zdr-title">
     <div class="hp-in">
       <article class="zdr-report">
-        <header class="zdr-head hp-gold">
+        <header class="zdr-head hp-gold tl-results">
           <p class="zdr-eyebrow" data-zdr="eyebrow">{view.eyebrow}</p>
           <h2 class="sp-h2 sp-h2-s" id="zdr-title" data-zdr="title">{view.title}</h2>
           <p class="zdr-by" data-zdr="prepared" hidden></p>
@@ -111,10 +111,10 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
                   <th scope="col" class="tl-num" data-zdr="col-firms">{view.colFirms}</th>
                 </tr>
               </thead>
-              <tbody data-zdr="rows">
+              <tbody class="tl-results" data-zdr="rows">
                 {view.rows.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
               </tbody>
-              <tbody class="zdr-partial" data-zdr="partial" hidden={!view.partial.length}>
+              <tbody class="zdr-partial tl-results" data-zdr="partial" hidden={!view.partial.length}>
                 <tr><th scope="rowgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
                 {view.partial.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
               </tbody>
@@ -136,8 +136,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   /* Global so the ZipRow component's cells are styled too; every selector is under .zdr (this tool only). */
   .zdr .zdr-fields { display:grid; gap:24px; }
   .zdr .zdr-print { display:grid; gap:10px; justify-items:start; }
-  .zdr [hidden] { display:none !important; }
-  .zdr .zdr-report { background:#fff; border:2px solid var(--ink); }
+  .zdr .zdr-report { background:var(--white); border:2px solid var(--ink); }
   .zdr .zdr-head { padding:24px 16px; border-bottom:2px solid var(--ink); display:grid; gap:8px; }
   .zdr .zdr-eyebrow { font-weight:700; font-size:16px; }
   .zdr .zdr-by { font-weight:600; }
@@ -146,7 +145,6 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   .tl .zdr .tl-stats dd.tl-v.tl-none { font-size:18px; line-height:clamp(26px,7vw,48px); }
   .zdr .zdr-table { min-width:760px; }
   .zdr .zdr-caption { font-weight:600; }
-  .tl .zdr .hp-btn-ink:focus-visible { outline-color:var(--ink); }
   .zdr .zdr-fields > * { align-content:start; }
   .tl .zdr .zdr-table th.zdr-pre { text-align:right; }
   .tl .zdr[data-firms-none] [data-stat="firms"] dd.tl-v { font:600 18px/clamp(26px,7vw,48px) Inter,sans-serif; letter-spacing:0; color:var(--mut); }
@@ -158,7 +156,6 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
   .zdr .zdr-pct { display:block; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
   .zdr .zdr-pre .tl-bar-t { display:block; height:8px; margin-top:6px; }
   .zdr .zdr-table th.zdr-group { padding-top:28px; font:800 20px/1.2 var(--disp); color:var(--ink); }
-  .zdr[aria-busy="true"] :is(.zdr-table tbody, .zdr-head) { opacity:.45; }
   .zdr .zdr-notes { display:grid; gap:10px; }
   .zdr .zdr-notes ul { display:grid; gap:8px; list-style:disc; padding-left:1.2em; font-size:15px; color:var(--mut); max-width:900px; }
   @media (min-width:768px) {
@@ -175,7 +172,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     body:has([data-zdr-root]) > :not(main) { display:none !important; }
     .tl:has([data-zdr-root]) > :not([data-zdr-root]) { display:none !important; }
     .zdr .zdr-controls { display:none !important; }
-    .zdr .zdr-sheet { background:#fff; padding:0; }
+    .zdr .zdr-sheet { background:var(--white); padding:0; }
     .zdr .zdr-sheet .hp-in { padding:0; max-width:none; }
     .zdr .zdr-report { border:0; }
     .zdr :is(.zdr-head, .zdr-pre .tl-bar-t) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }

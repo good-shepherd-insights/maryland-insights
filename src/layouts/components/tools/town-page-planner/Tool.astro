@@ -113,14 +113,14 @@ const props = {
       <p class="tl-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
-      <form class="pp-form" novalidate data-pp-form aria-labelledby="pp-form-h">
+      <form class="tl-form" novalidate data-pp-form aria-labelledby="pp-form-h">
         <CountyPicker label={t.countyLabel} hint={t.countyHint} value={firstCounty} id="pp-county" />
 
-        <div class="pp-field">
+        <div class="tl-field">
           <label class="tl-label" for="pp-zips">{t.zipsLabel}</label>
           <p class="sp-small" id="pp-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
           <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength="200" aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
-          <p class="pp-err" id="pp-zips-err" data-pp-zips-err></p>
+          <p class="tl-err" id="pp-zips-err" data-pp-zips-err></p>
         </div>
 
         <div class="tl-pick">
@@ -130,7 +130,7 @@ const props = {
           </select>
         </div>
 
-        <fieldset class="pp-field pp-by" data-pp-by>
+        <fieldset class="tl-field pp-by" data-pp-by>
           <legend class="tl-label">{t.rankByLabel}</legend>
           {RANK_BY.map((by) => (
             <label class="pp-radio">
@@ -140,11 +140,11 @@ const props = {
           ))}
         </fieldset>
 
-        <div class="pp-field">
+        <div class="tl-field">
           <label class="tl-label" for="pp-site">{t.siteLabel}</label>
           <p class="sp-small" id="pp-site-hint">{t.siteHint}</p>
           <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="300" aria-describedby="pp-site-hint pp-site-err" data-pp-site />
-          <p class="pp-err" id="pp-site-err" data-pp-site-err></p>
+          <p class="tl-err" id="pp-site-err" data-pp-site-err></p>
         </div>
 
         <button type="submit" class="hp-btn hp-btn-ink pp-run">{t.runLabel}</button>
@@ -158,16 +158,16 @@ const props = {
         <p class="sp-eyebrow">{t.planEyebrow}</p>
         <h2 class="sp-h2" id="pp-plan-h" tabindex="-1">{t.planTitle}</h2>
       </div>
-      <p class="pp-cap" data-pp-cap>{caption}</p>
+      <p class="tl-line tl-results" data-pp-cap>{caption}</p>
       <ToolStatus messages={{ loading: t.planLoading, error: t.planError, empty: t.planEmpty }} state={view.total === 0 ? "empty" : "idle"} id="pp-plan-status" />
       <div class="pp-sitebox" aria-busy="false">
         <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
-        <p class="pp-sum pp-wait" data-pp-site-wait aria-hidden="true" hidden></p>
+        <p class="tl-line pp-wait" data-pp-site-wait aria-hidden="true" hidden></p>
       </div>
-      <p class="pp-sum" data-pp-site-sum hidden></p>
+      <p class="tl-line" data-pp-site-sum hidden></p>
       <p class="tl-note" data-pp-truncated hidden>{t.siteTruncated}</p>
 
-      <div class="pp-tiers" data-pp-tiers>
+      <div class="pp-tiers tl-results" data-pp-tiers>
         {view.tiers.map((tier) => (
           <section class="pp-tier" aria-labelledby={`pp-tier-${tier.tier}`} data-pp-tier={tier.tier}>
             <h3 class="pp-tier-h" id={`pp-tier-${tier.tier}`}>{text[tierKey[tier.tier].title]}</h3>
@@ -212,43 +212,36 @@ const props = {
 </div>
 
 <style is:global>
-  .tl .pp-form { display:grid; gap:24px; max-width:640px; }
-  .tl .pp-field { display:grid; gap:8px; }
-  .tl .pp-by { border:0; padding:0; margin:0; }
-  .tl .pp-by legend { padding:0 0 8px; }
-  .tl .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
-  .tl .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:#fff; flex:none; }
-  .tl .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px #fff; }
-  .tl .pp-radio:has(input:checked) { font-weight:700; }
-  /* home.css's .hp focus ring (currentColor) outranks tools.css here: keep it ink on this light band. */
-  .tl .pp-form :is(button, input, select):focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-  .tl .pp-wait { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
-  .tl .pp-err { color:var(--red); font-weight:600; font-size:15px; }
-  .tl .pp-err:empty, .tl .pp-sum:empty { display:none; }
-  .tl .pp-run { justify-self:start; }
-  .tl .pp-cap, .tl .pp-sum { font:800 clamp(20px,4vw,26px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
-  .tl .pp-tiers { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
-  .tl .pp-tier { display:grid; gap:10px; align-content:start; border-top:2px solid var(--ink); padding-top:16px; }
-  .tl .pp-tier-h { font:800 28px/1.05 var(--disp); letter-spacing:-.03em; }
-  .tl [data-pp-tier="now"] .pp-tier-h { background:var(--gold); justify-self:start; padding:0 .16em; }
-  .tl .pp-count { font-weight:700; }
-  .tl .pp-cards { display:grid; gap:12px; }
-  .tl .pp-card { display:grid; gap:6px; background:#fff; border:2px solid var(--ink); padding:16px; }
-  .tl .pp-rank { font-weight:700; font-size:14px; color:var(--mut); }
-  .tl .pp-zip { font:800 24px/1.1 var(--disp); letter-spacing:-.02em; }
-  .tl .pp-metric { font-weight:700; }
-  .tl .pp-fact { border-top:1px solid var(--line); padding-top:8px; }
-  .tl .pp-title { border-top:1px solid var(--line); padding-top:8px; font-size:15px; }
-  .tl .pp-k { display:block; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
-  .tl .pp-t { font-weight:600; }
-  .tl .pp-site { border-top:2px solid var(--ink); padding-top:8px; font-size:15px; font-weight:600; }
-  .tl .pp-site[data-found="false"] { color:var(--red); }
-  .tl .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; font-weight:500; }
-  .tl .pp-empty { padding:12px 0; }
-  .tl .pp-notes { display:grid; gap:8px; }
-  .tl .pp-notes:empty { display:none; }
-  .tl [aria-busy="true"] > .tl-sec :is(.pp-tiers, .pp-cap) { opacity:.45; }
-  @media (min-width:900px) { .tl .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
+  /* Global so script-built cards are styled too; every selector is under .pp (this tool only). */
+  .pp .pp-by { border:0; padding:0; margin:0; }
+  .pp .pp-by legend { padding:0 0 8px; }
+  .pp .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
+  .pp .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:var(--white); flex:none; }
+  .pp .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px var(--white); }
+  .pp .pp-radio:has(input:checked) { font-weight:700; }
+  .pp .tl-line.pp-wait { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
+  .pp .pp-run { justify-self:start; }
+  .pp .pp-tiers { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
+  .pp .pp-tier { display:grid; gap:10px; align-content:start; border-top:2px solid var(--ink); padding-top:16px; }
+  .pp .pp-tier-h { font:800 28px/1.05 var(--disp); letter-spacing:-.03em; }
+  .pp [data-pp-tier="now"] .pp-tier-h { background:var(--gold); justify-self:start; padding:0 .16em; }
+  .pp .pp-count { font-weight:700; }
+  .pp .pp-cards { display:grid; gap:12px; }
+  .pp .pp-card { display:grid; gap:6px; background:var(--white); border:2px solid var(--ink); padding:16px; }
+  .pp .pp-rank { font-weight:700; font-size:14px; color:var(--mut); }
+  .pp .pp-zip { font:800 24px/1.1 var(--disp); letter-spacing:-.02em; }
+  .pp .pp-metric { font-weight:700; }
+  .pp .pp-fact { border-top:1px solid var(--line); padding-top:8px; }
+  .pp .pp-title { border-top:1px solid var(--line); padding-top:8px; font-size:15px; }
+  .pp .pp-k { display:block; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
+  .pp .pp-t { font-weight:600; }
+  .pp .pp-site { border-top:2px solid var(--ink); padding-top:8px; font-size:15px; font-weight:600; }
+  .pp .pp-site[data-found="false"] { color:var(--red); }
+  .pp .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; font-weight:500; }
+  .pp .pp-empty { padding:12px 0; }
+  .pp .pp-notes { display:grid; gap:8px; }
+  .pp .pp-notes:empty { display:none; }
+  @media (min-width:900px) { .pp .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
 </style>
 
 <script>

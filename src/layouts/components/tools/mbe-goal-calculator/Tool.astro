@@ -44,18 +44,18 @@ const scriptCopy = {
         </div>
         <noscript><p class="tl-note">{t.noScript}</p></noscript>
 
-        <div class="mbe-field">
+        <div class="tl-field mbe-field">
           <label class="tl-label" for="mbe-bid">{t.bidLabel}</label>
           <p class="tl-note" id="mbe-bid-hint">{t.bidHint}</p>
           <input class="tl-input" id="mbe-bid" name="bid" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-bid-hint mbe-bid-err" data-mbe-bid />
-          <p class="mbe-err" id="mbe-bid-err" data-mbe-err="bid"></p>
+          <p class="tl-err" id="mbe-bid-err" data-mbe-err="bid"></p>
         </div>
 
-        <div class="mbe-field">
+        <div class="tl-field mbe-field">
           <label class="tl-label" for="mbe-goal">{t.goalLabel}</label>
           <p class="tl-note" id="mbe-goal-hint">{t.goalHint}</p>
           <input class="tl-input" id="mbe-goal" name="goal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-goal-hint mbe-goal-err" data-mbe-goal />
-          <p class="mbe-err" id="mbe-goal-err" data-mbe-err="goal"></p>
+          <p class="tl-err" id="mbe-goal-err" data-mbe-err="goal"></p>
         </div>
 
         <div class="tl-panel" role="group" aria-labelledby="mbe-sub-h">
@@ -70,7 +70,7 @@ const scriptCopy = {
         <button type="submit" class="hp-btn hp-btn-ink" data-mbe-submit hidden>{t.calcButton}</button>
       </div>
 
-      <div class="mbe-result">
+      <div class="mbe-result tl-sticky">
         <div class="tl-panel">
           <p class="tl-label" id="mbe-need-l">{t.resultLabel}</p>
           <output class="mbe-need tl-none" tabindex="-1" for="mbe-bid mbe-goal" aria-labelledby="mbe-need-l" data-mbe-need>{t.resultEmpty}</output>
@@ -81,7 +81,7 @@ const scriptCopy = {
           <output class="mbe-total" aria-labelledby="mbe-total-l" data-mbe-total-v></output>
         </div>
         <!-- The figures above update as the visitor types; screen readers hear them only on submit or on leaving a field. -->
-        <p class="sr-only" role="status" aria-live="polite" data-mbe-say></p>
+        <p class="tl-vh" role="status" aria-live="polite" data-mbe-say></p>
       </div>
     </form>
 
@@ -93,7 +93,7 @@ const scriptCopy = {
             <label class="mbe-row-l"><span>{t.subNameLabel}</span><input class="tl-input" type="text" maxlength={SUBGOAL_LABEL_MAX} autocomplete="off" data-mbe-sub-name /></label>
             <label class="mbe-row-l"><span>{t.subPercentLabel}</span><input class="tl-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-mbe-sub-pct /></label>
           </div>
-          <p class="mbe-err" data-mbe-err="sub"></p>
+          <p class="tl-err" data-mbe-err="sub"></p>
           <p class="mbe-row-v"><output class="tl-none" data-mbe-sub-v>{t.subAmountEmpty}</output></p>
           <button type="button" class="hp-btn hp-btn-line mbe-remove" data-mbe-remove></button>
         </fieldset>
@@ -106,7 +106,7 @@ const scriptCopy = {
 <section class="tl-sec hp-sand" aria-labelledby="mbe-rules-h">
   <div class="hp-in tl-stack">
     <h2 class="sp-h2" id="mbe-rules-h">{t.rulesTitle}</h2>
-    <ul class="mbe-rules">
+    <ul class="tl-rules">
       <li>{t["rules.perContract"]}</li>
       <li>{t["rules.certified"]}</li>
       <li>{t["rules.naics"]}</li>
@@ -140,14 +140,7 @@ const scriptCopy = {
 </section>
 
 <style>
-  .mbe-field { display:grid; gap:8px; max-width:520px; }
-  .mbe-err { color:var(--red); font-weight:600; font-size:15px; }
-  .mbe-err:empty { display:none; }
-  .tl-input[aria-invalid="true"] { border-color:var(--red); }
-  /* .hp-btn sets display:flex, which would otherwise beat the hidden attribute. */
-  .mbe-form .hp-btn[hidden] { display:none; }
-  /* home.css's currentColor ring is white on the white-text ink button. */
-  .mbe-form .hp-btn-ink:focus-visible { outline-color:var(--ink); }
+  .mbe-field { max-width:520px; }
   .mbe-result { display:grid; gap:28px; align-content:start; }
   .mbe-need { display:block; font:800 clamp(40px,10vw,68px)/1 var(--disp); letter-spacing:-.035em; overflow-wrap:anywhere; }
   .mbe-need.tl-none, .mbe-row-v .tl-none { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
@@ -158,11 +151,8 @@ const scriptCopy = {
   .mbe-row-f { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
   .mbe-row-l { display:grid; gap:6px; font-weight:600; font-size:15px; }
   .mbe-add, .mbe-remove { justify-self:start; }
-  .mbe-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
-  .mbe-rules li { padding:16px 0; border-bottom:1px solid var(--line); font-size:18px; }
   @media (min-width:768px) {
     .mbe-row-f { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
-    .mbe-result { position:sticky; top:140px; align-self:start; }
   }
 </style>
 

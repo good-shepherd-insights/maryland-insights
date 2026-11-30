@@ -67,7 +67,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
       <p class="tl-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
-      <form class="va-form" novalidate data-va-form aria-labelledby="va-form-h">
+      <form class="tl-form" novalidate data-va-form aria-labelledby="va-form-h">
         <ListingPicker
           id="va-listing"
           label={t.listingLabel}
@@ -85,21 +85,21 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
           }}
         />
 
-        <div class="va-field">
+        <div class="tl-field">
           <label class="tl-label" for="va-site">{t.siteLabel}</label>
           <p class="tl-note" id="va-site-hint">{t.siteHint}</p>
           <input class="tl-input" id="va-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="va-site-hint va-site-err" data-va-site />
           <p class="tl-err" id="va-site-err" data-va-site-err></p>
         </div>
 
-        <div class="va-field">
+        <div class="tl-field">
           <label class="tl-label" for="va-trade">{t.tradeLabel}</label>
           <select class="tl-input" id="va-trade" name="trade" data-va-trade>
             {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === DEFAULT_TRADE}>{o.label}</option>)}
           </select>
         </div>
 
-        <div class="va-field">
+        <div class="tl-field">
           <label class="tl-label" for="va-zips">{t.zipsLabel}</label>
           <p class="tl-note" id="va-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
           <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength={MAX_ZIPS * 7} aria-describedby="va-zips-hint va-zips-err" data-va-zips />
@@ -140,7 +140,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
         <StatRow items={marketStats} missing={t.statMissing} label={t.statsLabel} />
         <p class="tl-note" hidden data-va-partial></p>
         <p class="tl-note" hidden data-va-firms-partial></p>
-        <p class="va-line" data-va-county-line></p>
+        <p class="tl-line" data-va-county-line></p>
         <div class="tl-stack">
           <h3 class="sp-label" id="va-bars-h">{t.barsTitle}</h3>
           <BarList items={[]} missing={t.statMissing} label={t.barsTitle} id="va-bars" />
@@ -199,6 +199,14 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
   </section>
   <ToolProps name="va" value={props} />
 </div>
+
+<style is:global>
+  /* Global so script-built lists are styled too; every selector is under .va (this tool only). */
+  .va :is(.va-checks, .va-places) { display:grid; border-top:2px solid var(--ink); }
+  .va :is(.va-checks, .va-places) li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .va .va-check-name { font-weight:600; }
+  .tl .va :is(.va-places, .tl-table) a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; }
+</style>
 
 <script>
   import { cell, getJson, loadCounty, readProps, renderBars, setFieldError, setStat, setStatLabel, setStatNote, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";

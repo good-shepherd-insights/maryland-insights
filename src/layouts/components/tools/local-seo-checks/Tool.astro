@@ -32,7 +32,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       <p class="tl-lead">{t.formIntro}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
-      <form class="lsc-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
+      <form class="tl-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
         <ListingPicker
           id="lsc-business"
           label={t.businessLabel}
@@ -41,14 +41,14 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
           copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
         />
 
-        <div class="lsc-field">
+        <div class="tl-field">
           <label class="tl-label" for="lsc-phrase">{t.phraseLabel}</label>
           <p class="tl-note" id="lsc-phrase-hint">{t.phraseHint}</p>
           <input class="tl-input" id="lsc-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="lsc-phrase-hint lsc-phrase-err" data-lsc-phrase />
           <p class="tl-err" id="lsc-phrase-err" data-lsc-err="phrase"></p>
         </div>
 
-        <div class="lsc-field">
+        <div class="tl-field">
           <label class="tl-label" for="lsc-zips">{t.zipsLabel}</label>
           <p class="tl-note" id="lsc-zips-hint">{fill(t.zipsHint, { max: limits.zips })}</p>
           <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
@@ -72,7 +72,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
         <div class="tl-panel">
           <h3 class="sp-label">{t.auditTitle}</h3>
           <p>{t.auditIntro}</p>
-          <p class="lsc-summary" data-lsc-audit-summary></p>
+          <p class="tl-line" data-lsc-audit-summary></p>
           <ul class="lsc-checks" data-lsc-checks></ul>
         </div>
       </div>
@@ -86,7 +86,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
         </div>
         <p class="tl-status" data-state="missing" hidden data-lsc-no-area>{t.rankNoArea}</p>
         <div data-lsc-rank>
-          <p class="lsc-summary" data-lsc-rank-summary></p>
+          <p class="tl-line" data-lsc-rank-summary></p>
           <p class="tl-note" data-lsc-rank-area></p>
           <p class="tl-note" hidden data-lsc-rank-failed></p>
           <p class="lsc-legend"><span class="lsc-swatch" aria-hidden="true"></span>{fill(t.rankLegend, { top: RANK_TOP })}</p>
@@ -115,7 +115,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
           <h2 class="sp-h2" id="lsc-review-h">{t.reviewTitle}</h2>
           <p class="tl-lead">{t.reviewIntro}</p>
           <p class="tl-status" data-state="missing" hidden data-lsc-review-missing>{t.reviewMissing}</p>
-          <div class="lsc-field" data-lsc-review>
+          <div class="tl-field" data-lsc-review>
             <label class="tl-label" for="lsc-review-link">{t.reviewLinkLabel}</label>
             <input class="tl-input" id="lsc-review-link" type="text" readonly data-lsc-review-link />
             <div class="hp-btns">
@@ -142,6 +142,28 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
 
   <ToolProps name="lsc" value={{ copy: t, limits }} />
 </div>
+
+<style is:global>
+  /* Global so script-built rows are styled too; every selector is under .lsc (this tool only). */
+  .lsc .lsc-copied:empty { display:none; }
+  .lsc .lsc-checks { display:grid; border-top:2px solid var(--ink); }
+  .lsc .lsc-checks li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .lsc .lsc-check-t { font-weight:700; font-size:18px; }
+  .lsc .lsc-rank td:last-child { font-weight:700; }
+  .lsc .lsc-rank tr[data-band="top3"] td:last-child span, .lsc .lsc-swatch { background:var(--gold); padding:0 .3em; }
+  .lsc .lsc-rank tr:is([data-band="none"], [data-band="failed"]) td:last-child { color:var(--mut); font-weight:600; }
+  .lsc .lsc-legend { display:flex; align-items:center; gap:10px; font-size:15px; color:var(--mut); }
+  .lsc .lsc-swatch { display:inline-block; width:1.6em; height:1.1em; padding:0; border:1px solid var(--ink); }
+  .lsc .lsc-home { display:inline-block; margin-left:.5em; font-size:13px; font-weight:700; border:2px solid var(--ink); padding:2px 6px; }
+  .lsc .lsc-qr { margin:0; display:grid; gap:12px; justify-items:start; align-content:start; }
+  .lsc .lsc-qr-box svg { display:block; width:min(100%, 280px); height:auto; background:var(--white); color:var(--ink); }
+  .lsc .lsc-qr-box .lsc-qr-bg { fill:var(--white); }
+  @media (min-width:768px) {
+    .lsc .lsc-checks li { grid-template-columns:9em minmax(0,1fr); }
+    .lsc .lsc-checks li > :not(.tl-state) { grid-column:2; }
+    .lsc .lsc-checks .tl-state { grid-row:1 / span 3; }
+  }
+</style>
 
 <script>
   import { cell, copyText, getJson, latestOnly, readProps, setFieldError, setStatus } from "@/lib/tools/client";
