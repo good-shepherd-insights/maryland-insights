@@ -144,9 +144,9 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
 </div>
 
 <script>
-  import { latestOnly, readProps, setStatus } from "@/lib/tools/client";
+  import { getJson, latestOnly, readProps, setStatus } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
-  import { auditCounts, checkView, errorReason, rankAreaText, rankText, scanFailure, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
+  import { auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
   import { bindListingPicker } from "@/lib/tools/listing";
   import { encodeQr, qrPath } from "@/lib/tools/qr";
   import { normalizePhrase, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "@/lib/tools/scan-query";
@@ -303,16 +303,9 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
 
     /* ---------- the scan ---------- */
     const scan = latestOnly(async (path: string): Promise<ScanResult> => {
-      let res: Response;
-      try {
-        res = await fetch(path, { headers: { Accept: "application/json" } });
-      } catch {
-        throw "network";
-      }
-      const body: unknown = await res.json().catch(() => null);
-      if (!res.ok) throw scanFailure(res.status, body);
-      if (!body || typeof body !== "object") throw "upstream-failed";
-      return body as ScanResult;
+      const r = await getJson(path);
+      if (!r.ok) throw r.code;
+      return r.body as unknown as ScanResult;
     });
 
     let running = false;

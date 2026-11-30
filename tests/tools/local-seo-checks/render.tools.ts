@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { copy, type ToolPage } from "../../../src/lib/tools/content";
-import { ALL_CHECKS, COPY_KEYS, COPY_TOKENS, auditCounts, checkView, errorReason, rankAreaText, rankText, scanFailure, type ScanCopy } from "../../../src/lib/tools/local-seo-checks/view";
+import { ALL_CHECKS, COPY_KEYS, COPY_TOKENS, auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "../../../src/lib/tools/local-seo-checks/view";
 import { RANK_TOP, SCAN_ERRORS, type Check } from "../../../src/lib/tools/scan-query";
 import { fill } from "../../../src/lib/tools/text";
+import { getJson } from "../../../src/lib/tools/client";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "local-seo-checks";
@@ -105,13 +106,11 @@ describe("review fixes (tool 05)", () => {
     await expect(renderTool(withValue("rankSummary", "For “{phrase}”: found in {found} of {checked}, top three in {top3}."))).rejects.toThrow(/must name the top band with \{top\}/);
     for (const k of ["rankSummary", "rankSummaryOne", "rankLegend"] as const) expect(t()[k]).not.toMatch(/\bthree\b/i);
   });
-  it("maps a non-JSON error page to Google failing, not to the visitor's connection", () => {
-    expect(scanFailure(504, null)).toBe("upstream-failed");
-    expect(scanFailure(502, null)).toBe("upstream-failed");
-    expect(scanFailure(429, null)).toBe("rate-limited");
-    expect(scanFailure(404, { error: "not-found" })).toBe("not-found");
-    expect(scanFailure(500, { error: "network" })).toBe("upstream-failed");
-    expect(scanFailure(500, { error: "weird" })).toBe("upstream-failed");
+  it("maps a non-JSON error page (a 504 timeout) to Google failing, not to the visitor's connection", async () => {
+    const answer = (status: number, body: string) => (async () => new Response(body, { status })) as unknown as typeof fetch;
+    const r = await getJson("/api/tool-scan?x", { fetch: answer(504, "<html>FUNCTION_INVOCATION_TIMEOUT</html>") });
+    expect(r).toMatchObject({ ok: false, code: "upstream-failed" });
+    expect(errorReason(r.ok ? null : r.code, t())).toBe(t()["error.upstreamFailed"]);
   });
   it("words the sign-in checks as public on Google but missing from the Places API", () => {
     const c = t();

@@ -145,18 +145,5 @@ export function rankAreaText(rank: { area: "zips" | "county" | "listing" | null;
   return fill(t[rank.area === "county" ? "rankArea.county" : "rankArea.listing"], { county: rank.countyName ?? "" });
 }
 
-/**
- * The error code for a failed answer from /api/tool-scan: the route's own code when its body has one,
- * otherwise Google or the host failing (a 504 timeout page, a 502 HTML page). Only a request that never
- * got an answer is a network error (the caller throws "network" for that).
- */
-export function scanFailure(status: number, body: unknown): ScanError {
-  const code = body && typeof body === "object" ? (body as { error?: unknown }).error : undefined;
-  if (typeof code === "string" && Object.hasOwn(ERROR_KEY, code) && code !== "network") return code as ScanError;
-  if (status === 429) return "rate-limited";
-  if (status === 400) return "bad-request";
-  return "upstream-failed";
-}
-
 /** Every check id the tool can show, for copy coverage checks. */
 export const ALL_CHECKS: readonly CheckId[] = [...DATA_CHECKS, ...SIGNIN_CHECKS];
