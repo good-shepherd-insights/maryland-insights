@@ -4,10 +4,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import type { APIContext } from "astro";
 import { FAQ_KEYS, FAQ_TOKENS, PAGE_KEYS, PAGE_OPTIONAL_KEYS, PAGE_TOKENS, assertToolPage, copy, getToolPage, getToolPageById, getToolPagePaths, getToolPageSlugs, problemsOf, type ToolPage } from "../../src/lib/tools/content";
 import { fill, safeJson, tokensOf } from "../../src/lib/tools/text";
-import { formatCompact, formatDate, formatMoney, formatNumber, formatPercent, formatShare, isoDay, shareOf } from "../../src/lib/tools/format";
-import { cleanText, clientIp, fail, json, limiter, readJsonBody, upstreamJson } from "../../src/lib/tools/http";
+import { formatDate, formatMoney, formatNumber, formatPercent, formatShare, shareOf } from "../../src/lib/tools/format";
+import { cleanText, clientIp, fail, json, limiter, upstreamJson } from "../../src/lib/tools/http";
 import { countyFips, countyPayload } from "../../src/lib/tools/county";
-import { askedCounty, clearCountyCache, latestOnly, loadCounty, setStat, setStatus, watchCounty, watchCountyData, type CountyPayload } from "../../src/lib/tools/client";
+import { askedCounty, latestOnly, loadCounty, setStat, setStatus, watchCounty, watchCountyData, type CountyPayload } from "../../src/lib/tools/client";
 import { keyTools, pickTool, tools } from "../../src/lib/tools/registry";
 import { barRows } from "../../src/lib/tools/view";
 import { counties, share, zips, zipsInCounty } from "../../src/lib/tools/data";
@@ -103,7 +103,6 @@ describe("format", () => {
     expect(formatNumber(1.5, 2)).toBe("1.50");
     expect(formatNumber(null)).toBeNull();
     expect(formatNumber(Number.NaN)).toBeNull();
-    expect(formatCompact(1250000)).toBe("1.3M");
   });
   it("money", () => {
     expect(formatMoney(412000)).toBe("$412,000");
@@ -125,8 +124,6 @@ describe("format", () => {
     expect(formatDate("2026-11-29", "month")).toBe("November 2026");
     expect(formatDate("not a date")).toBeNull();
     expect(formatDate("")).toBeNull();
-    expect(isoDay("2026-11-29")).toBe("2026-11-29");
-    expect(isoDay(new Date(Date.UTC(2026, 0, 2)))).toBe("2026-01-02");
   });
 });
 
@@ -169,7 +166,7 @@ describe("county data endpoint", () => {
 });
 
 describe("loadCounty", () => {
-  beforeEach(() => clearCountyCache());
+  // The county cache is per module; each test uses its own county, so none sees another's load.
   it("fetches each county once and shares the result", async () => {
     const fetch = vi.fn(async () => new Response(JSON.stringify(countyPayload("047")), { status: 200 }));
     vi.stubGlobal("fetch", fetch);
@@ -321,14 +318,6 @@ describe("http helpers", () => {
     const r = fail("rate-limited");
     expect(r.status).toBe(429);
     expect(await r.json()).toEqual({ error: "rate-limited" });
-  });
-  it("reads only small JSON object bodies", async () => {
-    const req = (body: string, type = "application/json") => new Request("https://site.test/api/tool-x", { method: "POST", headers: { "Content-Type": type }, body });
-    expect(await readJsonBody(req('{"a":1}'))).toEqual({ a: 1 });
-    expect(await readJsonBody(req("[1]"))).toBeNull();
-    expect(await readJsonBody(req("{bad"))).toBeNull();
-    expect(await readJsonBody(req('{"a":1}', "text/plain"))).toBeNull();
-    expect(await readJsonBody(req(JSON.stringify({ a: "x".repeat(100) }), "application/json"), 50)).toBeNull();
   });
   it("cleans external text and client addresses", () => {
     expect(cleanText("  a\u0000b  ", 10)).toBe("a b");

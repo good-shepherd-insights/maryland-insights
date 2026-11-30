@@ -334,4 +334,3 @@ export function pagesSummary(result: Pick<SitePagesResult, "zips" | "places">): 
 
 /** Error codes the route answers with (see src/lib/tools/http.ts): not-found means no sitemap was found. */
 export type SitePagesError = "bad-request" | "not-found" | "rate-limited" | "upstream-failed";
-export const SITEPAGES_ERRORS: readonly SitePagesError[] = ["bad-request", "not-found", "rate-limited", "upstream-failed"];

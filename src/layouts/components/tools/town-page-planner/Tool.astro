@@ -12,6 +12,8 @@ import { copy, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { DEFAULT_TRADE, counties, industries, sources, zips } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
+import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
+import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
 import { fill } from "@/lib/tools/text";
 import {
   MAX_ZIPS,
@@ -119,7 +121,7 @@ const props = {
         <div class="tl-field">
           <label class="tl-label" for="pp-zips">{t.zipsLabel}</label>
           <p class="sp-small" id="pp-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
-          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength="200" aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
+          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
           <p class="tl-err" id="pp-zips-err" data-pp-zips-err></p>
         </div>
 
@@ -143,7 +145,7 @@ const props = {
         <div class="tl-field">
           <label class="tl-label" for="pp-site">{t.siteLabel}</label>
           <p class="sp-small" id="pp-site-hint">{t.siteHint}</p>
-          <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="300" aria-describedby="pp-site-hint pp-site-err" data-pp-site />
+          <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="pp-site-hint pp-site-err" data-pp-site />
           <p class="tl-err" id="pp-site-err" data-pp-site-err></p>
         </div>
 

@@ -49,6 +49,12 @@ export function normalizePhrase(value: unknown): string | null {
   return v && v.length >= SCAN_LIMITS.phraseMin && v.length <= SCAN_LIMITS.phraseMax ? v : null;
 }
 
+/**
+ * Longest ZIP list a visitor may type (the fields' maxlength): every allowed ZIP with a comma and a
+ * space after it. Shared by every tool that takes a ZIP list.
+ */
+export const ZIP_LIST_MAX_CHARS = SCAN_LIMITS.maxZips * 7;
+
 export type ZipList = { ok: true; zips: string[] } | { ok: false; error: "invalid" | "too-many" };
 
 /**
@@ -160,7 +166,6 @@ export type ScanResult = {
 
 /** Error codes the route answers with (see src/lib/tools/http.ts). */
 export type ScanError = "bad-request" | "not-found" | "rate-limited" | "upstream-failed" | "not-configured";
-export const SCAN_ERRORS: readonly ScanError[] = ["bad-request", "not-found", "rate-limited", "upstream-failed", "not-configured"];
 
 /**
  * The positions shown as the top band (highlighted, and counted in the summary): Google's map pack shows

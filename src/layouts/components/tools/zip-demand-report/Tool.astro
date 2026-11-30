@@ -15,7 +15,7 @@ import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
-import { REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+import { AGENCY_MAX_CHARS, REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
 
 const { doc } = Astro.props as Props;
 
@@ -75,7 +75,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
         <div class="tl-pick">
           <label for="zdr-agency">{t.agencyLabel}</label>
           <p class="sp-small" id="zdr-agency-hint">{t.agencyHint}</p>
-          <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength="80" autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
+          <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength={AGENCY_MAX_CHARS} autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
         </div>
       </div>
       <div class="zdr-print" data-zdr-print hidden>

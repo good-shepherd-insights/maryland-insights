@@ -15,11 +15,6 @@ export function formatNumber(n: Maybe, digits = 0): string | null {
   return ok(n) ? new Intl.NumberFormat(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n) : null;
 }
 
-/** 12K, 1.2M. */
-export function formatCompact(n: Maybe): string | null {
-  return ok(n) ? new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 }).format(n) : null;
-}
-
 /** $412,000; `compact` gives $412K; `digits` keeps cents or tax-rate decimals ($1.0600). */
 export function formatMoney(n: Maybe, { compact = false, digits = 0 }: { compact?: boolean; digits?: number } = {}): string | null {
   if (!ok(n)) return null;
@@ -82,10 +77,3 @@ export function formatDate(value: string | Date | null | undefined, style: "long
   return new Intl.DateTimeFormat(LOCALE, { ...opts, timeZone: "UTC" }).format(when);
 }
 
-/** An ISO calendar day for <time datetime>, or null. */
-export function isoDay(value: string | Date | null | undefined): string | null {
-  if (value === null || value === undefined || value === "") return null;
-  if (typeof value === "string" && (DAY.test(value) || MONTH.test(value))) return value;
-  const when = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(when.getTime()) ? null : when.toISOString().slice(0, 10);
-}

@@ -38,6 +38,9 @@ export const REPORT_KEYS = Object.keys(REPORT_TOKENS) as ReportCopyKey[];
 /** The view's copy, plus each trade's name by NAICS code (copy keys trade<code>). */
 export type ReportCopy = Record<ReportCopyKey, string> & { trades: Record<string, string> };
 
+/** Longest agency name the report prints under its title (the field's maxlength). */
+export const AGENCY_MAX_CHARS = 80;
+
 /** Each county by FIPS: its name and SDAT jurisdiction code (to name the county behind a sales median). */
 export type Places = Record<string, { name: string; jurs: string }>;
 

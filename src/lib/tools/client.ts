@@ -34,9 +34,6 @@ export function loadCounty(fips: string): Promise<CountyPayload> {
   return read;
 }
 
-/** Forget loaded counties (tests). */
-export const clearCountyCache = () => cache.clear();
-
 /** The event CountyPicker dispatches (bubbling) when the visitor picks a county. */
 export const COUNTY_EVENT = "tool:county";
 export type CountyEvent = CustomEvent<{ fips: string }>;

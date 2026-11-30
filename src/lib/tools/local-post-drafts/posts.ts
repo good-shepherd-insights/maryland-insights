@@ -8,7 +8,7 @@
  */
 import type { Homes } from "../data";
 import { formatDate, formatNumber, formatPercent } from "../format";
-import { formatIncome, ownerShare, pre1980Share } from "../measures";
+import { MIN_ESTIMATE_HOMES, formatIncome, ownerShare, pre1980Share } from "../measures";
 import { cleanText } from "../http";
 import { fill, tokensOf } from "../text";
 
@@ -58,7 +58,7 @@ export const TOWN_MAX = 40;
  * Fewest homes a ZIP needs before its figures are stated. American Community Survey estimates for a
  * small ZIP code area carry wide margins of error, so a draft would state noise as fact.
  */
-export const MIN_HOMES = 100;
+export const MIN_HOMES = MIN_ESTIMATE_HOMES;
 
 /**
  * A whole-percent share as shown, or null when it rounds to none or all of the homes: "0% are

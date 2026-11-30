@@ -7,7 +7,7 @@
 import type { CountyPayload, CountyZip } from "../county";
 import type { County, Homes, Sales } from "../data";
 import { formatMoney, formatNumber, formatPercent, shareOf } from "../format";
-import { ownerShare, pre1980Share } from "../measures";
+import { MIN_ESTIMATE_HOMES, MIN_QUOTED_SALES, ownerShare, pre1980Share } from "../measures";
 import { parseZipList } from "../scan-query";
 import { SITEPAGES_LIMITS, type SitePagesResult } from "../sitepages";
 import { fill } from "../text";
@@ -32,10 +32,9 @@ const num = (v: unknown): v is number => typeof v === "number" && Number.isFinit
  */
 export const isMarylandZip = (zip: string) => /^2(0[6-9]|1\d)\d\d$/.test(zip);
 
-/** Fewest homes for a ZIP's shares to be quoted: below this the 5-year estimates are too thin. */
-export const MIN_HOMES = 100;
-/** Fewest recorded sales for a ZIP's median sale price to be quoted. */
-export const MIN_SALES = 30;
+/** Fewest homes for a ZIP's shares to be quoted, and fewest sales for its median price: the shared thresholds in ../measures. */
+export const MIN_HOMES = MIN_ESTIMATE_HOMES;
+export const MIN_SALES = MIN_QUOTED_SALES;
 
 /** A ZIP's figure for a measure, or null when the Census Bureau published none. */
 export function measureOf(homes: Homes | null | undefined, by: RankBy): number | null {
@@ -127,7 +126,10 @@ export function shareText(share: number | null, c: Pick<ViewCopy, "shareUnder" |
   return formatPercent(whole);
 }
 
-/** Whether a ZIP's recorded sales can be quoted as its own: enough of them, and from its own county. */
+/**
+ * Whether a ZIP's recorded sales can be quoted as its own: enough of them, and most recorded in its own
+ * county (the median covers the whole ZIP Code; `jurs` names the county with most of its sales).
+ */
 export const quotableSales = (s: Sales | null | undefined, county: Pick<County, "jurs">): s is Sales =>
   !!s && num(s.median) && num(s.sales) && s.sales >= MIN_SALES && s.jurs === county.jurs;
 
@@ -139,7 +141,7 @@ export const MIN_GAP = 5;
  * the one that differs most (homes built before 1980, owner-occupied homes); else the ZIP's median
  * home sale; else its count of homes when the card does not show it already. The share the plan is ranked by is skipped, since the card
  * already shows it. Shares are compared unrounded, and only for a ZIP with at least MIN_HOMES homes;
- * a median sale needs at least MIN_SALES sales recorded in the ZIP's own county.
+ * a median sale needs at least MIN_SALES sales, most of them recorded in the ZIP's own county.
  */
 export function distinctFact(z: PlanInput, by: RankBy): Fact | null {
   const shares: Array<Extract<Fact, { share: number }> & { gap: number }> = [];

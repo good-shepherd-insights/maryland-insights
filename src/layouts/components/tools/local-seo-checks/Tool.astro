@@ -10,7 +10,7 @@ import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
 import { COPY_KEYS, COPY_TOKENS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
-import { RANK_TOP, SCAN_LIMITS } from "@/lib/tools/scan-query";
+import { RANK_TOP, SCAN_LIMITS, ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
 import { fill, tokensOf } from "@/lib/tools/text";
 
 const { doc } = Astro.props as Props;
@@ -51,7 +51,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
         <div class="tl-field">
           <label class="tl-label" for="lsc-zips">{t.zipsLabel}</label>
           <p class="tl-note" id="lsc-zips-hint">{fill(t.zipsHint, { max: limits.zips })}</p>
-          <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
+          <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
           <p class="tl-err" id="lsc-zips-err" data-lsc-err="zips"></p>
         </div>
 

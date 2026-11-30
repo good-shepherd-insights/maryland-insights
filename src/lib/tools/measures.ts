@@ -8,6 +8,16 @@ import { formatMoney, percentOf, shareOf } from "./format";
 import { fill } from "./text";
 
 type MaybeHomes = Homes | null | undefined;
+
+/**
+ * Fewest homes a ZIP needs before its American Community Survey figures (shares, homes, income) are
+ * stated as a fact: below this a ZIP's 5-year estimates carry margins of error too wide to quote.
+ * The town page planner and the post drafts both use it; the PR angle finder's threshold is
+ * editor-set copy (config.minHomes) and checked there.
+ */
+export const MIN_ESTIMATE_HOMES = 100;
+/** Fewest recorded sales behind a ZIP's median sale price before a tool quotes it as the ZIP's own. */
+export const MIN_QUOTED_SALES = 30;
 /** `exact`: the unrounded percent (to compare shares); otherwise the whole percent that is shown. */
 type ShareOptions = { exact?: boolean };
 

@@ -14,6 +14,7 @@ import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import { copy, copyLink, type ToolProps as Props } from "@/lib/tools/content";
 import { DEFAULT_TRADE, counties, industries, zips } from "@/lib/tools/data";
+import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
 import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
 import { fill } from "@/lib/tools/text";
 import { MAX_ZIPS, zipIndex } from "@/lib/tools/visibility-audit/audit";
@@ -102,7 +103,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
         <div class="tl-field">
           <label class="tl-label" for="va-zips">{t.zipsLabel}</label>
           <p class="tl-note" id="va-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
-          <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength={MAX_ZIPS * 7} aria-describedby="va-zips-hint va-zips-err" data-va-zips />
+          <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="va-zips-hint va-zips-err" data-va-zips />
           <p class="tl-err" id="va-zips-err" data-va-zips-err></p>
         </div>
 

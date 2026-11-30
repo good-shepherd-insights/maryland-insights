@@ -61,21 +61,6 @@ export type ErrorCode = "bad-request" | "rate-limited" | "not-configured" | "ups
 const STATUS: Record<ErrorCode, number> = { "bad-request": 400, "not-found": 404, "rate-limited": 429, "upstream-failed": 502, "not-configured": 503 };
 export const fail = (code: ErrorCode) => json(STATUS[code], { error: code });
 
-/** A JSON object body of at most `maxBytes`, or null for anything else. */
-export async function readJsonBody(request: Request, maxBytes = 4096): Promise<Record<string, unknown> | null> {
-  if (!(request.headers.get("content-type") ?? "").includes("application/json")) return null;
-  const declared = Number(request.headers.get("content-length") ?? "0");
-  if (declared > maxBytes) return null;
-  const text = await request.text().catch(() => null);
-  if (text === null || new TextEncoder().encode(text).length > maxBytes) return null;
-  try {
-    const body: unknown = JSON.parse(text);
-    return body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** Strip control characters, trim and cap external text; null when nothing is left. */
 export function cleanText(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
