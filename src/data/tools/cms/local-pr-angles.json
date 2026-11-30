@@ -7,1047 +7,737 @@
     "current": "local-pr-angles"
   },
   "tool": "local-pr-angles",
-  "description": "Pick a news peg and the right Maryland outlet, then write one short pitch to one reporter, with a named person to interview and one follow-up date.",
+  "description": "Get a free, ordered plan for getting your Maryland business into local news: checked contacts, a short draft and one follow-up date.",
   "copy": [
     {
       "_key": "c1",
       "key": "heroEyebrow",
-      "value": "Free tool: local news pitch"
+      "value": "Free tool: local news plan"
     },
     {
       "_key": "c2",
       "key": "heroTitle",
-      "value": "Send one good pitch to the right local reporter"
+      "value": "Get your business into the local news"
     },
     {
       "_key": "c3",
       "key": "heroMark",
-      "value": "the right local reporter"
+      "value": "the local news"
     },
     {
       "_key": "c4",
       "key": "heroLead",
-      "value": "Pick your county and the reason your story is news now. We point you to the one Maryland outlet and channel that fits, then help you write a short, plain email to one reporter, with a named person they can interview."
+      "value": "Tell us what is happening at your business and where. You get a short plan of free ways into local news, with the exact contacts we checked on each organization's own page, a draft to send and the date to follow up."
     },
     {
       "_key": "c5",
-      "key": "pickEyebrow",
-      "value": "Step 1"
+      "key": "howTitle",
+      "value": "How it works"
     },
     {
       "_key": "c6",
-      "key": "pickTitle",
-      "value": "Your county and your business"
+      "key": "howStep1",
+      "value": "You pick what is happening, your county, your business name and the date, and give us your email. That is all we ask."
     },
     {
       "_key": "c7",
-      "key": "pickLabel",
-      "value": "County"
+      "key": "howStep2",
+      "value": "We match your answers to contacts we checked on chamber, county, newspaper, liquor board and Patch pages, and put the free routes in the order the evidence favors."
     },
     {
       "_key": "c8",
-      "key": "pickHint",
-      "value": "We list the outlets that cover it."
+      "key": "howStep3",
+      "value": "You send each item yourself, from your own email or the organization's own form. Paid options are listed separately and marked paid."
     },
     {
       "_key": "c9",
-      "key": "tradeLabel",
-      "value": "Your business"
+      "key": "formEyebrow",
+      "value": "Your answers"
     },
     {
       "_key": "c10",
-      "key": "tradeHint",
-      "value": "Dates on the calendar that fit your trade are marked."
+      "key": "formTitle",
+      "value": "Four questions and your email"
     },
     {
       "_key": "c11",
-      "key": "tradeAny",
-      "value": "Any business"
+      "key": "formNote",
+      "value": "Every field is required, except the date when you are offering to comment on something in the news."
     },
     {
       "_key": "c12",
-      "key": "trade1Label",
-      "value": "Heating, cooling and plumbing"
+      "key": "f.event.label",
+      "value": "What's happening"
     },
     {
       "_key": "c13",
-      "key": "trade1Angles",
-      "value": "pre1980, beps, owner"
+      "key": "f.event.choose",
+      "value": "Choose one"
     },
     {
       "_key": "c14",
-      "key": "trade2Label",
-      "value": "Roofing, windows and remodeling"
+      "key": "f.county.label",
+      "value": "County"
     },
     {
       "_key": "c15",
-      "key": "trade2Angles",
-      "value": "pre1980, owner"
+      "key": "f.county.choose",
+      "value": "Choose your county"
     },
     {
       "_key": "c16",
-      "key": "trade3Label",
-      "value": "Solar and energy services"
-    },
-    {
-      "_key": "c17",
-      "key": "trade3Angles",
-      "value": "beps, owner, pre1980"
-    },
-    {
-      "_key": "c18",
-      "key": "trade4Label",
-      "value": "Internet, phone and computer help"
-    },
-    {
-      "_key": "c19",
-      "key": "trade4Angles",
-      "value": "cellOnly, income"
-    },
-    {
-      "_key": "c20",
-      "key": "trade5Label",
-      "value": "Real estate and property management"
-    },
-    {
-      "_key": "c21",
-      "key": "trade5Angles",
-      "value": "owner, income, pre1980"
-    },
-    {
-      "_key": "c22",
-      "key": "trade6Label",
-      "value": "Financial, legal and professional services"
-    },
-    {
-      "_key": "c23",
-      "key": "trade6Angles",
-      "value": "income, owner"
-    },
-    {
-      "_key": "c24",
-      "key": "trade7Label",
-      "value": "Commercial cleaning and facilities"
-    },
-    {
-      "_key": "c25",
-      "key": "trade7Angles",
-      "value": "beps"
-    },
-    {
-      "_key": "c26",
-      "key": "config.minHomes",
-      "value": "1000"
-    },
-    {
-      "_key": "c27",
-      "key": "config.minGap",
-      "value": "5"
-    },
-    {
-      "_key": "c28",
-      "key": "config.perMetric",
-      "value": "2"
-    },
-    {
-      "_key": "c29",
-      "key": "config.maxZipAngles",
-      "value": "6"
-    },
-    {
-      "_key": "c30",
-      "key": "pegEyebrow",
-      "value": "Step 2"
-    },
-    {
-      "_key": "c31",
-      "key": "pegTitle",
-      "value": "Pick the reason your story runs now"
-    },
-    {
-      "_key": "c32",
-      "key": "pegIntro",
-      "value": "A reporter needs a reason to run your story now. Most Maryland news starts from an announcement or an event, according to a 2024 University of Maryland study of the state's local news. Pick the one reason that fits."
-    },
-    {
-      "_key": "c33",
-      "key": "pegDatedTitle",
-      "value": "Dates on the calendar"
-    },
-    {
-      "_key": "c34",
-      "key": "pegOwnerTitle",
-      "value": "News from your business"
-    },
-    {
-      "_key": "c35",
-      "key": "pegFitsLabel",
-      "value": "Fits:"
-    },
-    {
-      "_key": "c36",
-      "key": "pegFitsYours",
-      "value": "Fits your business."
-    },
-    {
-      "_key": "c37",
-      "key": "pegWhenItHappens",
-      "value": "No set date. Pitch it the day it happens."
-    },
-    {
-      "_key": "c38",
-      "key": "pegSourceLink",
-      "value": "Where this comes from"
-    },
-    {
-      "_key": "c39",
-      "key": "pegNext",
-      "value": "Next due date: {date}."
-    },
-    {
-      "_key": "c40",
-      "key": "peg.sdat.label",
-      "value": "Annual report due to the State Department of Assessments and Taxation (SDAT)"
-    },
-    {
-      "_key": "c41",
-      "key": "peg.sdat.detail",
-      "value": "Every Maryland corporation, limited liability company (LLC) and other registered business entity that existed on January 1 files a Form 1 annual report with SDAT by April 15. A business that is forfeited cannot legally operate in Maryland. Our research found no 2024 to 2026 news stories about the deadline itself, though that does not prove none ran. Suggestion: offer to explain what owners need to do, in the weeks before the date."
-    },
-    {
-      "_key": "c42",
-      "key": "peg.sdat.trades",
-      "value": "6"
-    },
-    {
-      "_key": "c43",
-      "key": "peg.sdat.source",
-      "value": "https://dat.maryland.gov/businesses/Pages/default.aspx"
-    },
-    {
-      "_key": "c44",
-      "key": "peg.sdat.line",
-      "value": "Maryland businesses' annual reports are due to the State Department of Assessments and Taxation on {date}."
-    },
-    {
-      "_key": "c45",
-      "key": "peg.beps.label",
-      "value": "Building energy report due to the Maryland Department of the Environment (MDE)"
-    },
-    {
-      "_key": "c46",
-      "key": "peg.beps.detail",
-      "value": "Owners of buildings of 35,000 square feet or more covered by Maryland's Building Energy Performance Standards (BEPS) send MDE a yearly energy benchmarking report by June 1. When The Daily Record covered a court ruling on the rules in April 2026, it quoted no contractor or consultant. Suggestion: offer what you see on the ground."
-    },
-    {
-      "_key": "c47",
-      "key": "peg.beps.trades",
-      "value": "1, 3, 5, 7"
-    },
-    {
-      "_key": "c48",
-      "key": "peg.beps.source",
-      "value": "https://regs.maryland.gov/us/md/exec/comar/26.28.02.02"
-    },
-    {
-      "_key": "c49",
-      "key": "peg.beps.line",
-      "value": "Owners of buildings covered by Maryland's Building Energy Performance Standards owe the Maryland Department of the Environment their yearly energy benchmarking report by {date}."
-    },
-    {
-      "_key": "c50",
-      "key": "peg.heat.label",
-      "value": "Heat wave"
-    },
-    {
-      "_key": "c51",
-      "key": "peg.heat.detail",
-      "value": "During heat waves, WJZ and WTOP (both in July 2023) and WMDT each quoted someone from a local heating and cooling business. Offer a person who can explain what is happening and what households can do."
-    },
-    {
-      "_key": "c52",
-      "key": "peg.heat.trades",
-      "value": "1"
-    },
-    {
-      "_key": "c53",
-      "key": "peg.heat.source",
-      "value": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
-    },
-    {
-      "_key": "c54",
-      "key": "peg.cold.label",
-      "value": "Cold snap"
-    },
-    {
-      "_key": "c55",
-      "key": "peg.cold.detail",
-      "value": "Weather that strains furnaces and pipes. The coverage we found was of heat waves, so treat this one as a suggestion: offer a person who can explain what is happening and what households can do."
-    },
-    {
-      "_key": "c56",
-      "key": "peg.cold.trades",
-      "value": "1"
-    },
-    {
-      "_key": "c57",
-      "key": "peg.opening.label",
-      "value": "Opening, expansion or new location"
-    },
-    {
-      "_key": "c58",
-      "key": "peg.opening.detail",
-      "value": "A new or bigger place to shop, eat or get work done in town. Give the address and the date."
-    },
-    {
-      "_key": "c59",
-      "key": "peg.hiring.label",
-      "value": "Hiring"
-    },
-    {
-      "_key": "c60",
-      "key": "peg.hiring.detail",
-      "value": "New jobs in town. Give the number: how many people a story affects is one of the things editors weigh."
-    },
-    {
-      "_key": "c61",
-      "key": "peg.hiring.line",
-      "value": "That is {jobs} jobs in {town}."
-    },
-    {
-      "_key": "c62",
-      "key": "peg.expert.label",
-      "value": "Your view on something already in the news"
-    },
-    {
-      "_key": "c63",
-      "key": "peg.expert.detail",
-      "value": "A local story is running and you can explain it from your own work. Name the story you are responding to."
-    },
-    {
-      "_key": "c64",
-      "key": "peg.expert.line",
-      "value": "I am writing about {story}."
-    },
-    {
-      "_key": "c65",
-      "key": "peg.milestone.label",
-      "value": "Milestone or anniversary"
-    },
-    {
-      "_key": "c66",
-      "key": "peg.milestone.detail",
-      "value": "Years in business or another milestone. This is usually an announcement, so it goes to the outlet's community news, not to a reporter. If it comes with news, such as new jobs, pick that reason instead."
-    },
-    {
-      "_key": "c67",
-      "key": "peg.people.label",
-      "value": "New hire, promotion or award"
-    },
-    {
-      "_key": "c68",
-      "key": "peg.people.detail",
-      "value": "People news goes to the outlet's people-news or community page, not to a reporter."
-    },
-    {
-      "_key": "c69",
-      "key": "peg.event.label",
-      "value": "An event open to the public"
-    },
-    {
-      "_key": "c70",
-      "key": "peg.event.detail",
-      "value": "Events go to the outlet's calendar. Give the date, time, place and cost."
-    },
-    {
-      "_key": "c71",
-      "key": "route.news",
-      "value": "Goes to a reporter or news desk, as a one-to-one email."
-    },
-    {
-      "_key": "c72",
-      "key": "route.community",
-      "value": "Goes to the outlet's community news page or address."
-    },
-    {
-      "_key": "c73",
-      "key": "route.people",
-      "value": "Goes to the outlet's people-news page, or its community news."
-    },
-    {
-      "_key": "c74",
-      "key": "route.calendar",
-      "value": "Goes to the outlet's events calendar, or its community news."
-    },
-    {
-      "_key": "c75",
-      "key": "outletEyebrow",
-      "value": "Step 3"
-    },
-    {
-      "_key": "c76",
-      "key": "outletTitle",
-      "value": "Pick one outlet"
-    },
-    {
-      "_key": "c77",
-      "key": "outletIntro",
-      "value": "Send each pitch to one outlet and one person. In Muck Rack's State of Journalism 2026 survey, 88% of journalists said they delete pitches that have nothing to do with what they cover, and 50% delete ones that look like a mass email. Read a few of the outlet's recent stories first and find the reporter who covers your town or your kind of business."
-    },
-    {
-      "_key": "c78",
-      "key": "outletRoute.news",
-      "value": "Your reason is news, so these are each outlet's channels for news: a business reporter where the outlet names one, then its news desk or press-release address."
-    },
-    {
-      "_key": "c79",
-      "key": "outletRoute.community",
-      "value": "This is an announcement, so these are each outlet's community news channels. Send it there, not to a reporter."
-    },
-    {
-      "_key": "c80",
-      "key": "outletRoute.people",
-      "value": "This is people news, so these are each outlet's people-news channels, or its community news where it has none."
-    },
-    {
-      "_key": "c81",
-      "key": "outletRoute.calendar",
-      "value": "This is an event, so these are each outlet's events calendar, or its community news where it has no calendar."
-    },
-    {
-      "_key": "c82",
-      "key": "thinNote",
-      "value": "{county} is in a part of Maryland with little local news coverage, according to a 2024 University of Maryland study, so this list leans on regional papers, TV stations, Patch and statewide outlets."
-    },
-    {
-      "_key": "c83",
-      "key": "outletNone",
-      "value": "We found no outlet covering {county} with a channel for this kind of item. Pick another reason in step 2, or look at a neighboring county."
-    },
-    {
-      "_key": "c84",
-      "key": "outletColName",
-      "value": "Outlet"
-    },
-    {
-      "_key": "c85",
-      "key": "outletColCovers",
-      "value": "Covers"
-    },
-    {
-      "_key": "c86",
-      "key": "outletColSend",
-      "value": "Where to send it"
-    },
-    {
-      "_key": "c87",
-      "key": "outletColRules",
-      "value": "Their rules"
-    },
-    {
-      "_key": "c88",
-      "key": "outletColChecked",
-      "value": "Checked"
-    },
-    {
-      "_key": "c89",
-      "key": "outletPickLabel",
-      "value": "Send to {outlet}"
-    },
-    {
-      "_key": "c90",
-      "key": "status.confirmed",
-      "value": "Confirmed active"
-    },
-    {
-      "_key": "c91",
-      "key": "status.contactPage",
-      "value": "Contact page found"
-    },
-    {
-      "_key": "c92",
-      "key": "status.unverified",
-      "value": "Not confirmed"
-    },
-    {
-      "_key": "c93",
-      "key": "checkedOn",
-      "value": "{status}, {date}"
-    },
-    {
-      "_key": "c94",
-      "key": "unverifiedWarn",
-      "value": "We could not confirm this channel is current. Open the outlet's own contact page and check before you send."
-    },
-    {
-      "_key": "c95",
-      "key": "outletSourceLink",
-      "value": "Outlet's contact page"
-    },
-    {
-      "_key": "c96",
-      "key": "outletOther",
-      "value": "Other channels at this outlet"
-    },
-    {
-      "_key": "c97",
-      "key": "outletNoRules",
-      "value": "None published"
-    },
-    {
-      "_key": "c98",
-      "key": "channel.newsTip",
-      "value": "News tips"
-    },
-    {
-      "_key": "c99",
-      "key": "channel.pressRelease",
-      "value": "Press releases"
-    },
-    {
-      "_key": "c100",
-      "key": "channel.businessDesk",
-      "value": "Business reporter"
-    },
-    {
-      "_key": "c101",
-      "key": "channel.community",
-      "value": "Community news"
-    },
-    {
-      "_key": "c102",
-      "key": "channel.people",
-      "value": "People news"
-    },
-    {
-      "_key": "c103",
-      "key": "channel.calendar",
-      "value": "Events calendar"
-    },
-    {
-      "_key": "c104",
-      "key": "channel.letters",
-      "value": "Letters and opinion"
-    },
-    {
-      "_key": "c105",
-      "key": "formEyebrow",
-      "value": "Step 4"
-    },
-    {
-      "_key": "c106",
-      "key": "formTitle",
-      "value": "Write one pitch for one person"
-    },
-    {
-      "_key": "c107",
-      "key": "formIntro",
-      "value": "Fill in each part. The pitch is built only when the parts reporters look for are there: who in which town is affected, and a person they can interview. Nothing is sent from this page. You copy the text and send it from your own email."
-    },
-    {
-      "_key": "c108",
-      "key": "f.reporter.label",
-      "value": "Reporter or desk name"
-    },
-    {
-      "_key": "c109",
-      "key": "f.reporter.hint",
-      "value": "The reporter who covers your town or your kind of business, from the outlet's recent stories. If you cannot find one, name the desk, such as the business desk."
-    },
-    {
-      "_key": "c110",
-      "key": "f.yourName.label",
-      "value": "Your name"
-    },
-    {
-      "_key": "c111",
       "key": "f.business.label",
       "value": "Business name"
     },
     {
-      "_key": "c112",
-      "key": "f.town.label",
-      "value": "Town or neighborhood"
+      "_key": "c17",
+      "key": "f.date.label",
+      "value": "Date"
     },
     {
-      "_key": "c113",
-      "key": "f.town.hint",
-      "value": "The place the story is about."
+      "_key": "c18",
+      "key": "f.date.hint",
+      "value": "The day of the opening, milestone, announcement or hearing. Optional for a comment on something in the news."
     },
     {
-      "_key": "c114",
-      "key": "f.impact.label",
-      "value": "Who in that town is affected, and how"
+      "_key": "c19",
+      "key": "f.email.label",
+      "value": "Your email"
     },
     {
-      "_key": "c115",
-      "key": "f.impact.hint",
-      "value": "One sentence that names the town or county. It goes first in the pitch. In Muck Rack's State of Journalism 2026 survey, 78% of journalists said a pitch is relevant when it directly affects the community their audience belongs to."
-    },
-    {
-      "_key": "c116",
-      "key": "f.headline.label",
-      "value": "Your story in one line"
-    },
-    {
-      "_key": "c117",
-      "key": "f.headline.hint",
-      "value": "Becomes the subject line, after the town name. Plain facts, no sales words."
-    },
-    {
-      "_key": "c118",
-      "key": "f.newsLine.label",
-      "value": "What is happening, in one or two sentences"
-    },
-    {
-      "_key": "c119",
-      "key": "f.newsLine.hint",
-      "value": "What, where and when. For example: We open a second shop at 12 Main Street on March 3."
-    },
-    {
-      "_key": "c120",
-      "key": "f.jobs.label",
-      "value": "How many jobs"
-    },
-    {
-      "_key": "c121",
-      "key": "f.jobs.hint",
-      "value": "A whole number."
-    },
-    {
-      "_key": "c122",
-      "key": "f.story.label",
-      "value": "The news story you are responding to"
-    },
-    {
-      "_key": "c123",
-      "key": "f.story.hint",
-      "value": "Its headline, outlet and date, or a link."
-    },
-    {
-      "_key": "c124",
-      "key": "f.person.label",
-      "value": "Person a reporter can interview"
-    },
-    {
-      "_key": "c125",
-      "key": "f.person.hint",
-      "value": "You or someone on your staff, by name. In the same survey, 58% of journalists said a pitch should offer interview access."
-    },
-    {
-      "_key": "c126",
-      "key": "f.role.label",
-      "value": "Their role"
-    },
-    {
-      "_key": "c127",
-      "key": "f.when.label",
-      "value": "When they can talk"
-    },
-    {
-      "_key": "c128",
-      "key": "f.when.hint",
-      "value": "Days and times, such as weekdays from 8 a.m. to noon."
-    },
-    {
-      "_key": "c129",
-      "key": "f.photos.label",
-      "value": "Photos or video"
-    },
-    {
-      "_key": "c130",
-      "key": "f.photos.hint",
-      "value": "In the same survey, 37% of journalists said a pitch should offer high-resolution images. TV stations need something to film."
-    },
-    {
-      "_key": "c131",
-      "key": "f.photos.photos",
-      "value": "I can send high-resolution photos"
-    },
-    {
-      "_key": "c132",
-      "key": "f.photos.video",
-      "value": "Photos, and a reporter can film on site"
-    },
-    {
-      "_key": "c133",
-      "key": "f.photos.none",
-      "value": "No photos or video"
-    },
-    {
-      "_key": "c134",
-      "key": "f.exclusive.label",
-      "value": "Offer this outlet the story first"
-    },
-    {
-      "_key": "c135",
-      "key": "f.exclusive.hint",
-      "value": "The pitch says you have not sent it anywhere else. In the same survey, 33% of journalists said a pitch should offer exclusive or embargoed content. If you offer it, wait for their answer before you pitch another outlet."
-    },
-    {
-      "_key": "c136",
-      "key": "f.context.label",
-      "value": "Add a local figure (optional)"
-    },
-    {
-      "_key": "c137",
-      "key": "f.context.hint",
-      "value": "A Census Bureau figure for a ZIP Code in your county, with its source line. It adds context; it is not the story. The Maryland Department of Planning already publishes county tables, so add a sentence of your own on what the figure means for people in your town."
-    },
-    {
-      "_key": "c138",
-      "key": "f.context.none",
-      "value": "No figure"
-    },
-    {
-      "_key": "c139",
-      "key": "f.contact.label",
-      "value": "Phone or email for the reporter (optional)"
-    },
-    {
-      "_key": "c140",
-      "key": "f.contact.hint",
-      "value": "Goes under your name."
-    },
-    {
-      "_key": "c141",
+      "_key": "c20",
       "key": "err.required",
       "value": "Fill this in."
     },
     {
-      "_key": "c142",
-      "key": "err.jobs",
-      "value": "Enter the number of jobs as a whole number."
+      "_key": "c21",
+      "key": "err.email",
+      "value": "Enter an email address, such as name@example.com."
     },
     {
-      "_key": "c143",
-      "key": "err.outlet",
-      "value": "Pick one outlet in step 3."
+      "_key": "c22",
+      "key": "err.date",
+      "value": "Enter a full date."
     },
     {
-      "_key": "c144",
-      "key": "err.peg",
-      "value": "Pick a reason in step 2."
-    },
-    {
-      "_key": "c145",
-      "key": "err.place",
-      "value": "Name {town} or {county} in this sentence, so the reporter sees who is affected."
-    },
-    {
-      "_key": "c146",
+      "_key": "c23",
       "key": "errSummary",
       "value": "Parts still missing: {count}."
     },
     {
-      "_key": "c147",
-      "key": "buildButton",
-      "value": "Build the pitch"
+      "_key": "c24",
+      "key": "submitButton",
+      "value": "Show my plan"
     },
     {
-      "_key": "c148",
-      "key": "pitch.subject",
-      "value": "{town}: {headline}"
+      "_key": "c25",
+      "key": "noScript",
+      "value": "The plan is built in your browser, so it needs JavaScript."
     },
     {
-      "_key": "c149",
-      "key": "pitch.greeting",
-      "value": "Hello {name},"
+      "_key": "c26",
+      "key": "planTitle",
+      "value": "Your plan"
     },
     {
-      "_key": "c150",
-      "key": "pitch.person",
-      "value": "{person}, {role}, can talk with you {when}"
+      "_key": "c27",
+      "key": "planFor",
+      "value": "Plan for {business} in {county}"
     },
     {
-      "_key": "c151",
-      "key": "submit.person",
-      "value": "For questions, contact {person}, {role}, {when}"
+      "_key": "c28",
+      "key": "whyLabel",
+      "value": "Why it works:"
     },
     {
-      "_key": "c152",
-      "key": "pitch.photos.photos",
-      "value": "I can send high-resolution photos."
+      "_key": "c29",
+      "key": "benefitLabel",
+      "value": "What you get:"
     },
     {
-      "_key": "c153",
-      "key": "pitch.photos.video",
-      "value": "I can send high-resolution photos, and you are welcome to film on site."
+      "_key": "c30",
+      "key": "howLabel",
+      "value": "How:"
     },
     {
-      "_key": "c154",
-      "key": "pitch.exclusive",
-      "value": "I am offering this story to {outlet} first and have not sent it to any other outlet."
-    },
-    {
-      "_key": "c155",
-      "key": "pitch.context",
-      "value": "{fact} Source: {source}."
-    },
-    {
-      "_key": "c156",
-      "key": "pitch.signoff",
-      "value": "Thank you,\n{yourName}\n{business}\n{contact}"
-    },
-    {
-      "_key": "c157",
-      "key": "outTitle",
-      "value": "Your pitch"
-    },
-    {
-      "_key": "c158",
-      "key": "outSendToLabel",
-      "value": "Send it to"
-    },
-    {
-      "_key": "c159",
-      "key": "outSubjectLabel",
-      "value": "Subject"
-    },
-    {
-      "_key": "c160",
-      "key": "outBodyLabel",
-      "value": "Email"
-    },
-    {
-      "_key": "c161",
-      "key": "outBodyHint",
-      "value": "Edit it here. The word count and the check for sales words update as you type."
-    },
-    {
-      "_key": "c162",
-      "key": "outWords",
-      "value": "{count} words. Keep it under {limit}."
-    },
-    {
-      "_key": "c163",
-      "key": "outWordsOver",
-      "value": "{count} words. Cut it to under {limit}: in Muck Rack's surveys, 69% of journalists said they want pitches that short."
-    },
-    {
-      "_key": "c164",
-      "key": "outPromo",
-      "value": "Reads as promotional: {words}. In Muck Rack's State of Journalism 2026 survey, 71% of journalists said they delete overly promotional pitches. Say what happened and who it affects instead."
-    },
-    {
-      "_key": "c165",
-      "key": "outAi",
-      "value": "Rewrite it in your own words before you send it. In Cision's 2026 survey of journalists, 53% said they oppose pitches written by AI. This text comes from a fill-in form, and it will read like one until you make it yours."
-    },
-    {
-      "_key": "c166",
+      "_key": "c31",
       "key": "copyButton",
-      "value": "Copy subject and email"
+      "value": "Copy"
     },
     {
-      "_key": "c167",
+      "_key": "c32",
+      "key": "openButton",
+      "value": "Open"
+    },
+    {
+      "_key": "c33",
       "key": "copied",
-      "value": "Pitch copied. Paste it into a new email from your own account, or into the outlet's form."
+      "value": "Copied."
     },
     {
-      "_key": "c168",
-      "key": "copiedShort",
-      "value": "Copied"
-    },
-    {
-      "_key": "c169",
+      "_key": "c34",
       "key": "copyFailed",
-      "value": "Your browser did not let us copy. Select the subject and the email text by hand and copy them."
+      "value": "Your browser did not let us copy. Select the text and copy it by hand."
     },
     {
-      "_key": "c170",
-      "key": "outSendTips",
-      "value": "Send it from your own email, to one person. Send it before noon if you can: in Muck Rack's surveys, most journalists said they prefer pitches in the morning. If the channel is a form, paste the text into the form."
+      "_key": "c35",
+      "key": "draftLabel",
+      "value": "Draft to edit"
     },
     {
-      "_key": "c171",
-      "key": "outFollowTitle",
+      "_key": "c36",
+      "key": "draftHint",
+      "value": "Replace the part in [brackets] with your own detail, and read it once in your own words before you send it."
+    },
+    {
+      "_key": "c37",
+      "key": "draftCopy",
+      "value": "Copy draft"
+    },
+    {
+      "_key": "c38",
+      "key": "draftWords",
+      "value": "{count} words"
+    },
+    {
+      "_key": "c39",
+      "key": "checkedOn",
+      "value": "Checked on {date} (open the page)"
+    },
+    {
+      "_key": "c40",
+      "key": "ruleLine",
+      "value": "Their page says: \"{rule}\""
+    },
+    {
+      "_key": "c41",
+      "key": "requestBy",
+      "value": "Ask by {date}, from the notice period on their page."
+    },
+    {
+      "_key": "c42",
+      "key": "lateNote",
+      "value": "Your date is closer than the notice they ask for. Contact them now, or pick a later date."
+    },
+    {
+      "_key": "c43",
+      "key": "notConfirmedTitle",
+      "value": "Not confirmed for this county"
+    },
+    {
+      "_key": "c44",
+      "key": "noneConfirmed",
+      "value": "We have not confirmed any free route for this in this county yet."
+    },
+    {
+      "_key": "c45",
+      "key": "followTitle",
       "value": "Follow up once"
     },
     {
-      "_key": "c172",
-      "key": "outFollow",
-      "value": "No reply? Send one short follow-up between {from} and {to}."
+      "_key": "c46",
+      "key": "followLine",
+      "value": "If you send a written item today, follow up once between {from} and {to}."
     },
     {
-      "_key": "c173",
-      "key": "outStop",
-      "value": "Then stop. In Muck Rack's State of Journalism 2026 survey, 46% of journalists said they delete pitches sent repeatedly without a reply, and 54% said they seldom or never reply to pitches at all. No reply is common. Take your next piece of news to the same reporter, or to another outlet."
+      "_key": "c47",
+      "key": "followStop",
+      "value": "Then stop. In Muck Rack's State of Journalism 2026 survey of journalists, 46% said they delete pitches sent repeatedly without a reply."
     },
     {
-      "_key": "c174",
-      "key": "outBuilt",
-      "value": "Pitch built: {count} words."
+      "_key": "c48",
+      "key": "paidTitle",
+      "value": "Paid options"
     },
     {
-      "_key": "c175",
-      "key": "rulesTitle",
-      "value": "What journalists say a pitch should offer"
+      "_key": "c49",
+      "key": "paidIntro",
+      "value": "These cost money or are for paying members. A paid placement is advertising, not news coverage, and the plan above does not depend on any of them."
     },
     {
-      "_key": "c176",
-      "key": "rulesNote",
-      "value": "From Muck Rack's State of Journalism 2026, a survey of 897 journalists by a PR-software company, sent to its own database. It is an opt-in survey with no response rate, so read the shares as a direction, not exact figures."
+      "_key": "c50",
+      "key": "paidLabel",
+      "value": "Paid:"
     },
     {
-      "_key": "c177",
-      "key": "rule1",
-      "value": "Clear relevance to what they cover: 70%."
+      "_key": "c51",
+      "key": "paid.noPrice",
+      "value": "Marked as paid or members only when we checked; the page shows no price."
     },
     {
-      "_key": "c178",
-      "key": "rule2",
-      "value": "Access to a person to interview: 58%."
+      "_key": "c52",
+      "key": "paid.patchFeatured",
+      "value": "Featured placement"
     },
     {
-      "_key": "c179",
-      "key": "rule3",
-      "value": "Original data or research: 40%."
+      "_key": "c53",
+      "key": "event.openingBusiness.label",
+      "value": "Opening a new business"
     },
     {
-      "_key": "c180",
-      "key": "rule4",
-      "value": "High-resolution images: 37%."
+      "_key": "c54",
+      "key": "event.openingBusiness.intro",
+      "value": "For an opening, the order is a ribbon cutting, a short item to the local paper, the county's business news, then a free Patch post. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c181",
-      "key": "rule5",
-      "value": "Exclusive or embargoed content: 33%."
+      "_key": "c55",
+      "key": "event.openingBusiness.occasion",
+      "value": "our grand opening"
     },
     {
-      "_key": "c182",
-      "key": "rule6",
-      "value": "Pre-written quotes: 14%. A real person to talk to counts for far more."
+      "_key": "c56",
+      "key": "event.openingLocation.label",
+      "value": "Opening a new location"
     },
     {
-      "_key": "c183",
-      "key": "noScript",
-      "value": "Picking a county, a reason and an outlet, and building the pitch, need JavaScript. The outlets below are the news channels for the first county in the list."
+      "_key": "c57",
+      "key": "event.openingLocation.intro",
+      "value": "For a new location, the order is a ribbon cutting, a short item to the local paper, the county's business news, then a free Patch post. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c184",
-      "key": "loading",
-      "value": "Loading the local figures for {county}."
+      "_key": "c58",
+      "key": "event.openingLocation.occasion",
+      "value": "the opening of our new location"
     },
     {
-      "_key": "c185",
-      "key": "error",
-      "value": "We could not load the local figures for {county}. The rest of the tool still works. Reload the page to try again."
+      "_key": "c59",
+      "key": "event.milestone.label",
+      "value": "Anniversary or milestone"
     },
     {
-      "_key": "c186",
-      "key": "empty",
-      "value": "No ZIP Code in {county} stands out enough from the county as a whole to offer as a figure."
+      "_key": "c60",
+      "key": "event.milestone.intro",
+      "value": "For a milestone, the order is a ribbon cutting or anniversary celebration, a short item to the local paper, then a free Patch post. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c187",
-      "key": "missing",
-      "value": "The Census Bureau published no estimates for {county}."
+      "_key": "c61",
+      "key": "event.milestone.occasion",
+      "value": "our anniversary"
     },
     {
-      "_key": "c188",
-      "key": "angle.pre1980.high.fact",
-      "value": "Census Bureau estimates show {zipValue} of the {base} homes in ZIP Code {zip} were built before 1980, against {countyValue} across {county}."
+      "_key": "c62",
+      "key": "event.hire.label",
+      "value": "New hire or promotion"
     },
     {
-      "_key": "c189",
-      "key": "angle.pre1980.low.fact",
-      "value": "Census Bureau estimates show only {zipValue} of the {base} homes in ZIP Code {zip} were built before 1980, against {countyValue} across {county}."
+      "_key": "c63",
+      "key": "event.hire.intro",
+      "value": "For people news, the order is the local paper's community or business channel, the chamber's member news, then a free Patch post. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c190",
-      "key": "angle.owner.high.fact",
-      "value": "Census Bureau estimates show {zipValue} of the {base} occupied homes in ZIP Code {zip} are lived in by their owners, against {countyValue} across {county}."
+      "_key": "c64",
+      "key": "event.hire.occasion",
+      "value": "our news"
     },
     {
-      "_key": "c191",
-      "key": "angle.owner.low.fact",
-      "value": "Census Bureau estimates show only {zipValue} of the {base} occupied homes in ZIP Code {zip} are lived in by their owners, against {countyValue} across {county}; the rest are rented."
+      "_key": "c65",
+      "key": "event.award.label",
+      "value": "Award or recognition"
     },
     {
-      "_key": "c192",
-      "key": "angle.cellOnly.high.fact",
-      "value": "Census Bureau estimates show {zipValue} of the {base} households in ZIP Code {zip} get online only through a cellular data plan, against {countyValue} across {county}."
+      "_key": "c66",
+      "key": "event.award.intro",
+      "value": "For an award, the order is the local paper's community or business channel, the chamber's member news, then a free Patch post. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c193",
-      "key": "angle.cellOnly.low.fact",
-      "value": "Census Bureau estimates show only {zipValue} of the {base} households in ZIP Code {zip} get online only through a cellular data plan, against {countyValue} across {county}."
+      "_key": "c67",
+      "key": "event.award.occasion",
+      "value": "our award"
     },
     {
-      "_key": "c194",
-      "key": "angle.income.high.fact",
-      "value": "Census Bureau estimates put the median household income in ZIP Code {zip} at {zipValue}, {gap}% above the {countyValue} for {county}."
+      "_key": "c68",
+      "key": "event.liquor.label",
+      "value": "Applying for a liquor license (restaurants and bars)"
     },
     {
-      "_key": "c195",
-      "key": "angle.income.low.fact",
-      "value": "Census Bureau estimates put the median household income in ZIP Code {zip} at {zipValue}, {gap}% below the {countyValue} for {county}."
+      "_key": "c69",
+      "key": "event.liquor.intro",
+      "value": "For a liquor license, the filing itself is the route: the county liquor board publishes its hearing agendas, and reporters read them. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c196",
-      "key": "angle.beps.fact",
-      "value": "The state's covered-buildings list estimates {count} buildings in {county} fall under Maryland's Building Energy Performance Standards (BEPS), out of {total} statewide."
+      "_key": "c70",
+      "key": "event.liquor.occasion",
+      "value": "our opening"
     },
     {
-      "_key": "c197",
-      "key": "source.pre1980",
-      "value": "U.S. Census Bureau, {dataset}, table B25034 (year structure built), ZIP Code Tabulation Area {zip} and {county}"
+      "_key": "c71",
+      "key": "event.expert.label",
+      "value": "Comment on something in the news (be quoted as a local expert)"
     },
     {
-      "_key": "c198",
-      "key": "source.owner",
-      "value": "U.S. Census Bureau, {dataset}, table B25003 (tenure), ZIP Code Tabulation Area {zip} and {county}"
+      "_key": "c72",
+      "key": "event.expert.intro",
+      "value": "To be quoted as a local expert, send one short note to a local outlet's news tip channel, offering a named person to interview. Steps we could not confirm for {county} are listed after the plan."
     },
     {
-      "_key": "c199",
-      "key": "source.cellOnly",
-      "value": "U.S. Census Bureau, {dataset}, table B28002 (internet subscriptions), ZIP Code Tabulation Area {zip} and {county}"
+      "_key": "c73",
+      "key": "event.expert.occasion",
+      "value": "our comment"
     },
     {
-      "_key": "c200",
-      "key": "source.income",
-      "value": "U.S. Census Bureau, {dataset}, table B19013 (median household income), ZIP Code Tabulation Area {zip} and {county}"
+      "_key": "c74",
+      "key": "step.ribbon.title",
+      "value": "Request a ribbon cutting"
     },
     {
-      "_key": "c201",
-      "key": "source.beps",
-      "value": "{dataset}, retrieved {retrieved}"
+      "_key": "c75",
+      "key": "step.ribbon.why",
+      "value": "Chambers and county offices post ribbon cuttings and pass them to local media: Garrett County's business development office posted at least six small-business ribbon cuttings from June 2025 to March 2026."
     },
     {
-      "_key": "c202",
-      "key": "partialNote",
-      "value": "Most of ZIP Code {zip} lies in {mainCounty}, so the figure covers the whole ZIP Code, not only the part in {county}."
+      "_key": "c76",
+      "key": "step.ribbon.sourceLabel",
+      "value": "Garrett County ribbon cutting post"
     },
     {
-      "_key": "c203",
+      "_key": "c77",
+      "key": "step.ribbon.source",
+      "value": "https://business.garrettcountymd.gov/business-development/news/2025-11/ribbon-cutting-celebrates-grand-opening-mountain-grape-tavern-grantsville"
+    },
+    {
+      "_key": "c78",
+      "key": "step.ribbon.benefit",
+      "value": "A dated, photographed event that the chamber or county announces for you. Local outlets sometimes pick these up; none publishes how often."
+    },
+    {
+      "_key": "c79",
+      "key": "step.ribbon.note",
+      "value": "Most chambers offer this to members only. Check the page for what they ask."
+    },
+    {
+      "_key": "c80",
+      "key": "step.news.title",
+      "value": "Send a short item to the local paper"
+    },
+    {
+      "_key": "c81",
+      "key": "step.news.why",
+      "value": "Local papers publish their own channels for business and community news, and the Herald-Mail's business roundups have named new small firms in Hagerstown."
+    },
+    {
+      "_key": "c82",
+      "key": "step.news.sourceLabel",
+      "value": "Herald-Mail business roundup, via Yahoo News"
+    },
+    {
+      "_key": "c83",
+      "key": "step.news.source",
+      "value": "https://www.yahoo.com/news/aeon-virtual-office-client-space-100509525.html"
+    },
+    {
+      "_key": "c84",
+      "key": "step.news.benefit",
+      "value": "An item an editor chooses to run, in the paper your customers read. It is not guaranteed."
+    },
+    {
+      "_key": "c85",
+      "key": "step.econdev.title",
+      "value": "Tell the county economic development office"
+    },
+    {
+      "_key": "c86",
+      "key": "step.econdev.why",
+      "value": "County economic development offices post business news on their own sites; Calvert County keeps a standing Ribbon Cuttings page."
+    },
+    {
+      "_key": "c87",
+      "key": "step.econdev.sourceLabel",
+      "value": "Calvert County Ribbon Cuttings page"
+    },
+    {
+      "_key": "c88",
+      "key": "step.econdev.source",
+      "value": "https://calvertcountymd.gov/4017/Ribbon-Cuttings"
+    },
+    {
+      "_key": "c89",
+      "key": "step.econdev.benefit",
+      "value": "A public post on an official county site that names your business."
+    },
+    {
+      "_key": "c90",
+      "key": "step.patch.title",
+      "value": "Post it on Patch (free, appears as a community post, not news coverage)"
+    },
+    {
+      "_key": "c91",
+      "key": "step.patch.why",
+      "value": "Anyone with a free Patch account can post, and business posts appear as Neighbor News, labelled as contributed by a community member."
+    },
+    {
+      "_key": "c92",
+      "key": "step.patch.sourceLabel",
+      "value": "A business post on Patch, showing the label"
+    },
+    {
+      "_key": "c93",
+      "key": "step.patch.source",
+      "value": "https://patch.com/maryland/uppermarlboro/lawn-doctor-opens-in-the-upper-marlboro-area-of-maryland"
+    },
+    {
+      "_key": "c94",
+      "key": "step.patch.benefit",
+      "value": "A post that is sure to appear on your town's Patch page. It is a community post, not news coverage."
+    },
+    {
+      "_key": "c95",
+      "key": "step.patch.note",
+      "value": "Patch also sells featured placement. You do not need it; it is listed under Paid options."
+    },
+    {
+      "_key": "c96",
+      "key": "step.chamberNews.title",
+      "value": "Send it to the chamber's member news"
+    },
+    {
+      "_key": "c97",
+      "key": "step.chamberNews.why",
+      "value": "Chambers publish member news and award winners: the Hagerstown-Washington County chamber named its 2025 Small Business of the Year in a public release."
+    },
+    {
+      "_key": "c98",
+      "key": "step.chamberNews.sourceLabel",
+      "value": "Hagerstown-Washington County chamber 2025 awards release"
+    },
+    {
+      "_key": "c99",
+      "key": "step.chamberNews.source",
+      "value": "https://business.hagerstown.org/press-releases/Details/local-businesses-and-professionals-recognized-at-2025-business-awards-254888"
+    },
+    {
+      "_key": "c100",
+      "key": "step.chamberNews.benefit",
+      "value": "A mention in the chamber's own news and newsletter."
+    },
+    {
+      "_key": "c101",
+      "key": "step.liquor.title",
+      "value": "Know that your liquor board hearing is public"
+    },
+    {
+      "_key": "c102",
+      "key": "step.liquor.why",
+      "value": "Liquor board hearing agendas are public, and reporters use them: the Baltimore Banner built an October 2025 story on restaurants opening soon from a single liquor board hearing, and Baltimore Fishbowl reports license approvals."
+    },
+    {
+      "_key": "c103",
+      "key": "step.liquor.sourceLabel",
+      "value": "Baltimore Banner: Baltimore restaurants opening soon (October 9, 2025)"
+    },
+    {
+      "_key": "c104",
+      "key": "step.liquor.source",
+      "value": "https://www.thebanner.com/culture/food-drink/baltimore-restaurants-opening-soon-TIBID3WQ6JAZNFPWFOE2WMXFMM/"
+    },
+    {
+      "_key": "c105",
+      "key": "step.liquor.benefit",
+      "value": "Your opening reaches reporters through a filing you make anyway, at no extra cost."
+    },
+    {
+      "_key": "c106",
+      "key": "step.ready.title",
+      "value": "Be ready when a reporter calls"
+    },
+    {
+      "_key": "c107",
+      "key": "step.ready.why",
+      "value": "In the Banner's story, owners named in the liquor board filings were reached and quoted."
+    },
+    {
+      "_key": "c108",
+      "key": "step.ready.sourceLabel",
+      "value": "Baltimore Banner: Baltimore restaurants opening soon (October 9, 2025)"
+    },
+    {
+      "_key": "c109",
+      "key": "step.ready.source",
+      "value": "https://www.thebanner.com/culture/food-drink/baltimore-restaurants-opening-soon-TIBID3WQ6JAZNFPWFOE2WMXFMM/"
+    },
+    {
+      "_key": "c110",
+      "key": "step.ready.benefit",
+      "value": "When a reporter calls, you can answer on the spot."
+    },
+    {
+      "_key": "c111",
+      "key": "step.ready.note",
+      "value": "Keep a contact name on the application, and have a menu and an opening date ready."
+    },
+    {
+      "_key": "c112",
+      "key": "step.tip.title",
+      "value": "Offer yourself as a local expert"
+    },
+    {
+      "_key": "c113",
+      "key": "step.tip.why",
+      "value": "Maryland stations quote local business people as experts when news breaks: WJZ quoted a heating and cooling service manager during a July 2023 rush of repair calls."
+    },
+    {
+      "_key": "c114",
+      "key": "step.tip.sourceLabel",
+      "value": "CBS News Baltimore (WJZ), July 2023"
+    },
+    {
+      "_key": "c115",
+      "key": "step.tip.source",
+      "value": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
+    },
+    {
+      "_key": "c116",
+      "key": "step.tip.benefit",
+      "value": "Your name and business in a story about something people are already following."
+    },
+    {
+      "_key": "c117",
+      "key": "missing.ribbon",
+      "value": "We have not confirmed a free ribbon cutting request for {county}."
+    },
+    {
+      "_key": "c118",
+      "key": "missing.news",
+      "value": "We have not confirmed a local news outlet's channel for {county}."
+    },
+    {
+      "_key": "c119",
+      "key": "missing.econdev",
+      "value": "We have not confirmed a county economic development news page for {county}."
+    },
+    {
+      "_key": "c120",
+      "key": "missing.patch",
+      "value": "We have not confirmed a Patch page for {county}."
+    },
+    {
+      "_key": "c121",
+      "key": "missing.chamberNews",
+      "value": "We have not confirmed a free chamber member news channel for {county}."
+    },
+    {
+      "_key": "c122",
+      "key": "missing.liquor",
+      "value": "We have not confirmed a liquor board page for {county}."
+    },
+    {
+      "_key": "c123",
+      "key": "missing.tip",
+      "value": "We have not confirmed a news tip channel for {county}."
+    },
+    {
+      "_key": "c124",
+      "key": "draft.ribbon",
+      "value": "Hello. {business} would like to request a ribbon cutting for {occasion} in {county} on or around {date}. Please tell us the next step and anything you need from us. You can reach me at [your phone number] or by replying to this email."
+    },
+    {
+      "_key": "c125",
+      "key": "draft.openingBusiness",
+      "value": "{business} opens on {date} in {county}, at [street address, and one sentence on what the business does]. It is a new local business, and the owner can talk with a reporter before or after opening day. Reply to this email to reach the owner."
+    },
+    {
+      "_key": "c126",
+      "key": "draft.openingLocation",
+      "value": "{business} opens a new location on {date} in {county}, at [street address, and what the new location adds]. The owner can talk with a reporter before or after opening day. Reply to this email to reach the owner."
+    },
+    {
+      "_key": "c127",
+      "key": "draft.milestone",
+      "value": "{business} in {county} marks [the milestone, such as 25 years in business] on {date}. The owner can talk with a reporter about how the business started and what has changed. Reply to this email to reach the owner."
+    },
+    {
+      "_key": "c128",
+      "key": "draft.hire",
+      "value": "{business} in {county} announces [the person's name and new role], effective {date}. They can talk with a reporter about the role. Reply to this email to reach them."
+    },
+    {
+      "_key": "c129",
+      "key": "draft.award",
+      "value": "{business} in {county} received [the award and who gave it] on {date}. The owner can talk with a reporter about the work behind it. Reply to this email to reach the owner."
+    },
+    {
+      "_key": "c130",
+      "key": "draft.expert",
+      "value": "My name is [your name], and I run {business} in {county}. If you are working on a story about [the topic you know from your work], I can explain what we see day to day. I can talk by phone or in person, usually the same day, and you can reply to this email to set a time."
+    },
+    {
+      "_key": "c131",
+      "key": "channel.newsTip",
+      "value": "News tips"
+    },
+    {
+      "_key": "c132",
+      "key": "channel.pressRelease",
+      "value": "Press releases"
+    },
+    {
+      "_key": "c133",
+      "key": "channel.businessNews",
+      "value": "Business news"
+    },
+    {
+      "_key": "c134",
+      "key": "channel.community",
+      "value": "Community news"
+    },
+    {
+      "_key": "c135",
+      "key": "channel.calendar",
+      "value": "Calendar"
+    },
+    {
+      "_key": "c136",
+      "key": "channel.letters",
+      "value": "Letters"
+    },
+    {
+      "_key": "c137",
+      "key": "channel.ribbonCutting",
+      "value": "Ribbon cutting request"
+    },
+    {
+      "_key": "c138",
+      "key": "channel.memberNews",
+      "value": "Member news"
+    },
+    {
+      "_key": "c139",
+      "key": "channel.hearingAgendas",
+      "value": "Hearing agendas"
+    },
+    {
+      "_key": "c140",
+      "key": "channel.newApplications",
+      "value": "New license applications"
+    },
+    {
+      "_key": "c141",
+      "key": "channel.contact",
+      "value": "Contact"
+    },
+    {
+      "_key": "c142",
       "key": "ctaText",
-      "value": "If you want someone to read your pitch before you send it, talk to us."
+      "value": "If you want someone to look over your plan before you send anything, talk to us."
     },
     {
-      "_key": "c204",
+      "_key": "c143",
       "key": "ctaButton",
       "value": "Talk to us"
     },
     {
-      "_key": "c205",
+      "_key": "c144",
       "key": "ctaHref",
       "value": "/contact"
     },
     {
-      "_key": "c206",
+      "_key": "c145",
       "key": "sourcesLabel",
       "value": "Sources"
     },
     {
-      "_key": "c207",
-      "key": "fetched",
-      "value": "retrieved {date}"
-    },
-    {
-      "_key": "c208",
+      "_key": "c146",
       "key": "faqTitle",
-      "value": "Questions about pitching local news"
+      "value": "Questions about getting into the local news"
     }
   ],
   "sources": [
@@ -1055,26 +745,6 @@
       "_key": "srcMuckRack",
       "label": "Muck Rack: State of Journalism 2026 (survey of journalists by a PR-software company)",
       "url": "https://media.muckrack.com/documents/State_of_Journalism_2026_1.pdf"
-    },
-    {
-      "_key": "srcCision",
-      "label": "Cision: 2026 State of the Media (survey of journalists by a PR-software company), via AAP",
-      "url": "https://www.aap.com.au/aapreleases/cision20260513ae56180/"
-    },
-    {
-      "_key": "srcMerrill",
-      "label": "University of Maryland Merrill College: Maryland Local News Ecosystem Study (2024)",
-      "url": "https://merrill.umd.edu/articles/merrill-college-releases-inaugural-maryland-local-news-ecosystem-study"
-    },
-    {
-      "_key": "srcPoynter",
-      "label": "Poynter: University of Maryland study on Maryland's local news (April 19, 2024)",
-      "url": "https://www.poynter.org/business-work/2024/university-maryland-merrill-college-journalism-local-news-crisis-study/"
-    },
-    {
-      "_key": "srcHarcup",
-      "label": "Harcup and O'Neill: What is news? News values revisited (2017)",
-      "url": "https://eprints.whiterose.ac.uk/id/eprint/95423/11/WRRO_95423.pdf"
     },
     {
       "_key": "srcGoogleLocal",
@@ -1087,99 +757,59 @@
       "url": "https://developers.google.com/search/docs/essentials/spam-policies"
     },
     {
-      "_key": "srcSdat",
-      "label": "Maryland State Department of Assessments and Taxation: Businesses (annual report due April 15)",
-      "url": "https://dat.maryland.gov/businesses/Pages/default.aspx"
+      "_key": "srcGarrett",
+      "label": "Garrett County Business Development: ribbon cutting for Mountain Grape Tavern, Grantsville (November 2025)",
+      "url": "https://business.garrettcountymd.gov/business-development/news/2025-11/ribbon-cutting-celebrates-grand-opening-mountain-grape-tavern-grantsville"
     },
     {
-      "_key": "srcGoodStanding",
-      "label": "Maryland Business Express: Maintain good standing status",
-      "url": "https://businessexpress.maryland.gov/manage/maintain-good-standing-status"
+      "_key": "srcCalvert",
+      "label": "Calvert County: Ribbon Cuttings",
+      "url": "https://calvertcountymd.gov/4017/Ribbon-Cuttings"
     },
     {
-      "_key": "srcBepsRule",
-      "label": "COMAR 26.28.02.02: BEPS reporting requirements (June 1 reports)",
-      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.02.02"
+      "_key": "srcAeon",
+      "label": "Herald-Mail business roundup naming AEON Virtual Office, via Yahoo News",
+      "url": "https://www.yahoo.com/news/aeon-virtual-office-client-space-100509525.html"
     },
     {
-      "_key": "srcBeps",
-      "label": "Maryland Department of the Environment: Building Energy Performance Standards",
-      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Pages/BEPS.aspx"
+      "_key": "srcPatchLabel",
+      "label": "Patch: a business post labelled Neighbor News",
+      "url": "https://patch.com/maryland/uppermarlboro/lawn-doctor-opens-in-the-upper-marlboro-area-of-maryland"
     },
     {
-      "_key": "srcDailyRecordBeps",
-      "label": "The Daily Record: Federal judge upholds Maryland regulation phasing out gas appliances (April 2, 2026)",
-      "url": "https://thedailyrecord.com/2026/04/02/federal-judge-upholds-maryland-regulation-phasing-out-gas-appliances/"
+      "_key": "srcAwards",
+      "label": "Hagerstown-Washington County Chamber: 2025 Business Awards release",
+      "url": "https://business.hagerstown.org/press-releases/Details/local-businesses-and-professionals-recognized-at-2025-business-awards-254888"
     },
     {
-      "_key": "srcWjzHeat",
-      "label": "CBS News Baltimore (WJZ): air conditioning repairs during a heat wave (July 2023)",
+      "_key": "srcBanner",
+      "label": "Baltimore Banner: Baltimore restaurants opening soon (October 9, 2025)",
+      "url": "https://www.thebanner.com/culture/food-drink/baltimore-restaurants-opening-soon-TIBID3WQ6JAZNFPWFOE2WMXFMM/"
+    },
+    {
+      "_key": "srcFishbowl",
+      "label": "Baltimore Fishbowl: Full Tilt Brewing approved for its liquor license",
+      "url": "https://baltimorefishbowl.com/stories/full-tilt-brewing-approved-for-its-liquor-license/"
+    },
+    {
+      "_key": "srcCbs",
+      "label": "CBS News Baltimore (WJZ): air conditioning repair calls, July 2023",
       "url": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
     },
     {
-      "_key": "srcWtopHeat",
-      "label": "WTOP: Rush is on for air conditioner repairs (July 2023)",
-      "url": "https://wtop.com/lifestyle/2023/07/rush-is-on-for-air-conditioner-repairs"
-    },
-    {
-      "_key": "srcWmdtHeat",
-      "label": "WMDT: heating and cooling technician on a heat wave",
-      "url": "https://www.wmdt.com/?p=1627534"
-    },
-    {
-      "_key": "srcReynolds",
-      "label": "Reynolds Center for Business Journalism: Reporter's tip sheet on surveys",
-      "url": "https://businessjournalism.org/2017/01/survey/"
-    },
-    {
-      "_key": "srcMdPlanning",
-      "label": "Maryland Department of Planning: Maryland Ranks, American Community Survey 2024",
-      "url": "https://planning.maryland.gov/MSDC/Documents/American_Community_Survey/2024/Maryland-Ranks_2024.pdf"
-    },
-    {
-      "_key": "srcPatch",
-      "label": "Patch: How to post events (Towson), including the $20 featured option",
-      "url": "https://patch.com/maryland/towson/how-post-events-towson-patch"
+      "_key": "srcMovers",
+      "label": "The Daily Record: Movers & Shakers submission form (paid)",
+      "url": "https://thedailyrecord.com/movers-shakers-submission/"
     },
     {
       "_key": "srcBayNet",
-      "label": "TheBayNet: Contact us (tips form and commercial article option)",
-      "url": "https://thebaynet.com/contact-us/"
+      "label": "TheBayNet: Submit an article (business articles and advertorials)",
+      "url": "https://thebaynet.com/submit-an-article/"
     },
     {
-      "_key": "srcBtm",
-      "label": "The Daily Record: Introducing BTM Business Connect (June 2024)",
-      "url": "https://thedailyrecord.com/2024/06/10/introducing-btm-business-connect-a-new-format-for-press-releases/"
-    },
-    {
-      "_key": "srcDailyRecord",
-      "label": "The Daily Record: Contact us (Movers & Shakers and calendar forms)",
-      "url": "https://thedailyrecord.com/contact-us/"
-    },
-    {
-      "_key": "s1",
-      "label": "Census Data API: table B25034, Year Structure Built (ACS 2024 5-year)",
-      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B25034.html"
-    },
-    {
-      "_key": "s2",
-      "label": "Census Data API: table B25003, Tenure (ACS 2024 5-year)",
-      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B25003.html"
-    },
-    {
-      "_key": "s3",
-      "label": "Census Data API: table B28002, Presence and Types of Internet Subscriptions in Household",
-      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B28002.html"
-    },
-    {
-      "_key": "s4",
-      "label": "Census Data API: table B19013, Median Household Income",
-      "url": "https://api.census.gov/data/2024/acs/acs5/groups/B19013.html"
-    },
-    {
-      "_key": "s5",
-      "label": "U.S. Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
-      "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
+      "_key": "srcPatchPost",
+      "label": "Patch: posting instructions (Neighbor News and featured placement)",
+      "url": "https://patch.com/info/posting-instructions"
     }
   ],
   "faqs": [
@@ -1187,61 +817,49 @@
       "_key": "whatItDoes",
       "_type": "faqItem",
       "question": "What does this tool do?",
-      "answer": "It helps you send one pitch to one Maryland news outlet. You pick your county, the reason your story is news now, and one outlet from a list of the channels Maryland outlets publish for news, community items, people news and events. Then you fill in a short form and get a plain email to one reporter, or a submission for the outlet's community or calendar page. It does not send anything, write press releases or promise coverage."
+      "answer": "It turns four answers (what is happening, your county, your business name and the date) into a short ordered plan of free ways into local news. Each step says what to do, why it works, the exact contact or form we checked on the organization's own page, and what you get. Where something has to be written, it gives a short draft to edit. It sends nothing for you and does not promise coverage."
     },
     {
       "_key": "whyCoverage",
       "_type": "faqItem",
       "question": "Why does local news coverage help a business?",
-      "answer": "A story puts your business in front of people in your area through a source they already read. Keep the search benefit in proportion. Google's help page on local results says a business's prominence is \"based on info like how many websites link to your business and how many reviews you have.\" A link a reporter chooses to put in a story is not among the examples in Google's spam rules. Google's spam policies count links in \"press releases distributed on other sites,\" and paid links that pass ranking credit, as link spam, so a wire release or a paid placement should not be expected to help. No published study measures what a local news link does for a small business's rankings."
+      "answer": "A story or listing puts your business in front of people nearby, through a source they already read. Keep the search benefit in proportion. Google's help page on local results says a business's prominence is \"based on info like how many websites link to your business and how many reviews you have.\" It does not say how much a news link counts, and no published study has measured it. Google's spam policies count links in \"press releases distributed on other sites,\" and paid links that pass ranking credit, as link spam, so paid or distributed releases should not be expected to help."
     },
     {
-      "_key": "chooseOutlet",
+      "_key": "freePaid",
       "_type": "faqItem",
-      "question": "How do I choose the outlet?",
-      "answer": "Pick the one whose readers are the people your story affects, then the person there who covers your town or your kind of business; a few of the outlet's recent stories will show you who that is. The list shows each outlet's published channel for your kind of item, its stated rules, and how far we could check it in November 2026. Where we could not confirm a channel, we say so: check the outlet's own contact page first. In counties with few outlets of their own, such as Caroline, the list leans on regional papers, TV stations and Patch."
+      "question": "Which routes are free and which are paid?",
+      "answer": "Free: a ribbon cutting a county office hosts, a short item sent to a paper's business or community channel, a news tip, a county economic development post, the liquor board's public agenda and a basic Patch post. Many chambers offer ribbon cuttings and member news only to members, so dues apply there. Paid: The Daily Record's Movers & Shakers ($300 standard, $850 featured, per its form), Patch's featured placement, and TheBayNet's article submission for business articles and advertorials. The plan lists paid options separately and never makes one a step."
     },
     {
-      "_key": "whatToPut",
+      "_key": "howChecked",
       "_type": "faqItem",
-      "question": "What should a pitch include?",
-      "answer": "Lead with who in your town is affected. Name a person from your business who can be interviewed, and when. Say whether you have photos. Keep it under 200 words and leave out sales language. In Muck Rack's State of Journalism 2026, a survey of journalists by a PR-software company, 70% wanted clear relevance to their coverage, 58% interview access, 40% original data or research and 37% high-resolution images, and 71% said they delete overly promotional pitches. In Cision's 2026 survey, also by a PR-software company, 53% said they oppose AI-generated pitches. Both are opt-in surveys, so read them as a direction. Do not run your own online poll and pitch the results as findings: business reporters are taught that a poll run on an organization's own website is slanted."
+      "question": "How did you check the contacts?",
+      "answer": "Each contact was read from the organization's own page, fetched on the date shown next to it, and we link that page so you can look for yourself. We list a news outlet only if we also found one of its articles from September 2025 or later. We never guessed an address from a pattern or copied one from another site. Pages change, so look at the page before you send."
     },
     {
-      "_key": "followUp",
+      "_key": "noContact",
       "_type": "faqItem",
-      "question": "When and how should I follow up?",
-      "answer": "Once, 3 to 7 days after you send the pitch, then stop. In Muck Rack's surveys, 50% of journalists said one follow-up is ideal and 51% said it should come 3 to 7 days later, and 46% said they delete pitches sent repeatedly without a reply. Silence is common: 54% said they seldom or never reply to pitches."
+      "question": "What if my county has no confirmed contact?",
+      "answer": "The plan says so plainly and shows nothing in its place. We would rather leave a gap than give you an address we have not checked. The other steps still work, and the organization's own website is the place to look."
     },
     {
       "_key": "cost",
       "_type": "faqItem",
-      "question": "What does it cost?",
-      "answer": "Nothing. The tool is free, and nothing you type is sent anywhere: the pitch stays in your browser until you copy it."
+      "question": "Does it cost anything?",
+      "answer": "No. The tool is free."
     },
     {
-      "_key": "routing",
+      "_key": "whyOrder",
       "_type": "faqItem",
-      "question": "Why are some items sent to community pages instead of reporters?",
-      "answer": "Maryland outlets publish separate channels for news, community items, people news and events. The Frederick News-Post, The Star Democrat, the Cecil Whig and Southern Maryland News each list their own. The Daily Record takes people announcements through its Movers & Shakers form, and Patch lets you post Neighbor News and events yourself. Sending an anniversary, a new hire or an event to the channel the outlet set up for it is what the outlet asks for."
+      "question": "Why does the plan start with a ribbon cutting or a filing?",
+      "answer": "Those routes put your business on a list someone else announces. The research behind this tool found repeated 2025 and 2026 examples of small businesses named after chamber or county ribbon cuttings and liquor board hearings, while no Maryland outlet publishes how many pitches it runs."
     },
     {
-      "_key": "paid",
+      "_key": "followUp",
       "_type": "faqItem",
-      "question": "Should I pay for a press release or a featured listing?",
-      "answer": "This tool does not point you to paid options. Some Maryland outlets sell them: Patch charges $20 to feature an event, TheBayNet offers a commercial article, and The Daily Record's parent company sells a press-release format. A paid placement is advertising, not news coverage, and Google's spam policies treat paid links that pass ranking credit as link spam."
-    },
-    {
-      "_key": "guarantee",
-      "_type": "faqItem",
-      "question": "Will this get my business covered?",
-      "answer": "No one can promise that. Reporters decide, and no published study measures how many pitches become stories. The surveys do show what gets a pitch deleted: nothing to do with the reporter's coverage, promotional language, and emails that look like they went to everyone."
-    },
-    {
-      "_key": "figures",
-      "_type": "faqItem",
-      "question": "Where do the local figures come from?",
-      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for ZIP Code Tabulation Areas (the Census Bureau's version of ZIP Codes), and from the Maryland Department of the Environment's list of buildings covered by the Building Energy Performance Standards (BEPS). A figure is optional context with its source line, never the story. Each estimate has a margin of error, so call it an estimate."
+      "question": "When should I follow up?",
+      "answer": "Once, 3 to 7 days after you send a written item, then stop. In Muck Rack's State of Journalism 2026, a survey of journalists by a PR-software company, 50% said one follow-up is ideal and 46% said they delete pitches sent repeatedly without a reply."
     }
   ]
 }
