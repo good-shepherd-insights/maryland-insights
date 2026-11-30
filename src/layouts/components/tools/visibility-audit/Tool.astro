@@ -474,6 +474,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
       // One live region speaks for the whole run: loading at the start, finished at the end.
       const busy = loading();
       results.setAttribute("aria-busy", String(busy));
+      runButton.setAttribute("aria-busy", String(busy));
       if (busy) runButton.setAttribute("aria-disabled", "true");
       else runButton.removeAttribute("aria-disabled");
       runButton.textContent = busy ? c.runBusy : c.runLabel;

@@ -17,7 +17,8 @@ export const meta = {
     "Median consideration (CONSIDR1) of residential and residential-condominium transfers over $1,000, by the parcel's ZIP (ZIPCODE), " +
     "computed by the service (percentile_cont 0.5) over the whole ZIP, across counties; byCounty splits a ZIP that spans counties, " +
     "and jurs names the county with the most of its sales. The layer holds one point per tax account (checked: no account appears twice), " +
-    "so each parcel counts only its latest recorded transfer: a parcel sold twice in the period counts once, at its later price. " +
+    "so each parcel counts only its latest recorded transfer: a parcel sold twice in the period counts once, at its later price, " +
+    "and a sale followed by a later transfer of $1,000 or less (to a trust, say) is not counted. Land use is the parcel's current use. " +
     "Transfer dates after the day the data was pulled are left out. ZIP codes with no ZIP Code Tabulation Area (such as 21522) " +
     "are in this file but not in the ZIP areas the tools list.",
 };
@@ -46,7 +47,8 @@ export function combine(byZip, byZipCounty, known = new Set(COUNTIES.map((c) => 
   for (const a of byZip) {
     if (!/^\d{5}$/.test(a.ZIPCODE ?? "") || !a.sales) continue;
     const parts = split[a.ZIPCODE] ?? {};
-    const jurs = Object.keys(parts).sort((x, y) => parts[y].sales - parts[x].sales || x.localeCompare(y))[0] ?? null;
+    const jurs = Object.keys(parts).sort((x, y) => parts[y].sales - parts[x].sales || x.localeCompare(y))[0];
+    if (!jurs) continue; // no sale in a known county: not a Maryland ZIP's figure
     zips[a.ZIPCODE] = { median: Math.round(a.median), sales: a.sales, jurs, ...(Object.keys(parts).length > 1 ? { byCounty: parts } : {}) };
   }
   return zips;

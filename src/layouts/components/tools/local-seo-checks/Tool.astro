@@ -312,6 +312,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     const setRunning = (on: boolean) => {
       running = on;
       // aria-disabled, not disabled: the button keeps focus, and a second submit is ignored while one runs.
+      run.setAttribute("aria-busy", String(on));
       if (on) run.setAttribute("aria-disabled", "true");
       else run.removeAttribute("aria-disabled");
       run.textContent = on ? t.runBusy : t.runButton;

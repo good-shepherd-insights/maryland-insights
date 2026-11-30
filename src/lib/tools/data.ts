@@ -33,8 +33,8 @@ export type Firms = Partial<Record<string, number | null>>;
 export type Sales = {
   median: number;
   sales: number;
-  /** SDAT code of the county with the most of the ZIP's sales (null if none is known). */
-  jurs: string | null;
+  /** SDAT code of the county with the most of the ZIP's sales. */
+  jurs: string;
   /** Per county, only for a ZIP whose sales fall in more than one county. */
   byCounty?: Record<string, { median: number; sales: number }>;
 };
@@ -60,7 +60,7 @@ export type Zip = {
   /** Every Maryland county it touches, most land first. */
   counties: string[];
   center: number[] | null;
-  /** Each Maryland county's share (0 to 1) of the ZIP area's whole land, out-of-state land included. */
+  /** Each Maryland county's share (0 to 1) of the ZIP area's whole land, out-of-state land included. Keyed by FIPS; use `counties` for order. */
   landShare: Record<string, number>;
   /** Share (0 to 1) of the ZIP area's land in Maryland. ZIP areas mostly outside Maryland are not in the data. */
   mdShare: number;

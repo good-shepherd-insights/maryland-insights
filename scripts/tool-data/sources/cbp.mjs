@@ -15,7 +15,7 @@ export const meta = {
   note:
     "Establishments by NAICS 2017 code. Since reference year 2017 the Census Bureau publishes a cell only when it has three or more establishments " +
     "(census.gov, County Business Patterns methodology), so a place missing from an industry has \"none published\": it may have none, one or two. " +
-    "Never read a missing cell as zero. Published counts carry the Bureau's noise infusion.",
+    "Never read a missing cell as zero.",
   minPublished: 3,
 };
 

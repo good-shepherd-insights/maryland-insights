@@ -87,6 +87,7 @@ export function cleanText(value: unknown, max: number): string | null {
  * An upstream answer. A failure carries the HTTP status (0 when there was no answer) and, for logging
  * and for telling error kinds apart on the server, the start of the error body (never shown to visitors).
  */
+// Never send `body` to a browser: it is raw upstream error text. Routes answer with fail(code) only.
 export type Upstream<T> = { ok: true; data: T } | { ok: false; status: number; body?: string };
 
 /**

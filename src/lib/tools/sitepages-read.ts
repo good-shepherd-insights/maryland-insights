@@ -324,7 +324,14 @@ export async function readSitemaps(host: string, deps: ReadDeps = {}): Promise<R
       truncated = true;
       break;
     }
-    const files = await pool(batch, L.concurrency, (url) => guardedGet(url, deps), { deadline, skip: (): Fetched => ({ ok: false, reason: "network" }), now });
+    let skipped = false;
+    const files = await pool(batch, L.concurrency, (url) => guardedGet(url, deps), {
+      deadline,
+      skip: (): Fetched => ((skipped = true), { ok: false, reason: "network" }),
+      now,
+    });
+    // Files the time budget left unread mean the answer may be missing pages: say so in `truncated`.
+    if (skipped) truncated = true;
     files.forEach((file, i) => {
       if (file.ok) take(batch[i], file, queue);
       // A named sitemap that failed (timeout, 5xx, blocked) means pages may be missing.
