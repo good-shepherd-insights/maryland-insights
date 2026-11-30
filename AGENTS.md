@@ -64,3 +64,8 @@ This is a directory website for Maryland businesses, built using the Minted Dire
 - Follow SEO best practices for meta tags and structured data
 - Keep component props typed with TypeScript
 - Use Vue's reactivity features appropriately for interactive elements
+
+## Lookups and third-party data providers
+
+Read `docs/LOOKUPS.md` before adding or changing any lookup (business search, reading a website, logos, Maps rank, AI-answer checks). The rule: every provider is used for what it does best; overlap is not a reason to drop one, and staying in free tiers is not the goal. Lead-form lookups must be accurate first. API keys live in `.env` locally and in Vercel; never print, log or commit them.
+
