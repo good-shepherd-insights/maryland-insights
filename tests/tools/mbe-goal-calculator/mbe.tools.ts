@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_BID_CENTS, MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX, calculate, cleanLabel, goalCents, parseMoney, parsePercent, percentValue, sumPercent } from "../../../src/lib/tools/mbe";
+import { MAX_BID_CENTS, MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX, calculate, cleanLabel, goalCents, parseMoney, parsePercent, percentValue, sumPercent } from "../../../src/lib/tools/mbe-goal-calculator/mbe";
 import { copy } from "../../../src/lib/tools/content";
 import { fixture, renderTool, textOf } from "../harness";
 

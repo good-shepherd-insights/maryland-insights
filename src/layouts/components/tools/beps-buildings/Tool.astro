@@ -10,7 +10,7 @@ import StatRow from "@/components/tools/shared/StatRow.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import shapes from "@/lib/pages/counties.json";
-import { countyPanel, legendTicks, mapCounties, mapViewBox, maxCount, rankCounties, statewide, type PanelCopy } from "@/lib/tools/beps";
+import { countyPanel, legendTicks, mapCounties, mapViewBox, maxCount, rankCounties, statewide, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
 import { copy, type ToolProps as Props } from "@/lib/tools/content";
 import { bepsTotals, counties } from "@/lib/tools/data";
 import { formatDate, formatNumber } from "@/lib/tools/format";
@@ -208,7 +208,7 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
 </style>
 
 <script>
-  import { countyPanel, type BuildingRow, type PanelCopy } from "@/lib/tools/beps";
+  import { countyPanel, type BuildingRow, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
   import { readProps, renderBars, watchCountyData } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
 

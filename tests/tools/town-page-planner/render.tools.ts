@@ -3,7 +3,7 @@ import { copy } from "../../../src/lib/tools/content";
 import { countyPayload } from "../../../src/lib/tools/county";
 import { counties } from "../../../src/lib/tools/data";
 import { formatNumber } from "../../../src/lib/tools/format";
-import { countyInputs, rankZips } from "../../../src/lib/tools/planner";
+import { countyInputs, rankZips } from "../../../src/lib/tools/town-page-planner/planner";
 import { fill } from "../../../src/lib/tools/text";
 import { fixture, renderTool, textOf } from "../harness";
 

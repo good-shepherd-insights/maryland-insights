@@ -1,6 +1,6 @@
 ---
 // Tool 08: town page planner. The visitor picks a county (or lists ZIPs), a trade and what to rank
-// by; ZIP areas are ranked into Build now / Next / Later (src/lib/tools/planner.ts), each card with
+// by; ZIP areas are ranked into Build now / Next / Later (src/lib/tools/town-page-planner/planner.ts), each card with
 // the figure that sets its page apart and a page title from the copy. With a website, the shared
 // /api/tool-sitepages route marks the ZIPs that already have a page. Every word is the toolPage's
 // Sanity copy; every figure comes from /tools/data/<fips>.json (prerendered for the first county).
@@ -27,7 +27,7 @@ import {
   type Tier,
   type ViewContext,
   type ViewCopy,
-} from "@/lib/tools/planner";
+} from "@/lib/tools/town-page-planner/planner";
 
 const { doc } = Astro.props as Props;
 
@@ -271,7 +271,7 @@ const props = {
     type RankBy,
     type ViewCopy,
     type ZipCounties,
-  } from "@/lib/tools/planner";
+  } from "@/lib/tools/town-page-planner/planner";
 
   type Props = { copy: Record<string, string>; index: ZipCounties; max: number; rankKey: Record<RankBy, string>; defaultBy: RankBy; since: string };
   type Area = { key: string; label: string; inputs: PlanInput[]; query: { county: string } | { zips: string[] } };

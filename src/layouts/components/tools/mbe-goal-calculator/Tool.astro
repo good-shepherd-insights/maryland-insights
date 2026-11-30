@@ -1,11 +1,11 @@
 ---
 // MBE goal calculator: a prime contractor's bid times the solicitation's MBE goal, plus optional
 // sub-goal lines, and a link out to the state's certified-firm directory. Every word comes from the
-// toolPage document; the figures come from the visitor's own entries (src/lib/tools/mbe.ts).
+// toolPage document; the figures come from the visitor's own entries (src/lib/tools/mbe-goal-calculator/mbe.ts).
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import { copy, type ToolProps as Props } from "@/lib/tools/content";
-import { MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX } from "@/lib/tools/mbe";
+import { MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX } from "@/lib/tools/mbe-goal-calculator/mbe";
 
 const { doc } = Astro.props as Props;
 
@@ -181,7 +181,7 @@ const scriptCopy = {
 <script>
   import { readProps } from "@/lib/tools/client";
   import { formatMoney, formatPercent } from "@/lib/tools/format";
-  import { calculate, dollars, percentValue, type Calculation, type MoneyError, type PercentError } from "@/lib/tools/mbe";
+  import { calculate, dollars, percentValue, type Calculation, type MoneyError, type PercentError } from "@/lib/tools/mbe-goal-calculator/mbe";
   import { fill } from "@/lib/tools/text";
 
   type Copy = {

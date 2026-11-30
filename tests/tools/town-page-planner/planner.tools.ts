@@ -24,7 +24,7 @@ import {
   type Ranked,
   type ViewContext,
   type ViewCopy,
-} from "../../../src/lib/tools/planner";
+} from "../../../src/lib/tools/town-page-planner/planner";
 import { fill } from "../../../src/lib/tools/text";
 import { fixture } from "../harness";
 

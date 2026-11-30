@@ -4,12 +4,12 @@
  * and its script both draw. Pure: no DOM, no network, no data files (it reads the county payload
  * served at /tools/data/<fips>.json), so the browser script and the tests share it.
  */
-import type { CountyPayload, CountyZip } from "./county";
-import type { County, Homes, Sales } from "./data";
-import { formatMoney, formatNumber, formatPercent, shareOf } from "./format";
-import { parseZipList } from "./scan-query";
-import { SITEPAGES_LIMITS, type SitePagesResult } from "./sitepages";
-import { fill } from "./text";
+import type { CountyPayload, CountyZip } from "../county";
+import type { County, Homes, Sales } from "../data";
+import { formatMoney, formatNumber, formatPercent, shareOf } from "../format";
+import { parseZipList } from "../scan-query";
+import { SITEPAGES_LIMITS, type SitePagesResult } from "../sitepages";
+import { fill } from "../text";
 
 /* ---------- measures ---------- */
 

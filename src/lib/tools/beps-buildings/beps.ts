@@ -4,9 +4,9 @@
  * Pure functions with type-only imports, so the tool's browser script can use them without
  * bundling the data files. Every figure comes from data.ts (server) or /tools/data/<fips>.json (browser).
  */
-import type { Beps, Building } from "./data";
-import { formatNumber } from "./format";
-import { fill } from "./text";
+import type { Beps, Building } from "../data";
+import { formatNumber } from "../format";
+import { fill } from "../text";
 
 /** Property types listed one by one before the rest are summed into one "other types" row. */
 export const TOP_TYPES = 10;
