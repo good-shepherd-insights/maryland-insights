@@ -7,17 +7,17 @@
     "current": "local-seo-checks"
   },
   "tool": "local-seo-checks",
-  "description": "Check your Google listing against Google's own advice, see where it ranks for your search phrase in each ZIP area, and get a review link.",
+  "description": "Free check of your Google Business Profile: see what to fix, where you rank on Google Maps in each ZIP Code area, and get a review link.",
   "copy": [
     {
       "_key": "c000",
       "key": "heroEyebrow",
-      "value": "Free tool for local businesses"
+      "value": "Free local SEO tool for Maryland businesses"
     },
     {
       "_key": "c001",
       "key": "heroTitle",
-      "value": "Check your Google listing and where it ranks."
+      "value": "Check your Google Business Profile and where it ranks."
     },
     {
       "_key": "c002",
@@ -27,7 +27,7 @@
     {
       "_key": "c003",
       "key": "heroLead",
-      "value": "Pick your Google listing and the phrase customers type. One scan checks the listing against Google's own advice, looks up your rank for that phrase from every ZIP area in your county, and gives you a review link you can text or print."
+      "value": "Your Google Business Profile is the free listing that puts you on Google Maps, where nearby customers choose who to call. See what to fix, where you rank in each ZIP Code and get a review link."
     },
     {
       "_key": "c004",
@@ -37,12 +37,12 @@
     {
       "_key": "c005",
       "key": "formTitle",
-      "value": "Your listing and your search phrase"
+      "value": "Your profile and your search phrase"
     },
     {
       "_key": "c006",
       "key": "formIntro",
-      "value": "We read only what Google shows the public. Nothing you enter is stored, and you do not need to sign in."
+      "value": "We read only what Google shows the public. Nothing you enter is stored, and you do not need to sign in to Google."
     },
     {
       "_key": "c007",
@@ -62,27 +62,27 @@
     {
       "_key": "c010",
       "key": "suggestionsLabel",
-      "value": "Matching Google listings"
+      "value": "Matching Google Business Profiles"
     },
     {
       "_key": "c011",
       "key": "businessSearching",
-      "value": "Looking for matching listings."
+      "value": "Looking for matching profiles."
     },
     {
       "_key": "c012",
       "key": "businessNone",
-      "value": "No Google listing matches that yet. Try the name on your sign, or add your town."
+      "value": "No Google Business Profile matches that yet. Try the name on your sign, or add your town."
     },
     {
       "_key": "c013",
       "key": "businessError",
-      "value": "The listing search is not answering right now. Try again in a minute."
+      "value": "The profile search is not answering right now. Try again in a minute."
     },
     {
       "_key": "c200",
       "key": "businessUnavailable",
-      "value": "The listing search is not available right now. Try again later."
+      "value": "The profile search is not available right now. Try again later."
     },
     {
       "_key": "c201",
@@ -107,7 +107,7 @@
     {
       "_key": "c017",
       "key": "phraseHint",
-      "value": "The words a customer types to find a business like yours, such as “AC repair” or “roofer”. Leave out the town: we search from each ZIP area for you."
+      "value": "The words a customer types to find a business like yours, such as “AC repair” or “roofer”. Leave out the town: we search from each ZIP Code area for you."
     },
     {
       "_key": "c018",
@@ -117,22 +117,22 @@
     {
       "_key": "c019",
       "key": "zipsLabel",
-      "value": "ZIP codes to check (optional)"
+      "value": "ZIP Codes to check (optional)"
     },
     {
       "_key": "c020",
       "key": "zipsHint",
-      "value": "Leave empty to check every ZIP area in your county. Or list up to {max} Maryland ZIP codes, separated by commas or spaces."
+      "value": "Leave empty to check every ZIP Code area in your county. Or list up to {max} Maryland ZIP Codes, separated by commas or spaces."
     },
     {
       "_key": "c021",
       "key": "zipsInvalid",
-      "value": "Use five-digit ZIP codes, separated by commas or spaces."
+      "value": "Use five-digit ZIP Codes, separated by commas or spaces."
     },
     {
       "_key": "c022",
       "key": "zipsTooMany",
-      "value": "List at most {max} ZIP codes."
+      "value": "List at most {max} ZIP Codes."
     },
     {
       "_key": "c023",
@@ -147,7 +147,7 @@
     {
       "_key": "c024",
       "key": "scanLoading",
-      "value": "Checking your listing and searching “{phrase}” from each ZIP area. This can take a few seconds."
+      "value": "Checking your profile and searching “{phrase}” from each ZIP Code area. This can take a few seconds."
     },
     {
       "_key": "c025",
@@ -157,12 +157,12 @@
     {
       "_key": "c026",
       "key": "error.badRequest",
-      "value": "Check the ZIP codes: each must be a Maryland ZIP area."
+      "value": "Check the ZIP Codes: each must be a Maryland ZIP Code."
     },
     {
       "_key": "c027",
       "key": "error.notFound",
-      "value": "Google could not find that listing. Search for it again and pick it from the list."
+      "value": "Google could not find that profile. Search for it again and pick it from the list."
     },
     {
       "_key": "c028",
@@ -197,17 +197,17 @@
     {
       "_key": "c034",
       "key": "nameMissing",
-      "value": "Your listing"
+      "value": "Your profile"
     },
     {
       "_key": "c035",
       "key": "auditTitle",
-      "value": "Listing audit"
+      "value": "Profile checks"
     },
     {
       "_key": "c036",
       "key": "auditIntro",
-      "value": "Google says businesses with complete and accurate information are more likely to show up in local results. Each check below is read from your public listing. Those marked “Check yourself” are on your listing too, but Google’s data for tools like this one leaves them out."
+      "value": "Google says businesses with complete and accurate information are more likely to show up in local results. Each check below is read from your public profile. Fix anything marked “Fix” in your Business Profile. Items marked “Check yourself” are on your profile too, but Google leaves them out of the data tools like this one can read."
     },
     {
       "_key": "c037",
@@ -247,12 +247,12 @@
     {
       "_key": "c044",
       "key": "check.status.failTemporary",
-      "value": "Google shows the business as temporarily closed. If you are open, update the listing."
+      "value": "Google shows the business as temporarily closed. If you are open, update your profile so customers do not skip you."
     },
     {
       "_key": "c045",
       "key": "check.status.failPermanent",
-      "value": "Google shows the business as permanently closed. If you are open, update the listing."
+      "value": "Google shows the business as permanently closed. If you are open, update your profile so customers do not skip you."
     },
     {
       "_key": "c046",
@@ -297,7 +297,7 @@
     {
       "_key": "c054",
       "key": "check.hours.rule",
-      "value": "Google asks for your regular hours, with special hours for holidays and closures. Businesses that work only by appointment should not list hours."
+      "value": "Google asks for your regular hours, plus special hours for holidays and closures. Businesses that work only by appointment should not list hours."
     },
     {
       "_key": "c055",
@@ -322,22 +322,22 @@
     {
       "_key": "c059",
       "key": "check.photos.pass",
-      "value": "{count} photos on the listing."
+      "value": "{count} photos on your profile."
     },
     {
       "_key": "c205",
       "key": "check.photos.passOne",
-      "value": "One photo on the listing."
+      "value": "One photo on your profile."
     },
     {
       "_key": "c060",
       "key": "check.photos.passMax",
-      "value": "{count} or more photos on the listing."
+      "value": "{count} or more photos on your profile."
     },
     {
       "_key": "c061",
       "key": "check.photos.fail",
-      "value": "No photos on the listing."
+      "value": "No photos on your profile. Add photos of your business and the work you do."
     },
     {
       "_key": "c062",
@@ -392,7 +392,7 @@
     {
       "_key": "c070",
       "key": "check.reviews.fail",
-      "value": "No reviews yet. Use the review link below to ask your customers."
+      "value": "No reviews yet. Send the review link below to recent customers."
     },
     {
       "_key": "c071",
@@ -402,17 +402,17 @@
     {
       "_key": "c072",
       "key": "check.reviewLink.rule",
-      "value": "Google suggests sharing a review link or QR code to ask customers for reviews."
+      "value": "Google suggests sharing a review link or QR (quick response) code to make it easier for customers to leave a review."
     },
     {
       "_key": "c073",
       "key": "check.reviewLink.pass",
-      "value": "Google gives this listing a direct review link. It is below."
+      "value": "Google gives this profile a direct review link. It is below, with a QR code."
     },
     {
       "_key": "c074",
       "key": "check.reviewLink.fail",
-      "value": "Google gives no review link for this listing."
+      "value": "Google gives no review link for this profile."
     },
     {
       "_key": "c075",
@@ -422,12 +422,12 @@
     {
       "_key": "c076",
       "key": "check.serviceArea.rule",
-      "value": "A business that visits customers can list up to 20 service areas, by city, ZIP code or similar area, not as a distance around your base."
+      "value": "A business that visits customers can list up to 20 service areas, by city, ZIP Code or similar area. Google does not allow a distance around your base."
     },
     {
       "_key": "c077",
       "key": "check.serviceArea.signin",
-      "value": "Service areas show on your public listing, but Google’s Places API, the data this scan reads, does not return them. Only Google’s Business Profile APIs do, with the owner’s sign-in. Check them in your Business Profile."
+      "value": "Service areas show on your public profile, but Google’s Places API (the public data feed this scan reads) does not include them. Only Google’s Business Profile APIs return them, and those need the owner’s Google sign-in. Check them in your Business Profile."
     },
     {
       "_key": "c078",
@@ -457,37 +457,37 @@
     {
       "_key": "c083",
       "key": "check.replies.signin",
-      "value": "Your replies show under your reviews on Google, but the Places API this scan reads does not return them. Only Google’s Business Profile APIs do, with the owner’s sign-in. Check them in your Business Profile."
+      "value": "Your replies show under your reviews on Google, but the Places API (the public data feed this scan reads) does not include them. Only Google’s Business Profile APIs return them, and those need the owner’s Google sign-in. Check them in your Business Profile."
     },
     {
       "_key": "c084",
       "key": "rankTitle",
-      "value": "Where you show up, ZIP by ZIP"
+      "value": "Where you rank in each ZIP Code"
     },
     {
       "_key": "c085",
       "key": "rankIntro",
-      "value": "For each ZIP area, we ran a Google Places search for your phrase, weighted toward the center of that ZIP area, and noted where your listing appears in the first 20 results. Positions in Google Maps can differ."
+      "value": "For each ZIP Code area, we searched Google Places for your phrase, weighted toward the center of that area, and noted where your profile appears in the results. Positions in Google Maps can differ."
     },
     {
       "_key": "c086",
       "key": "rankNoArea",
-      "value": "We could not tell which county your listing is in, so there was nowhere to search from. Add the ZIP codes you serve above and run the scan again."
+      "value": "We could not tell which county your business is in, so there was nowhere to search from. Add the ZIP Codes you serve above and run the scan again."
     },
     {
       "_key": "c087",
       "key": "rankHow",
-      "value": "Google weighs how far each business is from the person searching, so rank changes from street to street and from one day to the next. Treat each row as one sample, not a promise. There is no way to pay Google for a better local ranking."
+      "value": "Google weighs how far each business is from the person searching, so your position changes from one ZIP Code area to the next and from day to day. Treat each row as one sample, not a promise. To rank in more areas, fix the checks above and keep collecting reviews. There is no way to pay Google for a better local ranking."
     },
     {
       "_key": "c088",
       "key": "rankSummary",
-      "value": "For “{phrase}”: found in {found} of the {checked} ZIP areas checked, and in the top {top} in {top3} of them."
+      "value": "For “{phrase}”: found in {found} of the {checked} ZIP Code areas checked, and in the top {top} in {top3} of them."
     },
     {
       "_key": "c202",
       "key": "rankSummaryOne",
-      "value": "For “{phrase}”, searched from one ZIP area. Found there: {found} of 1. In the top {top} there: {top3} of 1."
+      "value": "For “{phrase}”, searched from one ZIP Code area. Found there: {found} of 1. In the top {top} there: {top3} of 1."
     },
     {
       "_key": "c203",
@@ -497,27 +497,27 @@
     {
       "_key": "c089",
       "key": "rankFailedNote",
-      "value": "ZIP areas Google did not answer from: {failed}, marked “Not checked”. Run the scan again later to fill them in."
+      "value": "ZIP Code areas Google did not answer from: {failed}, marked “Not checked”. Run the scan again later to fill them in."
     },
     {
       "_key": "c090",
       "key": "rankArea.listing",
-      "value": "Searched from each ZIP area mostly in {county}, where your listing is."
+      "value": "Searched from each ZIP Code area mostly in {county}, where your business is."
     },
     {
       "_key": "c091",
       "key": "rankArea.county",
-      "value": "Searched from each ZIP area mostly in {county}."
+      "value": "Searched from each ZIP Code area mostly in {county}."
     },
     {
       "_key": "c092",
       "key": "rankArea.zips",
-      "value": "Searched from the {count} ZIP areas you listed."
+      "value": "Searched from the {count} ZIP Code areas you listed."
     },
     {
       "_key": "c204",
       "key": "rankArea.zipsOne",
-      "value": "Searched from the one ZIP area you listed."
+      "value": "Searched from the one ZIP Code area you listed."
     },
     {
       "_key": "c093",
@@ -577,7 +577,7 @@
     {
       "_key": "c104",
       "key": "reviewIntro",
-      "value": "Text it after a job, or print the QR code and leave it with the invoice. It opens Google’s review box for your listing."
+      "value": "More reviews and good ratings can help your local ranking, according to Google, and they help customers decide. This link opens Google’s review box for your profile: text it after a job, add it to receipts and thank-you emails, or print the QR code for your counter or invoices."
     },
     {
       "_key": "c105",
@@ -607,7 +607,7 @@
     {
       "_key": "c110",
       "key": "qrLabel",
-      "value": "QR code that opens the Google review box for {name}"
+      "value": "QR (quick response) code that opens the Google review box for {name}"
     },
     {
       "_key": "c111",
@@ -622,7 +622,7 @@
     {
       "_key": "c113",
       "key": "reviewMissing",
-      "value": "Google gives no review link for this listing, so there is nothing to share yet."
+      "value": "Google gives no review link for this profile, so there is nothing to share yet."
     },
     {
       "_key": "c114",
@@ -637,12 +637,12 @@
     {
       "_key": "c116",
       "key": "liveSource",
-      "value": "Listing, review link and positions from Google Places, read when you ran the scan on {date}."
+      "value": "Profile, review link and positions from Google Places, read when you ran the scan on {date}."
     },
     {
       "_key": "c117",
       "key": "faqTitle",
-      "value": "Questions about these checks"
+      "value": "Questions about Google Business Profiles and these checks"
     }
   ],
   "sources": [
@@ -685,14 +685,65 @@
       "_key": "s8",
       "label": "Google Business Profile APIs: every request needs the owner's OAuth sign-in",
       "url": "https://developers.google.com/my-business/content/implement-oauth"
+    },
+    {
+      "_key": "s9",
+      "label": "Google Business Profile Help: About Business Profile",
+      "url": "https://support.google.com/business/answer/7039811"
+    },
+    {
+      "_key": "s10",
+      "label": "Google Business Profile Help: Create a Google link or QR code to request reviews",
+      "url": "https://support.google.com/business/answer/16816815"
+    },
+    {
+      "_key": "s11",
+      "label": "Google Business Profile Help: Tips to get more Google reviews",
+      "url": "https://support.google.com/business/answer/7035772"
     }
   ],
   "faqs": [
     {
+      "_key": "whatIsProfile",
+      "_type": "faqItem",
+      "question": "What is a Google Business Profile?",
+      "answer": "It is the free listing Google shows for your business on Google Maps and in Search: your hours, phone number, website, location, photos and reviews. Google lets you manage it at no charge. Look up your business name on Google to see yours."
+    },
+    {
+      "_key": "whatIsLocalSeo",
+      "_type": "faqItem",
+      "question": "What does local SEO mean?",
+      "answer": "Search engine optimization (SEO) is the work of helping your business show up when people search online. Local SEO is the same work for searches with a place in mind, such as someone in Towson searching “plumber”. On Google, those searches show Business Profiles on the map."
+    },
+    {
+      "_key": "whyMapPosition",
+      "_type": "faqItem",
+      "question": "Why does my position on the map matter?",
+      "answer": "When someone searches for a service near them, Google shows local results on Maps and Search, each with a phone number, website and reviews. Customers choose from the businesses they see there. If you sit low in the list, or are missing, in a ZIP Code area, those customers are more likely to call someone else."
+    },
+    {
+      "_key": "whyRankDiffers",
+      "_type": "faqItem",
+      "question": "Why is my rank different in each ZIP Code area?",
+      "answer": "Google ranks local results on three things: relevance (how well your profile matches the search), distance (how far your business is from the person searching) and prominence (how well known your business is, including how many reviews you have). Distance is measured from the searcher, so the same search can rank you differently in each part of your county."
+    },
+    {
+      "_key": "howToImprove",
+      "_type": "faqItem",
+      "question": "How do I improve my position?",
+      "answer": "Google’s own advice: verify your business, keep your information complete and up to date, add photos, and respond to reviews. More reviews and positive ratings can also help. The checks on this page show which of these your profile is missing."
+    },
+    {
+      "_key": "reviewLinkUse",
+      "_type": "faqItem",
+      "question": "What do I do with the review link and QR code?",
+      "answer": "The link opens Google’s review box for your profile. A QR (quick response) code is the same link as a square pattern that a phone camera can open. Text the link after a job, add it to receipts and thank-you emails, or print the code for your counter. Google prohibits offering discounts or free goods in exchange for reviews."
+    },
+    {
       "_key": "f1",
       "_type": "faqItem",
       "question": "Why does the scan not check my service area, posts or review replies?",
-      "answer": "They are on your public listing, but Google’s Places API, the public data this scan reads, does not include them. Only Google’s Business Profile APIs return them, and every request to those needs the owner’s Google sign-in. So check them yourself in your Business Profile."
+      "answer": "They are on your public listing, but Google’s Places API (the public data feed this scan reads) does not include them. Only Google’s Business Profile APIs return them, and every request to those needs the owner’s Google sign-in. So check them yourself in your Business Profile."
     },
     {
       "_key": "f2",

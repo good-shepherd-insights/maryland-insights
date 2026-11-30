@@ -4,7 +4,7 @@
   "kind": "tool",
   "featured": true,
   "title": "BEPS covered buildings",
-  "description": "Every county's count of buildings under Maryland's Building Energy Performance Standards, by property type, with the largest in each.",
+  "description": "Check whether a building must meet Maryland's Building Energy Performance Standards (BEPS), or find covered buildings in your county to offer compliance work.",
   "tag": "Map",
   "link": "/tools/beps-buildings"
 }

@@ -7,7 +7,7 @@
     "current": "local-post-drafts"
   },
   "tool": "local-post-drafts",
-  "description": "Free Google Business Profile post drafts and an article outline for your Maryland ZIP code, each built on a real Census figure about local homes.",
+  "description": "Free Google Business Profile post drafts built on Census figures for your Maryland ZIP Code. Keep your profile current and give customers a reason to call.",
   "copy": [
     {
       "_key": "c01",
@@ -17,17 +17,17 @@
     {
       "_key": "c02",
       "key": "heroTitle",
-      "value": "Local posts your town will recognize."
+      "value": "Business Profile posts built on your own ZIP Code."
     },
     {
       "_key": "c03",
       "key": "heroMark",
-      "value": "your town"
+      "value": "your own ZIP Code"
     },
     {
       "_key": "c04",
       "key": "heroLead",
-      "value": "Pick your county, your ZIP and your trade. You get Google Business Profile post drafts and a website article outline, each built on a real figure about the homes in that ZIP, with its source named. Edit them, then post them as your own."
+      "value": "A Google Business Profile post is a short update customers see on your free Google listing in Search and Maps. This tool drafts posts and a website article from a real Census Bureau figure about the homes in your ZIP Code."
     },
     {
       "_key": "c05",
@@ -52,12 +52,12 @@
     {
       "_key": "c09",
       "key": "zipLabel",
-      "value": "ZIP code"
+      "value": "ZIP Code"
     },
     {
       "_key": "c10",
       "key": "zipHint",
-      "value": "ZIP code areas whose land is mostly in the county you picked. Areas with fewer than 100 homes in the Census figures are left out, because estimates for so few homes are too uncertain."
+      "value": "ZIP Code areas whose land is mostly in the county you picked. Areas with fewer than 100 homes in the Census figures are left out, because estimates for so few homes are too uncertain."
     },
     {
       "_key": "c11",
@@ -72,7 +72,7 @@
     {
       "_key": "c13",
       "key": "townHint",
-      "value": "How your customers name the place. Left blank, the drafts say the ZIP code instead."
+      "value": "How your customers name the place. Left blank, the drafts say the ZIP Code instead."
     },
     {
       "_key": "c14",
@@ -92,7 +92,7 @@
     {
       "_key": "c17",
       "key": "postsLead",
-      "value": "Each draft rests on real figures for the ZIP you picked. A draft whose figures have no estimate for that ZIP is left out."
+      "value": "Copy one of these into your Business Profile. Each names a real figure about the homes in the ZIP you picked, so it says something about your customers' own houses that a generic post from any business cannot. A draft is left out when the Census Bureau published no estimate for its figure in that ZIP."
     },
     {
       "_key": "c18",
@@ -127,7 +127,7 @@
     {
       "_key": "c24",
       "key": "outlineLead",
-      "value": "A plan for a longer article on your own site, built on the same figures. Write each section in your own words."
+      "value": "A plan for an article on your own website, built on the same figures. A post is short and is archived after six months unless it has a date range; a page on your site stays up, explains the topic in full, and can be the page a post's button links to. Write each section in your own words."
     },
     {
       "_key": "c25",
@@ -147,7 +147,7 @@
     {
       "_key": "c28",
       "key": "noOutline",
-      "value": "No outline fits the figures published for the {zip} ZIP code area. Try a neighboring ZIP."
+      "value": "No outline fits the figures published for the {zip} ZIP Code area. Try a neighboring ZIP."
     },
     {
       "_key": "c29",
@@ -157,32 +157,32 @@
     {
       "_key": "c30",
       "key": "tipsTitle",
-      "value": "Before you post"
+      "value": "Next: edit, add a photo, post"
     },
     {
       "_key": "c31",
       "key": "tip1",
-      "value": "Read each draft and make it yours. Google's guidance for posts asks you to avoid misspelled words, text that adds no value, and auto-generated content."
+      "value": "Edit the draft and add something only your business would say. Google asks posts to avoid misspelled words, text that adds no value, and auto-generated content."
     },
     {
       "_key": "c32",
       "key": "tip2",
-      "value": "Google offers three kinds of post: updates, offers and events. An update can carry a description, a photo or video, and an action button that links to a page where customers can book, order or learn more."
+      "value": "Add a photo of your own work. An update can carry a description, a photo or video, and a button that links to a page where customers can book, order or learn more, such as the article from Step 3."
     },
     {
       "_key": "c33",
       "key": "tip3",
-      "value": "Leave your phone number out of the text. Google may reject a post with a phone number it cannot verify as connected to your business; its content policy suggests attaching a Call now button instead."
+      "value": "To publish, go to business.google.com, open your Business Profile, select Posts, then Add post, choose Update, paste your text and select Post. Leave your phone number out: Google may remove posts with unverified contact information and suggests a Call now button instead."
     },
     {
       "_key": "c34",
       "key": "tip4",
-      "value": "Posts older than six months are archived unless a date range is set, so come back for a fresh draft."
+      "value": "Google sets no schedule for posts, but posts older than six months are archived unless a date range is set. Come back for a fresh draft well before then, and post whenever you have news, an offer or an event."
     },
     {
       "_key": "c35",
       "key": "loading",
-      "value": "Loading the ZIP codes for {county}"
+      "value": "Loading the ZIP Codes for {county}"
     },
     {
       "_key": "c36",
@@ -192,12 +192,12 @@
     {
       "_key": "c37",
       "key": "empty",
-      "value": "No ZIP code area has most of its land in {county}."
+      "value": "No ZIP Code area has most of its land in {county}."
     },
     {
       "_key": "c38",
       "key": "missing",
-      "value": "The Census figures for the {zip} ZIP code area cover too few homes to build a draft on. Try a neighboring ZIP."
+      "value": "The Census figures for the {zip} ZIP Code area cover too few homes to build a draft on. Try a neighboring ZIP."
     },
     {
       "_key": "c39",
@@ -212,7 +212,7 @@
     {
       "_key": "c41",
       "key": "faqTitle",
-      "value": "Questions about local post drafts"
+      "value": "Questions about Business Profile posts"
     },
     {
       "_key": "c42",
@@ -222,7 +222,7 @@
     {
       "_key": "c43",
       "key": "post1",
-      "value": "{pre1980Share} of the estimated {homes} homes in the {zip} ZIP code area were built before 1980, according to the Census Bureau. If your home in {town} still has some of its original systems, now is a good time to have them checked. We are local {trade} serving {town} and the rest of {county}. Ask us for a visit."
+      "value": "{pre1980Share} of the estimated {homes} homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau. If your home in {town} still has some of its original systems, now is a good time to have them checked. We are local {trade} serving {town} and the rest of {county}. Ask us for a visit."
     },
     {
       "_key": "c44",
@@ -232,7 +232,7 @@
     {
       "_key": "c45",
       "key": "post2",
-      "value": "How old are the homes in {town}? {pre1980Share} of homes in the {zip} ZIP code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Houses of every age need a different eye, and as local {trade} we know what to look for. Book a visit."
+      "value": "How old are the homes in {town}? {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Older and newer homes wear out in different places, and as local {trade} we know where to look. Book a visit."
     },
     {
       "_key": "c46",
@@ -242,7 +242,7 @@
     {
       "_key": "c47",
       "key": "post3",
-      "value": "{ownerShare} of the occupied homes in the {zip} ZIP code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are local {trade} serving {town}."
+      "value": "{ownerShare} of the occupied homes in the {zip} ZIP Code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are local {trade} serving {town}."
     },
     {
       "_key": "c48",
@@ -252,7 +252,7 @@
     {
       "_key": "c49",
       "key": "post4",
-      "value": "There are about {homes} homes in the {zip} ZIP code area, according to the Census Bureau, and we would like to look after yours. We are local {trade} serving {town} and the rest of {county}. Tell us what you need."
+      "value": "There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and we would like to look after yours. We are local {trade} serving {town} and the rest of {county}. Tell us what you need."
     },
     {
       "_key": "c50",
@@ -262,7 +262,7 @@
     {
       "_key": "c51",
       "key": "outline1Point1",
-      "value": "How the housing here compares: {pre1980Share} of homes in the {zip} ZIP code area were built before 1980, against {countyPre1980Share} across {county}."
+      "value": "How the housing here compares: {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, against {countyPre1980Share} across {county}."
     },
     {
       "_key": "c52",
@@ -292,7 +292,7 @@
     {
       "_key": "c57",
       "key": "outline2Point1",
-      "value": "The housing here: about {homes} homes in the {zip} ZIP code area, and {ownerShare} of the occupied ones are lived in by their owners."
+      "value": "The housing here: about {homes} homes in the {zip} ZIP Code area, and {ownerShare} of the occupied ones are lived in by their owners."
     },
     {
       "_key": "c58",
@@ -302,7 +302,7 @@
     {
       "_key": "c59",
       "key": "outline2Point3",
-      "value": "Planning the budget: how to explain the options at more than one price."
+      "value": "Planning the budget: the options at more than one price, and what each one gets you."
     },
     {
       "_key": "c60",
@@ -322,7 +322,7 @@
     {
       "_key": "c63",
       "key": "outline3Point1",
-      "value": "The age of the housing: {pre1980Share} of the estimated {homes} homes in the {zip} ZIP code area were built before 1980."
+      "value": "The age of the housing: {pre1980Share} of the estimated {homes} homes in the {zip} ZIP Code area were built before 1980."
     },
     {
       "_key": "c64",
@@ -372,7 +372,7 @@
     {
       "_key": "c73",
       "key": "noPosts",
-      "value": "No post draft fits the figures published for the {zip} ZIP code area. Try a neighboring ZIP."
+      "value": "No post draft fits the figures published for the {zip} ZIP Code area. Try a neighboring ZIP."
     },
     {
       "_key": "c74",
@@ -395,25 +395,89 @@
       "_key": "s2",
       "label": "Google Business Profile Help: Business Profile photos, videos and posts content policy",
       "url": "https://support.google.com/business/answer/7213077"
+    },
+    {
+      "_key": "s3",
+      "label": "Google Business Profile Help: Create & manage posts on your Business Profile (tips, steps, archiving)",
+      "url": "https://support.google.com/business/answer/7342169"
+    },
+    {
+      "_key": "s4",
+      "label": "Google Business Profile Help: Get started with Google Business Profile",
+      "url": "https://support.google.com/business/answer/7039811"
     }
   ],
   "faqs": [
     {
+      "_key": "faqWhatIsPost",
+      "_type": "faqItem",
+      "question": "What is a Google Business Profile post?",
+      "answer": "A short update you publish on your Google Business Profile, the free listing that shows your business on Google Search and Google Maps. Google offers three kinds of post: updates, offers and events. An update can carry a description, a photo or video, and a button that links to your website."
+    },
+    {
+      "_key": "faqWhereShown",
+      "_type": "faqItem",
+      "question": "Where do customers see my posts?",
+      "answer": "On your Business Profile in Google Search and Google Maps. On a phone they appear in the Updates or Overview tab; on a computer, in the From the owner section. Posts older than six months are archived unless you set a date range."
+    },
+    {
+      "_key": "faqWhyPost",
+      "_type": "faqItem",
+      "question": "Why should my business post at all?",
+      "answer": "Posts keep your profile current. Google says your latest updates help customers decide to visit your business; for a contractor, that is a reason to call you instead of the next listing. Google does not say posts change where your profile ranks, so write them for customers."
+    },
+    {
+      "_key": "faqWhyLocal",
+      "_type": "faqItem",
+      "question": "Why build a post on a local figure?",
+      "answer": "A post any business could run, such as \"Call us for all your plumbing needs,\" tells a customer nothing new. A post that says how old the homes in their own ZIP Code are speaks to their house, names its source, and gives them a reason to have it checked. Google also asks posts to avoid text that adds no value."
+    },
+    {
+      "_key": "faqHowOften",
+      "_type": "faqItem",
+      "question": "How often should I post?",
+      "answer": "Google sets no schedule. Posts older than six months are archived unless a date range is set, so post again well before then, and whenever you have news, an offer or an event. You can also schedule a post ahead of time or set one to repeat."
+    },
+    {
+      "_key": "faqHowPublish",
+      "_type": "faqItem",
+      "question": "How do I publish a draft?",
+      "answer": "Copy a draft here and edit it in your own words. Go to business.google.com, open your Business Profile, select Posts, then Add post, and choose Update. Paste the text, add a photo of your own work and, if you like, a button that links to your website, then select Post."
+    },
+    {
+      "_key": "faqOutline",
+      "_type": "faqItem",
+      "question": "What is the article outline for?",
+      "answer": "It is a plan for a page on your own website, built on the same figures as the posts. A post is short; the page can explain the topic in full and stays on your site. Link a post's button to it so customers who want more can read it. Write each section in your own words."
+    },
+    {
+      "_key": "faqWhoEligible",
+      "_type": "faqItem",
+      "question": "Who can have a Google Business Profile?",
+      "answer": "Google gives Business Profiles to businesses that meet customers face to face, either at a storefront or by going to them, as contractors do. If you do not have a profile yet, set one up at business.google.com before you post."
+    },
+    {
+      "_key": "faqCost",
+      "_type": "faqItem",
+      "question": "What does this cost?",
+      "answer": "Nothing. This tool is free, and Google does not charge for a Business Profile."
+    },
+    {
       "_key": "f1",
       "_type": "faqItem",
       "question": "Where do the figures come from?",
-      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for your ZIP code area and its county. The source and the date it was retrieved are named under every set of drafts and listed under Sources."
+      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for your ZIP Code area and its county. The source and the date it was retrieved are named under every set of drafts and listed under Sources."
     },
     {
       "_key": "f2",
       "_type": "faqItem",
       "question": "Why are some drafts missing for my ZIP?",
-      "answer": "A draft appears only when the Census Bureau published every figure it uses for that ZIP code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too, so small or unusual areas get fewer drafts, or none."
+      "answer": "A draft appears only when the Census Bureau published every figure it uses for that ZIP Code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too, so small or unusual areas get fewer drafts, or none."
     },
     {
       "_key": "f3",
       "_type": "faqItem",
-      "question": "Does this tool use AI to write the drafts?",
+      "question": "Does this tool use artificial intelligence (AI) to write the drafts?",
       "answer": "No. Every draft is a template written by our team and filled with the figures for the ZIP you pick. The town you type stays in your browser."
     },
     {

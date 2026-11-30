@@ -7,27 +7,27 @@
     "current": "beps-buildings"
   },
   "tool": "beps-buildings",
-  "description": "See how many Maryland buildings fall under BEPS energy standards in each county, by property type, with the largest in each.",
+  "description": "Check if a Maryland building must meet Building Energy Performance Standards (BEPS), or find covered buildings in your county to offer compliance work.",
   "copy": [
     {
       "_key": "c00",
       "key": "heroEyebrow",
-      "value": "Free tool for building-service contractors"
+      "value": "Free tool for building owners and contractors"
     },
     {
       "_key": "c01",
       "key": "heroTitle",
-      "value": "Find the Maryland buildings covered by BEPS."
+      "value": "Find the buildings under Maryland's energy performance rules."
     },
     {
       "_key": "c02",
       "key": "heroMark",
-      "value": "covered by BEPS"
+      "value": "energy performance rules"
     },
     {
       "_key": "c03",
       "key": "heroLead",
-      "value": "Maryland's Building Energy Performance Standards apply to commercial and multifamily buildings of 35,000 square feet or more. See where the state's list of covered buildings sits, county by county, and the largest buildings in each county."
+      "value": "Maryland's Building Energy Performance Standards (BEPS) make owners of commercial and multifamily buildings of 35,000 square feet or more report energy use every year and, from 2030, meet performance standards. Check a building, or find covered buildings in your county."
     },
     {
       "_key": "c04",
@@ -42,7 +42,7 @@
     {
       "_key": "c06",
       "key": "statTop",
-      "value": "in one county, the most of any"
+      "value": "the most in any one county"
     },
     {
       "_key": "c07",
@@ -87,7 +87,7 @@
     {
       "_key": "c15",
       "key": "mapLead",
-      "value": "Each county is shaded by how many buildings the Maryland Department of the Environment lists as covered there. Darker red means more buildings."
+      "value": "Each county is shaded by how many buildings MDE lists as covered there. Darker red means more buildings. Choose a county below to see its property types and largest buildings: owners can look for their address, and contractors can see which large buildings in their area have to report and meet the standards."
     },
     {
       "_key": "c16",
@@ -227,12 +227,12 @@
     {
       "_key": "c43",
       "key": "rulesTitle",
-      "value": "Who is covered, and what they must do"
+      "value": "Who has to comply, by when, and what it costs"
     },
     {
       "_key": "c44",
       "key": "rules.size",
-      "value": "A covered building is a commercial or multifamily residential building of 35,000 square feet or more, not counting parking garage area. Single-family homes and townhomes are not covered."
+      "value": "A covered building is a commercial or multifamily residential building of 35,000 square feet or more, not counting parking garage area. Single-family homes and townhomes are not covered. The building owner must comply, and that includes a condominium board, owners' association or housing cooperative."
     },
     {
       "_key": "c45",
@@ -242,22 +242,22 @@
     {
       "_key": "c46",
       "key": "rules.benchmark",
-      "value": "Every year, starting in 2025, owners must benchmark: share the building's energy use with the Maryland Department of the Environment through EPA's ENERGY STAR Portfolio Manager by June 1."
+      "value": "Every year since 2025, owners must benchmark: track the building's monthly energy use in ENERGY STAR Portfolio Manager, the free website from the U.S. Environmental Protection Agency (EPA), and submit the report to MDE by June 1. Electric and gas companies must give owners the energy data."
     },
     {
       "_key": "c47",
       "key": "rules.verify",
-      "value": "In 2026, and every five years after, the benchmarking data must be checked by a qualified third-party verifier."
+      "value": "Some reports must be checked by a qualified third-party verifier: the one due in 2026, for 2025 energy use, and then one every five years (2031, 2036, 2041 and on)."
     },
     {
       "_key": "c48",
       "key": "rules.fee",
-      "value": "Since 2026, owners pay an annual reporting fee for each covered building: $100, adjusted for inflation each year, due by June 1."
+      "value": "Each covered building also owes an annual reporting fee, due by June 1: $100 in 2026, adjusted for inflation each year from 2027."
     },
     {
       "_key": "c49",
       "key": "rules.standards",
-      "value": "From 2030, buildings must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment for emissions above their standard."
+      "value": "From 2030, each building must keep its net direct emissions, the greenhouse gases produced on site (for example by a gas or oil boiler), under a limit set for its property type. The limits tighten in 2035 and drop to zero in 2040 for most property types. An owner over the limit can pay an alternative compliance fee instead: $230 per metric ton over in 2030, rising $4 a year to $270 in 2040, in 2020 dollars adjusted for inflation."
     },
     {
       "_key": "c50",
@@ -267,7 +267,7 @@
     {
       "_key": "c51",
       "key": "rules.listCheck",
-      "value": "The list is a starting point, not the last word: a building that meets the size rule must comply even if its owner got no notice from MDE, and an owner listed by mistake can ask to be removed through the BEPS Portal."
+      "value": "The list is a starting point, not the last word. A building that meets the size rule must comply even if its owner got no notice from MDE, and an owner listed by mistake can ask to be removed through the BEPS Portal. Breaking BEPS rules can bring a civil penalty of up to $25,000 per violation, and each day it continues counts as a separate violation."
     },
     {
       "_key": "c52",
@@ -315,9 +315,90 @@
       "_key": "s3",
       "label": "MDE: Building Energy Performance Standards Frequently Asked Questions (PDF)",
       "url": "https://mde.maryland.gov/programs/air/ClimateChange/Documents/BEPS%20materials/BEPS_FAQ.pdf"
+    },
+    {
+      "_key": "s4",
+      "label": "COMAR 26.28.01.02: BEPS definitions (covered building, building owner, benchmark, benchmarking tool)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.01.02"
+    },
+    {
+      "_key": "s5",
+      "label": "COMAR 26.28.02.02: Reporting requirements of building owners (June 1 reports, verification, reporting fee)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.02.02"
+    },
+    {
+      "_key": "s6",
+      "label": "COMAR 26.28.03.02: Performance standards (2030, 2035 and 2040 limits)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.03.02"
+    },
+    {
+      "_key": "s7",
+      "label": "COMAR 26.28.04.01: Alternative compliance pathway (fee per metric ton)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.04.01"
+    },
+    {
+      "_key": "s8",
+      "label": "Maryland Code, Environment Article § 2-1602: Building energy performance standards",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gen&section=2-1602&enactments=false"
+    },
+    {
+      "_key": "s9",
+      "label": "Maryland Code, Environment Article § 2-610: Civil penalties",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gen&section=2-610&enactments=false"
+    },
+    {
+      "_key": "s10",
+      "label": "U.S. EPA: ENERGY STAR Portfolio Manager",
+      "url": "https://www.energystar.gov/buildings/tools-and-resources/portfolio-manager"
+    },
+    {
+      "_key": "s11",
+      "label": "Laws of Maryland 2025, Chapter 844 (House Bill 49): Building Energy Performance Standards changes",
+      "url": "https://mgaleg.maryland.gov/2025RS/Chapters_noln/CH_844_hb0049e.pdf"
+    },
+    {
+      "_key": "s12",
+      "label": "Maryland Department of the Environment: BEPS frequently asked questions",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Documents/BEPS%20materials/BEPS_FAQ.pdf"
     }
   ],
   "faqs": [
+    {
+      "_key": "fqWhat",
+      "_type": "faqItem",
+      "question": "What is BEPS?",
+      "answer": "BEPS stands for Building Energy Performance Standards, a Maryland law run by the Maryland Department of the Environment (MDE). It makes owners of large commercial and multifamily buildings report their energy use every year and, from 2030, cut the greenhouse gases their buildings produce on site, down to net zero by 2040."
+    },
+    {
+      "_key": "fqComply",
+      "_type": "faqItem",
+      "question": "Do I have to comply?",
+      "answer": "Yes, if you own a commercial or multifamily residential building in Maryland of 35,000 square feet or more, not counting parking garage area. Condominium boards, owners' associations and housing cooperatives count as owners. Buildings in Montgomery County follow the county's own BEPS program instead. Pick your county above to see if a building is on the Maryland Department of the Environment (MDE) list, but the rules apply even if it is not."
+    },
+    {
+      "_key": "fqDeadline",
+      "_type": "faqItem",
+      "question": "What is the first deadline?",
+      "answer": "The yearly benchmarking report is due to the Maryland Department of the Environment (MDE) by June 1. The first reports were due in 2025, and the 2026 report also had to be checked by a qualified third-party verifier. The next report is due June 1, 2027, covering 2026 energy use, together with the annual reporting fee. The first emissions limits apply from 2030. If you missed a report, contact the BEPS program at BEPS.MDE@maryland.gov."
+    },
+    {
+      "_key": "fqBenchmark",
+      "_type": "faqItem",
+      "question": "What is benchmarking?",
+      "answer": "Benchmarking means tracking a building's energy use month by month, for at least 12 months, to measure its energy use and greenhouse gas emissions. For BEPS you do it in ENERGY STAR Portfolio Manager, a free website from the U.S. Environmental Protection Agency (EPA) where you enter the building's energy data. Electric and gas companies must give owners of covered buildings that data. You then share the property with the Maryland Department of the Environment (MDE) and submit your report."
+    },
+    {
+      "_key": "fqCost",
+      "_type": "faqItem",
+      "question": "What does it cost if I do not comply?",
+      "answer": "Breaking the Building Energy Performance Standards (BEPS) rules, for example by not reporting, can bring a civil penalty of up to $25,000 per violation under Maryland law, and each day it continues counts as a separate violation. From 2030, a building over its emissions limit pays an alternative compliance fee on every metric ton over: $230 a ton in 2030, rising $4 a year to $270 in 2040, in 2020 dollars adjusted for inflation. Every covered building also pays the annual reporting fee: $100 in 2026, adjusted for inflation after that. These are the current rules. A 2025 law (Chapter 844) directs the Maryland Department of the Environment (MDE) to add energy use targets, which MDE plans to adopt in 2027, so the 2030 requirements may change."
+    },
+    {
+      "_key": "fqContractor",
+      "_type": "faqItem",
+      "question": "I sell HVAC, solar, engineering or benchmarking services. How does this help?",
+      "answer": "The map and county lists show where Maryland's covered buildings are, with the largest in each county by address, property type and floor area. Each owner on the list has to report every year and, from 2030, meet an emissions limit, so they may need benchmarking, third-party verification, energy audits or equipment upgrades. Check a building's details before you reach out, since the state's figures are often estimates."
+    },
     {
       "_key": "f0",
       "_type": "faqItem",
@@ -328,19 +409,19 @@
       "_key": "f1",
       "_type": "faqItem",
       "question": "What do owners of covered buildings have to do?",
-      "answer": "Every year, starting in 2025, they benchmark the building's energy use in EPA's ENERGY STAR Portfolio Manager and share it with the Maryland Department of the Environment by June 1. Starting with reports submitted in 2026, they also pay an annual reporting fee for each building, due by the same date: $100, adjusted for inflation each year. From 2030 they must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment."
+      "answer": "Every year, starting in 2025, they benchmark the building's energy use in the U.S. Environmental Protection Agency's (EPA) ENERGY STAR Portfolio Manager and share it with the Maryland Department of the Environment (MDE) by June 1. Starting with reports submitted in 2026, they also pay an annual reporting fee for each building, due by the same date: $100, adjusted for inflation each year. From 2030 they must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment."
     },
     {
       "_key": "f2",
       "_type": "faqItem",
       "question": "Which buildings can be exempt?",
-      "answer": "Owners of individually designated historic buildings, public and nonpublic elementary and secondary schools, manufacturing buildings, agricultural buildings, federally owned buildings, hospitals and demolished buildings can apply for an exemption through MDE's BEPS Portal."
+      "answer": "Owners of individually designated historic buildings, public and nonpublic elementary and secondary schools, manufacturing buildings, agricultural buildings, federally owned buildings, hospitals and demolished buildings can apply for an exemption through the BEPS Portal of the Maryland Department of the Environment (MDE)."
     },
     {
       "_key": "f3",
       "_type": "faqItem",
       "question": "A building is not on the list. Is it off the hook?",
-      "answer": "No. MDE says a building that meets the coverage rules must comply even if its owner received no notice. An owner can ask for a missing building to be added, and an owner whose building is listed but is under 35,000 square feet can submit an exemption form on the BEPS Portal."
+      "answer": "No. The Maryland Department of the Environment (MDE) says a building that meets the coverage rules must comply even if its owner received no notice. An owner can ask for a missing building to be added, and an owner whose building is listed but is under 35,000 square feet can submit an exemption form on the BEPS Portal."
     },
     {
       "_key": "f4",

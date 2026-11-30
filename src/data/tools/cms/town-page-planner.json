@@ -7,7 +7,7 @@
     "current": "town-page-planner"
   },
   "tool": "town-page-planner",
-  "description": "Rank Maryland ZIP areas for your service-area pages by older, owner-occupied or total homes, with a local fact for each page.",
+  "description": "Plan a website page for each Maryland ZIP area you serve, starting where your trade has the most homes, with a local fact for each page.",
   "copy": [
     {
       "_key": "c00",
@@ -17,7 +17,7 @@
     {
       "_key": "c01",
       "key": "heroTitle",
-      "value": "Which town pages should you build first?"
+      "value": "Plan your town pages and see which to build first"
     },
     {
       "_key": "c02",
@@ -27,7 +27,7 @@
     {
       "_key": "c03",
       "key": "heroLead",
-      "value": "Rank the ZIP areas you serve by the homes most likely to need your trade, then plan one service-area page for each, with a local figure that makes every page different from the rest."
+      "value": "A town page is a page on your website about your work in one town, so people searching there find you. This tool ranks the ZIP areas you serve and gives each page its own local fact."
     },
     {
       "_key": "c04",
@@ -42,12 +42,12 @@
     {
       "_key": "c06",
       "key": "formLead",
-      "value": "Start with a county, or list the ZIP codes you serve. Add your website to see which ZIP areas already have a page."
+      "value": "Start with a county, or list the ZIP Codes you serve. Add your website and we will mark the ZIP areas that already have a page, so you only build the ones that are missing."
     },
     {
       "_key": "c07",
       "key": "noScript",
-      "value": "The plan below is for the first county in the list. Turn on JavaScript to plan another county, your own ZIP codes, or check your website."
+      "value": "The plan below is for the first county in the list. Turn on JavaScript to plan another county, your own ZIP Codes, or check your website."
     },
     {
       "_key": "c08",
@@ -57,32 +57,32 @@
     {
       "_key": "c09",
       "key": "countyHint",
-      "value": "Plans the ZIP areas whose land is mostly in this county. Listing ZIP codes below plans those instead."
+      "value": "Plans the ZIP areas whose land is mostly in this county. Listing ZIP Codes below plans those instead."
     },
     {
       "_key": "c10",
       "key": "zipsLabel",
-      "value": "Or list your ZIP codes"
+      "value": "Or list your ZIP Codes"
     },
     {
       "_key": "c11",
       "key": "zipsHint",
-      "value": "Optional. Up to {max} Maryland ZIP codes, separated by commas or spaces."
+      "value": "Optional. Up to {max} Maryland ZIP Codes, separated by commas or spaces."
     },
     {
       "_key": "c12",
       "key": "errZipsInvalid",
-      "value": "Enter five-digit ZIP codes, separated by commas or spaces."
+      "value": "Enter five-digit ZIP Codes, separated by commas or spaces."
     },
     {
       "_key": "c13",
       "key": "errZipsTooMany",
-      "value": "List no more than {max} ZIP codes."
+      "value": "List no more than {max} ZIP Codes."
     },
     {
       "_key": "c14",
       "key": "errZipsUnknown",
-      "value": "We have no figures for these ZIP codes: {zips}. Check them, or remove them to plan the rest."
+      "value": "We have no figures for these ZIP Codes: {zips}. Check them, or remove them to plan the rest."
     },
     {
       "_key": "c15",
@@ -92,7 +92,7 @@
     {
       "_key": "c16",
       "key": "trade238220",
-      "value": "Plumbing and HVAC"
+      "value": "Plumbing and HVAC (heating, ventilation and air conditioning)"
     },
     {
       "_key": "c17",
@@ -167,7 +167,7 @@
     {
       "_key": "c31",
       "key": "planTitle",
-      "value": "Build now, next and later"
+      "value": "Which pages to build now, next and later"
     },
     {
       "_key": "c32",
@@ -177,7 +177,7 @@
     {
       "_key": "c33",
       "key": "listArea",
-      "value": "ZIP codes {zips}"
+      "value": "ZIP Codes {zips}"
     },
     {
       "_key": "c34",
@@ -212,17 +212,17 @@
     {
       "_key": "c40",
       "key": "tierNowNote",
-      "value": "The top third of these ZIP areas by your measure."
+      "value": "The top third of these ZIP areas, with the most of the homes you ranked by. Build these pages first."
     },
     {
       "_key": "c41",
       "key": "tierNextNote",
-      "value": "The middle third."
+      "value": "The middle third. Build these after your first pages are live."
     },
     {
       "_key": "c42",
       "key": "tierLaterNote",
-      "value": "The last third. Build these once the others are live."
+      "value": "The last third, with the fewest of the homes you ranked by. Build these once the others are live."
     },
     {
       "_key": "c43",
@@ -337,12 +337,12 @@
     {
       "_key": "c60",
       "key": "excludedNoHomes",
-      "value": "Left out: {count} ZIP areas with no homes on record, such as post office box or campus ZIP codes ({zips})."
+      "value": "Left out: {count} ZIP areas with no homes on record, such as post office box or campus ZIP Codes ({zips})."
     },
     {
       "_key": "c80",
       "key": "excludedNoHomesOne",
-      "value": "Left out: 1 ZIP area with no homes on record, such as a post office box or campus ZIP code ({zips})."
+      "value": "Left out: 1 ZIP area with no homes on record, such as a post office box or campus ZIP Code ({zips})."
     },
     {
       "_key": "c81",
@@ -407,12 +407,12 @@
     {
       "_key": "c70",
       "key": "adviceTitle",
-      "value": "Give each page its own fact"
+      "value": "Make every town page different"
     },
     {
       "_key": "c71",
       "key": "adviceBody",
-      "value": "Google's spam policies list, as doorway abuse, pages targeted at specific regions or cities that funnel users to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. A page that only swaps the town name on one template risks looking like that, so lead each page with its own local figure and the work you do there."
+      "value": "Google's spam policies call pages built to rank for similar searches doorway abuse. Their examples include pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. A page that only swaps the town name on one template risks looking like that, so open each page with its own local fact and the work you do there."
     },
     {
       "_key": "c72",
@@ -427,7 +427,7 @@
     {
       "_key": "c74",
       "key": "faqTitle",
-      "value": "Questions about the page planner"
+      "value": "Questions about town pages and the planner"
     }
   ],
   "sources": [
@@ -435,14 +435,75 @@
       "_key": "s00",
       "label": "Google Search Central: spam policies, doorway abuse",
       "url": "https://developers.google.com/search/docs/essentials/spam-policies#doorways"
+    },
+    {
+      "_key": "s01",
+      "label": "Google Search Central: spam policies, scaled content abuse",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#scaled-content"
+    },
+    {
+      "_key": "s02",
+      "label": "Google Search Central: spam policies, keyword stuffing",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#keyword-stuffing"
+    },
+    {
+      "_key": "s03",
+      "label": "Google: How Search works, ranking results",
+      "url": "https://www.google.com/search/howsearchworks/how-search-works/ranking-results/"
+    },
+    {
+      "_key": "s04",
+      "label": "Google Search Central: SEO starter guide",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+    },
+    {
+      "_key": "s05",
+      "label": "U.S. Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
+      "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
     }
   ],
   "faqs": [
     {
+      "_key": "whatIsTownPage",
+      "_type": "faqItem",
+      "question": "What is a town page?",
+      "answer": "A town page, also called a service-area page, is a page on your website about your work in one town or ZIP area: the services you offer there, jobs you have done there and how to reach you. You build one for each town you serve, each at its own address on your site."
+    },
+    {
+      "_key": "whyBuildTownPages",
+      "_type": "faqItem",
+      "question": "Why build a page for each town?",
+      "answer": "When someone searches for your trade with a town name, Google looks for pages that match the search. Google says the most basic sign that a page is relevant is that it contains the same words as the search. A page about your work in one town gives Google and the reader that match. One page that lists every town you serve does not, and Google's spam policies count blocks of text listing the cities a page is trying to rank for as keyword stuffing."
+    },
+    {
+      "_key": "whyEachDifferent",
+      "_type": "faqItem",
+      "question": "Why must each town page be different?",
+      "answer": "Google's spam policies treat many near-identical pages made to rank for similar searches as spam. Doorway abuse includes pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. Scaled content abuse is many pages generated mainly to manipulate search rankings, with little value to readers. Pages that only swap the town name can fall under both, so give each page its own local fact and your own work there. The planner gives you the fact."
+    },
+    {
+      "_key": "howManyPages",
+      "_type": "faqItem",
+      "question": "How many town pages should I build?",
+      "answer": "One for each town or ZIP area you actually serve and can write something true and specific about. Do not build pages for places you do not work. Start with the Build now group, then Next, then Later, and use the website check to skip ZIP areas that already have a page."
+    },
+    {
+      "_key": "whatIsZipArea",
+      "_type": "faqItem",
+      "question": "What is a ZIP area?",
+      "answer": "A ZIP area is the Census Bureau's ZIP Code Tabulation Area (ZCTA): its map of the land a Postal Service ZIP Code roughly covers, drawn so it can publish Census figures by ZIP Code. Not every ZIP Code has a ZCTA, which is why a few of yours may have no figures."
+    },
+    {
+      "_key": "whatToDoNext",
+      "_type": "faqItem",
+      "question": "What do I do with the plan?",
+      "answer": "Build a page for each Build now ZIP area that has no page yet. Use the suggested title, open with the page fact, then add your own detail, such as jobs you have done there and the neighborhoods you cover. Link each new page from another page on your site, such as your service-area or contact page: Google finds pages mainly through links from pages it has already crawled."
+    },
+    {
       "_key": "f00",
       "_type": "faqItem",
-      "question": "How are ZIP areas sorted into Build now, Next and Later?",
-      "answer": "ZIP areas are ranked by the measure you pick, most first. The top third is Build now, the middle third Next and the last third Later; when they do not divide evenly, the earlier groups take the extra, and ZIP areas with the same figure stay in the same group. Ties in order go to the ZIP area with more homes, then the lower ZIP code."
+      "question": "What do Build now, Next and Later mean?",
+      "answer": "They are the order to build your pages in. ZIP areas are ranked by the measure you pick, most first. Build now is the top third, the places with the most of the homes you ranked by, so build those pages first. Next is the middle third and Later is the last third; build them once the first pages are live. When the ZIP areas do not divide evenly, the earlier groups take the extra, and ZIP areas with the same figure stay in the same group. Ties in order go to the ZIP area with more homes, then the lower ZIP Code."
     },
     {
       "_key": "f01",
@@ -454,19 +515,19 @@
       "_key": "f02",
       "_type": "faqItem",
       "question": "Why are some ZIP areas left out?",
-      "answer": "A ZIP area is left out when the Census Bureau published no estimate for the measure, when it has none of the homes you rank by, or when it has no homes on record, as with some post office box and campus ZIP codes. The plan lists every ZIP area it left out. ZIP areas with very few homes stay in the plan, but their shares are not quoted, since the estimates for them are too uncertain."
+      "answer": "A ZIP area is left out when the Census Bureau published no estimate for the measure, when it has none of the homes you rank by, or when it has no homes on record, as with some post office box and campus ZIP Codes. The plan lists every ZIP area it left out. ZIP areas with very few homes stay in the plan, but their shares are not quoted, since the estimates for them are too uncertain."
     },
     {
       "_key": "f03",
       "_type": "faqItem",
       "question": "Which ZIP areas count as part of a county?",
-      "answer": "Each ZIP area belongs to the county that holds most of its land, using the Census Bureau's 2020 ZIP Code Tabulation Area (ZCTA) to county file; not every ZIP code has a ZCTA, so some ZIP codes are not in it. A ZIP area that only touches a county is planned with its main county; list it yourself to include it."
+      "answer": "Each ZIP area belongs to the county that holds most of its land, using the Census Bureau's 2020 ZIP Code Tabulation Area (ZCTA) to county file. Not every ZIP Code has a ZCTA, so some ZIP Codes are not in it. A ZIP area that only touches a county is planned with its main county; list it yourself to include it."
     },
     {
       "_key": "f04",
       "_type": "faqItem",
       "question": "How does the website check work?",
-      "answer": "We read the sitemap your site publishes and look for page addresses, or image, news or video titles in your sitemap, that carry each ZIP code. A page that names a town but not its ZIP code is not counted, so check the ZIP areas marked as missing before you build."
+      "answer": "We read the sitemap your site publishes and look for page addresses, or image, news or video titles in your sitemap, that carry each ZIP Code. A page that names a town but not its ZIP Code is not counted, so check the ZIP areas marked as missing before you build."
     }
   ]
 }

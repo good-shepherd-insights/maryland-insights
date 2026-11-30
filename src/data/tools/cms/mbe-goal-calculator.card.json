@@ -4,7 +4,7 @@
   "kind": "tool",
   "featured": true,
   "title": "MBE goal calculator",
-  "description": "Work out the dollars a solicitation's MBE goal asks you to subcontract, sub-goals included, then find firms in the state directory.",
+  "description": "Turn a Maryland State contract's Minority Business Enterprise (MBE) goal into the dollars you need to subcontract, before bids are due.",
   "tag": "Calculator",
   "link": "/tools/mbe-goal-calculator"
 }

@@ -7,27 +7,27 @@
     "current": "mbe-goal-calculator"
   },
   "tool": "mbe-goal-calculator",
-  "description": "Turn your bid and a Maryland solicitation's MBE goal into the dollars the goal asks you to subcontract to certified MBEs.",
+  "description": "See the dollars a Maryland State contract's Minority Business Enterprise (MBE) goal asks you to subcontract, so your bid and MBE forms are ready on time.",
   "copy": [
     {
       "_key": "c00",
       "key": "heroEyebrow",
-      "value": "Free tool for prime contractors"
+      "value": "Free tool for firms bidding on Maryland State contracts"
     },
     {
       "_key": "c01",
       "key": "heroTitle",
-      "value": "Work out the MBE dollars your solicitation's goal asks for."
+      "value": "Turn a State contract's MBE goal into dollars for your bid."
     },
     {
       "_key": "c02",
       "key": "heroMark",
-      "value": "MBE dollars"
+      "value": "dollars for your bid"
     },
     {
       "_key": "c03",
       "key": "heroLead",
-      "value": "Enter your bid and the MBE goal printed in the solicitation. You get the amount the goal asks you to subcontract to certified Minority Business Enterprises, with any sub-goals broken out, before you start calling firms."
+      "value": "Many Maryland State contracts set a Minority Business Enterprise (MBE) goal: a share of the price you subcontract to certified MBE firms. A bid missing the MBE forms can be rejected, so see the dollars you need before bids are due."
     },
     {
       "_key": "c04",
@@ -37,7 +37,7 @@
     {
       "_key": "c05",
       "key": "calcTitle",
-      "value": "How much does the goal ask for?"
+      "value": "Turn the goal into dollars"
     },
     {
       "_key": "c06",
@@ -202,12 +202,12 @@
     {
       "_key": "c38",
       "key": "rules.certified",
-      "value": "Only firms certified as MBEs count toward MBE participation goals."
+      "value": "Only firms the State has certified as MBEs count toward an MBE goal. Being a minority-owned or woman-owned business is not enough without the certification."
     },
     {
       "_key": "c39",
       "key": "rules.naics",
-      "value": "A certified firm counts only for work in the NAICS codes it is certified in, as the directory shows. A firm marked as suspended cannot be used for credit on new contracts."
+      "value": "A certified firm counts only for work in the North American Industry Classification System (NAICS) codes it is certified in, as the directory shows. NAICS codes are the standard codes for types of business. A firm marked as suspended cannot be used for credit on new contracts."
     },
     {
       "_key": "c40",
@@ -217,7 +217,7 @@
     {
       "_key": "c41",
       "key": "rules.schedule",
-      "value": "With your bid you submit an MBE utilization and fair solicitation affidavit, agreeing to meet the goal or asking for a waiver, and an MBE participation schedule naming each certified MBE, its certification category and the percentage of the contract value it will be paid."
+      "value": "With your bid you submit an MBE utilization and fair solicitation affidavit, agreeing to meet the goal or asking for a full or partial waiver, and an MBE participation schedule naming each certified MBE, its certification category and the percentage of the contract value it will be paid. If either form is missing or filled in wrong, the procurement officer gives you three business days to fix it; after that, the bid can be ruled not responsive."
     },
     {
       "_key": "c42",
@@ -232,7 +232,7 @@
     {
       "_key": "c44",
       "key": "dirBody",
-      "value": "The Department of Social and Economic Mobility's Directory of Certified Firms lists Maryland's certified MBE, DBE, ACDBE and SBE firms. You can search it by certification type, business description, NAICS code and county, and download the results to Excel."
+      "value": "The Department of Social and Economic Mobility's Directory of Certified Firms lists Maryland's certified Minority Business Enterprise (MBE), Disadvantaged Business Enterprise (DBE), Airport Concession Disadvantaged Business Enterprise (ACDBE) and Small Business Enterprise (SBE) firms. You can search it by certification type, business description, NAICS code and county, and download the results to Excel."
     },
     {
       "_key": "c45",
@@ -300,26 +300,97 @@
       "_key": "b2gDir",
       "label": "Directory of Certified Firms (Maryland Certification Management System)",
       "url": "https://marylandmdbe.gob2g.com/FrontEnd/searchcertifieddirectory.asp"
+    },
+    {
+      "_key": "msaDosem",
+      "label": "Maryland Manual: Department of Social and Economic Mobility, origin and offices",
+      "url": "https://msa.maryland.gov/msa/mdmanual/23dsem/html/dsemf.html"
+    },
+    {
+      "_key": "mdotMbeOnly",
+      "label": "MDOT: MBE Only Certification (DoSEM is the State's official certification agency)",
+      "url": "https://www.mdot.maryland.gov/tso/pages/Index.aspx?PageId=105"
+    },
+    {
+      "_key": "dosemProgram",
+      "label": "Department of Social and Economic Mobility: Minority Business Enterprise Program",
+      "url": "https://economicmobility.maryland.gov/Pages/MBE-Program.aspx"
+    },
+    {
+      "_key": "mdotSbe",
+      "label": "MDOT: Small Business Enterprise (SBE) Certification",
+      "url": "https://www.mdot.maryland.gov/tso/pages/Index.aspx?PageId=106"
+    },
+    {
+      "_key": "cfr26",
+      "label": "49 CFR 26.3, Disadvantaged Business Enterprise program: to whom it applies",
+      "url": "https://www.law.cornell.edu/cfr/text/49/26.3"
+    },
+    {
+      "_key": "cfr23",
+      "label": "49 CFR Part 23, Participation of Disadvantaged Business Enterprise in Airport Concessions",
+      "url": "https://www.law.cornell.edu/cfr/text/49/part-23"
+    },
+    {
+      "_key": "censusNaics",
+      "label": "U.S. Census Bureau: North American Industry Classification System (NAICS)",
+      "url": "https://www.census.gov/naics/"
     }
   ],
   "faqs": [
     {
+      "_key": "faqWhatMbe",
+      "_type": "faqItem",
+      "question": "What is a Minority Business Enterprise (MBE)?",
+      "answer": "In Maryland, a Minority Business Enterprise (MBE) is a small business certified by the State as at least 51 percent owned and controlled by one or more socially and economically disadvantaged people. The groups the State lists include African Americans, American Indians and Native Americans, Hispanic Americans, Asian Americans, women and people with a physical or mental disability; owners outside those groups may qualify if they establish their disadvantage. Owners also face a personal net worth limit and must be U.S. citizens or lawful permanent residents."
+    },
+    {
+      "_key": "faqWhoCertifies",
+      "_type": "faqItem",
+      "question": "Who certifies MBEs in Maryland?",
+      "answer": "The Maryland Department of Social and Economic Mobility (DoSEM) is the State's official certification agency for Minority Business Enterprises (MBEs). Its office that certifies firms was part of the Maryland Department of Transportation (MDOT) until October 2025, when it moved into the new department along with the Governor's Office of Small, Minority & Women Business Affairs. Older documents that name MDOT's Office of Minority Business Enterprise as the certifier date from before that move."
+    },
+    {
+      "_key": "faqWhyGoal",
+      "_type": "faqItem",
+      "question": "Why does the MBE goal matter to me as a prime bidder?",
+      "answer": "When a State solicitation sets a Minority Business Enterprise (MBE) goal, your bid must include an MBE utilization and fair solicitation affidavit, which either agrees to meet the goal or asks for a full or partial waiver, plus an MBE participation schedule listing the certified firms you will use. If either form is missing or wrong, the procurement officer gives you three business days to send corrected forms. If you do not, a bid can be ruled not responsive, and a proposal can be ruled not reasonably susceptible of being selected for award, which takes you out of the running."
+    },
+    {
+      "_key": "faqNext",
+      "_type": "faqItem",
+      "question": "What do I do with the dollar figure?",
+      "answer": "Use it as your target while you find subcontractors. Search the State's Directory of Certified Firms for Minority Business Enterprises (MBEs) certified in your trade's North American Industry Classification System (NAICS) codes, ask them in writing at least 10 days before bids are due, keep a record of every attempt, and list the firms and their percentages on your MBE participation schedule. If you cannot reach the goal, the affidavit is where you ask for a waiver."
+    },
+    {
+      "_key": "faqGetCertified",
+      "_type": "faqItem",
+      "question": "How does a firm get MBE certified, and what does it cost?",
+      "answer": "Applying for Minority Business Enterprise (MBE) certification is free. The business must be registered and in good standing with the State Department of Assessments and Taxation (SDAT); out-of-state firms must also be certified in their home state. You fill in the application in B2G, the Maryland Certification Management System, and upload proof of ownership, financial statements and tax returns as PDFs. A certification officer investigates, a Certification Review Committee reviews the file, and the Department of Social and Economic Mobility (DoSEM) sends the decision. Certified firms are reviewed every year."
+    },
+    {
+      "_key": "faqAcronyms",
+      "_type": "faqItem",
+      "question": "What do DBE, ACDBE, SBE and NAICS mean?",
+      "answer": "A Disadvantaged Business Enterprise (DBE) is a firm certified under the federal U.S. Department of Transportation program for contracts paid with federal highway, transit and airport funds; it is separate from the State's Minority Business Enterprise (MBE) program, though a firm can hold both. An Airport Concession Disadvantaged Business Enterprise (ACDBE) is the same idea for businesses running airport concessions. A Small Business Enterprise (SBE) certification is a race- and gender-neutral program for small firms, and firms certified as DBEs by the Maryland Department of Transportation (MDOT) are automatically certified as SBEs. North American Industry Classification System (NAICS) codes are the standard codes for types of business; a certified firm counts toward a goal only for work in the codes it is certified in."
+    },
+    {
       "_key": "faqGoal",
       "_type": "faqItem",
       "question": "Is the MBE goal 29 percent on every contract?",
-      "answer": "No. 29 percent is the overall target agencies work toward across their procurement dollars. Agencies set goals contract by contract, where appropriate, weighing the subcontracting opportunities in each contract; a goal is a percentage of the contract's dollar value, and some contracts have no MBE goal. Use the goal in your solicitation."
+      "answer": "No. 29 percent is the overall target agencies work toward across their procurement dollars. Agencies set Minority Business Enterprise (MBE) goals contract by contract, where appropriate, weighing the subcontracting opportunities in each contract. A goal is a percentage of the contract's dollar value, and some contracts have none. Use the goal in your solicitation."
     },
     {
       "_key": "faqCount",
       "_type": "faqItem",
       "question": "Which subcontractors count toward the goal?",
-      "answer": "Only certified MBEs, and only for work in the NAICS codes they are certified in. Firms marked as suspended in the directory cannot be used for credit on new contracts."
+      "answer": "Only certified Minority Business Enterprises (MBEs), and only for work in the North American Industry Classification System (NAICS) codes they are certified in. Firms marked as suspended in the directory cannot be used for credit on new contracts."
     },
     {
       "_key": "faqDbe",
       "_type": "faqItem",
-      "question": "Can I count a DBE-certified firm right now?",
-      "answer": "The state's directory says that DBE and ACDBE certifications listed there are under re-evaluation after a U.S. Department of Transportation Interim Final Rule issued on October 3, 2025, and may not be used to meet contract goals or counted for compliance until recertification is complete."
+      "question": "Can I count a Disadvantaged Business Enterprise (DBE) firm right now?",
+      "answer": "The state's directory says that Disadvantaged Business Enterprise (DBE) and Airport Concession Disadvantaged Business Enterprise (ACDBE) certifications listed there are under re-evaluation after a U.S. Department of Transportation Interim Final Rule issued on October 3, 2025, and may not be used to meet contract goals or counted for compliance until recertification is complete."
     },
     {
       "_key": "faqSearch",

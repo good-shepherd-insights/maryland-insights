@@ -7,7 +7,7 @@
     "current": "annual-report-deadlines"
   },
   "tool": "annual-report-deadlines",
-  "description": "Maryland Form 1 annual report deadlines, extensions, forfeiture and good standing steps, plus business personal property tax rates by county and town.",
+  "description": "Keep your Maryland business's right to operate: Form 1 deadlines and fees, how to avoid forfeiture, and personal property tax rates by county.",
   "copy": [
     {
       "_key": "c01",
@@ -27,7 +27,7 @@
     {
       "_key": "c04",
       "key": "heroLead",
-      "value": "Every business entity registered in Maryland, domestic or foreign, that existed on January 1 files a Form 1, the annual report and business personal property return, with the State Department of Assessments and Taxation (SDAT). Here are the dates that matter, what happens when one is missed, how to get back into good standing, and the personal property tax rate where you operate."
+      "value": "Miss your yearly Form 1 and your Maryland business can owe late penalties, fall out of good standing and eventually lose its right to operate. See the deadlines, how to fix a missed filing and your county's property tax rate."
     },
     {
       "_key": "c05",
@@ -52,7 +52,7 @@
     {
       "_key": "c09",
       "key": "dueText",
-      "value": "Every entity that existed on January 1 must file its Form 1 by April 15, whether or not it owns property."
+      "value": "The Form 1 is the yearly annual report and business personal property return. Every corporation, limited liability company (LLC) and other registered business entity that existed on January 1 files one by April 15, even if it owns no property."
     },
     {
       "_key": "c10",
@@ -72,7 +72,7 @@
     {
       "_key": "c13",
       "key": "lateLabel",
-      "value": "Forfeiture season"
+      "value": "If it is still not filed"
     },
     {
       "_key": "c14",
@@ -212,7 +212,7 @@
     {
       "_key": "c41",
       "key": "lookupBody",
-      "value": "SDAT's free Business Entity Search shows whether a business is Active and in Good Standing. Only legal entities such as corporations and LLCs can be in good standing; sole proprietorships and general partnerships show as Active or Inactive."
+      "value": "SDAT's free Business Entity Search shows whether a business is Active and in Good Standing. Check it before you apply for or renew a license or close a loan, since you may be asked for a certificate of good standing. Only legal entities such as corporations and LLCs can be in good standing; sole proprietorships and general partnerships show as Active or Inactive."
     },
     {
       "_key": "c42",
@@ -242,7 +242,7 @@
     {
       "_key": "c47",
       "key": "taxLead",
-      "value": "Business personal property is taxed by counties and by some towns and cities, at a rate per $100 of assessed value. The State of Maryland has no personal property tax rate. Pick a county to see its rates from SDAT's {year} table."
+      "value": "Business personal property is what a business owns or uses to operate, such as furniture, fixtures, tools, machinery, equipment and inventory. SDAT assesses it from your Form 1, and counties and some towns and cities tax it at a rate per $100 of assessed value; the State of Maryland has no personal property tax rate. Pick a county to see its rates from SDAT's {year} table."
     },
     {
       "_key": "c48",
@@ -380,9 +380,82 @@
       "_key": "s6",
       "label": "SDAT: Business Entity Search",
       "url": "https://egov.maryland.gov/BusinessExpress/EntitySearch"
+    },
+    {
+      "_key": "s7",
+      "label": "SDAT: 2026 Form 1 Business Entity Annual Report (filing fees)",
+      "url": "https://dat.maryland.gov/Documents/Accessible%20Documents/BPP%20-%20Annual%20Reports%20and%20Returns/2026%20Filings%20-%20Form%201%20Business%20Entity%20Annual%20Report_0426-A.pdf"
+    },
+    {
+      "_key": "s8",
+      "label": "SDAT: Instructions for the 2026 Form 1",
+      "url": "https://dat.maryland.gov/Documents/Accessible%20Documents/BPP%20-%20Annual%20Reports%20and%20Returns/2026%20Form%201%20Instructions%20%20FINAL_0416-A.pdf"
+    },
+    {
+      "_key": "s9",
+      "label": "SDAT: Instructions for the 2026 Form 2 (sole proprietorships and general partnerships)",
+      "url": "https://dat.maryland.gov/SiteAssets/Pages/sdatforms/2026%20Form2_Instructions%20FINAL%20updated%202-26-26.pdf"
+    },
+    {
+      "_key": "s10",
+      "label": "SDAT: Certificate of Status",
+      "url": "https://dat.maryland.gov/businesses/pages/internet-certificate-of-status.aspx"
+    },
+    {
+      "_key": "s11",
+      "label": "SDAT: Articles of Revival",
+      "url": "https://dat.maryland.gov/SDAT%20Forms/Articles_of_Revival.pdf"
     }
   ],
   "faqs": [
+    {
+      "_key": "whatIsForm1",
+      "_type": "faqItem",
+      "question": "What is the Form 1 annual report?",
+      "answer": "The Form 1 is the Business Entity Annual Report and Business Personal Property Return that Maryland business entities file every year with the State Department of Assessments and Taxation (SDAT). The annual report part is filed by every entity. The property part lists the furniture, fixtures, equipment, inventory and other business personal property the business owns, leases or uses in Maryland on January 1. A business whose property there cost less than $20,000 in total, inventory included, may not have to complete the property part."
+    },
+    {
+      "_key": "whoFiles",
+      "_type": "faqItem",
+      "question": "Who has to file a Form 1?",
+      "answer": "Corporations, limited liability companies (LLCs), limited partnerships, limited liability partnerships and statutory trusts registered with the State Department of Assessments and Taxation (SDAT), whether formed in Maryland or in another state, file a Form 1 for every year they existed on January 1. Sole proprietorships and general partnerships do not file a Form 1. They file a Form 2 personal property return if they own or lease business personal property in Maryland."
+    },
+    {
+      "_key": "whatIsGoodStanding",
+      "_type": "faqItem",
+      "question": "What does good standing mean?",
+      "answer": "Good standing is a status the State Department of Assessments and Taxation (SDAT) shows for a business on its Business Entity Search. It means the business is active and in compliance with the Maryland laws that apply to it: its Form 1s are filed, its penalties are paid, it has a resident agent and no other state agency has reported it as delinquent. Only legal entities such as corporations and limited liability companies (LLCs) can be in good standing. Sole proprietorships and general partnerships show only as Active or Inactive."
+    },
+    {
+      "_key": "whyGoodStanding",
+      "_type": "faqItem",
+      "question": "Why does good standing matter?",
+      "answer": "A business in good standing can order a Certificate of Status, usually called a certificate of good standing, from the State Department of Assessments and Taxation (SDAT). SDAT says that certificate is typically needed when you get or renew a license or settle a loan, and it is not issued to a business that is missing a Form 1, owes a penalty or has no resident agent. A business that needs a county trader's license can also have trouble getting one if the previous year's return was not filed. And a business that stays out of good standing can be forfeited."
+    },
+    {
+      "_key": "whatIsForfeiture",
+      "_type": "faqItem",
+      "question": "What does forfeited mean?",
+      "answer": "Forfeiture is how the State Department of Assessments and Taxation (SDAT) removes entities that stopped filing without closing legally. A forfeited business has lost its right to do business in Maryland and to use its name, and a forfeited Maryland corporation has no existence under Maryland law. A forfeited business can be revived or reinstated, but its name may be gone by then: SDAT's Articles of Revival form tells a corporation to check whether its old name is still available and to give a new name if it is not."
+    },
+    {
+      "_key": "whatItCosts",
+      "_type": "faqItem",
+      "question": "What does it cost to file a Form 1?",
+      "answer": "The filing fee on the 2026 Form 1 from the State Department of Assessments and Taxation (SDAT) is $300 for stock corporations, limited liability companies (LLCs), limited partnerships, limited liability partnerships, statutory trusts and real estate investment trusts, Maryland or foreign. Nonstock corporations pay no fee, and an SDAT Certified Family Farm pays $100. A business approved by MarylandSaves, the state's small-business retirement savings program, can have the fee waived. Any personal property tax is billed separately by the county, city or town."
+    },
+    {
+      "_key": "whatIsPropertyTax",
+      "_type": "faqItem",
+      "question": "What is the business personal property tax?",
+      "answer": "It is a local tax on what a business owns or uses to operate, such as furniture, fixtures, tools, machinery, equipment and inventory: the State Department of Assessments and Taxation (SDAT) assesses that property from your Form 1, and your county, and in some places your town or city, taxes it at a rate per $100 of assessed value."
+    },
+    {
+      "_key": "whatNext",
+      "_type": "faqItem",
+      "question": "What should I do next?",
+      "answer": "Look up your business on the free Business Entity Search of the State Department of Assessments and Taxation (SDAT). If it shows Active and in Good Standing, put April 15 on your calendar and join SDAT's Annual Report and Personal Property Tax Return email list for reminders. If it does not, follow the Back to good standing steps on this page, and if it shows Forfeited, the forfeiture steps as well."
+    },
     {
       "_key": "f1",
       "_type": "faqItem",
@@ -399,7 +472,7 @@
       "_key": "f3",
       "_type": "faqItem",
       "question": "Can a Form 1 be faxed?",
-      "answer": "No. SDAT does not accept faxed Form 1s. The current year's Form 1 can be filed online through Maryland Business Express."
+      "answer": "No. The State Department of Assessments and Taxation (SDAT) does not accept faxed Form 1s. The current year's Form 1 can be filed online through Maryland Business Express."
     },
     {
       "_key": "f4",
@@ -411,13 +484,13 @@
       "_key": "f5",
       "_type": "faqItem",
       "question": "The business is closing. Does it still need to do anything?",
-      "answer": "If it owned no business personal property in Maryland, nothing: forfeiture is automatic. If it owned business personal property and was assessed the previous year, it must tell SDAT's Personal Property Division what happened to that property, or it will receive estimated assessments and tax bills even after the forfeiture."
+      "answer": "If it owned no business personal property in Maryland, nothing: forfeiture is automatic. If it owned business personal property and was assessed the previous year, it must tell the Personal Property Division of the State Department of Assessments and Taxation (SDAT) what happened to that property, or it will receive estimated assessments and tax bills even after the forfeiture."
     },
     {
       "_key": "f6",
       "_type": "faqItem",
       "question": "How can I tell whether a business is about to be forfeited?",
-      "answer": "Each year from July through September, SDAT's online Potential Forfeiture Search lists domestic entities that have not filed a required Form 1, owe a late filing penalty or have not made good a dishonored check. Foreign entities are mailed a reminder notice in September instead."
+      "answer": "Each year from July through September, the online Potential Forfeiture Search of the State Department of Assessments and Taxation (SDAT) lists domestic entities that have not filed a required Form 1, owe a late filing penalty or have not made good a dishonored check. Foreign entities are mailed a reminder notice in September instead."
     }
   ]
 }

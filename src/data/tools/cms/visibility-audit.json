@@ -7,7 +7,7 @@
     "current": "visibility-audit"
   },
   "tool": "visibility-audit",
-  "description": "Check your Google listing, map position and area pages against the Maryland ZIPs you serve, with the homes and rival firms in each.",
+  "description": "Find the Maryland ZIP Codes where you are missing from Google's map results or your own website, and see which gaps to fix first.",
   "copy": [
     {
       "_key": "c000",
@@ -17,17 +17,17 @@
     {
       "_key": "c001",
       "key": "heroTitle",
-      "value": "How visible are you, and what are you missing?"
+      "value": "Find the ZIP Codes where customers can't find you"
     },
     {
       "_key": "c002",
       "key": "heroMark",
-      "value": "what are you missing?"
+      "value": "customers can't find you"
     },
     {
       "_key": "c003",
       "key": "heroLead",
-      "value": "Check your Google listing, your map position and your website's area pages against the ZIPs you serve, then see the homes and competing firms in those ZIPs."
+      "value": "This audit checks whether you show up in Google's map results and on your own website for each Maryland ZIP Code you serve. Where you don't, homeowners searching there see other firms and call them instead."
     },
     {
       "_key": "c004",
@@ -42,7 +42,7 @@
     {
       "_key": "c006",
       "key": "formLead",
-      "value": "Pick your Google listing, add your website, choose your trade and list the ZIPs you serve. Each part is optional except the ZIPs; the audit covers what you give it."
+      "value": "Pick your Google Business Profile (the free listing that puts your business on Google Search and Maps), add your website, choose your trade and list the ZIP Codes you serve. Only the ZIP Codes are required; the audit checks whatever else you give it."
     },
     {
       "_key": "c007",
@@ -52,7 +52,7 @@
     {
       "_key": "c008",
       "key": "listingLabel",
-      "value": "Your Google listing"
+      "value": "Your Google Business Profile"
     },
     {
       "_key": "c009",
@@ -67,22 +67,22 @@
     {
       "_key": "c011",
       "key": "listingSearching",
-      "value": "Searching Google listings…"
+      "value": "Searching Google for your profile…"
     },
     {
       "_key": "c012",
       "key": "listingNone",
-      "value": "No matching business found. Try the name as it appears on Google."
+      "value": "No matching business found. Try the name exactly as it appears on Google."
     },
     {
       "_key": "c013",
       "key": "listingError",
-      "value": "The listing search did not answer. Try again in a moment."
+      "value": "The profile search did not answer. Try again in a moment."
     },
     {
       "_key": "c014",
       "key": "listingUnavailable",
-      "value": "The listing search is not available right now. You can still check your website and market."
+      "value": "The profile search is not available right now. You can still check your website and market."
     },
     {
       "_key": "c015",
@@ -92,7 +92,7 @@
     {
       "_key": "c016",
       "key": "listingDetailsError",
-      "value": "We could not read that listing's details, so add your website yourself."
+      "value": "We could not read that profile's details, so add your website yourself."
     },
     {
       "_key": "c017",
@@ -102,12 +102,12 @@
     {
       "_key": "c018",
       "key": "listingChange",
-      "value": "Pick a different listing"
+      "value": "Pick a different profile"
     },
     {
       "_key": "c200",
       "key": "errListing",
-      "value": "Pick your business from the list, or clear this field to skip the listing checks."
+      "value": "Pick your business from the list, or clear this field to skip the profile checks."
     },
     {
       "_key": "c019",
@@ -117,7 +117,7 @@
     {
       "_key": "c020",
       "key": "siteHint",
-      "value": "Your site's address, such as example.com. We read its sitemap only."
+      "value": "Your site's address, such as example.com. We read only its sitemap (the list of pages a site gives search engines) to find your area pages: pages about a town, county or ZIP Code you serve."
     },
     {
       "_key": "c021",
@@ -157,12 +157,12 @@
     {
       "_key": "c028",
       "key": "zipsLabel",
-      "value": "ZIPs you serve"
+      "value": "ZIP Codes you serve"
     },
     {
       "_key": "c029",
       "key": "zipsHint",
-      "value": "Up to {max} Maryland ZIP codes, separated by commas or spaces."
+      "value": "Up to {max} Maryland ZIP Codes, separated by commas or spaces."
     },
     {
       "_key": "c030",
@@ -187,22 +187,22 @@
     {
       "_key": "c031",
       "key": "errZipsEmpty",
-      "value": "List at least one ZIP code you serve."
+      "value": "List at least one ZIP Code you serve."
     },
     {
       "_key": "c032",
       "key": "errZipsInvalid",
-      "value": "ZIP codes are five digits each. Check the list and try again."
+      "value": "ZIP Codes are five digits each. Check the list and try again."
     },
     {
       "_key": "c033",
       "key": "errZipsTooMany",
-      "value": "List {max} ZIP codes or fewer."
+      "value": "List {max} ZIP Codes or fewer."
     },
     {
       "_key": "c034",
       "key": "errZipsUnknown",
-      "value": "These are not Maryland ZIP areas we have figures for: {zips}."
+      "value": "We have no Maryland figures for these ZIP Codes: {zips}. Check them and try again."
     },
     {
       "_key": "c035",
@@ -217,7 +217,7 @@
     {
       "_key": "c037",
       "key": "youTitle",
-      "value": "How customers find you now."
+      "value": "Where customers can find you now."
     },
     {
       "_key": "c038",
@@ -232,7 +232,7 @@
     {
       "_key": "c040",
       "key": "rowChecks",
-      "value": "Google listing checks passed"
+      "value": "Business Profile checks passed"
     },
     {
       "_key": "c041",
@@ -242,7 +242,7 @@
     {
       "_key": "c042",
       "key": "rowRank",
-      "value": "Average map position"
+      "value": "Average position in Google's map results"
     },
     {
       "_key": "c043",
@@ -252,7 +252,7 @@
     {
       "_key": "c044",
       "key": "rowRankNote",
-      "value": "ZIPs searched: {checked}. Found in: {found}."
+      "value": "ZIP Codes searched: {checked}. You showed up in: {found}."
     },
     {
       "_key": "c045",
@@ -277,7 +277,7 @@
     {
       "_key": "c049",
       "key": "rowPages",
-      "value": "ZIPs with a page on your site"
+      "value": "ZIP Codes with an area page on your site"
     },
     {
       "_key": "c050",
@@ -287,7 +287,7 @@
     {
       "_key": "c051",
       "key": "noListing",
-      "value": "No listing picked, so the listing checks and map positions are skipped."
+      "value": "No Business Profile picked, so the profile checks and map positions are skipped."
     },
     {
       "_key": "c052",
@@ -297,12 +297,12 @@
     {
       "_key": "c053",
       "key": "scanLoading",
-      "value": "Checking your listing and searching from each ZIP…"
+      "value": "Checking your profile and searching Google from each ZIP Code…"
     },
     {
       "_key": "c054",
       "key": "scanError",
-      "value": "Google did not answer for your listing. Try again in a few minutes."
+      "value": "Google did not answer for your profile. Try again in a few minutes."
     },
     {
       "_key": "c055",
@@ -312,17 +312,17 @@
     {
       "_key": "c056",
       "key": "scanNotConfigured",
-      "value": "Listing checks are not available right now. Your website and market figures are below."
+      "value": "Profile checks are not available right now. Your website and market figures are below."
     },
     {
       "_key": "c057",
       "key": "scanNotFound",
-      "value": "Google could not find that listing. Pick it again from the search list."
+      "value": "Google could not find that profile. Pick it again from the search list."
     },
     {
       "_key": "c058",
       "key": "scanBadRequest",
-      "value": "The listing check could not run with these details. Pick your listing again and check the ZIPs."
+      "value": "The profile check could not run with these details. Pick your profile again and check the ZIP Codes."
     },
     {
       "_key": "c059",
@@ -337,7 +337,7 @@
     {
       "_key": "c061",
       "key": "siteNotFound",
-      "value": "{site} has no sitemap we could read, so we cannot see its pages. A sitemap lists a site's pages for search engines."
+      "value": "{site} has no sitemap we could read, so we cannot see its pages. A sitemap is the list of pages a site gives search engines."
     },
     {
       "_key": "c062",
@@ -352,7 +352,7 @@
     {
       "_key": "c064",
       "key": "checksTitle",
-      "value": "Your Google listing, check by check"
+      "value": "Your Google Business Profile, check by check"
     },
     {
       "_key": "c065",
@@ -372,7 +372,7 @@
     {
       "_key": "c068",
       "key": "check.status",
-      "value": "Listing shows you as open"
+      "value": "Profile shows you as open"
     },
     {
       "_key": "c069",
@@ -387,12 +387,12 @@
     {
       "_key": "c071",
       "key": "check.photos",
-      "value": "Photos on the listing"
+      "value": "Photos on the profile"
     },
     {
       "_key": "c072",
       "key": "check.website",
-      "value": "Website linked"
+      "value": "Website linked from the profile"
     },
     {
       "_key": "c073",
@@ -402,7 +402,7 @@
     {
       "_key": "c074",
       "key": "check.reviewLink",
-      "value": "Review link available to share"
+      "value": "Review link you can send customers"
     },
     {
       "_key": "c075",
@@ -427,7 +427,7 @@
     {
       "_key": "c079",
       "key": "marketTitle",
-      "value": "Who you could be reaching."
+      "value": "The homes and rival firms in your ZIP Codes."
     },
     {
       "_key": "c080",
@@ -442,12 +442,12 @@
     {
       "_key": "c082",
       "key": "statsLabel",
-      "value": "Homes and businesses in your ZIPs"
+      "value": "Homes and businesses in your ZIP Codes"
     },
     {
       "_key": "c083",
       "key": "statHomes",
-      "value": "homes in your ZIPs"
+      "value": "homes in your ZIP Codes"
     },
     {
       "_key": "c084",
@@ -467,7 +467,7 @@
     {
       "_key": "c087",
       "key": "statFirms",
-      "value": "{trade} business locations in these ZIPs"
+      "value": "{trade} business locations in these ZIP Codes"
     },
     {
       "_key": "c088",
@@ -477,12 +477,12 @@
     {
       "_key": "c089",
       "key": "sumPartial",
-      "value": "ZIP areas left out of the home totals because no estimate is published: {count}."
+      "value": "ZIP Codes left out of the home totals because the Census Bureau publishes no estimate for them: {count}."
     },
     {
       "_key": "c204",
       "key": "firmsPartial",
-      "value": "The Census Bureau publishes a ZIP’s count of business locations (establishments) only when it has 3 or more, so the total is a floor. ZIPs with no count published (0 to 2 locations each): {count}."
+      "value": "The Census Bureau publishes a ZIP Code's count of business locations (establishments) only when it has 3 or more, so the total is a floor. ZIP Codes with no published count (0 to 2 locations each): {count}."
     },
     {
       "_key": "c090",
@@ -497,22 +497,22 @@
     {
       "_key": "c092",
       "key": "barsTitle",
-      "value": "Homes built before 1980, by ZIP"
+      "value": "Homes built before 1980, by ZIP Code"
     },
     {
       "_key": "c093",
       "key": "tableTitle",
-      "value": "ZIP by ZIP"
+      "value": "ZIP Code by ZIP Code"
     },
     {
       "_key": "c094",
       "key": "tableCaption",
-      "value": "{trade}: your map position, your pages and your market in each ZIP"
+      "value": "{trade}: your map position, your area pages and your market in each ZIP Code"
     },
     {
       "_key": "c095",
       "key": "colZip",
-      "value": "ZIP"
+      "value": "ZIP Code"
     },
     {
       "_key": "c096",
@@ -522,7 +522,7 @@
     {
       "_key": "c097",
       "key": "colPage",
-      "value": "Page on your site"
+      "value": "Area page on your site"
     },
     {
       "_key": "c098",
@@ -542,7 +542,7 @@
     {
       "_key": "c101",
       "key": "colFirms",
-      "value": "Business locations of your trade"
+      "value": "Business locations in your trade"
     },
     {
       "_key": "c102",
@@ -562,7 +562,7 @@
     {
       "_key": "c207",
       "key": "firmsNone",
-      "value": "0–2, not published"
+      "value": "0 to 2, not published"
     },
     {
       "_key": "c103",
@@ -607,7 +607,7 @@
     {
       "_key": "c110",
       "key": "placesLead",
-      "value": "{site}: pages listed: {pages}. Sitemap files read: {sitemaps}."
+      "value": "{site}. Pages listed: {pages}. Sitemap files read: {sitemaps}."
     },
     {
       "_key": "c111",
@@ -622,7 +622,7 @@
     {
       "_key": "c113",
       "key": "placesEmpty",
-      "value": "No page names your county or its towns."
+      "value": "No page on your site names your county or its towns."
     },
     {
       "_key": "c114",
@@ -632,12 +632,12 @@
     {
       "_key": "c115",
       "key": "liveNote",
-      "value": "Listing checks and search positions come live from Google’s Places search when you run the audit; positions in Google Maps can differ. Area pages come from your site’s own sitemap."
+      "value": "Profile checks and map positions come live from Google when you run the audit. What you see in the Google Maps app can differ, because Google ranks local results partly by how far each business is from the person searching. Area pages come from your site's own sitemap."
     },
     {
       "_key": "c116",
       "key": "ctaTitle",
-      "value": "Close the gap with us."
+      "value": "We can fix the gaps this audit finds."
     },
     {
       "_key": "c117",
@@ -688,39 +688,107 @@
     },
     {
       "_key": "s05",
-      "label": "Google Places API: the Place resource and its fields",
+      "label": "Google Maps Platform: the business details (Place data) this audit reads",
       "url": "https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places"
     },
     {
       "_key": "s06",
-      "label": "Google Places API: Text Search",
+      "label": "Google Maps Platform: Text Search, the business search this audit runs from each ZIP Code",
       "url": "https://developers.google.com/maps/documentation/places/web-service/text-search"
+    },
+    {
+      "_key": "s07",
+      "label": "Google Business Profile Help: tips to improve your local ranking on Google",
+      "url": "https://support.google.com/business/answer/7091"
+    },
+    {
+      "_key": "s08",
+      "label": "Google Business Profile Help: who is eligible for a Business Profile",
+      "url": "https://support.google.com/business/answer/7039811"
+    },
+    {
+      "_key": "s09",
+      "label": "Google Business Profile Help: guidelines for representing your business, including service-area businesses",
+      "url": "https://support.google.com/business/answer/3038177"
+    },
+    {
+      "_key": "s10",
+      "label": "U.S. Census Bureau: County Business Patterns frequently asked questions (3-establishment publishing rule)",
+      "url": "https://www.census.gov/programs-surveys/cbp/about/faqs.html"
     }
   ],
   "faqs": [
     {
+      "_key": "whatItChecks",
+      "_type": "faqItem",
+      "question": "What does this audit check?",
+      "answer": "For each Maryland ZIP Code you serve, it checks three things: whether your Google Business Profile is filled in, where you show up in Google's map results when someone searches for your trade from that ZIP Code, and whether your website has an area page for it. An area page (also called a service-area page) is a page on your site about one town, county or ZIP Code you work in. The audit also shows how many homes and how many businesses in your trade are in each ZIP Code, from U.S. Census Bureau figures."
+    },
+    {
+      "_key": "whatVisibility",
+      "_type": "faqItem",
+      "question": "What does \"visibility\" mean here?",
+      "answer": "Showing up where Maryland homeowners look for a contractor. That means appearing in Google's map results when they search for your trade near them, and having a page on your website that shows you work in their town or ZIP Code."
+    },
+    {
+      "_key": "whatProfile",
+      "_type": "faqItem",
+      "question": "What is a Google Business Profile?",
+      "answer": "It is the free listing that controls how your business shows on Google Search and Google Maps: your name, category, hours, photos, website link and reviews. Google offers it at no charge to businesses that meet customers in person, including contractors who go to customers' homes. Google calls those service-area businesses: they set a service area on the profile and hide their street address."
+    },
+    {
+      "_key": "whyMatters",
+      "_type": "faqItem",
+      "question": "Why does this matter for my business?",
+      "answer": "If you do not show up in Google's map results for a ZIP Code, homeowners searching there see other firms first, and those firms get the call. If your website has no page for their town, a homeowner who does find you sees no sign that you work there. The audit shows you which ZIP Codes have each gap."
+    },
+    {
+      "_key": "howGoogleRanks",
+      "_type": "faqItem",
+      "question": "How does Google decide who shows up in the map results?",
+      "answer": "Google says it ranks local results on three things: relevance (how well your profile matches the search), distance (how far you are from the person searching) and prominence (how well known you are, based partly on how many reviews you have and how many websites link to you). Google also says complete, accurate profile details help, more reviews and positive ratings can help, and there is no way to pay for a better local ranking."
+    },
+    {
+      "_key": "whyEachCheck",
+      "_type": "faqItem",
+      "question": "Why does each profile check matter?",
+      "answer": "Each check is part of your profile that Google asks you to keep complete and accurate. The category and service area tell Google which searches and places to match you to. Hours, photos, reviews and the website link help customers choose you, and Google counts reviews toward local ranking. Replying to reviews shows customers you value their feedback."
+    },
+    {
+      "_key": "whatFirst",
+      "_type": "faqItem",
+      "question": "What should I fix first?",
+      "answer": "Start with your Google Business Profile, because it is the listing Google shows in the map results. Fix every check marked Missing, then look at the three marked Check in your Business Profile. Next, go through the ZIP Code table. Where you rank low or are not found, a complete profile and more reviews are the steps Google itself names; distance also counts, so ZIP Codes far from your business may stay lower. Where a ZIP Code has many homes but no area page, build a page for that town or ZIP Code. Use the home and rival-firm counts to decide which ZIP Codes to do first."
+    },
+    {
+      "_key": "whatCosts",
+      "_type": "faqItem",
+      "question": "Does the audit cost anything?",
+      "answer": "No. It is free, and you do not need to sign in to Google or to our site to run it."
+    },
+    {
       "_key": "f01",
       "_type": "faqItem",
       "question": "How do you find my area pages?",
-      "answer": "We read your site's robots.txt and sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP counts as covered when its code is a word in a page's address or in a news, video or image title your sitemap gives for the page, using Google's sitemap extensions (Google no longer documents image titles, but we still read them). Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
+      "answer": "We read your site's robots.txt file (which can point search engines to your sitemap) and its sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP Code counts as covered when its five digits are a word in a page's address, or in a news, video or image title your sitemap gives for the page, using Google's sitemap extensions (Google no longer documents image titles, but we still read them). Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
     },
     {
       "_key": "f02",
       "_type": "faqItem",
       "question": "How is my map position measured?",
-      "answer": "For each ZIP you list, we run a Google Places search for your trade, weighted toward the center of that ZIP area, and note where your listing appears in the first 20 results. Positions in Google Maps can differ. The average covers the ZIPs where your listing appears; the table shows every ZIP."
+      "answer": "For each ZIP Code you list, we search Google's business listings for your trade (for example \"roofing contractor\"), weighted toward the center of that ZIP Code, and note where your business appears in the first 20 results. Google ranks local results partly by distance from the person searching, so positions in the Google Maps app can differ. The average covers the ZIP Codes where you appear; the table shows every ZIP Code."
     },
     {
       "_key": "f03",
       "_type": "faqItem",
-      "question": "Why do some listing checks say to check my Business Profile?",
-      "answer": "A listing's service area, posts and replies to reviews show on your public listing, but Google's Places API, the data this audit reads, does not include them. Only Google's Business Profile APIs return them, and those need the owner's sign-in. So check them yourself in your Google Business Profile."
+      "question": "Why do some checks say to check my Business Profile?",
+      "answer": "Your service area, posts and replies to reviews show on your public Google Business Profile, but the Google business data this audit reads does not include them. Google gives them out only to the profile's owner, after the owner signs in. So check those three yourself in your Business Profile."
     },
     {
       "_key": "f04",
       "_type": "faqItem",
       "question": "Where do the market figures come from?",
-      "answer": "Homes, homes built before 1980 and owner-occupied homes are U.S. Census Bureau American Community Survey estimates for each ZIP area. Business location counts are the Census Bureau's County Business Patterns establishment counts for your trade. The sources are listed under the tool."
+      "answer": "Homes, homes built before 1980 and owner-occupied homes are U.S. Census Bureau American Community Survey (ACS) estimates for each ZIP Code area. Business location counts are the Census Bureau's County Business Patterns establishment counts for your trade. The sources are listed under the tool."
     }
   ]
 }
