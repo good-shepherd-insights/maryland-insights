@@ -8,17 +8,19 @@ import {
   countiesFor,
   countyContext,
   countyOf,
-  errorCode,
   marketRows,
   marketTotals,
   pagesOf,
   rankByZip,
-  safeHref,
+  isPlatformHost,
+  unpublishedFirms,
   shortUrl,
   sumKnown,
   visibilityOf,
   zipIndex,
 } from "../../../src/lib/tools/visibility-audit/audit";
+import { getJson } from "../../../src/lib/tools/client";
+import { webUrl } from "../../../src/lib/tools/sitepages";
 
 const index = zipIndex(allZips);
 
@@ -144,15 +146,26 @@ describe("visibility", () => {
 });
 
 describe("helpers", () => {
-  it("reads an error code from a body", () => {
-    expect(errorCode({ error: "rate-limited" })).toBe("rate-limited");
-    expect(errorCode({ error: "<b>" })).toBe("upstream-failed");
-    expect(errorCode(null)).toBe("upstream-failed");
+  it("reads route answers with the shared getJson: codes from the body, upstream-failed for pages that are not JSON", async () => {
+    const answer = (status: number, body: string) => (async () => new Response(body, { status })) as unknown as typeof fetch;
+    expect(await getJson("/x", { fetch: answer(429, '{"error":"rate-limited"}') })).toEqual({ ok: false, code: "rate-limited", status: 429 });
+    expect(await getJson("/x", { fetch: answer(400, '{"error":"<b>"}') })).toEqual({ ok: false, code: "upstream-failed", status: 400 });
+    expect(await getJson("/x", { fetch: answer(504, "<html>Gateway timeout</html>") })).toEqual({ ok: false, code: "upstream-failed", status: 504 });
+    expect(await getJson("/x", { fetch: answer(200, "<html>oops</html>") })).toEqual({ ok: false, code: "upstream-failed", status: 200 });
+    expect(await getJson("/x", { fetch: answer(200, "[1]") })).toEqual({ ok: false, code: "upstream-failed", status: 200 });
+    expect(await getJson("/x", { fetch: answer(200, '{"a":1}') })).toEqual({ ok: true, body: { a: 1 } });
+    expect(await getJson("/x", { fetch: (async () => { throw new TypeError("offline"); }) as unknown as typeof fetch })).toEqual({ ok: false, code: "network", status: 0 });
+  });
+  it("never reads a platform page as the business's own site", () => {
+    for (const h of ["www.facebook.com", "m.facebook.com", "linktr.ee", "yelp.com", "business.google.com"]) expect(isPlatformHost(h), h).toBe(true);
+    for (const h of ["acmeheating.com", "notfacebook.com", "joes.square.site", null]) expect(isPlatformHost(h), String(h)).toBe(false);
+  });
+  it("counts the ZIPs whose firm count is not published (0 to 2 firms)", () => {
+    expect(unpublishedFirms([{ zip: "1", county: "", homes: 1, pre1980: 1, owner: 1, firms: null }, { zip: "2", county: "", homes: 1, pre1980: 1, owner: 1, firms: 4 }])).toBe(1);
   });
   it("links only web addresses and shortens them for display", () => {
-    expect(safeHref("javascript:alert(1)")).toBeNull();
-    expect(safeHref("https://a.com/x")).toBe("https://a.com/x");
-    expect(safeHref(42)).toBeNull();
+    expect(webUrl("javascript:alert(1)")).toBeNull();
+    expect(webUrl("https://a.com/x")).toBe("https://a.com/x");
     expect(shortUrl("https://www.acme.com/hvac-21701/")).toBe("acme.com/hvac-21701");
   });
 });

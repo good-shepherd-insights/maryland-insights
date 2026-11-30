@@ -27,6 +27,7 @@ if (bad.length) throw new Error(`ListingPicker: copy.picked may use only {name},
 for (const k of ["searching", "none", "error", "unavailable", "rateLimited", "detailsError"] as const) {
   if (copy[k] && tokensOf(copy[k]!).length) throw new Error(`ListingPicker: copy.${k} is shown as written and may use no {tokens}.`);
 }
+// The picked name (not its wrapper, which holds the "change" button) describes the field.
 const described = [hint ? `${id}-hint` : null, `${id}-msg`, `${id}-picked`, `${id}-err`].filter(Boolean).join(" ");
 ---
 
@@ -52,8 +53,8 @@ const described = [hint ? `${id}-hint` : null, `${id}-msg`, `${id}-picked`, `${i
     <ul class="tl-combo-list" id={`${id}-list`} role="listbox" aria-label={listLabel} hidden data-listing-list></ul>
   </div>
   <p class="tl-combo-msg" id={`${id}-msg`} role="status" aria-live="polite" data-listing-msg></p>
-  <div class="tl-combo-picked" id={`${id}-picked`} hidden data-listing-picked>
-    <p class="tl-combo-name" data-listing-picked-name></p>
+  <div class="tl-combo-picked" hidden data-listing-picked>
+    <p class="tl-combo-name" id={`${id}-picked`} data-listing-picked-name></p>
     {change && <button type="button" class="hp-btn hp-btn-line" data-listing-change>{change}</button>}
   </div>
   <p class="tl-err" id={`${id}-err`} data-listing-err></p>

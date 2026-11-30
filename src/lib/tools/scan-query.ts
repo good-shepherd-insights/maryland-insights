@@ -189,3 +189,9 @@ export function rankSummary(points: readonly RankPoint[]): { checked: number; fo
     top: RANK_TOP,
   };
 }
+
+/** Passed checks out of those the public listing can answer (the "signin" ones are left out). */
+export function auditCounts(checks: readonly Check[]): { passed: number; total: number } {
+  const data = checks.filter((c) => c.state !== "signin");
+  return { passed: data.filter((c) => c.state === "pass").length, total: data.length };
+}

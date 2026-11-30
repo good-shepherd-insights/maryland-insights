@@ -128,11 +128,8 @@ export function checkView(check: Check, t: ScanCopy): CheckView {
   return { ...base, result };
 }
 
-/** Passed checks out of those the public listing can answer. */
-export function auditCounts(checks: readonly Check[]): { passed: number; total: number } {
-  const data = checks.filter((c) => c.state !== "signin");
-  return { passed: data.filter((c) => c.state === "pass").length, total: data.length };
-}
+/** Passed checks out of those the public listing can answer (shared, in scan-query.ts). */
+export { auditCounts } from "../scan-query";
 
 /** A rank cell's words. */
 export function rankText(point: Pick<RankPoint, "rank" | "ok">, depth: number, t: ScanCopy): string {

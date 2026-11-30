@@ -44,11 +44,14 @@ export type SitePagesQuery = {
   county: string | null;
 };
 
+/** Longest site address a visitor may type. */
+export const SITE_MAX_CHARS = 300;
+
 /** The host name a visitor typed ("https://www.Example.com/about" gives "www.example.com"), or null. */
 export function siteHost(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const raw = value.trim();
-  if (!raw || raw.length > 300 || /\s/.test(raw)) return null;
+  if (!raw || raw.length > SITE_MAX_CHARS || /\s/.test(raw)) return null;
   try {
     const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;

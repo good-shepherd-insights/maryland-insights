@@ -178,9 +178,11 @@ export function readProps<T>(scope: ParentNode, name: string): T {
  * loading), so changing its text is announced. Loading also sets aria-busy on the nearest
  * [aria-busy] ancestor, which dims the figures being replaced.
  */
-export function setStatus(el: HTMLElement | null, state: ToolState, values: Values = {}): void {
+export function setStatus(el: HTMLElement | null, state: ToolState, values: Values = {}, message?: string): void {
   if (!el) return;
-  const template = state === "idle" ? "" : (el.dataset[`msg${state[0].toUpperCase()}${state.slice(1)}`] ?? "");
+  // `message` (Sanity copy, a template) replaces the component's words for this one change, say a
+  // specific error ("rate limited") instead of the generic one; the component's own copy is kept.
+  const template = state === "idle" ? "" : (message ?? el.dataset[`msg${state[0].toUpperCase()}${state.slice(1)}`] ?? "");
   el.dataset.state = template ? state : "idle";
   el.textContent = template ? fill(template, values) : "";
   el.closest<HTMLElement>("[aria-busy]")?.setAttribute("aria-busy", String(state === "loading"));
@@ -242,4 +244,28 @@ export function renderBars(list: HTMLElement | null, items: readonly BarItem[], 
       return li;
     }),
   );
+}
+
+/** A tool route's error codes (src/lib/tools/http.ts), plus "network" when no answer came back at all. */
+export type FetchCode = "bad-request" | "not-found" | "rate-limited" | "upstream-failed" | "not-configured" | "network";
+const ROUTE_CODES = new Set(["bad-request", "not-found", "rate-limited", "upstream-failed", "not-configured"]);
+
+/**
+ * GET a tool route's JSON. A failure carries the route's own code from its body; an answer with no
+ * code (a host's 504 HTML page, a 200 that is not a JSON object) is "upstream-failed"; only a request
+ * that got no answer is "network".
+ */
+export async function getJson(url: string, { fetch: doFetch = (...a: Parameters<typeof fetch>) => globalThis.fetch(...a) }: { fetch?: typeof fetch } = {}): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; code: FetchCode; status: number }> {
+  let res: Response;
+  try {
+    res = await doFetch(url, { headers: { Accept: "application/json" } });
+  } catch {
+    return { ok: false, code: "network", status: 0 };
+  }
+  const body: unknown = await res.json().catch(() => null);
+  const isObject = !!body && typeof body === "object" && !Array.isArray(body);
+  if (res.ok) return isObject ? { ok: true, body: body as Record<string, unknown> } : { ok: false, code: "upstream-failed", status: res.status };
+  const code = isObject ? (body as { error?: unknown }).error : undefined;
+  if (typeof code === "string" && ROUTE_CODES.has(code)) return { ok: false, code: code as FetchCode, status: res.status };
+  return { ok: false, code: res.status === 429 ? "rate-limited" : "upstream-failed", status: res.status };
 }

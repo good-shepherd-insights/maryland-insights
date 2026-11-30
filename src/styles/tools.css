@@ -69,7 +69,7 @@
 .tl .tl-pick { display:grid; gap:8px; max-width:460px; }
 .tl .tl-pick label, .tl .tl-label { font-weight:700; font-size:17px; }
 .tl :is(.tl-pick select, .tl-input) { min-height:56px; width:100%; box-sizing:border-box; padding:0 16px; border:2px solid var(--ink); border-radius:0; background-color:#fff; color:var(--ink); font:500 17px/1.2 Inter,sans-serif; }
-.tl .tl-pick select { appearance:none; padding-right:48px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 18px center; }
+.tl :is(.tl-pick select, select.tl-input) { appearance:none; padding-right:48px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 18px center; }
 
 /* status: always in the accessibility tree. Idle and loading take no space (the dimmed figures show
    loading); empty, error and missing show as a box. */
@@ -114,7 +114,8 @@
   .tl .tl-two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; }
   .tl .tl-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .tl-stats > div, .tl-stats > div:nth-child(even) { border-left:0; padding:22px 20px 20px 0; }
-  .tl-stats > div + div { padding-left:20px; border-left:1px solid var(--line); }
+  /* (0,2,2): outranks the nth-child(even) reset above, so every item after the first gets its rule */
+  .tl .tl-stats > div + div { padding-left:20px; border-left:1px solid var(--line); }
   .tl-bars li { grid-template-columns:minmax(0,14em) minmax(0,1fr) auto; }
   .tl-bar-t { grid-column:2; grid-row:1; align-self:center; }
   .tl .tl-bar-v { grid-column:3; grid-row:1; }
@@ -175,3 +176,19 @@
   .tl .lsc-checks li > :not(.lsc-state) { grid-column:2; }
   .tl .lsc-checks .lsc-state { grid-row:1 / span 3; }
 }
+
+/* a check's state as a badge (pass, fail, check yourself), shared by the listing tools */
+.tl .tl-state { justify-self:start; font:700 14px/1 Inter,sans-serif; padding:6px 10px; border:2px solid var(--ink); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+.tl .tl-state[data-state="pass"] { background:var(--ink); color:#fff; }
+.tl .tl-state[data-state="fail"] { border-color:var(--red); color:var(--red); background:#fff; }
+.tl .tl-state[data-state="signin"] { background:transparent; }
+
+/* ---------- tool 07, visibility audit (.va) ---------- */
+.tl .va-form { display:grid; gap:28px; max-width:640px; }
+.tl .va-field { display:grid; gap:8px; }
+.tl .va-line { font:800 clamp(22px,4.5vw,30px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
+.tl .va-line:empty { display:none; }
+.tl :is(.va-checks, .va-places) { display:grid; border-top:2px solid var(--ink); }
+.tl :is(.va-checks, .va-places) li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding:12px 0; border-bottom:1px solid var(--line); }
+.tl .va-check-name { font-weight:600; }
+.tl :is(.va-places, .va .tl-table) a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; }
