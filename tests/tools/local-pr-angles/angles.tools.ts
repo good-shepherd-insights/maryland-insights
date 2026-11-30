@@ -1,38 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { copy, type ToolPage } from "../../../src/lib/tools/content";
+import { type ToolPage } from "../../../src/lib/tools/content";
 import { countyPayload } from "../../../src/lib/tools/county";
 import { bepsTotals, counties, countyByFips, sources, zipByCode, type Homes } from "../../../src/lib/tools/data";
-import { formatDate, formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
+import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
 import { tokensOf } from "../../../src/lib/tools/text";
 import {
-  ANGLE_IDS, ANGLE_KEYS, ANGLE_TOKENS, CONFIG_KEYS, METRICS, anglesView, bepsAngle, card, compare, findAngles, hasLeftoverTokens,
-  parseConfig, parseTradeAngles, tradeKeys, zipAngles, type Angle, type AnglesSetup, type CardContext, type Trade, type ZipAngle,
+  ANGLE_IDS, ANGLE_KEYS, ANGLE_TOKENS, CONFIG_KEYS, METRICS, anglesView, bepsAngle, card, compare, findAngles,
+  parseConfig, parseTradeAngles, tradeKeys, zipAngles, type Angle, type CardContext, type ZipAngle,
 } from "../../../src/lib/tools/local-pr-angles/angles";
+import { buildSetup } from "../../../src/lib/tools/local-pr-angles/setup";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "local-pr-angles";
 const doc = () => fixture(SLUG);
 const words = (k: string) => doc().copy.find((c) => c.key === k)!.value;
-const angleCopy = () => copy(doc(), ANGLE_KEYS, { tokens: ANGLE_TOKENS }) as Record<string, string>;
-const config = () => parseConfig(Object.fromEntries(CONFIG_KEYS.map((k) => [k, words(k)])) as any);
-const trades = (): Trade[] => tradeKeys(doc().copy.map((c) => c.key)).map((t) => ({ id: t.n, label: words(t.label), angles: parseTradeAngles(t.angles, words(t.angles)) }));
-const setup = (): AnglesSetup => ({
-  copy: angleCopy(),
-  config: config(),
-  trades: trades(),
-  names: Object.fromEntries(counties.map((c) => [c.fips, c.name])),
-  datasets: { homes: sources.homes.name, beps: sources.beps.name },
-  bepsUpdated: formatDate(bepsTotals.updated)!,
-  bepsTotal: bepsTotals.total,
-});
+const setup = () => buildSetup(doc()).setup;
+const angleCopy = () => setup().copy;
+const config = () => setup().config;
+const trades = () => setup().trades;
 const ctx = (fips: string): CardContext => {
   const s = setup();
-  return { county: countyByFips(fips)!.name, names: s.names, datasets: s.datasets, bepsUpdated: s.bepsUpdated };
+  return { county: countyByFips(fips)!.name, names: s.names, datasets: s.datasets, bepsRetrieved: s.bepsRetrieved };
 };
+const leftover = (s: string) => tokensOf(s).length > 0;
 const withCopy = (changes: Record<string, string | null>): ToolPage => {
   const d = doc();
   const kept = d.copy.filter((c) => !(c.key in changes) || changes[c.key] !== null).map((c) => (c.key in changes ? { ...c, value: changes[c.key]! } : c));
-  return { ...d, copy: kept };
+  const added = Object.entries(changes).filter(([k, v]) => v !== null && !d.copy.some((c) => c.key === k)).map(([key, value], i) => ({ _key: `x${i}`, key, value: value! }));
+  return { ...d, copy: [...kept, ...added] };
 };
 const logit = (part: number, whole: number) => {
   const p = (part + 0.5) / (whole + 1);
@@ -41,6 +36,8 @@ const logit = (part: number, whole: number) => {
 const FRED = "021";
 const frederick = () => countyPayload(FRED);
 const cfg = () => config();
+/** Guards off except the top code, for testing one guard at a time. */
+const G = { minHomes: 1, minGap: 1, incomeTopCode: Number.MAX_SAFE_INTEGER };
 
 describe("outlier math (Frederick County, 021)", () => {
   const county = countyByFips(FRED)!.homes!;
@@ -57,7 +54,6 @@ describe("outlier math (Frederick County, 021)", () => {
     expect(c.part).toBe(z.owner);
     expect(c.countyPart).toBe(county.owner);
     expect(c.countyBase).toBe(county.occupied);
-    expect(c.times).toBeCloseTo(c.zipValue / c.countyValue, 12);
   });
 
   it("finds a low share as a low angle", () => {
@@ -83,7 +79,7 @@ describe("outlier math (Frederick County, 021)", () => {
 
   it("cellular-only households use the B28002 household count as the base", () => {
     const z = zipByCode("21788")!.homes!;
-    const c = compare("cellOnly", z, county, cfg())!;
+    const c = compare("cellOnly", z, county, G)!;
     expect(c.zipValue).toBe(shareOf(z.cellOnly, z.households));
     expect(c.part).toBe(z.cellOnly);
     expect(c.base).toBe(z.households);
@@ -126,7 +122,7 @@ describe("outlier math (Frederick County, 021)", () => {
     const c = cfg();
     const shown = findAngles(frederick(), c, { bepsTotal: bepsTotals.total });
     const zipShown = shown.filter((a): a is ZipAngle => a.kind === "zip");
-    expect(zipShown.length).toBeLessThanOrEqual(c.maxAngles);
+    expect(zipShown.length).toBeLessThanOrEqual(c.maxZipAngles);
     expect(shown.at(-1)!.metric).toBe("beps");
     const metricsWithAngles = new Set(zipAngles(frederick(), c).map((a) => a.metric));
     const firstRound = zipShown.slice(0, metricsWithAngles.size);
@@ -155,7 +151,6 @@ describe("outlier math (Frederick County, 021)", () => {
     const beps = countyByFips(FRED)!.beps!;
     expect(b.count).toBe(beps.buildings);
     expect(b.total).toBe(bepsTotals.total);
-    expect(b.share).toBe(shareOf(beps.buildings, bepsTotals.total));
     const named = Object.entries(beps.types).filter(([n]) => n !== "Unknown").sort((x, y) => y[1] - x[1]);
     expect(b.topType).toBe(named[0][0]);
     expect(b.topCount).toBe(named[0][1]);
@@ -176,27 +171,27 @@ describe("sample guards", () => {
     for (const a of zipAngles(frederick(), c)) expect(a.base).toBeGreaterThanOrEqual(c.minHomes);
     // The guard reads each measure's own base, at the threshold exactly.
     const h = zipByCode("21791")!.homes!;
-    expect(compare("pre1980", h, county, { minHomes: h.builtTotal!, minGap: 0 })).not.toBeNull();
-    expect(compare("pre1980", h, county, { minHomes: h.builtTotal! + 1, minGap: 0 })).toBeNull();
+    expect(compare("pre1980", h, county, { ...G, minHomes: h.builtTotal! })).not.toBeNull();
+    expect(compare("pre1980", h, county, { ...G, minHomes: h.builtTotal! + 1 })).toBeNull();
   });
 
   it("skips null estimates and empty ZIPs, never treating them as zero", () => {
     expect(zipByCode("21705")!.homes!.income).toBeNull();
-    for (const m of METRICS) expect(compare(m, zipByCode("21705")!.homes, county, { minHomes: 1, minGap: 0 })).toBeNull();
+    for (const m of METRICS) expect(compare(m, zipByCode("21705")!.homes, county, G)).toBeNull();
     const h = zipByCode("21701")!.homes!;
-    expect(compare("income", { ...h, income: null }, county, { minHomes: 1, minGap: 0 })).toBeNull();
-    expect(compare("pre1980", { ...h, pre1980: null }, county, { minHomes: 1, minGap: 0 })).toBeNull();
-    expect(compare("owner", h, { ...county, owner: null }, { minHomes: 1, minGap: 0 })).toBeNull();
-    expect(compare("owner", null, county, { minHomes: 1, minGap: 0 })).toBeNull();
-    expect(compare("owner", h, null, { minHomes: 1, minGap: 0 })).toBeNull();
+    expect(compare("income", { ...h, income: null }, county, G)).toBeNull();
+    expect(compare("pre1980", { ...h, pre1980: null }, county, G)).toBeNull();
+    expect(compare("owner", h, { ...county, owner: null }, G)).toBeNull();
+    expect(compare("owner", null, county, G)).toBeNull();
+    expect(compare("owner", h, null, G)).toBeNull();
   });
 
   it("skips gaps below the CMS minimum and gaps of zero", () => {
     const h = zipByCode("21701")!.homes!;
-    const c = compare("pre1980", h, county, { minHomes: 1, minGap: 0 })!;
-    expect(compare("pre1980", h, county, { minHomes: 1, minGap: c.gap })).not.toBeNull();
-    expect(compare("pre1980", h, county, { minHomes: 1, minGap: c.gap + 1 })).toBeNull();
-    expect(compare("owner", county, county, { minHomes: 1, minGap: 0 })).toBeNull();
+    const c = compare("pre1980", h, county, G)!;
+    expect(compare("pre1980", h, county, { ...G, minGap: c.gap })).not.toBeNull();
+    expect(compare("pre1980", h, county, { ...G, minGap: c.gap + 1 })).toBeNull();
+    expect(compare("owner", county, county, G)).toBeNull();
     for (const a of zipAngles(frederick(), cfg())) expect(a.gap).toBeGreaterThanOrEqual(cfg().minGap);
   });
 
@@ -209,16 +204,61 @@ describe("sample guards", () => {
   });
 });
 
+describe("guards added after review", () => {
+  const county = countyByFips(FRED)!.homes!;
+
+  it("skips an income at the Census top code (an open-ended \"or more\" median), in the ZIP or the county", () => {
+    const top = cfg().incomeTopCode;
+    const h = zipByCode("21770")!.homes!;
+    expect(compare("income", { ...h, income: top }, county, cfg())).toBeNull();
+    expect(compare("income", h, { ...county, income: top }, cfg())).toBeNull();
+    expect(compare("income", h, county, cfg())).not.toBeNull();
+    // ZIPs the ACS top-codes never reach the page.
+    for (const c of counties) for (const a of zipAngles(countyPayload(c.fips), cfg())) if (a.metric === "income") expect(a.zipValue).toBeLessThan(top);
+  });
+
+  it("skips a ZIP share that shows as 0% or 100%", () => {
+    const h = zipByCode("21701")!.homes!;
+    expect(compare("owner", { ...h, owner: 0 }, county, G)).toBeNull();
+    expect(compare("owner", { ...h, owner: h.occupied }, county, G)).toBeNull();
+    for (const c of counties) for (const a of zipAngles(countyPayload(c.fips), cfg())) if (a.metric !== "income") expect(a.zipValue > 0 && a.zipValue < 100).toBe(true);
+  });
+
+  it("needs the exact gap, not only the rounded one, to reach the minimum", () => {
+    // 54.6% vs 50.4%: shown as 55% vs 50% (5 points) but really 4.2 points apart.
+    const zip = { ...county, builtTotal: 1000, pre1980: 546 };
+    const base = { ...county, builtTotal: 1000, pre1980: 504 };
+    expect(compare("pre1980", zip, base, { ...G, minGap: 5 })).toBeNull();
+    expect(compare("pre1980", zip, base, { ...G, minGap: 4 })).not.toBeNull();
+    for (const c of counties) {
+      const p = countyPayload(c.fips);
+      for (const a of zipAngles(p, cfg())) {
+        if (a.metric === "income") continue;
+        expect(Math.abs((100 * a.part!) / a.base - (100 * a.countyPart!) / a.countyBase)).toBeGreaterThanOrEqual(cfg().minGap);
+      }
+    }
+  });
+
+  it("flags a partial ZIP from the payload's own partial flag", () => {
+    const p = frederick();
+    for (const a of zipAngles(p, cfg())) expect(a.mainCounty !== null).toBe(p.zips.find((z) => z.zip === a.zip)!.partial);
+  });
+});
+
 describe("CMS settings", () => {
   it("reads the settings as whole numbers and refuses anything else", () => {
-    expect(cfg()).toEqual({ minHomes: Number(words("config.minHomes")), minGap: Number(words("config.minGap")), perMetric: Number(words("config.perMetric")), maxAngles: Number(words("config.maxAngles")) });
+    expect(cfg()).toEqual({
+      minHomes: Number(words("config.minHomes")), minGap: Number(words("config.minGap")), perMetric: Number(words("config.perMetric")),
+      maxZipAngles: Number(words("config.maxZipAngles")), incomeTopCode: Number(words("config.incomeTopCode")),
+    });
     const base = Object.fromEntries(CONFIG_KEYS.map((k) => [k, words(k)])) as any;
     expect(() => parseConfig({ ...base, "config.minHomes": "1,000" })).toThrow(/config.minHomes/);
-    expect(() => parseConfig({ ...base, "config.maxAngles": "0" })).toThrow(/config.maxAngles/);
+    expect(() => parseConfig({ ...base, "config.maxZipAngles": "0" })).toThrow(/config.maxZipAngles/);
     expect(() => parseConfig({ ...base, "config.minGap": "five" })).toThrow(/config.minGap/);
   });
   it("reads trades in numeric order and refuses unknown angle ids", () => {
-    expect(tradeKeys(["trade10Label", "trade2Label", "trade2Angles", "other"]).map((t) => t.n)).toEqual(["10", "2"].sort((a, b) => +a - +b));
+    expect(tradeKeys(["trade10Label", "trade2Label", "trade2Angles", "trade10Angles", "other"]).map((t) => t.n)).toEqual(["2", "10"]);
+    expect(() => tradeKeys(["trade1Label", "trade1Angles", "trade3Angles"])).toThrow(/trade3Angles/);
     expect(parseTradeAngles("k", " pre1980 ,beps")).toEqual(["pre1980", "beps"]);
     expect(() => parseTradeAngles("trade1Angles", "pre1980, roofs")).toThrow(/trade1Angles/);
     expect(() => parseTradeAngles("k", "beps, beps")).toThrow();
@@ -230,7 +270,7 @@ describe("CMS settings", () => {
 describe("templates", () => {
   const sample = (metric: ZipAngle["metric"], direction: "high" | "low", mainCounty: string | null = null): ZipAngle => ({
     kind: "zip", metric, direction, zip: "21701", mainCounty, score: 1, zipValue: metric === "income" ? 106577 : 40, countyValue: metric === "income" ? 122002 : 30,
-    gap: 10, times: 1.3, base: 1000, part: metric === "income" ? null : 400, countyPart: metric === "income" ? null : 300, countyBase: 1000,
+    gap: 10, base: 1000, part: metric === "income" ? null : 400, countyPart: metric === "income" ? null : 300, countyBase: 1000,
   });
 
   it("every angle template fills with no leftover tokens, in both directions, partial or not", () => {
@@ -243,7 +283,7 @@ describe("templates", () => {
       const c = card(a, t, ctx(FRED));
       for (const f of ["big", "label", "headline", "story", "pitch", "source", "copyText"] as const) {
         expect(c[f], `${c.id} ${f}`).not.toBe("");
-        expect(hasLeftoverTokens(c[f]), `${c.id} ${f}: ${c[f]}`).toBe(false);
+        expect(leftover(c[f]), `${c.id} ${f}: ${c[f]}`).toBe(false);
       }
     }
   });
@@ -260,7 +300,7 @@ describe("templates", () => {
       for (const id of ["", ...s.trades.map((t) => t.id)]) {
         const v = anglesView(countyPayload(c.fips), s, id);
         expect(v.state).toBe("idle");
-        for (const card of [v.lead!, ...v.rest]) for (const f of Object.values(card)) expect(hasLeftoverTokens(f), `${c.name} ${card.id}`).toBe(false);
+        for (const card of [v.lead!, ...v.rest]) for (const f of Object.values(card)) expect(leftover(f), `${c.name} ${card.id}`).toBe(false);
       }
       for (const a of findAngles(countyPayload(c.fips), s.config, { bepsTotal: s.bepsTotal })) {
         const k = card(a, s.copy, ctx(c.fips));
@@ -313,7 +353,7 @@ describe("render", () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
     const view = anglesView(countyPayload(counties[0].fips), setup(), "");
-    for (const k of ["pickTitle", "pickLabel", "tradeLabel", "tradeAny", "leadEyebrow", "copyButton", "pitchShow", "ctaText", "ctaButton", "sourcesLabel"]) expect(text).toContain(words(k));
+    for (const k of ["pickTitle", "pickLabel", "tradeLabel", "tradeAny", "leadEyebrowAny", "copyButton", "copyHint", "pitchShow", "methodTitle", "ctaText", "ctaButton", "sourcesLabel"]) expect(text).toContain(words(k));
     for (const t of trades()) expect(text).toContain(t.label);
     expect(text).toContain(view.lead!.headline);
     expect(text).toContain(view.lead!.source);
@@ -335,7 +375,7 @@ describe("render", () => {
     await expect(renderTool(withCopy({ leadEyebrow: "Best for {county}" }))).rejects.toThrow(/"leadEyebrow" uses \{county\}; it may use no tokens/);
     await expect(renderTool(withCopy({ "config.minHomes": "lots" }))).rejects.toThrow(/config\.minHomes/);
     await expect(renderTool(withCopy({ trade1Angles: "roofs" }))).rejects.toThrow(/trade1Angles/);
-    await expect(renderTool(withCopy({ trade1Angles: null }))).rejects.toThrow(/missing copy: .*trade1Angles/);
+    await expect(renderTool(withCopy({ trade1Label: null }))).rejects.toThrow(/trade1Angles/);
     await expect(renderTool(withCopy({ ctaHref: "http://example.com" }))).rejects.toThrow(/ctaHref/);
   });
 });
