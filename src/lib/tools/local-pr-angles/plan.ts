@@ -36,6 +36,54 @@ export const KINDS = ["news", "chamber", "econdev", "liquor", "patch"] as const;
 /** Organizations the research re-checked and dropped. */
 export const EXCLUDED_ORGS: readonly RegExp[] = [/^Baltimore Brew\b/];
 
+/**
+ * Items whose page shows no way to send news or request an event (a general address, a members'
+ * list, a news listing with no instructions, or one staff member's address taken from a release).
+ */
+export const NOT_A_ROUTE: readonly string[] = [
+  "Baltimore County|Towson Chamber of Commerce",
+  "Anne Arundel County|Greater Severna Park and Arnold Chamber of Commerce",
+  "Howard County|Howard County Chamber of Commerce",
+  "Prince George's County|Prince George's County Economic Development Corporation (PGCEDC)",
+];
+
+/**
+ * Contacts as visitors see them. Some recorded contacts carry the researchers' notes; these show only
+ * the phone, email or address the page itself gave (each value appears word for word in the recorded
+ * contact; a test checks this). Null means the page itself is the way in (a form on that page).
+ */
+export const CONTACT_DISPLAY: Readonly<Record<string, string | null>> = {
+  "Montgomery County|WTOP": "202-895-5000",
+  "Prince George's County|WTOP": "202-895-5000",
+  "Frederick County|The Frederick News-Post|calendar": null,
+  "Frederick County|Frederick County Chamber of Commerce": "301.662.4164",
+  "Washington County|City of Hagerstown Planning & Economic Development": "dped@hagerstownmd.org",
+  "Calvert County|Calvert County Chamber of Commerce": null,
+  "St. Mary's County|St. Mary's County Department of Economic Development": "ded@stmaryscountymd.gov",
+  "Worcester County|Greater Ocean City Chamber of Commerce": "info@oceancity.org",
+};
+const displayKey = (x: Pick<RawItem, "jurisdiction" | "org" | "channelType">) =>
+  [`${x.jurisdiction}|${x.org}|${x.channelType}`, `${x.jurisdiction}|${x.org}`].find((k) => k in CONTACT_DISPLAY);
+export const shownContact = (x: Pick<RawItem, "jurisdiction" | "org" | "channelType" | "contact">) => {
+  const k = displayKey(x);
+  return k ? CONTACT_DISPLAY[k] : x.contact;
+};
+
+/**
+ * The organization's name as visitors see it: the recorded name without the researchers' notes
+ * (anything in parentheses or after a semicolon). Patch town pages are named by their town.
+ */
+export function shownOrg(org: string, url: string): string {
+  const town = /patch\.com\/maryland\/([a-z-]+?)(?:-md)?(?:\/|$)/i.exec(url)?.[1];
+  if (/^Patch\b/.test(org) && town) return `${town.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")} Patch`;
+  return org.replace(/\s*\([^)]*\)/g, "").split(";")[0].trim();
+}
+
+/** Chamber membership as the chamber's own page states it. */
+const MEMBERS_ONLY = /member benefit|members[- ]only|must be a (current |chamber )?member|in your chamber membership|courtesy to members|members portal/i;
+export const membership = (i: Pick<RawItem, "kind" | "quote">): "only" | "unstated" | null =>
+  i.kind !== "chamber" ? null : MEMBERS_ONLY.test(i.quote) ? "only" : "unstated";
+
 /** The items the tool may use, in all.json order. */
 export function usableItems(verified: readonly RawItem[]): Item[] {
   return verified
@@ -43,9 +91,13 @@ export function usableItems(verified: readonly RawItem[]): Item[] {
     .filter(({ x }) => x.status === "verified" && (KINDS as readonly string[]).includes(x.kind))
     .filter(({ x }) => x.kind !== "news" || !!x.publishingProof)
     .filter(({ x }) => !EXCLUDED_ORGS.some((re) => re.test(x.org)))
+    .filter(({ x }) => !NOT_A_ROUTE.includes(`${x.jurisdiction}|${x.org}`))
     .map(({ x, id }) => ({
       id, jurisdiction: x.jurisdiction, kind: x.kind, org: x.org, channelType: x.channelType, url: x.url,
-      contact: x.contact, quote: x.quote, paid: x.paid, fetched: x.fetched, proof: !!x.publishingProof,
+      contact: shownContact(x), quote: x.quote,
+      // A chamber that needs membership is a step with "members only" shown, not a paid placement.
+      paid: x.kind === "chamber" ? null : x.paid,
+      fetched: x.fetched, proof: !!x.publishingProof,
     }));
 }
 
@@ -186,9 +238,12 @@ export type How = {
   requestBy: string | null;
   /** True when that day has already passed. */
   late: boolean;
+  /** For chambers: "only" when the page says members only, "unstated" when it does not say. */
+  members: "only" | "unstated" | null;
 };
 
 export type Step = { kind: StepKind; title: string; why: string; source: { label: string; url: string }; benefit: string; note: string | null; how: How[]; draft: string | null };
+const usesStatewide = (kind: StepKind, found: readonly Item[]) => (kind === "news" || kind === "tip") && found.length > 0 && found.every(isStatewide);
 export type PaidEntry = { org: string; channel: string; copy: string; open: string; page: string; checked: string; note: string };
 export type Plan = { event: EventId; county: string; intro: string; steps: Step[]; notConfirmed: string[]; followUp: { from: string; to: string } | null; paid: PaidEntry[] };
 
@@ -207,7 +262,7 @@ export const PLAN_TOKENS: Record<string, readonly string[]> = {
   ...Object.fromEntries(["openingBusiness", "openingLocation", "milestone", "hire", "award"].map((e) => [`draft.${e}`, ["business", "county", "date"]])),
   "draft.expert": ["business", "county"],
   ...Object.fromEntries(CHANNEL_TYPES.map((c) => [channelKey(c), []])),
-  "paid.noPrice": [], "paid.patchFeatured": [],
+  "paid.noPrice": [], "paid.patchFeatured": [], "statewideNote": ["county"],
 };
 export type PlanCopy = Record<string, string>;
 /** The page of each step's "why" source; must be listed in the page's sources (setup checks). */
@@ -222,9 +277,9 @@ function howOf(i: Item, t: PlanCopy, eventDate: string | null, today: string): H
   const weeks = noticeWeeks(rule);
   const by = weeks && eventDate ? addDays(eventDate, -7 * weeks) : null;
   return {
-    itemId: i.id, org: i.org, channel: channelLabel(t, i.channelType), contact: i.contact,
+    itemId: i.id, org: shownOrg(i.org, i.url), channel: channelLabel(t, i.channelType), contact: i.contact,
     copy: i.contact ?? i.url, open: singleUrl(i.contact) ? i.contact!.trim() : i.url, page: i.url, checked: dateText(i.fetched),
-    rule, requestBy: by ? dateText(by) : null, late: !!by && by < today,
+    rule, requestBy: by ? dateText(by) : null, late: !!by && by < today, members: membership(i),
   };
 }
 
@@ -240,7 +295,10 @@ function bestNews(items: readonly Item[], county: string, rank: readonly string[
     }
     return [];
   };
-  const local = pick(earned(items, county, (i) => i.kind === "news" && !isStatewide(i)));
+  const pool = earned(items, county, (i) => i.kind === "news" && !isStatewide(i));
+  // A webmaster address is not a newsroom: use it only when the county has nothing else.
+  const newsroom = pool.filter((i) => !/^webmaster@/i.test(String(i.contact ?? "")));
+  const local = pick(newsroom).length ? pick(newsroom) : pick(pool);
   return local.length ? local : pick(items.filter((i) => i.kind === "news" && i.paid !== true && isStatewide(i)));
 }
 
@@ -265,7 +323,8 @@ export function itemsFor(kind: StepKind, event: EventId, items: readonly Item[],
       return towns.length ? [...towns, ...(help ? [help] : [])] : [];
     }
     case "chamberNews":
-      return earned(items, county, (i) => i.kind === "chamber" && i.channelType !== "contact");
+      // Only a chamber page that itself talks about sharing member news, press releases or a newsletter.
+      return earned(items, county, (i) => i.kind === "chamber" && i.channelType !== "contact" && (i.channelType === "member-news" || /news|press release|newsletter/i.test(i.quote)));
     case "liquor":
       return earned(items, county, (i) => i.kind === "liquor");
     case "ready":
@@ -279,7 +338,7 @@ export function paidFor(items: readonly Item[], county: string, t: PlanCopy): Pa
   const out: PaidEntry[] = items
     .filter((i) => i.paid === true && (i.jurisdiction === county || isStatewide(i)))
     .map((i) => ({
-      org: i.org, channel: channelLabel(t, i.channelType), copy: i.contact ?? i.url, open: singleUrl(i.contact) ? i.contact!.trim() : i.url,
+      org: shownOrg(i.org, i.url), channel: channelLabel(t, i.channelType), copy: i.contact ?? i.url, open: singleUrl(i.contact) ? i.contact!.trim() : i.url,
       page: i.url, checked: dateText(i.fetched), note: money(i.quote).join(" ") || t["paid.noPrice"],
     }));
   const help = items.find((i) => i.kind === "patch" && i.jurisdiction.startsWith("All (") && isPatchHelp(i) && /\$\d/.test(i.quote));
@@ -315,8 +374,11 @@ export function buildPlan(input: PlanInput, items: readonly Item[], t: PlanCopy,
       why: t[`step.${kind}.why`],
       source: { label: t[`step.${kind}.sourceLabel`], url: t[`step.${kind}.source`] },
       benefit: t[`step.${kind}.benefit`],
-      note: t[`step.${kind}.note`] ?? null,
-      how: found.map((i) => howOf(i, t, kind === "ribbon" || kind === "econdev" ? date : null, today)),
+      note: usesStatewide(kind, found) ? fill(t["statewideNote"], { county }) : t[`step.${kind}.note`] ?? null,
+      how: found.map((i) => {
+        const h = howOf(i, t, kind === "ribbon" || kind === "econdev" ? date : null, today);
+        return kind === "ribbon" ? { ...h, channel: t["channel.ribbonCutting"] ?? h.channel } : h;
+      }),
       draft: draftKey && t[draftKey] ? fill(t[draftKey], values) : null,
     });
   }
@@ -326,7 +388,10 @@ export function buildPlan(input: PlanInput, items: readonly Item[], t: PlanCopy,
     intro: fill(t[`event.${event}.intro`], values),
     steps, notConfirmed,
     followUp: written ? (({ from, to }) => ({ from: dateText(from), to: dateText(to) }))(followUpWindow(today)) : null,
-    paid: paidFor(items, county, t),
+    paid: paidFor(items, county, t).filter((x) =>
+      x.org === "Patch" ? steps.some((st) => st.kind === "patch")
+      : /Movers/i.test(x.note) || /Daily Record/i.test(x.org) ? event === "hire" || event === "award"
+      : true),
   };
 }
 

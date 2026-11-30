@@ -15,7 +15,7 @@ export const PLAIN_KEYS = [
   "f.date.label", "f.date.hint", "f.email.label",
   "err.required", "err.email", "err.date", "submitButton", "noScript",
   "planTitle", "whyLabel", "benefitLabel", "howLabel", "copyButton", "openButton", "copied", "copyFailed",
-  "draftLabel", "draftHint", "draftCopy", "notConfirmedTitle", "followTitle", "followStop", "lateNote",
+  "draftLabel", "draftHint", "draftCopy", "notConfirmedTitle", "followTitle", "followStop", "lateNote", "membersOnly", "membersUnstated",
   "paidTitle", "paidIntro", "paidLabel", "noneConfirmed",
   "ctaText", "ctaButton", "ctaHref", "sourcesLabel",
 ] as const;

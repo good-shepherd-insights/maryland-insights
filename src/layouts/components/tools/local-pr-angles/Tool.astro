@@ -16,7 +16,7 @@ const { t, how, ctaHref, planCopy, countyNames, events, items } = buildSetup(doc
 const ui = pick(t, [
   "err.required", "err.email", "err.date", "errSummary", "planFor", "whyLabel", "benefitLabel", "howLabel", "copyButton", "openButton",
   "copied", "copyFailed", "draftLabel", "draftHint", "draftCopy", "draftWords", "notConfirmedTitle", "followTitle", "followLine", "followStop",
-  "checkedOn", "ruleLine", "requestBy", "lateNote", "paidTitle", "paidIntro", "paidLabel", "noneConfirmed",
+  "checkedOn", "ruleLine", "requestBy", "lateNote", "paidTitle", "paidIntro", "paidLabel", "noneConfirmed", "membersOnly", "membersUnstated",
 ] as const);
 ---
 
@@ -188,6 +188,7 @@ const ui = pick(t, [
     copy.dataset.copy = h.copy;
     acts.append(copy, link(h.open, ui.openButton, "hp-btn hp-btn-line"));
     li.append(acts);
+    if (h.members) li.append(el("p", undefined, h.members === "only" ? ui.membersOnly : ui.membersUnstated));
     if (h.rule) li.append(el("p", undefined, fill(ui.ruleLine, { rule: h.rule })));
     if (h.requestBy) {
       li.append(el("p", "lpa-k", fill(ui.requestBy, { date: h.requestBy })));

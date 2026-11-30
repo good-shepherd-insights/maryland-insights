@@ -38,7 +38,11 @@ describe("verified data only", () => {
     for (const i of items) {
       const src = vendored.verified[i.id];
       expect(src.status).toBe("verified");
-      for (const k of ["jurisdiction", "kind", "org", "channelType", "url", "contact", "quote", "paid", "fetched"] as const) expect(i[k], `${i.org} ${k}`).toEqual(src[k]);
+      for (const k of ["jurisdiction", "kind", "org", "channelType", "url", "quote", "fetched"] as const) expect(i[k], `${i.org} ${k}`).toEqual(src[k]);
+      // The shown contact is the recorded one, or a part of it word for word (researcher notes removed).
+      if (i.contact !== null) expect(String(src.contact), `${i.org} contact`).toContain(i.contact);
+      // Chambers are never paid placements; every other item keeps its recorded paid value.
+      expect(i.paid, `${i.org} paid`).toEqual(i.kind === "chamber" ? null : src.paid);
     }
   });
 
@@ -56,9 +60,10 @@ describe("verified data only", () => {
       const p = plan({ event, county, date: event === "expert" ? "" : "2027-03-15" });
       for (const s of p.steps) for (const h of s.how) {
         expect(contacts.has(h.page)).toBe(true);
-        expect(contacts.has(h.copy)).toBe(true);
-        expect(contacts.has(h.open)).toBe(true);
-        if (h.contact) expect(h.contact).toBe(vendored.verified[h.itemId].contact);
+        const rec = vendored.verified[h.itemId];
+        expect(contacts.has(h.copy) || String(rec.contact).includes(h.copy), `${h.org} copy`).toBe(true);
+        expect(contacts.has(h.open), `${h.org} open`).toBe(true);
+        if (h.contact) expect(String(rec.contact)).toContain(h.contact);
       }
       for (const x of p.paid) expect(contacts.has(x.page)).toBe(true);
     }
@@ -118,7 +123,8 @@ describe("plans", () => {
   it("a county with nothing confirmed for a kind says so and shows nothing in its place", () => {
     const garrett = plan({ event: "hire", county: "Garrett County" });
     // No Garrett news outlet passed verification; the statewide Daily Record stands in, never a guess.
-    expect(garrett.steps[0].how[0].org).toMatch(/statewide/);
+    expect(garrett.steps[0].how[0].org).toBe("The Daily Record");
+    expect(garrett.steps[0].note).toMatch(/could not confirm a news channel at a local paper for Garrett County/);
     // A page that only lists someone else's past ribbon cutting is not a way to request one.
     expect(plan({ county: "St. Mary's County" }).steps.some((st) => st.kind === "ribbon")).toBe(false);
     expect(plan({ county: "Washington County" }).steps[0].how[0].org).toMatch(/Washington County Chamber/);
@@ -275,3 +281,42 @@ describe("copy rules", () => {
   });
 });
 
+
+describe("contacts shown to visitors", () => {
+  it("every cleaned contact is word for word in the recorded contact, and no researcher note is shown", async () => {
+    const { CONTACT_DISPLAY, usableItems } = await import("@/lib/tools/local-pr-angles/plan");
+    const raw = (await import("@/lib/tools/local-pr-angles/verified-all.json")).default.verified as any[];
+    for (const [key, shown] of Object.entries(CONTACT_DISPLAY)) {
+      const [j, org, ch] = key.split("|");
+      const rec = raw.find((x) => x.jurisdiction === j && x.org === org && (!ch || x.channelType === ch));
+      expect(rec, key).toBeTruthy();
+      if (shown !== null) expect(String(rec.contact)).toContain(shown);
+    }
+    for (const i of usableItems(raw)) {
+      expect(String(i.contact ?? ""), `${i.jurisdiction} ${i.org}`).not.toMatch(/\(|\)|\[|\]|shown|protected|general|from homepage|named in/i);
+    }
+  });
+  it("chambers are never paid placements and say whether membership is needed", async () => {
+    const { usableItems, membership } = await import("@/lib/tools/local-pr-angles/plan");
+    const raw = (await import("@/lib/tools/local-pr-angles/verified-all.json")).default.verified as any[];
+    const ch = usableItems(raw).filter((i) => i.kind === "chamber");
+    expect(ch.every((i) => i.paid !== true)).toBe(true);
+    const fred = ch.find((i) => i.org === "Frederick County Chamber of Commerce")!;
+    expect(membership(fred)).toBe("only");
+    expect(ch.some((i) => i.org === "Howard County Chamber of Commerce")).toBe(false);
+  });
+});
+
+describe("names and member news shown to visitors", () => {
+  it("no organization name carries research notes", () => {
+    for (const event of EVENTS) for (const county of countyNames) {
+      const p = plan({ event, county, date: event === "expert" ? "" : "2027-03-15" });
+      for (const s of p.steps) for (const h of s.how) expect(h.org, h.org).not.toMatch(/[();]|https?:|page title/i);
+      for (const x of p.paid) expect(x.org).not.toMatch(/[();]|https?:/i);
+    }
+  });
+  it("member news uses only chamber pages that talk about sharing news", () => {
+    const g = plan({ event: "hire", county: "Garrett County" });
+    expect(g.steps.some((s) => s.kind === "chamberNews")).toBe(false);
+  });
+});

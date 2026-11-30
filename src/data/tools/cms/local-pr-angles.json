@@ -220,6 +220,21 @@
       "value": "Your date is closer than the notice they ask for. Contact them now, or pick a later date."
     },
     {
+      "_key": "cMembersOnly",
+      "key": "membersOnly",
+      "value": "This chamber's page says this is for members. Ask the chamber about joining if you are not one."
+    },
+    {
+      "_key": "cMembersUnstated",
+      "key": "membersUnstated",
+      "value": "This chamber's page does not say whether you must be a member. Ask when you contact them."
+    },
+    {
+      "_key": "cStatewideNote",
+      "key": "statewideNote",
+      "value": "We could not confirm a news channel at a local paper for {county}, so this is the statewide Daily Record's story form. If you read a local paper, check its own site for a business news address."
+    },
+    {
       "_key": "c43",
       "key": "notConfirmedTitle",
       "value": "Not confirmed for this county"
