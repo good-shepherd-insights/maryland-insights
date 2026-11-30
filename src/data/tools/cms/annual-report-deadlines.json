@@ -62,12 +62,12 @@
     {
       "_key": "c11",
       "key": "extensionDate",
-      "value": "June 15, 2026"
+      "value": "60 days later"
     },
     {
       "_key": "c12",
       "key": "extensionText",
-      "value": "An approved 60-day extension moved the 2026 due date to Monday, June 15. The extension had to be requested on or before April 15."
+      "value": "An approved extension gives 60 more days to file. For the 2026 reports the extended due date was Monday, June 15, 2026. The extension has to be requested on or before April 15."
     },
     {
       "_key": "c13",
@@ -117,7 +117,7 @@
     {
       "_key": "c22",
       "key": "missedPoint1",
-      "value": "A late Form 1 brings a late filing penalty, and a business with an unpaid penalty is not in good standing."
+      "value": "A late Form 1 can bring a late filing penalty, depending on assessed value, and a business with an unpaid penalty is not in good standing."
     },
     {
       "_key": "c23",
@@ -182,7 +182,7 @@
     {
       "_key": "c35",
       "key": "forfeitedStep2",
-      "value": "If the entity has ever reported business personal property, get a Tax Clearance Certificate from the finance office of each county, city or town where it was reported. Ask for the certificate specifically; receipts and emails do not count."
+      "value": "If a Maryland (domestic) entity has ever reported business personal property, get a Tax Clearance Certificate from the finance office of each county, city or town where it was reported. Ask for the certificate specifically; receipts and emails do not count."
     },
     {
       "_key": "c36",
@@ -258,16 +258,6 @@
       "_key": "c50",
       "key": "rateCounty",
       "value": "County rate"
-    },
-    {
-      "_key": "c51",
-      "key": "rateState",
-      "value": "State rate"
-    },
-    {
-      "_key": "c52",
-      "key": "rateTotal",
-      "value": "County and state together"
     },
     {
       "_key": "c53",

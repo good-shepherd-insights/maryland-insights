@@ -128,17 +128,18 @@ const dates = [
     <h2 id="ard-tax-h" class="sp-h2" data-ard="title">{view.title}</h2>
     <p class="tl-lead">{fill(t.taxLead, { year: taxYear })}</p>
     <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="ard-county" />
-    <ToolStatus messages={{ loading: t.loading, error: t.error }} />
-    <p class="tl-status" data-state="missing" data-ard="missing" hidden={!view.missingNote}>{view.missingNote}</p>
+    <ToolStatus messages={{ loading: t.loading, error: t.error, missing: t.missingTax }} />
+    {view.missingNote && <p class="tl-note" data-ard="missing-build">{view.missingNote}</p>}
+    <div class="tl-stack" data-ard="result">
     <StatRow items={view.stats} missing={t.missing} label={t.statsLabel} />
     <p class="tl-note" data-ard="zero" hidden={!view.zeroNote}>{view.zeroNote}</p>
 
     <h3 class="sp-label" data-ard="towns-title">{view.townsTitle}</h3>
     <p class="tl-note">{t.townsLead}</p>
     <p class="tl-note" data-ard="towns-empty" hidden={!view.townsEmpty}>{view.townsEmpty}</p>
-    <div class="tl-table-wrap" data-ard="towns-wrap" hidden={!view.towns.length}>
+    <div class="tl-table-wrap ard-towns" data-ard="towns-wrap" role="region" aria-labelledby="ard-towns-cap" tabindex="0" hidden={!view.towns.length}>
       <table class="tl-table">
-        <caption class="ard-caption">{fill(t.townsCaption, { year: taxYear })}</caption>
+        <caption id="ard-towns-cap" class="ard-caption">{fill(t.townsCaption, { year: taxYear })}</caption>
         <thead>
           <tr>
             <th scope="col">{t.colTown}</th>
@@ -159,6 +160,7 @@ const dates = [
         </tbody>
       </table>
     </div>
+    </div>
     <ToolProps name="ard-tax" value={{ copy: taxCopy, year: taxYear }} />
     <SourceLine label={t.sourcesLabel} used={["tax"]} refs={doc.sources} fetched={t.fetched} />
   </div>
@@ -170,11 +172,22 @@ const dates = [
   .ard-date { font:800 clamp(30px,7vw,44px)/1.05 var(--disp); letter-spacing:-.03em; }
   .ard-caption { text-align:left; padding:12px 0; font-weight:600; caption-side:top; }
   [hidden] { display:none !important; }
+  /* One headline figure: give it the full row so a rate such as $0.95375 never breaks mid-number. */
+  :global(.tl) [data-ard-tax] :global(.tl-stats) { grid-template-columns:minmax(0,1fr); }
+  :global(.tl) [data-ard-tax] :global(.tl-stats dd.tl-v) { white-space:nowrap; overflow-wrap:normal; }
+  [data-ard-tax][aria-busy="true"] .tl-table-wrap { opacity:.45; }
+  /* Four columns fit a 375px screen: tighter gaps, and long town names wrap instead of widening the table. */
+  @media (max-width:479px) {
+    .ard-towns :is(th,td) { padding-right:8px; }
+    .ard-towns :is(th,td):last-child { padding-right:0; }
+    .ard-towns tbody th { overflow-wrap:anywhere; hyphens:auto; }
+  }
   @media (min-width:768px) { .ard-dates { grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; } }
 </style>
 
 <script>
-  import { readProps, setStat, watchCountyData } from "@/lib/tools/client";
+  import { readProps, setStat, setStatus, watchCountyData } from "@/lib/tools/client";
+  import { fill } from "@/lib/tools/text";
   import { taxView, type TaxCopy, type TaxView } from "@/lib/tools/annual-report-deadlines/tax";
 
   type Props = { copy: TaxCopy; year: string };
@@ -187,7 +200,7 @@ const dates = [
     return el;
   }
 
-  function paint(root: HTMLElement, v: TaxView, missing: string): void {
+  function paint(root: HTMLElement, v: TaxView, missing: string, status: HTMLElement | null, values: { county: string; year: string }): void {
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-ard="${name}"]`);
     const show = (name: string, text: string | null) => {
       const el = part(name);
@@ -197,7 +210,10 @@ const dates = [
     };
     part("title")!.textContent = v.title;
     part("towns-title")!.textContent = v.townsTitle;
-    show("missing", v.missingNote);
+    const built = part("missing-build");
+    if (built) built.hidden = true;
+    if (v.missingNote) setStatus(status, "missing", values);
+    part("result")!.hidden = false;
     show("zero", v.zeroNote);
     show("towns-empty", v.townsEmpty);
     for (const s of v.stats) setStat(root, s.key, s.value);
@@ -217,9 +233,19 @@ const dates = [
     if (!root) return;
     const { copy, year } = readProps<Props>(root, "ard-tax");
     const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    const select = root.querySelector<HTMLSelectElement>("[data-tool-county] select");
+    const nameOf = (fips: string) => Array.from(select?.options ?? []).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
     watchCountyData(root, {
       status,
-      onData: ({ county }) => paint(root, taxView(county, copy, year), copy.missing),
+      onData: ({ county }) => paint(root, taxView(county, copy, year), copy.missing, status, { county: county.name, year }),
+      // The error message names the picked county; hide the previous county's figures so they are
+      // never read as this one's, and title the section for the county that failed.
+      onError: (_error, fips) => {
+        root.querySelector<HTMLElement>('[data-ard="title"]')!.textContent = fill(copy.taxTitle, { county: nameOf(fips) });
+        const built = root.querySelector<HTMLElement>('[data-ard="missing-build"]');
+        if (built) built.hidden = true;
+        root.querySelector<HTMLElement>('[data-ard="result"]')!.hidden = true;
+      },
     });
   });
 </script>

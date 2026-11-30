@@ -43,9 +43,8 @@ describe("tax view", () => {
     const v = taxView(c, t(), taxYear);
     const p = c.tax!.personal;
     expect(v.title).toBe("Personal property tax in Worcester County");
+    expect(v.stats.map((s) => s.key)).toEqual(["county"]);
     expect(stat(v, "county")).toBe(formatRate(p.county));
-    expect(stat(v, "state")).toBe(formatRate(p.state));
-    expect(stat(v, "total")).toBe(formatRate(addRates(p.county, p.state)));
     expect(v.zeroNote).toBeNull();
     expect(v.missingNote).toBeNull();
     expect(v.townsEmpty).toBeNull();
@@ -69,12 +68,24 @@ describe("tax view", () => {
     expect(c.tax!.personal.county).toBe(0);
     const v = taxView(c, t(), taxYear);
     expect(stat(v, "county")).toBe("$0.0000");
-    expect(stat(v, "total")).toBe("None ($0.0000)");
     expect(v.zeroNote).toBe(`SDAT's ${taxYear} table lists a county personal property tax rate of zero for Frederick County, so the county itself charges none. A town in it may still charge its own rate.`);
     const city = v.towns.find((r) => r.name === "Frederick")!;
     const row = c.towns.find((r) => r.jurisdiction === "Frederick")!;
     expect(city.zero).toBe(false);
     expect(city.total).toBe(formatRate(addRates(row.personal.municipal, row.personal.county, row.personal.state)));
+  });
+
+  it("the zero note follows the county's own rate, not the county and state together", () => {
+    const base = county("047");
+    const withRates = (countyRate: number, stateRate: number) => ({ ...base, tax: { ...base.tax!, personal: { ...base.tax!.personal, county: countyRate, state: stateRate } } });
+    expect(taxView(withRates(0, 0.5), t(), taxYear).zeroNote).toMatch(/rate of zero for Worcester County/);
+    expect(taxView(withRates(1, 0), t(), taxYear).zeroNote).toBeNull();
+  });
+
+  it("formatRate and addRates refuse non-finite figures", () => {
+    expect(formatRate(Number.NaN)).toBeNull();
+    expect(formatRate(Number.POSITIVE_INFINITY)).toBeNull();
+    expect(addRates(1, Number.NaN)).toBeNull();
   });
 
   it("a town with no rate at all reads as none", () => {
@@ -84,7 +95,7 @@ describe("tax view", () => {
 
   it("missing data: no table row shows the missing copy, never a zero", () => {
     const v = taxView({ name: "Test County", tax: null, towns: [] }, t(), taxYear);
-    expect(v.stats.map((s) => s.value)).toEqual([null, null, null]);
+    expect(v.stats.map((s) => s.value)).toEqual([null]);
     expect(v.missingNote).toBe(`SDAT's ${taxYear} table has no row for Test County, so no rate is shown.`);
     expect(v.zeroNote).toBeNull();
     expect(v.townsEmpty).toBe(`SDAT's ${taxYear} table lists no towns or cities with their own rates in Test County.`);
@@ -116,7 +127,7 @@ describe("render", () => {
     const text = textOf(html);
     const d = doc();
     const words = (k: string) => d.copy.find((c) => c.key === k)!.value;
-    for (const k of ["deadlinesTitle", "dueDate", "extensionDate", "missedTitle", "standingStep1", "forfeitedStep1", "lookupTitle", "lookupButton", "extensionButton"]) expect(text).toContain(words(k));
+    for (const k of ["deadlinesTitle", "dueDate", "extensionDate", "extensionText", "missedPoint1", "forfeitedStep2", "missedTitle", "standingStep1", "forfeitedStep1", "lookupTitle", "lookupButton", "extensionButton"]) expect(text).toContain(words(k));
     expect(html).toContain(`href="${words("lookupHref")}"`);
     expect(html).toContain(`href="${words("extensionHref")}"`);
     expect(html).not.toMatch(/<form|type="search"/);
@@ -133,6 +144,10 @@ describe("render", () => {
     expect(html).toContain('data-tool-props="ard-tax"');
     expect(html).toMatch(/data-ard-tax[^>]*aria-busy="false"|aria-busy="false"[^>]*data-ard-tax/);
     expect(html).toContain('data-msg-loading="Loading the rates for {county}"');
+    expect(html).toContain(`data-msg-missing="SDAT's {year} table has no row for {county}, so no rate is shown."`);
+    expect(html).toMatch(/role="region"[^>]*aria-labelledby="ard-towns-cap"|aria-labelledby="ard-towns-cap"[^>]*role="region"/);
+    expect(html).toMatch(/<caption id="ard-towns-cap"/);
+    expect(html).not.toMatch(/data-state="missing" data-ard/);
   });
 
   it("fails the build when required copy is missing", async () => {

@@ -14,8 +14,6 @@ import type { StatItem } from "../view";
 export const TAX_TOKENS = {
   taxTitle: ["county"],
   rateCounty: [],
-  rateState: [],
-  rateTotal: [],
   rateUnit: [],
   zeroRate: ["rate"],
   zeroCounty: ["county", "year"],
@@ -43,9 +41,12 @@ export type TownLine = {
 
 export type TaxView = {
   title: string;
-  /** StatRow items, keyed "county", "state" and "total"; values null when the county has no row. */
+  /**
+   * One StatRow item, keyed "county": the county-wide rate, null when the county has no row.
+   * The State of Maryland sets no personal property rate, so there is no state or combined figure.
+   */
   stats: StatItem[];
-  /** Shown when the county's combined rate is zero (Frederick County in 2026-2027), else null. */
+  /** Shown when the county's own rate is zero (Frederick County in 2026-2027), else null. */
   zeroNote: string | null;
   /** Shown when SDAT's table has no row for the county, else null. */
   missingNote: string | null;
@@ -56,9 +57,7 @@ export type TaxView = {
 };
 
 /** Stat keys, for setStat() in the browser. */
-export const STAT_KEYS = ["county", "state", "total"] as const;
-
-const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+export const STAT_KEYS = ["county"] as const;
 
 /**
  * Decimal places that show a rate exactly as SDAT publishes it: four, as in its table,
@@ -74,12 +73,13 @@ export function rateDigits(n: number): number {
 
 /** "$2.0385" for a rate per $100, or null when there is no figure. */
 export function formatRate(n: number | null | undefined): string | null {
-  return finite(n) ? formatMoney(n, { digits: rateDigits(n) }) : null;
+  return formatMoney(n, { digits: typeof n === "number" ? rateDigits(n) : 4 });
 }
 
 /** Sum of rates without floating-point noise (0.1 + 0.2 stays 0.3). Null if any part is missing. */
 export function addRates(...parts: Array<number | null | undefined>): number | null {
-  if (!parts.every(finite)) return null;
+  // formatMoney is the finite-number check: it gives null for a missing or non-finite part.
+  if (parts.some((n) => formatMoney(n) === null)) return null;
   return Math.round((parts as number[]).reduce((a, b) => a + b, 0) * 1e6) / 1e6;
 }
 
@@ -100,16 +100,10 @@ export function townLine(row: TaxRow, t: TaxCopy): TownLine {
 /** Everything the tax section shows for one county. `year` is SDAT's table year (data.ts taxYear). */
 export function taxView(county: TaxCounty, t: TaxCopy, year: string): TaxView {
   const p = county.tax?.personal ?? null;
-  const total = p ? addRates(p.county, p.state) : null;
-  const note = t.rateUnit;
   return {
     title: fill(t.taxTitle, { county: county.name }),
-    stats: [
-      { key: "county", label: t.rateCounty, value: p ? formatRate(p.county) : null, note },
-      { key: "state", label: t.rateState, value: p ? formatRate(p.state) : null, note },
-      { key: "total", label: t.rateTotal, value: shownTotal(total, t), note },
-    ],
-    zeroNote: total === 0 ? fill(t.zeroCounty, { county: county.name, year }) : null,
+    stats: [{ key: "county", label: t.rateCounty, value: formatRate(p?.county), note: t.rateUnit }],
+    zeroNote: p?.county === 0 ? fill(t.zeroCounty, { county: county.name, year }) : null,
     missingNote: p ? null : fill(t.missingTax, { county: county.name, year }),
     townsTitle: fill(t.townsTitle, { county: county.name }),
     towns: county.towns.map((row) => townLine(row, t)),
