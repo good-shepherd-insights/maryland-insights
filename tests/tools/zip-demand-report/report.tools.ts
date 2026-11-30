@@ -4,7 +4,7 @@ import { countyPayload, type CountyZip } from "../../../src/lib/tools/county";
 import { counties, countyByFips, industries, sources, zipsInCounty } from "../../../src/lib/tools/data";
 import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
 import {
-  REPORT_KEYS, REPORT_TOKENS, byHomes, firmsOf, ownerShare, pre1980Share, reportView, salesFrom, total, tradeKey,
+  REPORT_KEYS, REPORT_TOKENS, builtBefore, byHomes, firmsOf, ownerShare, pre1980Share, reportView, salesFrom, total, tradeKey,
   type Places, type ReportCopy,
 } from "../../../src/lib/tools/zip-demand-report/report";
 import { fixture, renderTool, textOf } from "../harness";
@@ -25,6 +25,7 @@ const withCopy = (key: string, value: string | null): ToolPage => {
 };
 
 const FRED = "021";
+const YEAR = builtBefore(sources.homes.note ?? "").year;
 const fred = () => countyByFips(FRED)!;
 const ROOF = "238160";
 const PLUMB = "238220";
@@ -57,6 +58,12 @@ describe("rules", () => {
     expect(total([])).toBeNull();
   });
 
+  it("reads the year-built cutoff from the homes source's note", () => {
+    expect(builtBefore("pre1980 sums homes built in 1979 or earlier.")).toEqual({ year: "1980", last: "1979" });
+    expect(builtBefore(sources.homes.note ?? "")).toEqual({ year: "1980", last: "1979" });
+    expect(() => builtBefore("no cutoff")).toThrow(/names no year-built cutoff/);
+  });
+
   it("reads the sales period's start from the source", () => {
     expect(salesFrom(sources.sales.period)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(sources.sales.period).toContain(salesFrom(sources.sales.period));
@@ -65,7 +72,7 @@ describe("rules", () => {
 });
 
 describe("Frederick County report", () => {
-  const view = (naics = PLUMB) => reportView(countyPayload(FRED), naics, reportCopy(), places);
+  const view = (naics = PLUMB) => reportView(countyPayload(FRED), naics, reportCopy(), places, YEAR);
   const stat = (v: ReturnType<typeof view>, key: string) => v.stats.find((s) => s.key === key)!.value;
 
   it("county figures come from data.ts", () => {
@@ -117,7 +124,7 @@ describe("Frederick County report", () => {
     expect(odd.length).toBeGreaterThan(0);
     for (const z of odd) {
       const where = counties.find((c) => c.jurs === z.sales!.jurs)!.name;
-      expect(v.rows.find((r) => r.zip === z.zip)!.saleWhere).toBe(`Sales recorded in ${where}`);
+      expect(v.rows.find((r) => r.zip === z.zip)!.saleWhere).toBe(`From ${where} records only`);
     }
     for (const r of v.rows.filter((r) => !odd.some((z) => z.zip === r.zip))) expect(r.saleWhere).toBeNull();
   });
@@ -148,7 +155,7 @@ describe("missing data", () => {
   it("a ZIP with no homes and no sales shows nulls, never a made-up zero share", () => {
     const empty = base.zips.find((z) => z.homes?.units === 0);
     expect(empty).toBeDefined();
-    const r = reportView(base, PLUMB, c, places).rows.find((x) => x.zip === empty!.zip)!;
+    const r = reportView(base, PLUMB, c, places, YEAR).rows.find((x) => x.zip === empty!.zip)!;
     expect(r.homes).toBe("0");
     expect(r.pre1980).toBeNull();
     expect(r.owner).toBeNull();
@@ -160,14 +167,15 @@ describe("missing data", () => {
 
   it("a county with no figures shows no estimate; a trade with no entry shows none listed", () => {
     const county = { ...base.county, homes: null, firms: {} };
-    const v = reportView({ county, zips: base.zips }, ROOF, c, places);
+    const v = reportView({ county, zips: base.zips }, ROOF, c, places, YEAR);
     expect(v.stats.slice(0, 4).map((s) => s.value)).toEqual([null, null, null, null]);
     expect(v.stats[4].value).toBe(c.firmsNone);
+    expect(v.stats[1].label).toBe(`Built before ${YEAR}`);
   });
 
   it("a ZIP with no homes record sorts last and shows nulls", () => {
     const ghost: CountyZip = { zip: "00000", county: FRED, counties: [FRED], center: null, homes: null, firms: {}, sales: null, partial: false };
-    const v = reportView({ county: base.county, zips: [...base.zips, ghost] }, ROOF, c, places);
+    const v = reportView({ county: base.county, zips: [...base.zips, ghost] }, ROOF, c, places, YEAR);
     const last = v.rows.at(-1)!;
     expect(last.zip).toBe("00000");
     expect([last.homes, last.pre1980, last.owner, last.income, last.sale, last.firms]).toEqual([null, null, null, null, null, null]);
@@ -175,14 +183,15 @@ describe("missing data", () => {
   });
 
   it("no ZIPs: the empty message and no caption", () => {
-    const v = reportView({ county: base.county, zips: [] }, ROOF, c, places);
+    const v = reportView({ county: base.county, zips: [] }, ROOF, c, places, YEAR);
     expect(v.rows).toEqual([]);
     expect(v.caption).toBeNull();
     expect(v.empty).toBe("No ZIP area lies mostly in Frederick County.");
+    expect(v.partial).toEqual([]);
   });
 
   it("an unknown trade fails loudly", () => {
-    expect(() => reportView(base, "999999", c, places)).toThrow(/no trade name/);
+    expect(() => reportView(base, "999999", c, places, YEAR)).toThrow(/no trade name/);
   });
 });
 
@@ -190,7 +199,7 @@ describe("render", () => {
   it("renders the controls, report and notes from the CMS document", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
-    for (const k of ["formTitle", "pickLabel", "tradeLabel", "agencyLabel", "printButton", "colZip", "colHomes", "colPre1980", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map(tradeKey)]) {
+    for (const k of ["formTitle", "pickLabel", "tradeLabel", "agencyLabel", "printButton", "colZip", "colHomes", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map(tradeKey)]) {
       expect(text, k).toContain(words(k));
     }
     for (const s of doc().sources ?? []) expect(html).toContain(s.url);
@@ -198,7 +207,9 @@ describe("render", () => {
     expect(html).toMatch(/<label for="zdr-trade"/);
     expect(html).toMatch(/<label for="zdr-agency"/);
     expect(html).toMatch(/<label for="zdr-county"/);
-    expect(html).toMatch(/data-zdr[^>]*aria-busy="false"/);
+    expect(html).toMatch(/data-zdr-root[^>]*aria-busy="false"|aria-busy="false"[^>]*data-zdr-root/);
+    // One root per tool: the script sets up [data-zdr-root], which parts must not carry.
+    expect((html.match(/data-zdr-root/g) ?? []).length).toBe(1);
     expect(html).toContain('data-tool-props="zdr"');
     expect(html).toContain('data-msg-loading="Loading the report for {county}"');
     expect(html).toMatch(/<button type="button"[^>]*data-zdr-print-btn/);
@@ -208,12 +219,15 @@ describe("render", () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
     const first = counties[0];
-    const v = reportView(countyPayload(first.fips), NAICS[0], reportCopy(), places);
+    const v = reportView(countyPayload(first.fips), NAICS[0], reportCopy(), places, YEAR);
     expect(text).toContain(v.title);
     for (const r of v.rows) expect(text).toContain(r.zip);
     for (const r of v.partial) expect(text).toContain(r.mostlyIn!);
     expect(text).toContain(String(v.stats[0].value));
     expect(text).toMatch(/recorded since [A-Z][a-z]+ \d{1,2}, \d{4}/);
+    expect(text).toContain(`Built before ${YEAR}`);
+    expect(text).toContain(`share of all homes built in ${builtBefore(sources.homes.note ?? "").last} or earlier`);
+    expect(text).not.toMatch(/\{\w+\}/);
     expect((html.match(/<tr>/g) ?? []).length).toBe(1 + v.rows.length + 1 + v.partial.length);
   });
 

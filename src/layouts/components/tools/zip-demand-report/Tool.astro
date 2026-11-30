@@ -15,24 +15,26 @@ import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
-import { REPORT_KEYS, REPORT_TOKENS, reportView, salesFrom, tradeKey, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+import { REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, tradeKey, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
 
 const { doc } = Astro.props as Props;
 
 const PLAIN = [
   "formTitle", "pickLabel", "tradeLabel", "agencyLabel", "agencyHint", "printButton", "printHint", "noScript",
-  "statsLabel", "colZip", "colHomes", "colPre1980", "colOwner", "colIncome", "colSale",
-  "notesTitle", "noteHomes", "notePre1980", "noteOwner", "noteIncome", "noteFirms", "noteZips", "notePartial",
+  "statsLabel", "colZip", "colHomes", "colOwner", "colIncome", "colSale",
+  "notesTitle", "noteHomes", "noteOwner", "noteIncome", "noteFirms", "noteZips", "notePartial",
   "sourcesLabel",
 ] as const;
 const OPTIONAL = ["pickHint", "formEyebrow"] as const;
 const naicsCodes = Object.keys(industries);
 const tradeKeys = naicsCodes.map(tradeKey);
-const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "prepared", "noteSales", "loading", "error", "fetched"], {
+const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "notePre1980", "prepared", "noteSales", "loading", "error", "fetched"], {
   optional: OPTIONAL,
   tokens: {
     ...Object.fromEntries([...PLAIN, ...OPTIONAL, ...tradeKeys].map((k) => [k, []])),
     ...REPORT_TOKENS,
+    colPre1980: ["year"],
+    notePre1980: ["year", "last"],
     prepared: ["agency"],
     noteSales: ["date"],
     loading: ["county"],
@@ -48,12 +50,13 @@ const reportCopy = {
 const places: Places = Object.fromEntries(counties.map((c) => [c.fips, { name: c.name, jurs: c.jurs }]));
 const first = counties[0];
 const naics = naicsCodes[0];
-const view = reportView(countyPayload(first.fips), naics, reportCopy, places);
+const built = builtBefore(sources.homes.note ?? "");
+const view = reportView(countyPayload(first.fips), naics, reportCopy, places, built.year);
 const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.period))! });
-const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote, t.noteFirms, t.noteZips, t.notePartial];
+const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncome, salesNote, t.noteFirms, t.noteZips, t.notePartial];
 ---
 
-<div class="zdr" data-zdr aria-busy="false">
+<div class="zdr" data-zdr-root aria-busy="false">
   <section class="tl-sec zdr-controls" aria-labelledby="zdr-form-h">
     <div class="hp-in tl-stack">
       <div>
@@ -96,12 +99,12 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
           <p class="tl-status" data-state="empty" data-zdr="empty" hidden={!view.empty}>{view.empty}</p>
           <div class="tl-table-wrap" role="region" aria-labelledby="zdr-caption" tabindex="0" data-zdr="wrap" hidden={!view.rows.length && !view.partial.length}>
             <table class="tl-table zdr-table">
-              <caption id="zdr-caption" data-zdr="caption">{view.caption ?? view.partialTitle}</caption>
+              <caption id="zdr-caption" data-zdr="caption">{view.caption ?? view.empty}</caption>
               <thead>
                 <tr>
                   <th scope="col">{t.colZip}</th>
                   <th scope="col" class="tl-num">{t.colHomes}</th>
-                  <th scope="col" class="zdr-pre">{t.colPre1980}</th>
+                  <th scope="col" class="zdr-pre">{fill(t.colPre1980, { year: built.year })}</th>
                   <th scope="col" class="tl-num">{t.colOwner}</th>
                   <th scope="col" class="tl-num">{t.colIncome}</th>
                   <th scope="col" class="tl-num">{t.colSale}</th>
@@ -126,7 +129,7 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
       </article>
     </div>
   </section>
-  <ToolProps name="zdr" value={{ copy: reportCopy, places, missing: t.missing, prepared: t.prepared }} />
+  <ToolProps name="zdr" value={{ copy: reportCopy, places, year: built.year, missing: t.missing, prepared: t.prepared }} />
 </div>
 
 <style is:global>
@@ -162,14 +165,13 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
 
   /* Print: only the report, as one document. :has() limits the hiding to pages that carry this tool. */
   @media print {
-    @page { margin:12mm; }
-    body:has([data-zdr]) > :not(main) { display:none !important; }
-    .tl:has([data-zdr]) > :not([data-zdr]) { display:none !important; }
+    body:has([data-zdr-root]) > :not(main) { display:none !important; }
+    .tl:has([data-zdr-root]) > :not([data-zdr-root]) { display:none !important; }
     .zdr .zdr-controls { display:none !important; }
     .zdr .zdr-sheet { background:#fff; padding:0; }
     .zdr .zdr-sheet .hp-in { padding:0; max-width:none; }
     .zdr .zdr-report { border:0; }
-    .zdr :is(.zdr-head, .zdr-pre .tl-bar-t, .zdr-pre .tl-bar-t > span) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .zdr :is(.zdr-head, .zdr-pre .tl-bar-t) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
     .zdr .zdr-head { padding:12px 0; }
     .zdr .zdr-body { padding:12px 0 0; gap:14px; }
     .tl .zdr .tl-table-wrap { overflow:visible; }
@@ -193,7 +195,7 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
   import { fill } from "@/lib/tools/text";
   import { reportView, type Places, type ReportCopy, type ZipRow } from "@/lib/tools/zip-demand-report/report";
 
-  type Props = { copy: ReportCopy; places: Places; missing: string; prepared: string };
+  type Props = { copy: ReportCopy; places: Places; year: string; missing: string; prepared: string };
 
   function td(text: string | null, missing: string, cls = "tl-num"): HTMLTableCellElement {
     const el = document.createElement("td");
@@ -252,7 +254,7 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
 
     function paint(): void {
       if (!data) return;
-      const v = reportView(data, trade.value, p.copy, p.places);
+      const v = reportView(data, trade.value, p.copy, p.places, p.year);
       part("eyebrow").textContent = v.eyebrow;
       part("title").textContent = v.title;
       for (const s of v.stats) {
@@ -261,7 +263,7 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
         if (dt) dt.textContent = s.label;
       }
       part("col-firms").textContent = v.colFirms;
-      part("caption").textContent = v.caption ?? v.partialTitle;
+      part("caption").textContent = v.caption ?? v.empty ?? "";
       part("empty").textContent = v.empty ?? "";
       part("empty").hidden = v.empty === null;
       part("wrap").hidden = !v.rows.length && !v.partial.length;
@@ -278,12 +280,15 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
       history.replaceState(history.state, "", url);
       paint();
     });
-    agency.addEventListener("input", () => {
+    const showAgency = () => {
       const name = agency.value.replace(/\s+/g, " ").trim();
       const by = part("prepared");
       by.textContent = name ? fill(p.prepared, { agency: name }) : "";
       by.hidden = !name;
-    });
+    };
+    agency.addEventListener("input", showAgency);
+    // A browser may restore the field on reload without an input event.
+    showAgency();
     const print = root.querySelector<HTMLElement>("[data-zdr-print]")!;
     print.hidden = false;
     root.querySelector("[data-zdr-print-btn]")!.addEventListener("click", () => window.print());
@@ -292,12 +297,17 @@ const notes = [t.noteHomes, t.notePre1980, t.noteOwner, t.noteIncome, salesNote,
       status,
       onData: (d) => {
         data = d;
+        print.hidden = false;
         paint();
+      },
+      // The report still shows the last county that loaded; keep it from being printed as the picked one.
+      onError: () => {
+        print.hidden = true;
       },
     });
   }
 
   document.addEventListener("astro:page-load", () => {
-    document.querySelectorAll<HTMLElement>("[data-zdr]").forEach(setup);
+    document.querySelectorAll<HTMLElement>("[data-zdr-root]").forEach(setup);
   });
 </script>

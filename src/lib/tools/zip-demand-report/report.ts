@@ -18,7 +18,7 @@ export const REPORT_TOKENS = {
   reportEyebrow: ["trade"],
   reportTitle: ["county"],
   statHomes: [],
-  statPre1980: [],
+  statPre1980: ["year"],
   statOwner: [],
   statIncome: [],
   statFirms: ["trade"],
@@ -119,6 +119,16 @@ export function total(values: ReadonlyArray<number | null | undefined>): number 
   return known.length ? known.reduce((s, n) => s + n, 0) : null;
 }
 
+/**
+ * The year-built cutoff behind `pre1980`, read from the homes source's own note ("built in 1979 or
+ * earlier"), so copy names the same years the data uses: { year: "1980", last: "1979" }.
+ */
+export function builtBefore(note: string): { year: string; last: string } {
+  const last = /(\d{4}) or earlier/.exec(note)?.[1];
+  if (!last) throw new Error(`zip-demand-report: the homes source note "${note}" names no year-built cutoff.`);
+  return { year: String(Number(last) + 1), last };
+}
+
 /** The ISO day a sales period starts from ("Transfers from 2023-01-01"), or a build error. */
 export function salesFrom(period: string): string {
   const day = /\d{4}-\d{2}-\d{2}/.exec(period)?.[0];
@@ -148,8 +158,8 @@ function zipRow(z: CountyZip, naics: string, c: ReportCopy, places: Places): Zip
   };
 }
 
-/** The whole report for one county and trade. */
-export function reportView(data: ReportData, naics: string, c: ReportCopy, places: Places): ReportView {
+/** The whole report for one county and trade. `year` is the year-built cutoff (builtBefore().year). */
+export function reportView(data: ReportData, naics: string, c: ReportCopy, places: Places, year: string): ReportView {
   const trade = c.trades[naics];
   if (!trade) throw new Error(`zip-demand-report: no trade name for NAICS ${naics}.`);
   const { county } = data;
@@ -163,7 +173,7 @@ export function reportView(data: ReportData, naics: string, c: ReportCopy, place
     title: fill(c.reportTitle, { county: county.name }),
     stats: [
       { key: "homes", label: c.statHomes, value: formatNumber(h?.units) },
-      { key: "pre1980", label: c.statPre1980, value: formatPercent(pre1980Share(h)) },
+      { key: "pre1980", label: fill(c.statPre1980, { year }), value: formatPercent(pre1980Share(h)) },
       { key: "owner", label: c.statOwner, value: formatPercent(ownerShare(h)) },
       { key: "income", label: c.statIncome, value: formatMoney(h?.income) },
       { key: "firms", label: fill(c.statFirms, { trade }), value: f.none ? c.firmsNone : formatNumber(f.n) },

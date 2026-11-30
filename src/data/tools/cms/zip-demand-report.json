@@ -72,7 +72,7 @@
     {
       "_key": "c12",
       "key": "agencyHint",
-      "value": "Printed under the report's title. It stays in your browser."
+      "value": "Printed under the report's title."
     },
     {
       "_key": "c13",
@@ -127,7 +127,7 @@
     {
       "_key": "c23",
       "key": "statPre1980",
-      "value": "Built before 1980"
+      "value": "Built before {year}"
     },
     {
       "_key": "c24",
@@ -152,7 +152,7 @@
     {
       "_key": "c28",
       "key": "firmsNone",
-      "value": "None listed"
+      "value": "None published"
     },
     {
       "_key": "c29",
@@ -172,7 +172,7 @@
     {
       "_key": "c32",
       "key": "colPre1980",
-      "value": "Built before 1980"
+      "value": "Built before {year}"
     },
     {
       "_key": "c33",
@@ -202,7 +202,7 @@
     {
       "_key": "c38",
       "key": "salesElsewhere",
-      "value": "Sales recorded in {county}"
+      "value": "From {county} records only"
     },
     {
       "_key": "c39",
@@ -227,12 +227,12 @@
     {
       "_key": "c43",
       "key": "noteHomes",
-      "value": "Homes counts every housing unit, lived in or empty, as estimated by the Census Bureau's American Community Survey. Its 5-year estimates pool 60 months of survey answers, so they describe a recent period rather than a single day."
+      "value": "Homes counts every housing unit, lived in or empty, as estimated by the Census Bureau's American Community Survey. Its estimates pool several years of survey answers, so they describe a recent period rather than a single day."
     },
     {
       "_key": "c44",
       "key": "notePre1980",
-      "value": "Built before 1980 is the share of homes built in 1979 or earlier, out of all homes with a known year built."
+      "value": "Built before {year} is the share of all homes built in {last} or earlier."
     },
     {
       "_key": "c45",
@@ -247,17 +247,17 @@
     {
       "_key": "c47",
       "key": "noteSales",
-      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of sales behind it. When a ZIP's sales were mostly recorded in another county, the price names that county."
+      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of recorded sales behind it. Where a ZIP Code crosses a county line, the figures come from the one county that recorded the most of its sales, and sales recorded in other counties are left out; when that county is not the one the ZIP area is listed under, the price names it."
     },
     {
       "_key": "c48",
       "key": "noteFirms",
-      "value": "Firms counts business locations in the trade from the Census Bureau's County Business Patterns, which covers only businesses with paid employees and leaves out the self-employed. None listed means the Census Bureau published no location in that trade for the area."
+      "value": "Firms counts business locations in the trade from the Census Bureau's County Business Patterns, which covers only businesses with paid employees and leaves out the self-employed. The Census Bureau publishes a count only where there are three or more locations, so None published means fewer than three, possibly none."
     },
     {
       "_key": "c49",
       "key": "noteZips",
-      "value": "ZIP areas are the Census Bureau's ZIP Code Tabulation Areas: generalized maps of the Postal Service's ZIP Codes, not the ZIP Codes themselves. County figures cover the whole county, so they need not match the sum of its ZIP areas."
+      "value": "ZIP areas are the Census Bureau's ZIP Code Tabulation Areas: generalized maps of the Postal Service's ZIP Codes, not the ZIP Codes themselves. Sale prices and firm counts are kept by ZIP Code and matched to these areas by code. County figures cover the whole county, so they need not match the sum of its ZIP areas."
     },
     {
       "_key": "c50",
@@ -302,7 +302,7 @@
       "_key": "f0",
       "_type": "faqItem",
       "question": "Can I put my agency's name on the report?",
-      "answer": "Yes. Type it in the agency box and it is printed under the report's title. The name stays in your browser and is not sent anywhere."
+      "answer": "Yes. Type it in the agency box and it is printed under the report's title."
     },
     {
       "_key": "f1",
@@ -326,7 +326,7 @@
       "_key": "f4",
       "_type": "faqItem",
       "question": "Does the firm count include every contractor?",
-      "answer": "No. County Business Patterns counts only business locations with paid employees, so self-employed contractors working alone are not in it."
+      "answer": "No. County Business Patterns counts only business locations with paid employees, so self-employed contractors working alone are not in it. It also publishes a count only where there are three or more locations, so a ZIP area or county with fewer shows None published."
     }
   ]
 }
