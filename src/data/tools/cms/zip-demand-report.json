@@ -1,0 +1,332 @@
+{
+  "_id": "toolPage-zip-demand-report",
+  "_type": "toolPage",
+  "title": "ZIP demand report",
+  "slug": {
+    "_type": "slug",
+    "current": "zip-demand-report"
+  },
+  "tool": "zip-demand-report",
+  "description": "A printable report for agencies: homes, home age, ownership, income, sale prices and trade firms for every ZIP in a Maryland county.",
+  "copy": [
+    {
+      "_key": "c00",
+      "key": "heroEyebrow",
+      "value": "Free tool for marketing agencies"
+    },
+    {
+      "_key": "c01",
+      "key": "heroTitle",
+      "value": "Show a client where the demand is, ZIP by ZIP."
+    },
+    {
+      "_key": "c02",
+      "key": "heroMark",
+      "value": "ZIP by ZIP."
+    },
+    {
+      "_key": "c03",
+      "key": "heroLead",
+      "value": "Pick your client's county and trade for a report you can print or save as a PDF: homes, home age, ownership, income, sale prices and competing firms for every ZIP area in the county, with your agency's name on it."
+    },
+    {
+      "_key": "c04",
+      "key": "formEyebrow",
+      "value": "Build the report"
+    },
+    {
+      "_key": "c05",
+      "key": "formTitle",
+      "value": "Your client's county and trade"
+    },
+    {
+      "_key": "c06",
+      "key": "pickLabel",
+      "value": "Client's county"
+    },
+    {
+      "_key": "c07",
+      "key": "tradeLabel",
+      "value": "Client's trade"
+    },
+    {
+      "_key": "c08",
+      "key": "trade238160",
+      "value": "Roofing contractors"
+    },
+    {
+      "_key": "c09",
+      "key": "trade238210",
+      "value": "Electrical contractors"
+    },
+    {
+      "_key": "c10",
+      "key": "trade238220",
+      "value": "Plumbing, heating and air-conditioning contractors"
+    },
+    {
+      "_key": "c11",
+      "key": "agencyLabel",
+      "value": "Your agency's name (optional)"
+    },
+    {
+      "_key": "c12",
+      "key": "agencyHint",
+      "value": "Printed under the report's title. It stays in your browser."
+    },
+    {
+      "_key": "c13",
+      "key": "printButton",
+      "value": "Print or save as PDF"
+    },
+    {
+      "_key": "c14",
+      "key": "printHint",
+      "value": "In the print dialog, choose Save as PDF as the printer to keep a file. Only the report prints."
+    },
+    {
+      "_key": "c15",
+      "key": "noScript",
+      "value": "Picking a trade, adding your agency's name and printing need JavaScript. Without it the report below shows the first county and trade only."
+    },
+    {
+      "_key": "c16",
+      "key": "loading",
+      "value": "Loading the report for {county}"
+    },
+    {
+      "_key": "c17",
+      "key": "error",
+      "value": "The figures for {county} could not be loaded. Check your connection and reload the page."
+    },
+    {
+      "_key": "c18",
+      "key": "reportEyebrow",
+      "value": "Demand report: {trade}"
+    },
+    {
+      "_key": "c19",
+      "key": "reportTitle",
+      "value": "{county}, ZIP by ZIP"
+    },
+    {
+      "_key": "c20",
+      "key": "prepared",
+      "value": "Prepared by {agency}"
+    },
+    {
+      "_key": "c21",
+      "key": "statsLabel",
+      "value": "Figures for the whole county"
+    },
+    {
+      "_key": "c22",
+      "key": "statHomes",
+      "value": "Homes in the county"
+    },
+    {
+      "_key": "c23",
+      "key": "statPre1980",
+      "value": "Built before 1980"
+    },
+    {
+      "_key": "c24",
+      "key": "statOwner",
+      "value": "Lived in by their owners"
+    },
+    {
+      "_key": "c25",
+      "key": "statIncome",
+      "value": "Median household income"
+    },
+    {
+      "_key": "c26",
+      "key": "statFirms",
+      "value": "{trade} based in the county"
+    },
+    {
+      "_key": "c27",
+      "key": "missing",
+      "value": "No estimate"
+    },
+    {
+      "_key": "c28",
+      "key": "firmsNone",
+      "value": "None listed"
+    },
+    {
+      "_key": "c29",
+      "key": "caption",
+      "value": "{count} ZIP areas lie mostly in {county}, with {homes} homes between them. Most homes first."
+    },
+    {
+      "_key": "c30",
+      "key": "colZip",
+      "value": "ZIP area"
+    },
+    {
+      "_key": "c31",
+      "key": "colHomes",
+      "value": "Homes"
+    },
+    {
+      "_key": "c32",
+      "key": "colPre1980",
+      "value": "Built before 1980"
+    },
+    {
+      "_key": "c33",
+      "key": "colOwner",
+      "value": "Owner-occupied"
+    },
+    {
+      "_key": "c34",
+      "key": "colIncome",
+      "value": "Median household income"
+    },
+    {
+      "_key": "c35",
+      "key": "colSale",
+      "value": "Median sale price"
+    },
+    {
+      "_key": "c36",
+      "key": "colFirms",
+      "value": "{trade}"
+    },
+    {
+      "_key": "c37",
+      "key": "salesCount",
+      "value": "{count} sales"
+    },
+    {
+      "_key": "c38",
+      "key": "salesElsewhere",
+      "value": "Sales recorded in {county}"
+    },
+    {
+      "_key": "c39",
+      "key": "partialTitle",
+      "value": "Mostly in a neighboring county, but reaching into {county}"
+    },
+    {
+      "_key": "c40",
+      "key": "mostlyIn",
+      "value": "Mostly in {county}"
+    },
+    {
+      "_key": "c41",
+      "key": "empty",
+      "value": "No ZIP area lies mostly in {county}."
+    },
+    {
+      "_key": "c42",
+      "key": "notesTitle",
+      "value": "How to read this report"
+    },
+    {
+      "_key": "c43",
+      "key": "noteHomes",
+      "value": "Homes counts every housing unit, lived in or empty, as estimated by the Census Bureau's American Community Survey. Its 5-year estimates pool 60 months of survey answers, so they describe a recent period rather than a single day."
+    },
+    {
+      "_key": "c44",
+      "key": "notePre1980",
+      "value": "Built before 1980 is the share of homes built in 1979 or earlier, out of all homes with a known year built."
+    },
+    {
+      "_key": "c45",
+      "key": "noteOwner",
+      "value": "Owner-occupied is the share of occupied homes lived in by the people who own them."
+    },
+    {
+      "_key": "c46",
+      "key": "noteIncome",
+      "value": "Median household income is the American Community Survey's estimate for the households living in the area."
+    },
+    {
+      "_key": "c47",
+      "key": "noteSales",
+      "value": "Median sale price is the middle price of residential and condominium sales recorded since {date} in Maryland's property records, by the property's ZIP Code, leaving out token-price transfers. The count under each price is the number of sales behind it. When a ZIP's sales were mostly recorded in another county, the price names that county."
+    },
+    {
+      "_key": "c48",
+      "key": "noteFirms",
+      "value": "Firms counts business locations in the trade from the Census Bureau's County Business Patterns, which covers only businesses with paid employees and leaves out the self-employed. None listed means the Census Bureau published no location in that trade for the area."
+    },
+    {
+      "_key": "c49",
+      "key": "noteZips",
+      "value": "ZIP areas are the Census Bureau's ZIP Code Tabulation Areas: generalized maps of the Postal Service's ZIP Codes, not the ZIP Codes themselves. County figures cover the whole county, so they need not match the sum of its ZIP areas."
+    },
+    {
+      "_key": "c50",
+      "key": "notePartial",
+      "value": "Each ZIP area is listed under the county that holds most of its land. Areas that reach into this county but lie mostly in a neighbor are listed at the end of the table and left out of the caption's count."
+    },
+    {
+      "_key": "c51",
+      "key": "sourcesLabel",
+      "value": "Where these figures come from"
+    },
+    {
+      "_key": "c52",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c53",
+      "key": "faqTitle",
+      "value": "Questions about the ZIP demand report"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s0",
+      "label": "Census Bureau: County Business Patterns methodology",
+      "url": "https://www.census.gov/programs-surveys/cbp/technical-documentation/methodology.html"
+    },
+    {
+      "_key": "s1",
+      "label": "Census Bureau: Understanding and using ACS estimates",
+      "url": "https://www.census.gov/programs-surveys/acs/guidance/estimates.html"
+    },
+    {
+      "_key": "s2",
+      "label": "Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
+      "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "f0",
+      "_type": "faqItem",
+      "question": "Can I put my agency's name on the report?",
+      "answer": "Yes. Type it in the agency box and it is printed under the report's title. The name stays in your browser and is not sent anywhere."
+    },
+    {
+      "_key": "f1",
+      "_type": "faqItem",
+      "question": "How do I save the report as a PDF?",
+      "answer": "Press Print or save as PDF, then choose Save as PDF as the printer in your browser's print dialog. Only the report prints; the rest of the page is left out."
+    },
+    {
+      "_key": "f2",
+      "_type": "faqItem",
+      "question": "Why does a ZIP area say No estimate?",
+      "answer": "When the Census Bureau or the state's property records give no figure for an area, often one with very few homes or sales, the report says so instead of showing a zero."
+    },
+    {
+      "_key": "f3",
+      "_type": "faqItem",
+      "question": "Why is a ZIP area listed as mostly in a neighboring county?",
+      "answer": "ZIP areas do not follow county lines. Each is counted in the county that holds most of its land, so areas that only reach into your client's county are listed separately at the end of the table."
+    },
+    {
+      "_key": "f4",
+      "_type": "faqItem",
+      "question": "Does the firm count include every contractor?",
+      "answer": "No. County Business Patterns counts only business locations with paid employees, so self-employed contractors working alone are not in it."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+---
+import type { ZipRow } from "@/lib/tools/zip-demand-report/report";
+
+// One ZIP row of the report table. The tool's script builds the same markup with row() after a pick.
+type Props = { row: ZipRow; missing: string; firmsNone: string };
+const { row: r, missing, firmsNone } = Astro.props as Props;
+---
+
+<tr>
+  <th scope="row"><span class="zdr-zip">{r.zip}</span>{r.mostlyIn && <span class="zdr-sub">{r.mostlyIn}</span>}</th>
+  <td class:list={["tl-num", { "tl-none": r.homes === null }]}>{r.homes ?? missing}</td>
+  <td class="zdr-pre"><span class:list={["zdr-pct", { "tl-none": r.pre1980 === null }]}>{r.pre1980 ?? missing}</span><span class="tl-bar-t" aria-hidden="true"><span style={`--w:${r.pre1980Width}`}></span></span></td>
+  <td class:list={["tl-num", { "tl-none": r.owner === null }]}>{r.owner ?? missing}</td>
+  <td class:list={["tl-num", { "tl-none": r.income === null }]}>{r.income ?? missing}</td>
+  <td class:list={["tl-num", { "tl-none": r.sale === null }]}>{r.sale ?? missing}{r.saleCount && <span class="zdr-sub">{r.saleCount}</span>}{r.saleWhere && <span class="zdr-sub">{r.saleWhere}</span>}</td>
+  <td class:list={["tl-num", { "tl-none": r.firms === null }]}>{r.firms ?? (r.firmsNone ? firmsNone : missing)}</td>
+</tr>
