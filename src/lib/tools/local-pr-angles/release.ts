@@ -3,7 +3,7 @@
  * own answers, and lists where to send it in their county.
  *
  * The release states only what the visitor gave: business name, address, phone, website and type (from
- * their Google listing or typed in), what is happening, the date, and the optional fields they fill
+ * their own website or typed in), what is happening, the date, and the optional fields they fill
  * (name, title, email, a quote, hours, jobs, one more fact). Nothing is invented: a missing optional
  * field leaves its line out. Every word around the answers is toolPage copy.
  *
@@ -111,6 +111,8 @@ export type ReleaseInput = {
   phone: string;
   website: string;
   category: string;
+  /** The business's own description of itself, from its website or typed in. */
+  description: string;
   /** YYYY-MM-DD; may be empty for commenting on local news. */
   date: string;
   name: string;
@@ -122,7 +124,7 @@ export type ReleaseInput = {
   details: string;
 };
 export const EMPTY_INPUT: ReleaseInput = {
-  event: "", county: "", business: "", address: "", phone: "", website: "", category: "", date: "",
+  event: "", county: "", business: "", address: "", phone: "", website: "", category: "", description: "", date: "",
   name: "", title: "", email: "", quote: "", hours: "", jobs: "", details: "",
 };
 export type InputError = "business" | "required" | "date" | "email" | "jobs" | "quoteName";
@@ -172,6 +174,7 @@ export const RELEASE_TOKENS: Record<string, readonly string[]> = {
   "release.quote": ["quote", "who"],
   "release.about": ["business", "category", "town"],
   "release.aboutPlain": ["business", "town"],
+  "release.aboutDescription": ["business", "description"],
   "release.state": [],
   "fact.what": [], "fact.when": [], "fact.where": [], "fact.hours": [], "fact.jobs": [], "fact.type": [], "fact.contact": [],
 };
@@ -241,7 +244,7 @@ export function buildRelease(input: ReleaseInput, t: ReleaseCopy, today: string)
     subhead: v.category ? fill(t["release.subhead"], { category: v.category, address: v.address }) : null,
     dateline: fill(t["release.dateline"], { town: town.toUpperCase(), date: formatDate(today, "short") ?? today }),
     paragraphs,
-    about: v.category ? fill(t["release.about"], { business: v.business, category: v.category, town }) : fill(t["release.aboutPlain"], { business: v.business, town }),
+    about: v.description ? fill(t["release.aboutDescription"], { business: v.business, description: sentence(v.description) }) : v.category ? fill(t["release.about"], { business: v.business, category: v.category, town }) : fill(t["release.aboutPlain"], { business: v.business, town }),
     facts,
   };
 }

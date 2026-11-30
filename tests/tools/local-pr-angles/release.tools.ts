@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ToolPage } from "../../../src/lib/tools/content";
 import { counties } from "../../../src/lib/tools/data";
-import { readDetails } from "../../../src/lib/tools/listing";
 import { heroFor } from "../../../src/lib/tools/registry";
 import {
   EMPTY_INPUT, EVENTS, buildRelease, countWords, isIsoDate, localDay, mailtoFor, outletsFor, releaseText, townOf, validate,
@@ -62,7 +61,7 @@ describe("the release is built only from the visitor's answers", () => {
     }
   });
 
-  it("works from a typed-in business with no Google details", () => {
+  it("works from a typed-in business with no website details", () => {
     const r = buildRelease(answers({ address: "12 Main St., Denton", phone: "", website: "", category: "", county: "Caroline County" }), rc(), TODAY);
     expect(r.subhead).toBeNull();
     expect(r.about).toBe("About Smith Bakery: a local business in Denton.");
@@ -93,8 +92,9 @@ describe("answers", () => {
     expect(localDay(new Date(2026, 10, 30, 23, 59))).toBe("2026-11-30");
   });
 
-  it("reads the phone and type from the Google listing details", () => {
-    expect(readDetails({ name: "Smith Bakery", phone: "(301) 555-0100", category: "Bakery" })).toMatchObject({ phone: "(301) 555-0100", category: "Bakery" });
+  it("uses the business's own description for the About line when it has one", () => {
+    const r = buildRelease(answers({ description: "Family-run bakery making bread daily" }), rc(), TODAY);
+    expect(r.about).toBe("About Smith Bakery: Family-run bakery making bread daily.");
   });
 });
 
@@ -159,13 +159,17 @@ describe("page", () => {
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
-  it("the form prefills from the hero, offers Google search and typing it in, and hides the release until built", async () => {
+  it("the form prefills from the hero, pulls from the owner's website or takes it typed in, and hides the release until built", async () => {
     const html = await renderTool(doc());
     expect(html).toMatch(/<select class="lpa-input" name="event"/);
     expect(html).toMatch(/<option value="Frederick County" selected>/);
-    expect(html).toContain("data-tool-listing");
+    expect(html).not.toContain("data-tool-listing");
+    expect(html).not.toContain("business-lookup");
+    expect(html).toMatch(/<input class="lpa-input" id="lpa-site" type="url"/);
+    expect(textOf(/data-lpa-pull[^>]*>[^<]*</.exec(html)![0] + "/")).toContain(words("site.button"));
     expect(textOf(/data-lpa-manual-toggle[^>]*>[^<]*</.exec(html)![0] + "/")).toContain(words("manualToggle"));
-    for (const n of ["m-business", "m-address", "m-phone", "m-website", "date", "quote", "hours", "jobs", "email"]) expect(html, n).toContain(`name="${n}"`);
+    expect(html).toMatch(/<input type="checkbox" name="share" data-lpa-share/);
+    for (const n of ["b-name", "b-address", "b-phone", "b-website", "b-type", "b-description", "date", "quote", "hours", "jobs", "email"]) expect(html, n).toContain(`name="${n}"`);
     expect(html).toMatch(/data-lpa-report hidden/);
     const script = read("src/layouts/components/tools/local-pr-angles/Tool.astro");
     expect(script).toContain('"[data-lpa-hero]"');
@@ -174,6 +178,8 @@ describe("page", () => {
     expect(script).toContain("copyText(");
     expect(script).toMatch(/@media print/);
     expect(script).not.toMatch(/fetch\(/);
+    expect(script).toContain("pullSite(");
+    expect(script).not.toMatch(/bindListingPicker|business-lookup/);
   });
 
   it("never shows not-confirmed or fallback wording", async () => {

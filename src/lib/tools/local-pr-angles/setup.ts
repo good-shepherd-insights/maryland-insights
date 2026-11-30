@@ -27,10 +27,10 @@ export const PLAIN_KEYS = [
   ...(Object.entries(IS_NEWS) as [string, number][]).flatMap(([c, n]) => [`isNews.${c}.title`, ...range(n).flatMap((i) => [`isNews.${c}.i${i}.title`, `isNews.${c}.i${i}.line`])]),
   "howTitle", "howMark", "howSources",
   ...range(HOW_STEPS).flatMap((i) => [`how.s${i}.title`, `how.s${i}.line`]),
-  "formTitle", "formMark", "searchLabel", "searchListLabel", "searchChange",
-  "search.searching", "search.none", "search.error", "search.unavailable", "search.rateLimited", "search.detailsError",
-  "manualToggle", "manual.business", "manual.address", "manual.phone", "manual.website",
-  "cardEmpty", "cardEmptyNote", "cardFromGoogle", "cardManual", "card.address", "card.phone", "card.website", "card.type", "card.missing",
+  "formTitle", "formMark", "site.label", "site.hint", "site.button",
+  "site.loading", "site.found", "site.partial", "site.empty", "site.badAddress", "site.unreadable", "site.rateLimited", "site.failed",
+  "manualToggle", "cardEmpty", "cardEmptyNote", "cardManual",
+  "card.name", "card.address", "card.phone", "card.website", "card.type", "card.description", "pic.title", "pic.note", "pic.share",
   "checkTitle", "checkNote", "f.event", "f.county", "f.date", "f.dateHint",
   "optTitle", "optNote", "opt.name", "opt.title", "opt.email", "opt.emailHint", "opt.quote", "opt.quoteHint", "opt.hours", "opt.jobs", "opt.details", "opt.detailsHint",
   "err.business", "err.required", "err.date", "err.email", "err.jobs", "err.quoteName", "buildButton", "noScript",
@@ -42,7 +42,7 @@ export const PLAIN_KEYS = [
 /** Page templates and the tokens each may use. */
 export const TEMPLATE_TOKENS = {
   heroMapLabel: ["county"],
-  "search.picked": ["name"],
+  cardFrom: ["host"],
   errSummary: ["count"],
   sendCounty: ["county"],
 } as const;

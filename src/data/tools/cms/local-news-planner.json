@@ -462,87 +462,17 @@
     {
       "_key": "c91",
       "key": "formTitle",
-      "value": "Find your business. We fill in the rest."
+      "value": "Paste your website. We pull the details."
     },
     {
       "_key": "c92",
       "key": "formMark",
-      "value": "We fill in the rest."
-    },
-    {
-      "_key": "c93",
-      "key": "searchLabel",
-      "value": "Your business on Google"
-    },
-    {
-      "_key": "c94",
-      "key": "searchListLabel",
-      "value": "Matching businesses on Google"
-    },
-    {
-      "_key": "c95",
-      "key": "searchChange",
-      "value": "Pick a different business"
-    },
-    {
-      "_key": "c96",
-      "key": "search.searching",
-      "value": "Searching Google for your business."
-    },
-    {
-      "_key": "c97",
-      "key": "search.none",
-      "value": "No business found. Try its name and town, or enter it yourself below."
-    },
-    {
-      "_key": "c98",
-      "key": "search.error",
-      "value": "The search did not work just now. Try again, or enter your business yourself below."
-    },
-    {
-      "_key": "c99",
-      "key": "search.picked",
-      "value": "Picked: {name}"
-    },
-    {
-      "_key": "c100",
-      "key": "search.unavailable",
-      "value": "Google search is not available right now. Enter your business yourself below."
-    },
-    {
-      "_key": "c101",
-      "key": "search.rateLimited",
-      "value": "Too many searches for now. Wait a minute, or enter your business yourself below."
-    },
-    {
-      "_key": "c102",
-      "key": "search.detailsError",
-      "value": "We could not load the details from Google. Check them, or enter your business yourself below."
+      "value": "We pull the details."
     },
     {
       "_key": "c103",
       "key": "manualToggle",
-      "value": "Can't find it on Google? Enter it yourself"
-    },
-    {
-      "_key": "c104",
-      "key": "manual.business",
-      "value": "Business name"
-    },
-    {
-      "_key": "c105",
-      "key": "manual.address",
-      "value": "Street address and town"
-    },
-    {
-      "_key": "c106",
-      "key": "manual.phone",
-      "value": "Phone"
-    },
-    {
-      "_key": "c107",
-      "key": "manual.website",
-      "value": "Website"
+      "value": "No website, or something missing? Enter it yourself"
     },
     {
       "_key": "c108",
@@ -552,12 +482,7 @@
     {
       "_key": "c109",
       "key": "cardEmptyNote",
-      "value": "Find your business on Google, or enter it yourself, and its details show here."
-    },
-    {
-      "_key": "c110",
-      "key": "cardFromGoogle",
-      "value": "From Google"
+      "value": "Pull your details from your website, or type them in below."
     },
     {
       "_key": "c111",
@@ -567,7 +492,7 @@
     {
       "_key": "c112",
       "key": "card.address",
-      "value": "Address"
+      "value": "Street address and town"
     },
     {
       "_key": "c113",
@@ -585,11 +510,6 @@
       "value": "Type"
     },
     {
-      "_key": "c116",
-      "key": "card.missing",
-      "value": "Not given"
-    },
-    {
       "_key": "c117",
       "key": "checkTitle",
       "value": "Check these, then add the date"
@@ -597,7 +517,7 @@
     {
       "_key": "c118",
       "key": "checkNote",
-      "value": "Filled in from your picks above. Change them here if you need to."
+      "value": "What is happening and the county come from your picks above. Change them here if you need to."
     },
     {
       "_key": "c119",
@@ -682,7 +602,7 @@
     {
       "_key": "c135",
       "key": "err.business",
-      "value": "Find your business on Google, or enter it yourself."
+      "value": "Pull your details from your website, or enter your business name below."
     },
     {
       "_key": "c136",
@@ -988,6 +908,96 @@
       "_key": "c196",
       "key": "know.k3.line",
       "value": "The Star Democrat and Cecil Whig take submissions until 5 p.m., 2 business days before print."
+    },
+    {
+      "_key": "c197",
+      "key": "site.label",
+      "value": "Your website"
+    },
+    {
+      "_key": "c198",
+      "key": "site.hint",
+      "value": "For example, smithbakery.com. We read your homepage, and your contact or about page if we need it. Nothing is saved."
+    },
+    {
+      "_key": "c199",
+      "key": "site.button",
+      "value": "Pull my details"
+    },
+    {
+      "_key": "c200",
+      "key": "site.loading",
+      "value": "Reading your website."
+    },
+    {
+      "_key": "c201",
+      "key": "site.found",
+      "value": "Done. Check each detail below and change anything that is wrong."
+    },
+    {
+      "_key": "c202",
+      "key": "site.partial",
+      "value": "We filled in what your website shows. Add anything missing below."
+    },
+    {
+      "_key": "c203",
+      "key": "site.empty",
+      "value": "We could not find business details on that site. Fill them in below."
+    },
+    {
+      "_key": "c204",
+      "key": "site.badAddress",
+      "value": "Enter your website address, such as smithbakery.com."
+    },
+    {
+      "_key": "c205",
+      "key": "site.unreadable",
+      "value": "We could not read that website. Check the address, or fill in your details below."
+    },
+    {
+      "_key": "c206",
+      "key": "site.rateLimited",
+      "value": "Too many tries for now. Wait a few minutes, or fill in your details below."
+    },
+    {
+      "_key": "c207",
+      "key": "site.failed",
+      "value": "That did not work just now. Try again, or fill in your details below."
+    },
+    {
+      "_key": "c208",
+      "key": "cardFrom",
+      "value": "From {host}"
+    },
+    {
+      "_key": "c209",
+      "key": "card.name",
+      "value": "Business name"
+    },
+    {
+      "_key": "c210",
+      "key": "card.description",
+      "value": "What your business does"
+    },
+    {
+      "_key": "c211",
+      "key": "pic.title",
+      "value": "Picture from your site"
+    },
+    {
+      "_key": "c212",
+      "key": "pic.note",
+      "value": "Use it as the release photo only if you own it or have permission to share it."
+    },
+    {
+      "_key": "c213",
+      "key": "pic.share",
+      "value": "These are mine to share"
+    },
+    {
+      "_key": "c214",
+      "key": "release.aboutDescription",
+      "value": "About {business}: {description}"
     }
   ],
   "sources": [
