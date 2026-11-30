@@ -10,7 +10,8 @@ import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import { copy, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
-import { counties, industries, zips } from "@/lib/tools/data";
+import { counties, industries, sources, zips } from "@/lib/tools/data";
+import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
 import {
   MAX_ZIPS,
@@ -24,6 +25,7 @@ import {
   zipCounties,
   type RankBy,
   type Tier,
+  type ViewContext,
   type ViewCopy,
 } from "@/lib/tools/planner";
 
@@ -61,29 +63,43 @@ const TEMPLATED = {
   siteNotFound: ["site"],
   siteBadRequest: ["site"],
   siteSummary: ["found", "total", "site"],
+  siteSummaryOne: ["total", "site"],
   fetched: ["date"],
 } as const;
 const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
   tokens: { ...Object.fromEntries(PLAIN.map((k) => [k, []])), ...TEMPLATED },
 });
 const text = t as Record<string, string>;
-const viewCopy: ViewCopy = Object.fromEntries([...Object.keys(VIEW_TEMPLATES), "factNone"].map((k) => [k, text[k]])) as ViewCopy;
+const VIEW_KEYS = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
+const viewCopy = Object.fromEntries(VIEW_KEYS.map((k) => [k, t[k]])) as ViewCopy;
+
+// When the sales records start, from the data set's own period ("Transfers from 2023-01-01").
+const salesStart = /\d{4}-\d{2}-\d{2}/.exec((sources.sales as { period?: string }).period ?? "")?.[0];
+const since = formatDate(salesStart, "month");
+if (!since) throw new Error("Town page planner: the sales data set names no start date.");
 
 // The prerendered plan: the picker's first county, the first trade, ranked by older homes.
 const firstCounty = counties[0].fips;
 const defaultTrade = trades.includes("238220") ? "238220" : trades[0];
 const defaultBy: RankBy = "pre1980";
 const payload = countyPayload(firstCounty);
-const view = planView(rankZips(countyInputs(payload), defaultBy), text[titleTradeKey(defaultTrade)], viewCopy);
+const ctx: ViewContext = { trade: text[titleTradeKey(defaultTrade)], measure: text[rankKey[defaultBy]], since };
+const view = planView(rankZips(countyInputs(payload), defaultBy), ctx, viewCopy);
 const caption = fill(t.planFor, { area: payload.county.name, trade: text[tradeKey(defaultTrade)], measure: text[rankKey[defaultBy]] });
 
-// Words for the script. Templates stay templates; the script fills them.
-const scriptKeys = Object.keys(text).filter((k) => !["formEyebrow", "formTitle", "formLead", "noScript", "countyLabel", "countyHint", "zipsLabel", "zipsHint", "tradeLabel", "rankByLabel", "siteLabel", "siteHint", "runLabel", "planEyebrow", "planTitle", "adviceTitle", "adviceBody", "sourcesLabel", "fetched"].includes(k));
+// Words for the script: only the keys it reads. Templates stay templates; the script fills them.
+const scriptKeys = [
+  ...VIEW_KEYS, "titleLabel", "planFor", "listArea", "errZipsInvalid", "errZipsTooMany", "errZipsUnknown", "errSite",
+  "siteLoading", "siteError", "siteNotFound", "siteBadRequest", "siteRateLimited", "siteSummary", "siteSummaryOne", "siteFound", "siteMissing",
+  ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
+];
 const props = {
   copy: Object.fromEntries(scriptKeys.map((k) => [k, text[k]])),
   index: zipCounties(zips),
   max: MAX_ZIPS,
   rankKey,
+  defaultBy,
+  since,
 };
 ---
 
@@ -103,13 +119,13 @@ const props = {
         <div class="pp-field">
           <label class="tl-label" for="pp-zips">{t.zipsLabel}</label>
           <p class="sp-small" id="pp-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
-          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength="200" aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
+          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength="200" aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
           <p class="pp-err" id="pp-zips-err" data-pp-zips-err></p>
         </div>
 
-        <div class="pp-field">
-          <label class="tl-label" for="pp-trade">{t.tradeLabel}</label>
-          <select class="tl-input pp-select" id="pp-trade" name="trade" data-pp-trade>
+        <div class="tl-pick">
+          <label for="pp-trade">{t.tradeLabel}</label>
+          <select id="pp-trade" name="trade" data-pp-trade>
             {trades.map((naics) => <option value={naics} selected={naics === defaultTrade}>{text[tradeKey(naics)]}</option>)}
           </select>
         </div>
@@ -144,7 +160,10 @@ const props = {
       </div>
       <p class="pp-cap" data-pp-cap>{caption}</p>
       <ToolStatus messages={{ loading: t.planLoading, error: t.planError, empty: t.planEmpty }} state={view.total === 0 ? "empty" : "idle"} id="pp-plan-status" />
-      <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
+      <div class="pp-sitebox" aria-busy="false">
+        <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
+        <p class="pp-sum pp-wait" data-pp-site-wait aria-hidden="true" hidden></p>
+      </div>
       <p class="pp-sum" data-pp-site-sum hidden></p>
       <p class="tl-note" data-pp-truncated hidden>{t.siteTruncated}</p>
 
@@ -199,8 +218,11 @@ const props = {
   .tl .pp-by legend { padding:0 0 8px; }
   .tl .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
   .tl .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:#fff; flex:none; }
-  .tl .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 3px #fff; }
-  .tl .pp-select { appearance:auto; }
+  .tl .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px #fff; }
+  .tl .pp-radio:has(input:checked) { font-weight:700; }
+  /* home.css's .hp focus ring (currentColor) outranks tools.css here: keep it ink on this light band. */
+  .tl .pp-form :is(button, input, select):focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .tl .pp-wait { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
   .tl .pp-err { color:var(--red); font-weight:600; font-size:15px; }
   .tl .pp-err:empty, .tl .pp-sum:empty { display:none; }
   .tl .pp-run { justify-self:start; }
@@ -225,13 +247,13 @@ const props = {
   .tl .pp-empty { padding:12px 0; }
   .tl .pp-notes { display:grid; gap:8px; }
   .tl .pp-notes:empty { display:none; }
-  .tl [aria-busy="true"] :is(.pp-tiers, .pp-cap) { opacity:.45; }
+  .tl [aria-busy="true"] > .tl-sec :is(.pp-tiers, .pp-cap) { opacity:.45; }
   @media (min-width:900px) { .tl .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
 </style>
 
 <script>
-  import { loadCounty, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
-  import { siteHost, sitePagesPath, type SitePagesResult } from "@/lib/tools/sitepages";
+  import { COUNTY_EVENT, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
   import {
     checkZipList,
@@ -240,7 +262,6 @@ const props = {
     listInputs,
     planView,
     rankZips,
-    safePageHref,
     siteCoverage,
     sitePagesByZip,
     titleTradeKey,
@@ -252,15 +273,17 @@ const props = {
     type ZipCounties,
   } from "@/lib/tools/planner";
 
-  type Props = { copy: Record<string, string>; index: ZipCounties; max: number; rankKey: Record<RankBy, string> };
+  type Props = { copy: Record<string, string>; index: ZipCounties; max: number; rankKey: Record<RankBy, string>; defaultBy: RankBy; since: string };
   type Area = { key: string; label: string; inputs: PlanInput[]; query: { county: string } | { zips: string[] } };
 
   const SITE_ERRORS: Record<string, string> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+  /** Longest wait for the website check before showing its error. */
+  const SITE_TIMEOUT_MS = 45_000;
 
   function setup(root: HTMLElement): void {
     if (root.dataset.ppReady) return;
     root.dataset.ppReady = "1";
-    const { copy: c, index, max, rankKey } = readProps<Props>(root, "pp");
+    const { copy: c, index, max, rankKey, defaultBy, since } = readProps<Props>(root, "pp");
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
     const form = $<HTMLFormElement>("[data-pp-form]");
     const zipsField = $<HTMLInputElement>("[data-pp-zips]");
@@ -272,6 +295,8 @@ const props = {
     const siteStatus = $<HTMLElement>("#pp-site-status");
     const cap = $<HTMLElement>("[data-pp-cap]");
     const sum = $<HTMLElement>("[data-pp-site-sum]");
+    const wait = $<HTMLElement>("[data-pp-site-wait]");
+    const runButton = $<HTMLButtonElement>(".pp-run");
     const truncated = $<HTMLElement>("[data-pp-truncated]");
     const notes = $<HTMLElement>("[data-pp-notes]");
     if (!form || !zipsField || !tradeField || !siteField) return;
@@ -284,12 +309,15 @@ const props = {
     let listArea: Area | null = null;
     let site: { areaKey: string; host: string; result: SitePagesResult } | null = null;
     let siteRun = 0;
+    /** The site last checked successfully: checked again, by itself, when the area changes. */
+    let siteWanted = false;
+    let running = false;
     let listRun = 0;
 
     const area = () => listArea ?? countyArea;
     const rankBy = (): RankBy => {
       const v = root.querySelector<HTMLInputElement>('[data-pp-by] input[name="by"]:checked')?.value;
-      return isRankBy(v) ? v : "pre1980";
+      return isRankBy(v) ? v : defaultBy;
     };
     const busy = (on: boolean) => root.setAttribute("aria-busy", String(on));
 
@@ -313,7 +341,7 @@ const props = {
       label.textContent = c.siteFound;
       box.replaceChildren(label);
       for (const url of pages) {
-        const href = safePageHref(url);
+        const href = webUrl(url);
         if (!href) continue;
         const link = document.createElement("a");
         link.href = href;
@@ -342,12 +370,21 @@ const props = {
       return li;
     }
 
+    /** Take the plan off the page, so a failed load never leaves another area's figures showing. */
+    function clearPlan(): void {
+      if (cap) cap.textContent = "";
+      root.querySelectorAll<HTMLElement>("[data-pp-tiers], [data-pp-notes]").forEach((el) => (el.hidden = true));
+      notes?.replaceChildren();
+      drawSiteSummary([]);
+    }
+
     function draw(): void {
       const a = area();
-      if (!a) return;
+      if (!a) return clearPlan();
+      root.querySelectorAll<HTMLElement>("[data-pp-tiers], [data-pp-notes]").forEach((el) => (el.hidden = false));
       const by = rankBy();
       const naics = tradeSelect.value;
-      const view = planView(rankZips(a.inputs, by), c[titleTradeKey(naics)], viewCopy);
+      const view = planView(rankZips(a.inputs, by), { trade: c[titleTradeKey(naics)], measure: c[rankKey[by]], since }, viewCopy);
       if (cap) cap.textContent = fill(c.planFor, { area: a.label, trade: c[tradeKey(naics)], measure: c[rankKey[by]] });
       for (const tier of view.tiers) {
         const section = root.querySelector<HTMLElement>(`[data-pp-tier="${tier.tier}"]`);
@@ -369,26 +406,35 @@ const props = {
 
     function drawSiteSummary(planned: string[]): void {
       const a = area();
-      const current = site && a && site.areaKey === a.key ? site : null;
+      const current = site && a && site.areaKey === a.key && planned.length ? site : null;
       if (sum) {
         const cov = current ? siteCoverage(planned, sitePagesByZip(current.result)) : null;
         sum.hidden = !cov;
-        sum.textContent = cov && current ? fill(c.siteSummary, { found: cov.found, total: cov.total, site: current.host }) : "";
+        sum.textContent = cov && current ? fill(cov.found === 1 ? c.siteSummaryOne : c.siteSummary, { found: cov.found, total: cov.total, site: current.host }) : "";
       }
       if (truncated) truncated.hidden = !current?.result.truncated;
     }
 
-    // County mode: follow the picker; a pick clears any listed ZIPs.
+    // County mode: follow the picker. A pick at once cancels any listed ZIPs (even one still
+    // loading) and hides the last county's plan until the new one arrives or fails.
+    root.addEventListener(COUNTY_EVENT, () => {
+      listRun++;
+      listArea = null;
+      countyArea = null;
+      zipsInput.value = "";
+      if (zipsErr) zipsErr.textContent = "";
+      zipsInput.removeAttribute("aria-invalid");
+    });
     watchCountyData(root, {
       status: planStatus,
       onData: (data: CountyPayload) => {
         countyArea = { key: `county:${data.county.fips}`, label: data.county.name, inputs: countyInputs(data), query: { county: data.county.fips } };
-        if (listArea) {
-          listRun++;
-          listArea = null;
-          zipsInput.value = "";
-        }
         draw();
+        if (siteWanted && !listArea) void checkSite();
+      },
+      onError: () => {
+        countyArea = null;
+        if (!listArea) clearPlan();
       },
     });
 
@@ -425,6 +471,8 @@ const props = {
         return true;
       } catch {
         if (mine !== listRun) return false;
+        listArea = null;
+        clearPlan();
         setStatus(planStatus, "error", { county: label });
         return false;
       } finally {
@@ -432,54 +480,80 @@ const props = {
       }
     }
 
-    async function checkSite(): Promise<void> {
+    /** Show (or hide) a visible line while the sitemap is read; the status element announces it. */
+    function siteWaiting(text: string | null): void {
+      if (!wait) return;
+      wait.hidden = text === null;
+      wait.textContent = text ?? "";
+    }
+
+    /** Check the visitor's site against the current area. Returns false when the address is not valid. */
+    async function checkSite(): Promise<boolean> {
+      // Every check starts clean: an earlier site's marks never stay beside a new error.
       const mine = ++siteRun;
+      site = null;
+      siteWanted = false;
+      siteWaiting(null);
       if (siteErr) siteErr.textContent = "";
       siteInput.removeAttribute("aria-invalid");
+      setStatus(siteStatus, "idle");
+      draw();
       const raw = siteInput.value.trim();
-      if (!raw) {
-        site = null;
-        setStatus(siteStatus, "idle");
-        draw();
-        return;
-      }
+      if (!raw) return true;
       const host = siteHost(raw);
       if (!host) {
         if (siteErr) siteErr.textContent = c.errSite;
         siteInput.setAttribute("aria-invalid", "true");
-        return;
+        return false;
       }
       const a = area();
-      if (!a) return;
+      if (!a) return true;
       setStatus(siteStatus, "loading", { site: host });
+      siteWaiting(fill(c.siteLoading, { site: host }));
       const query = "county" in a.query ? { site: host, zips: null, county: a.query.county } : { site: host, zips: a.query.zips, county: null };
       try {
-        const res = await fetch(sitePagesPath(query), { headers: { Accept: "application/json" } });
-        if (mine !== siteRun) return;
+        const res = await fetch(sitePagesPath(query), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) });
+        if (mine !== siteRun) return true;
+        siteWaiting(null);
         if (!res.ok) {
           const code = ((await res.json().catch(() => ({}))) as { error?: unknown }).error;
           const key = typeof code === "string" ? SITE_ERRORS[code] : undefined;
           if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
           setStatus(siteStatus, "error");
-          return;
+          return true;
         }
         const result = (await res.json()) as SitePagesResult;
-        if (mine !== siteRun || !Array.isArray(result?.zips)) return;
+        if (mine !== siteRun) return true;
+        if (!Array.isArray(result?.zips)) throw new Error("Unexpected answer from the website check.");
         site = { areaKey: a.key, host, result };
+        siteWanted = true;
         setStatus(siteStatus, "idle");
         draw();
       } catch {
-        if (mine !== siteRun) return;
+        if (mine !== siteRun) return true;
+        siteWaiting(null);
         if (siteStatus) siteStatus.dataset.msgError = fill(c.siteError, { site: host });
         setStatus(siteStatus, "error");
       }
+      return true;
     }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!(await planList(zipsInput.value))) return;
-      await checkSite();
-      $<HTMLElement>("#pp-plan-h")?.focus();
+      if (running) return;
+      running = true;
+      runButton?.setAttribute("aria-disabled", "true");
+      try {
+        if (!(await planList(zipsInput.value))) return;
+        if (!(await checkSite())) {
+          siteInput.focus();
+          return;
+        }
+        $<HTMLElement>("#pp-plan-h")?.focus();
+      } finally {
+        running = false;
+        runButton?.removeAttribute("aria-disabled");
+      }
     });
   }
 
