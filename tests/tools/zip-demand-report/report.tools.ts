@@ -174,7 +174,7 @@ describe("missing data", () => {
   });
 
   it("a ZIP with no homes record sorts last and shows nulls", () => {
-    const ghost: CountyZip = { zip: "00000", county: FRED, counties: [FRED], center: null, homes: null, firms: {}, sales: null, partial: false };
+    const ghost: CountyZip = { zip: "00000", county: FRED, counties: [FRED], center: null, landShare: { [FRED]: 1 }, mdShare: 1, homes: null, firms: {}, sales: null, partial: false, share: 1 };
     const v = reportView({ county: base.county, zips: [...base.zips, ghost] }, ROOF, c, places, YEAR);
     const last = v.rows.at(-1)!;
     expect(last.zip).toBe("00000");

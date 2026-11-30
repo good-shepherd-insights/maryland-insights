@@ -37,8 +37,10 @@ export type AngleId = (typeof ANGLE_IDS)[number];
 type Direction = "high" | "low";
 const DIRECTIONS = ["high", "low"] as const;
 
-type ShareDef = { kind: "share"; part: keyof Homes; whole: keyof Homes };
-type IncomeDef = { kind: "income"; base: keyof Homes };
+/** The `Homes` fields that hold counts or amounts (not the income top/bottom-code flags). */
+type NumKey = { [K in keyof Homes]-?: Homes[K] extends number | null | undefined ? K : never }[keyof Homes];
+type ShareDef = { kind: "share"; part: NumKey; whole: NumKey };
+type IncomeDef = { kind: "income"; base: NumKey };
 /** Which ACS fields each measure reads (src/lib/tools/data.ts `Homes`). */
 const METRIC_FIELDS: Record<Metric, ShareDef | IncomeDef> = {
   pre1980: { kind: "share", part: "pre1980", whole: "builtTotal" },
@@ -77,9 +79,9 @@ export const ANGLE_KEYS = Object.keys(ANGLE_TOKENS) as AngleKey[];
 export type AngleCopy = Record<AngleKey, string>;
 
 /** Settings an editor tunes in the toolPage copy, as whole numbers. */
-export const CONFIG_KEYS = ["config.minHomes", "config.minGap", "config.perMetric", "config.maxZipAngles", "config.incomeTopCode"] as const;
+export const CONFIG_KEYS = ["config.minHomes", "config.minGap", "config.perMetric", "config.maxZipAngles"] as const;
 export type ConfigKey = (typeof CONFIG_KEYS)[number];
-export type AnglesConfig = { minHomes: number; minGap: number; perMetric: number; maxZipAngles: number; incomeTopCode: number };
+export type AnglesConfig = { minHomes: number; minGap: number; perMetric: number; maxZipAngles: number };
 
 /** The settings from their copy values; throws (failing the build) on anything but a whole number. */
 export function parseConfig(values: Record<ConfigKey, string>): AnglesConfig {
@@ -93,7 +95,6 @@ export function parseConfig(values: Record<ConfigKey, string>): AnglesConfig {
     minGap: n("config.minGap", 1),
     perMetric: n("config.perMetric", 1),
     maxZipAngles: n("config.maxZipAngles", 1),
-    incomeTopCode: n("config.incomeTopCode", 1),
   };
 }
 
@@ -156,7 +157,7 @@ export type ZipAngle = Comparison & {
 };
 export type BepsAngle = { kind: "county"; metric: "beps"; count: number; total: number; topType: string | null; topCount: number | null };
 export type Angle = ZipAngle | BepsAngle;
-type Guards = Pick<AnglesConfig, "minHomes" | "minGap" | "incomeTopCode">;
+type Guards = Pick<AnglesConfig, "minHomes" | "minGap">;
 
 /** One measure for one ZIP against its county, or null when a guard skips it. */
 export function compare(metric: Metric, zip: Homes | null, county: Homes | null, cfg: Guards): Comparison | null {
@@ -179,7 +180,8 @@ export function compare(metric: Metric, zip: Homes | null, county: Homes | null,
   }
   const [income, base, cIncome, cBase] = [zip.income, zip[def.base], county.income, county[def.base]];
   if (!ok(income) || !ok(base) || !ok(cIncome) || !ok(cBase) || base < cfg.minHomes || income <= 0 || cIncome <= 0) return null;
-  if (income >= cfg.incomeTopCode || cIncome >= cfg.incomeTopCode) return null;
+  // An open-ended Census median ("$250,000 or more", "$2,500 or less") is not an exact figure to compare.
+  if (zip.incomeCapped || zip.incomeFloored || county.incomeCapped || county.incomeFloored) return null;
   const exact = Math.abs(income / cIncome - 1) * 100;
   const gap = Math.round(exact);
   if (gap < cfg.minGap || exact < cfg.minGap) return null;

@@ -241,9 +241,13 @@ describe("pickers", () => {
       for (const z of offered) expect(draftsView({ place: z, area: p.county, trade: trades[0] }, templates, viewCopy(), source).posts.length, z.zip).toBeGreaterThan(0);
     }
   });
-  it("leaves out a ZIP with no Census housing row (19973, a Delaware ZIP geo.json places in Dorchester)", () => {
-    expect(countyPayload("019").zips.some((z) => z.zip === "19973")).toBe(true);
-    expect(zipChoices(countyPayload("019").zips).some((z) => z.zip === "19973")).toBe(false);
+  it("leaves out a ZIP with no Census housing row", () => {
+    const dorchester = countyPayload("019").zips;
+    const noHomes = { ...dorchester[0], zip: "00001", homes: null, partial: false };
+    expect(zipChoices([...dorchester, noHomes]).some((z) => z.zip === "00001")).toBe(false);
+  });
+  it("no longer lists 19973, a Delaware ZIP area mostly outside Maryland", () => {
+    expect(countyPayload("019").zips.some((z) => z.zip === "19973")).toBe(false);
   });
   it("starts on the asked ZIP, else the first with drafts", () => {
     const zs = [{ zip: "1", homes: null }, { zip: "2", homes: homes() }];

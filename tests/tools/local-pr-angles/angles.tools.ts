@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type ToolPage } from "../../../src/lib/tools/content";
 import { countyPayload } from "../../../src/lib/tools/county";
-import { bepsTotals, counties, countyByFips, sources, zipByCode, type Homes } from "../../../src/lib/tools/data";
+import { bepsTotals, counties, countyByFips, sources, zipByCode, zips, type Homes } from "../../../src/lib/tools/data";
 import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
 import { tokensOf } from "../../../src/lib/tools/text";
 import {
@@ -37,7 +37,7 @@ const FRED = "021";
 const frederick = () => countyPayload(FRED);
 const cfg = () => config();
 /** Guards off except the top code, for testing one guard at a time. */
-const G = { minHomes: 1, minGap: 1, incomeTopCode: Number.MAX_SAFE_INTEGER };
+const G = { minHomes: 1, minGap: 1 };
 
 describe("outlier math (Frederick County, 021)", () => {
   const county = countyByFips(FRED)!.homes!;
@@ -208,13 +208,15 @@ describe("guards added after review", () => {
   const county = countyByFips(FRED)!.homes!;
 
   it("skips an income at the Census top code (an open-ended \"or more\" median), in the ZIP or the county", () => {
-    const top = cfg().incomeTopCode;
     const h = zipByCode("21770")!.homes!;
-    expect(compare("income", { ...h, income: top }, county, cfg())).toBeNull();
-    expect(compare("income", h, { ...county, income: top }, cfg())).toBeNull();
+    expect(compare("income", { ...h, income: 250000, incomeCapped: true }, county, cfg())).toBeNull();
+    expect(compare("income", { ...h, income: 2500, incomeFloored: true }, county, cfg())).toBeNull();
+    expect(compare("income", h, { ...county, incomeCapped: true }, cfg())).toBeNull();
     expect(compare("income", h, county, cfg())).not.toBeNull();
-    // ZIPs the ACS top-codes never reach the page.
-    for (const c of counties) for (const a of zipAngles(countyPayload(c.fips), cfg())) if (a.metric === "income") expect(a.zipValue).toBeLessThan(top);
+    // ZIPs the ACS top- or bottom-codes never reach the page.
+    const coded = new Set(zips.filter((z) => z.homes?.incomeCapped || z.homes?.incomeFloored).map((z) => z.zip));
+    expect(coded.size).toBeGreaterThan(0);
+    for (const c of counties) for (const a of zipAngles(countyPayload(c.fips), cfg())) if (a.metric === "income") expect(coded.has(a.zip)).toBe(false);
   });
 
   it("skips a ZIP share that shows as 0% or 100%", () => {
@@ -249,7 +251,7 @@ describe("CMS settings", () => {
   it("reads the settings as whole numbers and refuses anything else", () => {
     expect(cfg()).toEqual({
       minHomes: Number(words("config.minHomes")), minGap: Number(words("config.minGap")), perMetric: Number(words("config.perMetric")),
-      maxZipAngles: Number(words("config.maxZipAngles")), incomeTopCode: Number(words("config.incomeTopCode")),
+      maxZipAngles: Number(words("config.maxZipAngles")),
     });
     const base = Object.fromEntries(CONFIG_KEYS.map((k) => [k, words(k)])) as any;
     expect(() => parseConfig({ ...base, "config.minHomes": "1,000" })).toThrow(/config.minHomes/);
