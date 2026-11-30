@@ -192,7 +192,7 @@
     {
       "_key": "c36",
       "key": "planEmpty",
-      "value": "None of these ZIP areas has a Census estimate to rank by. Try another county or measure."
+      "value": "None of these ZIP areas has a Census estimate to rank by. Try another area or measure."
     },
     {
       "_key": "c37",
@@ -228,6 +228,11 @@
       "_key": "c43",
       "key": "tierCount",
       "value": "{count} ZIP areas"
+    },
+    {
+      "_key": "c75",
+      "key": "tierCountOne",
+      "value": "1 ZIP area"
     },
     {
       "_key": "c44",
@@ -270,6 +275,21 @@
       "value": "{share} of its occupied homes"
     },
     {
+      "_key": "c76",
+      "key": "noteSmall",
+      "value": "Only {homes} homes, fewer than the {min} needed to quote shares from the Census estimates."
+    },
+    {
+      "_key": "c77",
+      "key": "shareUnder",
+      "value": "under {share}"
+    },
+    {
+      "_key": "c78",
+      "key": "shareOver",
+      "value": "over {share}"
+    },
+    {
       "_key": "c52",
       "key": "factPre1980Share",
       "value": "Page fact: {share} of homes here were built before 1980, against {countyShare} across {county}."
@@ -282,7 +302,7 @@
     {
       "_key": "c54",
       "key": "factSaleMedian",
-      "value": "Page fact: recorded home sales here have a median price of {median}, across {sales} sales."
+      "value": "Page fact: the median recorded home sale here since {since} was {median}, across {sales} sales."
     },
     {
       "_key": "c55",
@@ -310,9 +330,29 @@
       "value": "Left out: {count} ZIP areas with no Census estimate for this measure ({zips})."
     },
     {
+      "_key": "c79",
+      "key": "excludedMissingOne",
+      "value": "Left out: 1 ZIP area with no Census estimate for this measure ({zips})."
+    },
+    {
       "_key": "c60",
       "key": "excludedNoHomes",
       "value": "Left out: {count} ZIP areas with no homes on record, such as post office box or campus ZIP codes ({zips})."
+    },
+    {
+      "_key": "c80",
+      "key": "excludedNoHomesOne",
+      "value": "Left out: 1 ZIP area with no homes on record, such as a post office box or campus ZIP code ({zips})."
+    },
+    {
+      "_key": "c81",
+      "key": "excludedZero",
+      "value": "Left out: {count} ZIP areas with no {measure} in the Census estimates ({zips})."
+    },
+    {
+      "_key": "c82",
+      "key": "excludedZeroOne",
+      "value": "Left out: 1 ZIP area with no {measure} in the Census estimates ({zips})."
     },
     {
       "_key": "c61",
@@ -345,6 +385,11 @@
       "value": "{found} of {total} planned ZIP areas already have a page on {site}."
     },
     {
+      "_key": "c83",
+      "key": "siteSummaryOne",
+      "value": "1 of {total} planned ZIP areas already has a page on {site}."
+    },
+    {
       "_key": "c67",
       "key": "siteTruncated",
       "value": "Your sitemap is large, so we read only part of it. Some pages may be missing from these results."
@@ -367,7 +412,7 @@
     {
       "_key": "c71",
       "key": "adviceBody",
-      "value": "Google's spam policies name pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages, as doorway abuse. Swapping the town name on one template is exactly that. Lead each page with its own local figure and the work you do there."
+      "value": "Google's spam policies list, as doorway abuse, pages targeted at specific regions or cities that funnel users to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. A page that only swaps the town name on one template risks looking like that, so lead each page with its own local figure and the work you do there."
     },
     {
       "_key": "c72",
@@ -397,7 +442,7 @@
       "_key": "f00",
       "_type": "faqItem",
       "question": "How are ZIP areas sorted into Build now, Next and Later?",
-      "answer": "ZIP areas are ranked by the measure you pick, most first. The top third is Build now, the middle third Next and the last third Later; when they do not divide evenly, the earlier groups take the extra. Ties go to the ZIP area with more homes, then the lower ZIP code."
+      "answer": "ZIP areas are ranked by the measure you pick, most first. The top third is Build now, the middle third Next and the last third Later; when they do not divide evenly, the earlier groups take the extra, and ZIP areas with the same figure stay in the same group. Ties in order go to the ZIP area with more homes, then the lower ZIP code."
     },
     {
       "_key": "f01",
@@ -409,7 +454,7 @@
       "_key": "f02",
       "_type": "faqItem",
       "question": "Why are some ZIP areas left out?",
-      "answer": "A ZIP area is left out when the Census Bureau published no estimate for the measure, or when it has no homes on record, as with some post office box and campus ZIP codes. The plan lists every ZIP area it left out."
+      "answer": "A ZIP area is left out when the Census Bureau published no estimate for the measure, when it has none of the homes you rank by, or when it has no homes on record, as with some post office box and campus ZIP codes. The plan lists every ZIP area it left out. ZIP areas with very few homes stay in the plan, but their shares are not quoted, since the estimates for them are too uncertain."
     },
     {
       "_key": "f03",
