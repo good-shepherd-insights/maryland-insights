@@ -91,8 +91,10 @@ export function parsePercent(input: unknown): Parsed<Percent, PercentError> {
   const d = digitsOf(s);
   if (!d) return { ok: false, error: "invalid" };
   const frac = d.frac.replace(/0+$/, "");
+  // Over 100 is the more useful message, so check it before precision ("100.00001").
+  const int = d.int.replace(/^0+/, "");
+  if (int.length > 3 || Number(int) > 100 || (Number(int) === 100 && frac !== "")) return { ok: false, error: "overHundred" };
   if (frac.length > PERCENT_DECIMALS) return { ok: false, error: "precision" };
-  if (d.int.replace(/^0+/, "").length > 3) return { ok: false, error: "overHundred" };
   const e4 = scaled(d.int, frac, PERCENT_DECIMALS)!;
   if (e4 > 100 * 10 ** PERCENT_DECIMALS) return { ok: false, error: "overHundred" };
   return { ok: true, value: { e4, decimals: frac.length } };
@@ -126,7 +128,7 @@ export type SubgoalResult = { label: string; percent: Parsed<Percent, PercentErr
 export type Calculation = {
   bid: Parsed<number, MoneyError>;
   goal: Parsed<Percent, PercentError>;
-  /** Dollars (in cents) owed to certified MBEs; null until both inputs are valid. */
+  /** Dollars (in cents) the goal asks the prime to subcontract to certified MBEs; null until both inputs are valid. */
   need: number | null;
   subgoals: SubgoalResult[];
   /** Sum of the valid sub-goal rows; null when no row is valid or the bid is not. */

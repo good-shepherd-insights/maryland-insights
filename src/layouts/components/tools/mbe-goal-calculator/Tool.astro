@@ -54,7 +54,7 @@ const scriptCopy = {
           <p class="sp-eyebrow">{t.calcEyebrow}</p>
           <h2 class="sp-h2" id="mbe-calc-h">{t.calcTitle}</h2>
         </div>
-        <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+        <noscript><p class="tl-note">{t.noScript}</p></noscript>
 
         <div class="mbe-field">
           <label class="tl-label" for="mbe-bid">{t.bidLabel}</label>
@@ -75,22 +75,25 @@ const scriptCopy = {
           <p class="tl-note">{t.subIntro}</p>
           <ol class="mbe-subs" data-mbe-subs></ol>
           <p class="tl-note" data-mbe-sub-limit hidden></p>
-          <button type="button" class="hp-btn hp-btn-line mbe-add" data-mbe-add>{t.subAdd}</button>
+          <!-- Shown by the script: without it these buttons would do nothing. -->
+          <button type="button" class="hp-btn hp-btn-line mbe-add" data-mbe-add hidden>{t.subAdd}</button>
         </div>
 
-        <button type="submit" class="hp-btn hp-btn-ink">{t.calcButton}</button>
+        <button type="submit" class="hp-btn hp-btn-ink" data-mbe-submit hidden>{t.calcButton}</button>
       </div>
 
       <div class="mbe-result">
         <div class="tl-panel">
           <p class="tl-label" id="mbe-need-l">{t.resultLabel}</p>
-          <output class="mbe-need tl-none" tabindex="-1" for="mbe-bid mbe-goal" aria-labelledby="mbe-need-l" aria-live="polite" data-mbe-need>{t.resultEmpty}</output>
+          <output class="mbe-need tl-none" tabindex="-1" for="mbe-bid mbe-goal" aria-labelledby="mbe-need-l" data-mbe-need>{t.resultEmpty}</output>
           <p class="tl-note" data-mbe-line></p>
         </div>
         <div class="tl-panel" data-mbe-total hidden>
           <p class="tl-label" id="mbe-total-l">{t.subTotalLabel}</p>
-          <output class="mbe-total" aria-labelledby="mbe-total-l" aria-live="polite" data-mbe-total-v></output>
+          <output class="mbe-total" aria-labelledby="mbe-total-l" data-mbe-total-v></output>
         </div>
+        <!-- The figures above update as the visitor types; screen readers hear them only on submit or on leaving a field. -->
+        <p class="sr-only" role="status" aria-live="polite" data-mbe-say></p>
       </div>
     </form>
 
@@ -103,7 +106,7 @@ const scriptCopy = {
             <label class="mbe-row-l"><span>{t.subPercentLabel}</span><input class="tl-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-mbe-sub-pct /></label>
           </div>
           <p class="mbe-err" data-mbe-err="sub"></p>
-          <p class="mbe-row-v"><output class="tl-none" aria-live="polite" data-mbe-sub-v>{t.subAmountEmpty}</output></p>
+          <p class="mbe-row-v"><output class="tl-none" data-mbe-sub-v>{t.subAmountEmpty}</output></p>
           <button type="button" class="hp-btn hp-btn-line mbe-remove" data-mbe-remove></button>
         </fieldset>
       </li>
@@ -153,6 +156,11 @@ const scriptCopy = {
   .mbe-err { color:var(--red); font-weight:600; font-size:15px; }
   .mbe-err:empty { display:none; }
   .tl-input[aria-invalid="true"] { border-color:var(--red); }
+  /* .hp-btn sets display:flex, which would otherwise beat the hidden attribute. */
+  .mbe-form .hp-btn[hidden] { display:none; }
+  /* home.css's currentColor ring is white on the white-text ink button. */
+  .mbe-form .hp-btn-ink:focus-visible { outline-color:var(--ink); }
+  .mbe-result { display:grid; gap:28px; align-content:start; }
   .mbe-need { display:block; font:800 clamp(40px,10vw,68px)/1 var(--disp); letter-spacing:-.035em; overflow-wrap:anywhere; }
   .mbe-need.tl-none, .mbe-row-v .tl-none { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
   .mbe-total, .mbe-row-v output { font:800 24px/1.15 var(--disp); letter-spacing:-.02em; }
@@ -163,10 +171,10 @@ const scriptCopy = {
   .mbe-row-l { display:grid; gap:6px; font-weight:600; font-size:15px; }
   .mbe-add, .mbe-remove { justify-self:start; }
   .mbe-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
-  .mbe-rules li { padding:16px 0; border-bottom:1px solid #C9BFAD; font-size:18px; }
+  .mbe-rules li { padding:16px 0; border-bottom:1px solid var(--line); font-size:18px; }
   @media (min-width:768px) {
     .mbe-row-f { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
-    .mbe-result { position:sticky; top:140px; align-self:start; display:grid; gap:28px; }
+    .mbe-result { position:sticky; top:140px; align-self:start; }
   }
 </style>
 
@@ -200,6 +208,11 @@ const scriptCopy = {
     const limit = root.querySelector<HTMLElement>("[data-mbe-sub-limit]")!;
     const total = root.querySelector<HTMLElement>("[data-mbe-total]")!;
     const totalV = root.querySelector<HTMLOutputElement>("[data-mbe-total-v]")!;
+    const say = root.querySelector<HTMLElement>("[data-mbe-say]")!;
+    const submit = root.querySelector<HTMLButtonElement>("[data-mbe-submit]")!;
+    const needLabel = root.querySelector<HTMLElement>("#mbe-need-l")!;
+    const totalLabel = root.querySelector<HTMLElement>("#mbe-total-l")!;
+    let said = "";
     const touched = new Set<HTMLInputElement>();
     let submitted = false;
 
@@ -288,10 +301,28 @@ const scriptCopy = {
       (next?.querySelector<HTMLInputElement>("[data-mbe-sub-name]") ?? add).focus();
     });
 
+    /** The result as one sentence for screen readers, built from the labels and figures on screen. */
+    function summary(): string {
+      if (need.classList.contains("tl-none")) return "";
+      const parts = [needLabel.textContent, need.textContent, line.textContent];
+      if (!total.hidden) parts.push(totalLabel.textContent, totalV.textContent);
+      return parts.map((p) => (p ?? "").trim().replace(/\.$/, "")).filter(Boolean).join(". ") + ".";
+    }
+
+    /** Announce the result once, on submit or on leaving a field, not on every keystroke. */
+    function announce(force: boolean): void {
+      const text = summary();
+      if (!text || (!force && text === said)) return;
+      said = text;
+      say.textContent = "";
+      requestAnimationFrame(() => { say.textContent = text; });
+    }
+
     form.addEventListener("input", () => render());
     form.addEventListener("focusout", (e) => {
       if (e.target instanceof HTMLInputElement && e.target.value.trim() !== "") touched.add(e.target);
       render();
+      announce(false);
     });
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -300,8 +331,10 @@ const scriptCopy = {
       if (!result.bid.ok) bid.focus();
       else if (!result.goal.ok) goal.focus();
       else need.focus();
+      announce(true);
     });
 
+    submit.hidden = false;
     renumber();
     render();
   }
