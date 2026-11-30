@@ -7,7 +7,7 @@
     "current": "mbe-goal-calculator"
   },
   "tool": "mbe-goal-calculator",
-  "description": "Turn your bid and a Maryland solicitation's MBE goal into the dollars owed to certified MBE subcontractors, with sub-goals.",
+  "description": "Turn your bid and a Maryland solicitation's MBE goal into the dollars the goal asks you to subcontract to certified MBEs.",
   "copy": [
     {
       "_key": "c00",
@@ -17,7 +17,7 @@
     {
       "_key": "c01",
       "key": "heroTitle",
-      "value": "Work out the MBE dollars your bid must carry."
+      "value": "Work out the MBE dollars your solicitation's goal asks for."
     },
     {
       "_key": "c02",
@@ -27,7 +27,7 @@
     {
       "_key": "c03",
       "key": "heroLead",
-      "value": "Enter your bid and the MBE goal printed in the solicitation. You get the amount that must go to certified Minority Business Enterprise subcontractors, with any sub-goals broken out, before you start calling firms."
+      "value": "Enter your bid and the MBE goal printed in the solicitation. You get the amount the goal asks you to subcontract to certified Minority Business Enterprises, with any sub-goals broken out, before you start calling firms."
     },
     {
       "_key": "c04",
@@ -37,7 +37,7 @@
     {
       "_key": "c05",
       "key": "calcTitle",
-      "value": "How much must go to certified MBEs?"
+      "value": "How much does the goal ask for?"
     },
     {
       "_key": "c06",
@@ -72,7 +72,7 @@
     {
       "_key": "c12",
       "key": "resultLabel",
-      "value": "Subcontract to certified MBEs"
+      "value": "MBE dollars the goal asks for"
     },
     {
       "_key": "c13",
@@ -212,7 +212,7 @@
     {
       "_key": "c40",
       "key": "rules.solicit",
-      "value": "Solicitations require bidders to ask certified MBEs in writing at least 10 days before bids or proposals are due, to try to reach them in person, and to keep a record of those attempts."
+      "value": "Solicitations require bidders to ask certified MBEs in writing at least 10 days before bids or proposals are due, to try to make personal contact with them, and to keep a record of those attempts."
     },
     {
       "_key": "c41",
@@ -237,7 +237,7 @@
     {
       "_key": "c45",
       "key": "dirCaptcha",
-      "value": "We cannot run that search for you here: the directory asks each visitor to complete a reCAPTCHA before it searches. Open it, choose Minority Business Enterprise under certification type, then add your trade's NAICS codes and the job site's county."
+      "value": "We cannot run that search for you here: the directory asks each visitor to complete a reCAPTCHA before it searches. Open it, choose Minority Business Enterprise under certification type, then add your trade's NAICS codes. The county filter narrows results to firms located in that county."
     },
     {
       "_key": "c46",

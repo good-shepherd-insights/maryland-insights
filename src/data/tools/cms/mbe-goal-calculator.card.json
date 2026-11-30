@@ -4,7 +4,7 @@
   "kind": "tool",
   "featured": true,
   "title": "MBE goal calculator",
-  "description": "Work out the dollars your bid must send to certified MBE subcontractors, sub-goals included, then find firms in the state directory.",
+  "description": "Work out the dollars a solicitation's MBE goal asks you to subcontract, sub-goals included, then find firms in the state directory.",
   "tag": "Calculator",
   "link": "/tools/mbe-goal-calculator"
 }

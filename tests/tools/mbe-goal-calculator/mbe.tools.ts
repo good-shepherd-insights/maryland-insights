@@ -93,6 +93,9 @@ describe("parsePercent", () => {
     ["-1", "negative"],
     ["(5)", "negative"],
     ["100.0001", "overHundred"],
+    ["100.00001", "overHundred"],
+    ["100.123456", "overHundred"],
+    ["99.99999", "precision"],
     ["101", "overHundred"],
     ["1000", "overHundred"],
     ["12.34567", "precision"],
@@ -197,7 +200,13 @@ describe("page", () => {
     expect(html).toMatch(/<label[^>]*for="mbe-bid"/);
     expect(html).toMatch(/<input[^>]*id="mbe-bid"/);
     expect(html).toMatch(/<input[^>]*id="mbe-goal"/);
-    expect(html).toMatch(/<output[^>]*aria-live="polite"[^>]*data-mbe-need/);
+    expect(html).toMatch(/<output[^>]*data-mbe-need/);
+    // One status region announces the result; the figures themselves are not live regions.
+    expect(html).toMatch(/<p[^>]*role="status"[^>]*aria-live="polite"[^>]*data-mbe-say/);
+    expect(html.match(/aria-live=/g)).toHaveLength(1);
+    // Buttons that need the script start hidden.
+    expect(html).toMatch(/<button[^>]*data-mbe-add[^>]*hidden/);
+    expect(html).toMatch(/<button[^>]*data-mbe-submit[^>]*hidden/);
     expect(html).toContain("<template data-mbe-row");
     expect(html).toMatch(/data-tool-props="mbe"/);
     // No unfilled tokens and no figure the page did not get from the visitor.
