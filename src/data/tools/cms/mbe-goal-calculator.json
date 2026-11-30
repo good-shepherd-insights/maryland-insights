@@ -279,12 +279,12 @@
     {
       "_key": "comar0301",
       "label": "COMAR 21.11.03.01, Minority Business Enterprise Policies: General, Purpose",
-      "url": "https://dsd.maryland.gov/regulations/Pages/21.11.03.01.aspx"
+      "url": "https://regs.maryland.gov/us/md/exec/comar/21.11.03.01"
     },
     {
       "_key": "comar0309",
       "label": "COMAR 21.11.03.09, Procurement Solicitations",
-      "url": "https://dsd.maryland.gov/regulations/Pages/21.11.03.09.aspx"
+      "url": "https://regs.maryland.gov/us/md/exec/comar/21.11.03.09"
     },
     {
       "_key": "dosemMbe",
@@ -307,7 +307,7 @@
       "_key": "faqGoal",
       "_type": "faqItem",
       "question": "Is the MBE goal 29 percent on every contract?",
-      "answer": "No. 29 percent is the overall target agencies work toward across their procurement dollars. Each agency sets a goal for each contract, expressed as a percentage of the contract's dollar value, and some contracts have no MBE goal. Use the goal in your solicitation."
+      "answer": "No. 29 percent is the overall target agencies work toward across their procurement dollars. Agencies set goals contract by contract, where appropriate, weighing the subcontracting opportunities in each contract; a goal is a percentage of the contract's dollar value, and some contracts have no MBE goal. Use the goal in your solicitation."
     },
     {
       "_key": "faqCount",

@@ -27,7 +27,7 @@
     {
       "_key": "c04",
       "key": "heroLead",
-      "value": "Every Maryland business entity that existed on January 1 files a Form 1, the annual report and business personal property return, with the State Department of Assessments and Taxation (SDAT). Here are the dates that matter, what happens when one is missed, how to get back into good standing, and the personal property tax rate where you operate."
+      "value": "Every business entity registered in Maryland, domestic or foreign, that existed on January 1 files a Form 1, the annual report and business personal property return, with the State Department of Assessments and Taxation (SDAT). Here are the dates that matter, what happens when one is missed, how to get back into good standing, and the personal property tax rate where you operate."
     },
     {
       "_key": "c05",
@@ -52,7 +52,7 @@
     {
       "_key": "c09",
       "key": "dueText",
-      "value": "Every entity that existed on January 1 must file its Form 1 by April 15, whether or not it owns property. For the 2026 reports the date was April 15, 2026."
+      "value": "Every entity that existed on January 1 must file its Form 1 by April 15, whether or not it owns property."
     },
     {
       "_key": "c10",
@@ -67,7 +67,7 @@
     {
       "_key": "c12",
       "key": "extensionText",
-      "value": "An approved extension gives 60 more days to file. For the 2026 reports the extended due date was Monday, June 15, 2026. The extension has to be requested on or before April 15."
+      "value": "An approved extension moves the due date 60 days later. The extension has to be requested on or before April 15."
     },
     {
       "_key": "c13",
@@ -97,7 +97,7 @@
     {
       "_key": "c18",
       "key": "extensionNote",
-      "value": "Outside the filing season SDAT's request form shows as closed. SDAT no longer mails Form 1 forms or reminder postcards; it sends reminders by email to businesses on its list."
+      "value": "Outside the filing season SDAT's request form shows as closed. SDAT no longer mails Form 1 forms or reminder postcards; to get email reminders, join SDAT's Annual Report and Personal Property Tax Return email list."
     },
     {
       "_key": "c19",
@@ -177,7 +177,7 @@
     {
       "_key": "c34",
       "key": "forfeitedStep1",
-      "value": "Do everything in the first list: every Form 1 filed, every penalty paid and every hold resolved."
+      "value": "Do everything in the first list: every Form 1 filed, every penalty paid and every hold resolved. For a Comptroller or Department of Labor hold, get a Clearance Letter from that agency; for a Central Collection Unit penalty, keep written proof of payment."
     },
     {
       "_key": "c35",
@@ -192,7 +192,7 @@
     {
       "_key": "c37",
       "key": "forfeitedStep4",
-      "value": "File the revival or reinstatement document for the business type, such as Articles of Revival for a Maryland corporation or Articles of Reinstatement for a Maryland LLC, with the certificates attached."
+      "value": "File the revival or reinstatement document for the business type, such as Articles of Revival for a Maryland corporation or Articles of Reinstatement for a Maryland LLC, with the Clearance Letter, Tax Clearance Certificate, foreign Certificate of Good Standing and proof of any Central Collection Unit payment attached, as they apply."
     },
     {
       "_key": "c38",

@@ -57,7 +57,7 @@
     {
       "_key": "c09",
       "key": "statUnassignedNote",
-      "value": "On the list, but filed under codes that name no single county."
+      "value": "On the list, but with a county code that is blank, unknown or names no single county."
     },
     {
       "_key": "c10",
@@ -252,7 +252,7 @@
     {
       "_key": "c48",
       "key": "rules.fee",
-      "value": "Owners pay an annual reporting fee of $100 for each covered building."
+      "value": "Since 2026, owners pay an annual reporting fee for each covered building: $100, adjusted for inflation each year, due by June 1."
     },
     {
       "_key": "c49",
@@ -328,7 +328,7 @@
       "_key": "f1",
       "_type": "faqItem",
       "question": "What do owners of covered buildings have to do?",
-      "answer": "Every year, starting in 2025, they benchmark the building's energy use in EPA's ENERGY STAR Portfolio Manager and share it with the Maryland Department of the Environment by June 1, paying a $100 reporting fee per building. From 2030 they must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment."
+      "answer": "Every year, starting in 2025, they benchmark the building's energy use in EPA's ENERGY STAR Portfolio Manager and share it with the Maryland Department of the Environment by June 1. Starting with reports submitted in 2026, they also pay an annual reporting fee for each building, due by the same date: $100, adjusted for inflation each year. From 2030 they must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment."
     },
     {
       "_key": "f2",

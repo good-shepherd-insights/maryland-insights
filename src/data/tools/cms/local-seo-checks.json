@@ -467,7 +467,7 @@
     {
       "_key": "c085",
       "key": "rankIntro",
-      "value": "We searched your phrase with Google’s place search once from the middle of each ZIP area, the way a customer standing there might, and looked for your listing in the results."
+      "value": "For each ZIP area, we ran a Google Places search for your phrase, weighted toward the center of that ZIP area, and noted where your listing appears in the first 20 results. Positions in Google Maps can differ."
     },
     {
       "_key": "c086",
@@ -698,7 +698,7 @@
       "_key": "f2",
       "_type": "faqItem",
       "question": "Why is my position different when I search on my phone?",
-      "answer": "Google ranks local results mainly on relevance, distance and how well known a business is, and distance is measured from the person searching. Your own phone, location and history change what you see, so each row here is one sample from the middle of a ZIP area."
+      "answer": "Google ranks local results mainly on relevance, distance and how well known a business is, and distance is measured from the person searching. Your own phone, location and history change what you see, so each row here is one sample: a search weighted toward the center of a ZIP area. Positions in Google Maps can differ."
     },
     {
       "_key": "f3",

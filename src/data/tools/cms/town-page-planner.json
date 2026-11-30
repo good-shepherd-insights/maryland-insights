@@ -302,7 +302,7 @@
     {
       "_key": "c54",
       "key": "factSaleMedian",
-      "value": "Page fact: the median recorded home sale here since {since} was {median}, across {sales} sales."
+      "value": "Page fact: the median recorded home sale here since {since} was {median}, across {sales} sales. Each home counts by its latest recorded sale, so a property sold twice counts once, at its later price."
     },
     {
       "_key": "c55",
@@ -460,13 +460,13 @@
       "_key": "f03",
       "_type": "faqItem",
       "question": "Which ZIP areas count as part of a county?",
-      "answer": "Each ZIP area belongs to the county that holds most of its land, using the Census Bureau's ZIP-to-county relationship file. A ZIP area that only touches a county is planned with its main county; list it yourself to include it."
+      "answer": "Each ZIP area belongs to the county that holds most of its land, using the Census Bureau's 2020 ZIP Code Tabulation Area (ZCTA) to county file; not every ZIP code has a ZCTA, so some ZIP codes are not in it. A ZIP area that only touches a county is planned with its main county; list it yourself to include it."
     },
     {
       "_key": "f04",
       "_type": "faqItem",
       "question": "How does the website check work?",
-      "answer": "We read the sitemap your site publishes and look for page addresses or titles that carry each ZIP code. A page that names a town but not its ZIP code is not counted, so check the ZIP areas marked as missing before you build."
+      "answer": "We read the sitemap your site publishes and look for page addresses, or image, news or video titles in your sitemap, that carry each ZIP code. A page that names a town but not its ZIP code is not counted, so check the ZIP areas marked as missing before you build."
     }
   ]
 }

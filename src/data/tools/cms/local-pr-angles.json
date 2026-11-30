@@ -47,7 +47,7 @@
     {
       "_key": "c8",
       "key": "methodNote",
-      "value": "We compare every ZIP code area with land in the county against the county as a whole: homes built before 1980, occupied homes lived in by their owners, households online only through a cellular data plan, and median household income. A figure needs at least {minHomes} homes or households behind it and a gap of at least {minGap} percentage points ({minGap}% for income). We skip a share of 0% or 100%, and an income the Census Bureau publishes only as a top bracket. We rank gaps by how unusual they are, not by points alone, so a jump from 8% to 26% counts about as much as one from 35% to 70%. Each measure's strongest angle comes before any measure's second, angles for your business come first, and a ZIP area mostly in another county comes after those mostly in this one."
+      "value": "We compare every ZIP code area with land in the county against the county as a whole: homes built before 1980, occupied homes lived in by their owners, households online only through a cellular data plan, and median household income. A figure needs at least {minHomes} homes or households behind it and a gap of at least {minGap} percentage points ({minGap}% for income). We skip a share of 0% or 100%, and an income the Census Bureau publishes only as an open-ended top or bottom bracket ($250,000 or more, $2,500 or less). We rank gaps by how unusual they are, not by points alone, so a jump from 8% to 26% counts about as much as one from 35% to 70%. Each measure's strongest angle comes before any measure's second, angles for your business come first, and a ZIP area mostly in another county comes after those mostly in this one."
     },
     {
       "_key": "c9",
@@ -528,7 +528,7 @@
     },
     {
       "_key": "s7",
-      "label": "Census Data API: Notes on ACS estimate and annotation values",
+      "label": "Census Data API: Notes on ACS estimate and annotation values (linked from the ACS 5-year API page)",
       "url": "https://www.census.gov/data/developers/data-sets/acs-1year/notes-on-acs-estimate-and-annotation-values.html"
     }
   ],
@@ -561,7 +561,7 @@
       "_key": "f5",
       "_type": "faqItem",
       "question": "Why are some of the richest ZIP areas missing from the income angles?",
-      "answer": "The Census Bureau does not publish an exact median when it falls in the top income bracket; it publishes the bracket instead. A gap measured from that figure would not be exact, so we leave those ZIP areas out of the income angles."
+      "answer": "The Census Bureau does not publish an exact median when it falls in the open-ended top or bottom income bracket ($250,000 or more, $2,500 or less); it publishes the bracket instead. A gap measured from that figure would not be exact, so we leave those ZIP areas out of the income angles."
     }
   ]
 }

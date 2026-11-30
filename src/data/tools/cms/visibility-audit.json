@@ -442,7 +442,7 @@
     {
       "_key": "c082",
       "key": "statsLabel",
-      "value": "Homes and firms in your ZIPs"
+      "value": "Homes and businesses in your ZIPs"
     },
     {
       "_key": "c083",
@@ -467,7 +467,7 @@
     {
       "_key": "c087",
       "key": "statFirms",
-      "value": "{trade} firms based in these ZIPs"
+      "value": "{trade} business locations in these ZIPs"
     },
     {
       "_key": "c088",
@@ -482,17 +482,17 @@
     {
       "_key": "c204",
       "key": "firmsPartial",
-      "value": "The Census Bureau publishes a ZIP’s firm count only when it has 3 or more firms, so the firm total is a floor. ZIPs with no count published (0 to 2 firms each): {count}."
+      "value": "The Census Bureau publishes a ZIP’s count of business locations (establishments) only when it has 3 or more, so the total is a floor. ZIPs with no count published (0 to 2 locations each): {count}."
     },
     {
       "_key": "c090",
       "key": "countyLine",
-      "value": "{trade} firms based in {county}: {firms}, about one for every {perFirm} of its {homes} homes."
+      "value": "{trade} business locations in {county}: {firms}, about one for every {perFirm} of its {homes} homes."
     },
     {
       "_key": "c091",
       "key": "countyLineNoFirms",
-      "value": "{trade} firms based in {county}: none published."
+      "value": "{trade} business locations in {county}: none published."
     },
     {
       "_key": "c092",
@@ -542,7 +542,7 @@
     {
       "_key": "c101",
       "key": "colFirms",
-      "value": "Firms of your trade"
+      "value": "Business locations of your trade"
     },
     {
       "_key": "c102",
@@ -632,7 +632,7 @@
     {
       "_key": "c115",
       "key": "liveNote",
-      "value": "Listing checks and map positions come live from Google when you run the audit. Area pages come from your site's own sitemap."
+      "value": "Listing checks and search positions come live from Google’s Places search when you run the audit; positions in Google Maps can differ. Area pages come from your site’s own sitemap."
     },
     {
       "_key": "c116",
@@ -670,6 +670,31 @@
       "_key": "s01",
       "label": "sitemaps.org: the Sitemaps protocol (sitemap index files and the robots.txt Sitemap line)",
       "url": "https://www.sitemaps.org/protocol.html"
+    },
+    {
+      "_key": "s02",
+      "label": "Google Search Central: image sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps"
+    },
+    {
+      "_key": "s03",
+      "label": "Google Search Central: news sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap"
+    },
+    {
+      "_key": "s04",
+      "label": "Google Search Central: video sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps"
+    },
+    {
+      "_key": "s05",
+      "label": "Google Places API: the Place resource and its fields",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places"
+    },
+    {
+      "_key": "s06",
+      "label": "Google Places API: Text Search",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/text-search"
     }
   ],
   "faqs": [
@@ -677,13 +702,13 @@
       "_key": "f01",
       "_type": "faqItem",
       "question": "How do you find my area pages?",
-      "answer": "We read your site's robots.txt and sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP counts as covered when its code is a word in a page's address or in an image, news or video title your sitemap gives for the page. Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
+      "answer": "We read your site's robots.txt and sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP counts as covered when its code is a word in a page's address or in a news, video or image title your sitemap gives for the page, using Google's sitemap extensions (Google no longer documents image titles, but we still read them). Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
     },
     {
       "_key": "f02",
       "_type": "faqItem",
       "question": "How is my map position measured?",
-      "answer": "For each ZIP you list, we search Google for your trade from the middle of that ZIP and note where your listing appears in the results. The average covers the ZIPs where your listing appears; the table shows every ZIP."
+      "answer": "For each ZIP you list, we run a Google Places search for your trade, weighted toward the center of that ZIP area, and note where your listing appears in the first 20 results. Positions in Google Maps can differ. The average covers the ZIPs where your listing appears; the table shows every ZIP."
     },
     {
       "_key": "f03",
@@ -695,7 +720,7 @@
       "_key": "f04",
       "_type": "faqItem",
       "question": "Where do the market figures come from?",
-      "answer": "Homes, homes built before 1980 and owner-occupied homes are U.S. Census Bureau American Community Survey estimates for each ZIP area. Firm counts are the Census Bureau's County Business Patterns establishment counts for your trade. The sources are listed under the tool."
+      "answer": "Homes, homes built before 1980 and owner-occupied homes are U.S. Census Bureau American Community Survey estimates for each ZIP area. Business location counts are the Census Bureau's County Business Patterns establishment counts for your trade. The sources are listed under the tool."
     }
   ]
 }

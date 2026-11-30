@@ -57,7 +57,7 @@
     {
       "_key": "c10",
       "key": "zipHint",
-      "value": "ZIP code areas whose land is mostly in the county you picked. Areas with too few homes for a reliable Census estimate are left out."
+      "value": "ZIP code areas whose land is mostly in the county you picked. Areas with fewer than 100 homes in the Census figures are left out, because estimates for so few homes are too uncertain."
     },
     {
       "_key": "c11",
