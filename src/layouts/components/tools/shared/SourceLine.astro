@@ -1,0 +1,27 @@
+---
+import { sources, type ToolSource } from "@/lib/tools/sources";
+import { formatDate } from "@/lib/tools/format";
+import { fill } from "@/lib/tools/text";
+import type { SourceRef } from "@/lib/tools/content";
+
+// Where the figures on this tool came from: the data sets it used (from data.ts) and the
+// page's own Sanity sources. `fetched` is page copy with a {date} token, such as "retrieved {date}".
+type Props = { label: string; used: ToolSource[]; refs?: SourceRef[]; fetched?: string };
+const { label, used, refs = [], fetched } = Astro.props as Props;
+const data = [...new Set(used)].map((k) => {
+  const s = sources[k];
+  if (!s) throw new Error(`SourceLine: unknown data source "${k}".`);
+  const date = formatDate(s.fetched);
+  return { key: k, name: s.name, url: s.urls[0], when: fetched && date ? fill(fetched, { date }) : null };
+});
+---
+
+{(data.length > 0 || refs.length > 0) && (
+  <aside class="tl-src" aria-label={label}>
+    <p class="tl-src-h">{label}</p>
+    <ul>
+      {data.map((s) => <li><a href={s.url} rel="noopener">{s.name}</a>{s.when && <span class="tl-src-d">{s.when}</span>}</li>)}
+      {refs.map((r) => <li><a href={r.url} rel="noopener">{r.label}</a></li>)}
+    </ul>
+  </aside>
+)}

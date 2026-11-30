@@ -1,0 +1,597 @@
+---
+// Tool 07: visibility audit. The visitor picks their Google listing (/api/business-lookup), gives
+// their website, trade and up to 12 ZIPs served. Their side: listing checks and map rank from
+// /api/tool-scan, and area pages on their site from /api/tool-sitepages. Their market: homes,
+// pre-1980 homes, owner-occupied homes and firms of the trade in those ZIPs, from
+// /tools/data/<fips>.json. Every word is the toolPage's Sanity copy (keys in
+// src/lib/tools/visibility-audit/copy.ts); every figure comes from data or a live answer.
+import BarList from "@/components/tools/shared/BarList.astro";
+import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
+import ScrollTable from "@/components/tools/shared/ScrollTable.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import StatRow from "@/components/tools/shared/StatRow.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import { copy, copyLink, type ToolProps as Props } from "@/lib/tools/content";
+import { DEFAULT_TRADE, counties, industries, zips } from "@/lib/tools/data";
+import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
+import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
+import { fill } from "@/lib/tools/text";
+import { MAX_ZIPS, zipIndex } from "@/lib/tools/visibility-audit/audit";
+import { COPY_KEYS, COPY_TOKENS, OPTIONAL_KEYS, scriptCopy, tradeCopyKeys, tradeKey, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
+
+const { doc } = Astro.props as Props;
+
+// The trades offered are the ones the firm data covers; each needs a label and a search phrase in copy.
+const trades = Object.keys(industries);
+const tradeKeys = tradeCopyKeys(trades);
+const t = copy(doc, [...COPY_KEYS, ...tradeKeys], {
+  optional: OPTIONAL_KEYS,
+  tokens: { ...COPY_TOKENS, ...Object.fromEntries(tradeKeys.map((k) => [k, []])) },
+}) as VisibilityCopy;
+
+// The call to action is optional; a link that is neither on this site nor https fails the build.
+const ctaHref = t.ctaTitle && t.ctaLabel ? copyLink(doc, "ctaHref", { allowPath: true, optional: true }) : undefined;
+const cta = t.ctaTitle && t.ctaLabel && ctaHref ? { title: t.ctaTitle, label: t.ctaLabel, href: ctaHref } : null;
+
+const tradeOptions = trades.map((naics) => ({ naics, label: t[tradeKey(naics)] })).sort((a, b) => a.label.localeCompare(b.label));
+// Words and settings for the script. Templates stay templates; the script fills them.
+const props = { copy: scriptCopy(t), index: zipIndex(zips), names: Object.fromEntries(counties.map((c) => [c.fips, c.name])), max: MAX_ZIPS, cols: {} as Record<string, string> };
+
+const stat = (key: string, label: string) => ({ key, label, value: null });
+const youStats = [stat("checks", t.rowChecks), stat("rank", t.rowRank), stat("reviews", t.rowReviews), stat("pages", t.rowPages)];
+const marketStats = [
+  stat("homes", t.statHomes),
+  stat("pre1980", t.statPre1980),
+  stat("owner", t.statOwner),
+  stat("firms", fill(t.statFirms, { trade: t[tradeKey(DEFAULT_TRADE)] })),
+];
+const cols = [
+  { key: "zip", label: t.colZip, num: false },
+  { key: "rank", label: t.colRank, num: false },
+  { key: "page", label: t.colPage, num: false },
+  { key: "homes", label: t.colHomes, num: true },
+  { key: "pre1980", label: t.colPre1980, num: true },
+  { key: "owner", label: t.colOwner, num: true },
+  { key: "firms", label: t.colFirms, num: true },
+];
+props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
+---
+
+<div class="va" data-va>
+  <section class="tl-sec" aria-labelledby="va-form-h">
+    <div class="hp-in tl-stack">
+      <div>
+        <p class="sp-eyebrow">{t.formEyebrow}</p>
+        <h2 class="sp-h2" id="va-form-h">{t.formTitle}</h2>
+      </div>
+      <p class="tl-lead">{t.formLead}</p>
+      <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+
+      <form class="tl-form" novalidate data-va-form aria-labelledby="va-form-h">
+        <ListingPicker
+          id="va-listing"
+          label={t.listingLabel}
+          hint={t.listingHint}
+          listLabel={t.listingListLabel}
+          change={t.listingChange}
+          copy={{
+            searching: t.listingSearching,
+            none: t.listingNone,
+            error: t.listingError,
+            picked: t.listingPicked,
+            unavailable: t.listingUnavailable,
+            rateLimited: t.listingRateLimited,
+            detailsError: t.listingDetailsError,
+          }}
+        />
+
+        <div class="tl-field">
+          <label class="tl-label" for="va-site">{t.siteLabel}</label>
+          <p class="tl-note" id="va-site-hint">{t.siteHint}</p>
+          <input class="tl-input" id="va-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="va-site-hint va-site-err" data-va-site />
+          <p class="tl-err" id="va-site-err" data-va-site-err></p>
+        </div>
+
+        <div class="tl-field">
+          <label class="tl-label" for="va-trade">{t.tradeLabel}</label>
+          <select class="tl-input" id="va-trade" name="trade" data-va-trade>
+            {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === DEFAULT_TRADE}>{o.label}</option>)}
+          </select>
+        </div>
+
+        <div class="tl-field">
+          <label class="tl-label" for="va-zips">{t.zipsLabel}</label>
+          <p class="tl-note" id="va-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
+          <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="va-zips-hint va-zips-err" data-va-zips />
+          <p class="tl-err" id="va-zips-err" data-va-zips-err></p>
+        </div>
+
+        <div class="hp-btns"><button type="submit" class="hp-btn hp-btn-ink" data-va-run>{t.runLabel}</button></div>
+        <ToolStatus id="va-run-status" class="tl-status-show" messages={{ loading: t.auditLoading }} />
+        <p class="tl-vh" role="status" aria-live="polite" data-va-done></p>
+      </form>
+    </div>
+  </section>
+
+  <div class="tl-results" hidden aria-busy="false" data-va-results>
+    <section class="tl-sec hp-sand" aria-labelledby="va-you-h" data-va-you>
+      <div class="hp-in tl-stack">
+        <div>
+          <p class="sp-eyebrow">{t.youEyebrow}</p>
+          <h2 class="sp-h2" id="va-you-h" tabindex="-1">{t.youTitle}</h2>
+        </div>
+        <ToolStatus live={false} messages={{ loading: t.scanLoading, error: t.scanError, empty: t.noListing }} id="va-scan-status" />
+        <ToolStatus live={false} messages={{ loading: t.siteLoading, error: t.siteError, empty: t.noSite }} id="va-site-status" />
+        <StatRow items={youStats} missing={t.youMissing} label={t.youLabel} />
+        <div class="tl-stack" hidden data-va-checks-wrap>
+          <h3 class="sp-label">{t.checksTitle}</h3>
+          <ul class="va-checks" data-va-checks></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="va-market-h" data-va-market>
+      <div class="hp-in tl-stack">
+        <div>
+          <p class="sp-eyebrow">{t.marketEyebrow}</p>
+          <h2 class="sp-h2" id="va-market-h">{t.marketTitle}</h2>
+        </div>
+        <ToolStatus live={false} messages={{ loading: t.marketLoading, error: t.marketError }} id="va-market-status" />
+        <StatRow items={marketStats} missing={t.statMissing} label={t.statsLabel} />
+        <p class="tl-note" hidden data-va-partial></p>
+        <p class="tl-note" hidden data-va-firms-partial></p>
+        <p class="tl-line" data-va-county-line></p>
+        <div class="tl-stack">
+          <h3 class="sp-label" id="va-bars-h">{t.barsTitle}</h3>
+          <BarList items={[]} missing={t.statMissing} label={t.barsTitle} id="va-bars" />
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-sec hp-sand" aria-labelledby="va-table-h">
+      <div class="hp-in tl-stack">
+        <h2 class="sp-h2 sp-h2-s" id="va-table-h">{t.tableTitle}</h2>
+        <ScrollTable labelledby="va-cap">
+          <table class="tl-table tl-table-stack">
+            <caption id="va-cap" data-va-cap></caption>
+            <thead>
+              <tr>{cols.map((c) => <th scope="col" class:list={{ "tl-num": c.num }}>{c.label}</th>)}</tr>
+            </thead>
+            <tbody data-va-rows></tbody>
+          </table>
+        </ScrollTable>
+      </div>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="va-places-h" hidden data-va-places>
+      <div class="hp-in tl-stack">
+        <h2 class="sp-h2 sp-h2-s" id="va-places-h">{t.placesTitle}</h2>
+        <p class="tl-note" data-va-places-lead></p>
+        <p class="tl-note" hidden data-va-truncated>{t.sitemapTruncated}</p>
+        <div class="tl-two">
+          <div class="tl-stack">
+            <h3 class="sp-label">{t.placesFound}</h3>
+            <ul class="va-places" data-va-found></ul>
+          </div>
+          <div class="tl-stack">
+            <h3 class="sp-label">{t.placesMissing}</h3>
+            <ul class="va-places va-missing" data-va-missing></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {cta && (
+      <section class="tl-sec hp-ink" aria-labelledby="va-cta-h">
+        <div class="hp-in tl-stack">
+          <h2 class="sp-h2" id="va-cta-h">{cta.title}</h2>
+          <div class="hp-btns"><a class="hp-btn hp-btn-gold" href={cta.href}>{cta.label}</a></div>
+        </div>
+      </section>
+    )}
+  </div>
+
+  <section class="tl-sec-s">
+    <div class="hp-in tl-stack">
+      <p class="tl-note">{t.liveNote}</p>
+      <SourceLine label={t.sourcesLabel} used={["homes", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
+    </div>
+  </section>
+  <ToolProps name="va" value={props} />
+</div>
+
+<style is:global>
+  /* Global so script-built lists are styled too; every selector is under .va (this tool only). */
+  .va :is(.va-checks, .va-places) { display:grid; border-top:2px solid var(--ink); }
+  .va :is(.va-checks, .va-places) li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .va .va-check-name { font-weight:600; }
+  .tl .va :is(.va-places, .tl-table) a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; }
+</style>
+
+<script>
+  import { cell, getJson, loadCounty, readProps, renderBars, setFieldError, setStat, setStatLabel, setStatNote, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
+  import { formatNumber, formatPercent } from "@/lib/tools/format";
+  import { bindListingPicker } from "@/lib/tools/listing";
+  import { normalizePhrase, rankBand, scanPath, type Check, type ScanError, type ScanResult } from "@/lib/tools/scan-query";
+  import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
+  import { fill } from "@/lib/tools/text";
+  import {
+    checkZips,
+    countiesFor,
+    countyContext,
+    isPlatformHost,
+    marketRows,
+    marketTotals,
+    pagesOf,
+    rankByZip,
+    shortUrl,
+    unpublishedFirms,
+    visibilityOf,
+    type MarketRow,
+    type ZipIndex,
+  } from "@/lib/tools/visibility-audit/audit";
+  import { phraseKey, tradeKey, type ScriptCopy } from "@/lib/tools/visibility-audit/copy";
+
+  type Props = { copy: ScriptCopy; index: ZipIndex; names: Record<string, string>; max: number; cols: Record<string, string> };
+  type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };
+  type ErrorKey = keyof ScriptCopy;
+
+  // Each route error code to the copy that explains it; anything else gets the part's generic error.
+  const SCAN_ERROR_KEY: Partial<Record<ScanError | FetchCode, ErrorKey>> = {
+    "rate-limited": "scanRateLimited",
+    "not-configured": "scanNotConfigured",
+    "not-found": "scanNotFound",
+    "bad-request": "scanBadRequest",
+  };
+  const SITE_ERROR_KEY: Partial<Record<FetchCode, ErrorKey>> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.vaReady) return;
+    root.dataset.vaReady = "1";
+    const { copy: c, index, names, max, cols } = readProps<Props>(root, "va");
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+
+    const form = $<HTMLFormElement>("[data-va-form]");
+    const siteInput = $<HTMLInputElement>("[data-va-site]");
+    const siteErr = $<HTMLElement>("[data-va-site-err]");
+    const tradeSelect = $<HTMLSelectElement>("[data-va-trade]");
+    const zipsInput = $<HTMLInputElement>("[data-va-zips]");
+    const zipsErr = $<HTMLElement>("[data-va-zips-err]");
+    const results = $<HTMLElement>("[data-va-results]");
+    const runButton = $<HTMLButtonElement>("[data-va-run]");
+    const runStatus = $<HTMLElement>("#va-run-status");
+    const done = $<HTMLElement>("[data-va-done]");
+    const scanStatus = $<HTMLElement>("#va-scan-status");
+    const siteStatus = $<HTMLElement>("#va-site-status");
+    const marketStatus = $<HTMLElement>("#va-market-status");
+    const listingEl = $<HTMLElement>("[data-tool-listing]");
+    const listingInput = $<HTMLInputElement>("[data-listing-input]");
+    if (!form || !siteInput || !tradeSelect || !zipsInput || !results || !runButton || !listingEl || !listingInput) return;
+    const siteField: HTMLInputElement = siteInput;
+
+    /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
+
+    // The site field is filled from the listing only when the visitor left it empty, or it still holds
+    // what an earlier pick filled in; a platform page (Facebook, Linktree...) is not their own site.
+    let autoFilled: string | null = null;
+    const picker = bindListingPicker(listingEl, {
+      onDetails: (details) => {
+        const host = siteHost(details?.website);
+        const current = siteField.value.trim();
+        const mayReplace = current === "" || (autoFilled !== null && current === autoFilled);
+        if (!mayReplace) return;
+        if (host && !isPlatformHost(host)) {
+          siteField.value = host;
+          autoFilled = host;
+        } else if (autoFilled !== null) {
+          siteField.value = "";
+          autoFilled = null;
+        }
+      },
+    });
+
+    /* ---------- the audit ---------- */
+
+    let run = 0;
+    let zips: string[] = [];
+    let naics = tradeSelect.value;
+    let site: string | null = null;
+    let market: Side<{ rows: MarketRow[]; payloads: CountyPayload[] }> = { state: "skipped" };
+    let scan: Side<ScanResult> = { state: "skipped" };
+    let pages: Side<SitePagesResult> = { state: "skipped" };
+
+    const n = (v: number | null | undefined) => formatNumber(v);
+    const nn = (v: number) => formatNumber(v) ?? String(v);
+    const you = $<HTMLElement>("[data-va-you]");
+    const marketEl = $<HTMLElement>("[data-va-market]");
+    const loading = () => [market, scan, pages].some((side) => side.state === "loading");
+
+    function drawYou(): void {
+      if (!you) return;
+      const v = scan.state === "done" ? visibilityOf(scan.data) : null;
+      setStat(you, "checks", v ? fill(c.rowChecksValue, { passed: nn(v.checksPassed), total: nn(v.checksTotal) }) : null);
+      setStat(you, "rank", v ? (v.avgRank !== null ? fill(c.rowRankValue, { rank: formatNumber(v.avgRank, 1) ?? "" }) : fill(c.rowRankNone, { depth: nn(v.depth) })) : null);
+      setStatNote(you, "rank", v && v.checked > 0 ? fill(c.rowRankNote, { found: nn(v.found), checked: nn(v.checked) }) : null);
+      setStat(you, "reviews", v ? fill(c.rowReviewsValue, { count: nn(v.reviews) }) : null);
+      setStatNote(you, "reviews", v && v.rating !== null ? fill(c.rowReviewsRating, { rating: formatNumber(v.rating, 1) ?? "" }) : null);
+      const p = pages.state === "done" ? pagesOf(pages.data) : null;
+      setStat(you, "pages", p ? fill(c.rowPagesValue, { found: nn(p.zipsFound), total: nn(p.zips) }) : null);
+
+      const wrap = $<HTMLElement>("[data-va-checks-wrap]");
+      const ul = $<HTMLElement>("[data-va-checks]");
+      if (wrap) wrap.hidden = scan.state !== "done";
+      if (ul && scan.state === "done") ul.replaceChildren(...scan.data.checks.filter((check) => c[`check.${check.id}` as ErrorKey]).map(checkItem));
+    }
+
+    function checkItem(check: Check): HTMLLIElement {
+      const li = document.createElement("li");
+      const name = document.createElement("span");
+      name.className = "va-check-name";
+      name.textContent = c[`check.${check.id}` as ErrorKey];
+      const state = document.createElement("span");
+      state.className = "tl-state";
+      state.dataset.state = check.state;
+      state.textContent = check.state === "pass" ? c.checkPass : check.state === "fail" ? c.checkFail : c.checkSignin;
+      li.append(name, state);
+      return li;
+    }
+
+    function drawMarket(): void {
+      if (!marketEl) return;
+      const rows = market.state === "done" ? market.data.rows : [];
+      const totals = market.state === "done" ? marketTotals(rows) : null;
+      setStat(marketEl, "homes", totals ? n(totals.homes.total) : null);
+      setStat(marketEl, "pre1980", totals ? n(totals.pre1980.total) : null);
+      setStat(marketEl, "owner", totals ? n(totals.owner.total) : null);
+      setStat(marketEl, "firms", totals ? n(totals.firms.total) : null);
+      setStatLabel(marketEl, "firms", fill(c.statFirms, { trade: c[tradeKey(naics)] }));
+      const share = totals ? formatPercent(totals.ownerShare) : null;
+      setStatNote(marketEl, "owner", share ? fill(c.statOwnerNote, { share }) : null);
+      const missing = totals ? Math.max(totals.homes.missing, totals.pre1980.missing, totals.owner.missing) : 0;
+      const partial = $<HTMLElement>("[data-va-partial]");
+      if (partial) {
+        partial.hidden = missing === 0;
+        partial.textContent = missing ? fill(c.sumPartial, { count: nn(missing) }) : "";
+      }
+      // CBP publishes a ZIP's count only at 3 or more firms: a missing count is 0 to 2, so the total is a floor.
+      const unpublished = totals ? unpublishedFirms(rows) : 0;
+      const firmsNote = $<HTMLElement>("[data-va-firms-partial]");
+      if (firmsNote) {
+        firmsNote.hidden = unpublished === 0;
+        firmsNote.textContent = unpublished ? fill(c.firmsPartial, { count: nn(unpublished) }) : "";
+      }
+      renderBars(
+        $<HTMLElement>("#va-bars"),
+        rows.map((r) => ({ label: r.zip, value: r.pre1980, display: n(r.pre1980) })),
+      );
+      const line = $<HTMLElement>("[data-va-county-line]");
+      if (line) {
+        const ctx = market.state === "done" && market.data.payloads[0] ? countyContext(market.data.payloads[0], naics) : null;
+        const trade = c[tradeKey(naics)];
+        line.textContent = !ctx
+          ? ""
+          : ctx.firms !== null && ctx.homesPerFirm !== null
+            ? fill(c.countyLine, { firms: n(ctx.firms) ?? "", trade, county: ctx.name, homes: n(ctx.homes) ?? "", perFirm: n(ctx.homesPerFirm) ?? "" })
+            : fill(c.countyLineNoFirms, { trade, county: ctx.name });
+      }
+    }
+
+    /** A cell under column `col`: stacked on phones, it shows that column's name. */
+    const colCell = (col: string, text: string, { num = false, none = false } = {}) => cell(text, { label: cols[col] ?? "", num, none });
+
+    /** A cell's words for one side of the audit: its value once done, else what that side is doing. */
+    const sideText = (side: Side<unknown>, skipped: string, failed: string) => (side.state === "loading" ? c.cellLoading : side.state === "error" ? failed : skipped);
+
+    function drawTable(): void {
+      const cap = $<HTMLElement>("[data-va-cap]");
+      if (cap) cap.textContent = fill(c.tableCaption, { trade: c[tradeKey(naics)] });
+      const body = $<HTMLElement>("[data-va-rows]");
+      if (!body) return;
+      const ranks = scan.state === "done" ? rankByZip(scan.data.rank.points) : null;
+      const byZip = pages.state === "done" ? pagesOf(pages.data).byZip : null;
+      const rows = market.state === "done" ? market.data.rows : zips.map((zip) => ({ zip, county: "", homes: null, pre1980: null, owner: null, firms: null }) as MarketRow);
+      const figure = (col: string, v: number | null) =>
+        market.state !== "done"
+          ? colCell(col, sideText(market, c.cellMissing, c.cellFailed), { num: true, none: true })
+          : v === null
+            ? colCell(col, col === "firms" ? c.firmsNone : c.cellMissing, { num: true, none: true })
+            : colCell(col, n(v) ?? "", { num: true });
+      body.replaceChildren(
+        ...rows.map((r) => {
+          const tr = document.createElement("tr");
+          const th = cell(r.zip, { tag: "th" });
+          let rank: HTMLTableCellElement;
+          if (!ranks) rank = colCell("rank", sideText(scan, c.rankSkipped, c.rankFailed), { none: true });
+          else {
+            const point = ranks.get(r.zip);
+            const band = point ? rankBand(point) : "failed";
+            rank =
+              band === "failed"
+                ? colCell("rank", c.rankFailed, { none: true })
+                : band === "none"
+                  ? colCell("rank", c.rankNone, { none: true })
+                  : colCell("rank", fill(c.rankAt, { rank: nn(point!.rank as number) }));
+          }
+          let page: HTMLTableCellElement;
+          const href = byZip ? webUrl(byZip.get(r.zip)?.[0] ?? "") : null;
+          if (href) {
+            page = colCell("page", "");
+            const a = document.createElement("a");
+            a.href = href;
+            a.rel = "nofollow noopener noreferrer";
+            a.textContent = shortUrl(href);
+            page.append(a);
+          } else page = colCell("page", byZip ? c.pageNone : sideText(pages, c.pageSkipped, c.pageFailed), { none: true });
+          tr.append(th, rank, page, figure("homes", r.homes), figure("pre1980", r.pre1980), figure("owner", r.owner), figure("firms", r.firms));
+          return tr;
+        }),
+      );
+    }
+
+    function drawPlaces(): void {
+      const section = $<HTMLElement>("[data-va-places]");
+      if (!section) return;
+      section.hidden = pages.state !== "done";
+      if (pages.state !== "done") return;
+      const data = pages.data;
+      const lead = $<HTMLElement>("[data-va-places-lead]");
+      if (lead) lead.textContent = fill(c.placesLead, { site: data.site, pages: nn(data.pages), sitemaps: nn(data.sitemaps.length) });
+      const trunc = $<HTMLElement>("[data-va-truncated]");
+      if (trunc) trunc.hidden = !data.truncated;
+      const found = data.places.filter((p) => p.pages.length > 0);
+      const missing = data.places.filter((p) => p.pages.length === 0);
+      $<HTMLElement>("[data-va-found]")?.replaceChildren(
+        ...(found.length
+          ? found.map((p) => {
+              const li = document.createElement("li");
+              const name = document.createElement("span");
+              name.textContent = p.name;
+              li.append(name);
+              const href = webUrl(p.pages[0] ?? "");
+              if (href) {
+                const a = document.createElement("a");
+                a.href = href;
+                a.rel = "nofollow noopener noreferrer";
+                a.textContent = shortUrl(href);
+                li.append(a);
+              }
+              return li;
+            })
+          : [Object.assign(document.createElement("li"), { textContent: c.placesEmpty, className: "tl-none" })]),
+      );
+      $<HTMLElement>("[data-va-missing]")?.replaceChildren(...missing.map((p) => Object.assign(document.createElement("li"), { textContent: p.name })));
+    }
+
+    let wasLoading = false;
+    const draw = () => {
+      drawYou();
+      drawMarket();
+      drawTable();
+      drawPlaces();
+      // One live region speaks for the whole run: loading at the start, finished at the end.
+      const busy = loading();
+      results.setAttribute("aria-busy", String(busy));
+      runButton.setAttribute("aria-busy", String(busy));
+      if (busy) runButton.setAttribute("aria-disabled", "true");
+      else runButton.removeAttribute("aria-disabled");
+      runButton.textContent = busy ? c.runBusy : c.runLabel;
+      if (wasLoading && !busy) {
+        setStatus(runStatus, "idle");
+        if (done) done.textContent = c.auditDone;
+      }
+      wasLoading = busy;
+    };
+
+    function start(): void {
+      const mine = ++run;
+      const current = () => mine === run;
+      const fips = countiesFor(zips, index);
+      const nameValues = { county: names[fips[0]] ?? fips[0] ?? "" };
+      if (done) done.textContent = "";
+      setStatus(runStatus, "loading");
+
+      market = { state: "loading" };
+      setStatus(marketStatus, "loading", nameValues);
+      Promise.all(fips.map((f) => loadCounty(f))).then(
+        (payloads) => {
+          if (!current()) return;
+          market = { state: "done", data: { rows: marketRows(zips, payloads, naics), payloads } };
+          setStatus(marketStatus, "idle");
+          draw();
+        },
+        () => {
+          if (!current()) return;
+          market = { state: "error" };
+          setStatus(marketStatus, "error", nameValues);
+          draw();
+        },
+      );
+
+      const phrase = normalizePhrase(c[phraseKey(naics)]);
+      const place = picker.choice;
+      if (place && phrase) {
+        scan = { state: "loading" };
+        setStatus(scanStatus, "loading");
+        getJson(scanPath({ place: place.placeId, phrase, zips, county: null })).then((r) => {
+          if (!current()) return;
+          if (r.ok) {
+            scan = { state: "done", data: r.body as unknown as ScanResult };
+            setStatus(scanStatus, "idle");
+          } else {
+            scan = { state: "error" };
+            setStatus(scanStatus, "error", {}, c[SCAN_ERROR_KEY[r.code] ?? "scanError"]);
+          }
+          draw();
+        });
+      } else if (place) {
+        // The trade's search phrase is unusable (copy too short or long): a set-up fault, not Google's.
+        scan = { state: "error" };
+        setStatus(scanStatus, "error", {}, c.scanBadRequest);
+      } else {
+        scan = { state: "skipped" };
+        setStatus(scanStatus, "empty");
+      }
+
+      if (site) {
+        const host = site;
+        pages = { state: "loading" };
+        setStatus(siteStatus, "loading", { site: host });
+        getJson(sitePagesPath({ site: host, zips, county: null })).then((r) => {
+          if (!current()) return;
+          if (r.ok) {
+            pages = { state: "done", data: r.body as unknown as SitePagesResult };
+            setStatus(siteStatus, "idle");
+          } else {
+            pages = { state: "error" };
+            setStatus(siteStatus, "error", { site: host }, c[SITE_ERROR_KEY[r.code] ?? "siteError"]);
+          }
+          draw();
+        });
+      } else {
+        pages = { state: "skipped" };
+        setStatus(siteStatus, "empty");
+      }
+      draw();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (loading()) return;
+      const checked = checkZips(zipsInput.value, index);
+      const zipMsg = checked.ok
+        ? ""
+        : checked.error === "empty"
+          ? c.errZipsEmpty
+          : checked.error === "too-many"
+            ? fill(c.errZipsTooMany, { max: nn(max) })
+            : checked.error === "unknown"
+              ? fill(c.errZipsUnknown, { zips: checked.unknown.join(", ") })
+              : c.errZipsInvalid;
+      const rawSite = siteInput.value.trim();
+      const host = rawSite ? siteHost(rawSite) : null;
+      const siteMsg = rawSite && !host ? c.errSite : "";
+      // Text typed in the listing field but nothing picked: say so rather than skip the listing quietly.
+      const listingMsg = listingInput.value.trim() && !picker.choice ? c.errListing : "";
+      picker.setError(listingMsg);
+      setFieldError(siteInput, siteErr, siteMsg);
+      setFieldError(zipsInput, zipsErr, zipMsg);
+      // Focus the first problem in page order: listing, website, ZIPs.
+      if (listingMsg) return picker.focus();
+      if (siteMsg) return siteInput.focus();
+      if (!checked.ok) return zipsInput.focus();
+
+      zips = checked.zips;
+      zipsInput.value = zips.join(", ");
+      naics = tradeSelect.value;
+      site = host;
+      results.hidden = false;
+      start();
+      $<HTMLElement>("#va-you-h")?.focus();
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-va]").forEach(setup);
+  });
+</script>

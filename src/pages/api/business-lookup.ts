@@ -46,6 +46,9 @@ const DETAILS_FIELD_MASK =
   "id,displayName.text,types,formattedAddress,nationalPhoneNumber,primaryType,primaryTypeDisplayName.text,googleMapsTypeLabel.text,rating,userRatingCount,addressComponents.longText,addressComponents.types,websiteUri,googleMapsUri,googleMapsLinks.placeUri,googleMapsLinks.reviewsUri,iconMaskBaseUri,iconBackgroundColor";
 
 const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{10,90}$/;
+// Google session tokens group one search's autocomplete calls with the details call that ends it, so the
+// autocomplete calls are not billed. Google asks for URL-safe base64; the form sends a UUID.
+const SESSION_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
 
 const LIMIT_WINDOW_MS = 10 * 60 * 1000;
@@ -177,7 +180,7 @@ async function googleError(res: Response, mode: string): Promise<Response> {
 }
 
 /** Return a bounded set of business autocomplete predictions. */
-async function handleAutocomplete(apiKey: string, query: string): Promise<Response> {
+async function handleAutocomplete(apiKey: string, query: string, session: string | null): Promise<Response> {
   let data: { suggestions?: Suggestion[] };
   try {
     const res = await fetch(AUTOCOMPLETE_URL, {
@@ -191,6 +194,7 @@ async function handleAutocomplete(apiKey: string, query: string): Promise<Respon
         input: `${query} Maryland, USA`,
         regionCode: "US",
         includePureServiceAreaBusinesses: true,
+        ...(session ? { sessionToken: session } : {}),
       }),
       signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     });
@@ -221,10 +225,11 @@ async function handleAutocomplete(apiKey: string, query: string): Promise<Respon
 }
 
 /** Fetch and whitelist the selected business's Places details. */
-async function handleDetails(apiKey: string, placeId: string): Promise<Response> {
+async function handleDetails(apiKey: string, placeId: string, session: string | null): Promise<Response> {
   let place: Place;
   try {
-    const res = await fetch(`${DETAILS_BASE}${encodeURIComponent(placeId)}`, {
+    const query = session ? `?sessionToken=${encodeURIComponent(session)}` : "";
+    const res = await fetch(`${DETAILS_BASE}${encodeURIComponent(placeId)}${query}`, {
       headers: { "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": DETAILS_FIELD_MASK },
       signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS),
     });
@@ -294,6 +299,11 @@ export async function POST({ request, clientAddress }: APIContext): Promise<Resp
     placeId = body.placeId;
   }
 
+  if (body.session !== undefined && (typeof body.session !== "string" || !SESSION_PATTERN.test(body.session))) {
+    return json(400, { error: "bad-request" });
+  }
+  const session = typeof body.session === "string" ? body.session : null;
+
   const apiKey = import.meta.env.GOOGLE_PLACES_API_KEY;
   if (typeof apiKey !== "string" || apiKey === "") {
     return json(503, { error: "not-configured" });
@@ -303,5 +313,5 @@ export async function POST({ request, clientAddress }: APIContext): Promise<Resp
     return json(429, { error: "rate-limited" });
   }
 
-  return mode === "autocomplete" ? handleAutocomplete(apiKey, query) : handleDetails(apiKey, placeId);
+  return mode === "autocomplete" ? handleAutocomplete(apiKey, query, session) : handleDetails(apiKey, placeId, session);
 }

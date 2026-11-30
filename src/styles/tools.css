@@ -1,0 +1,174 @@
+/* Free tools (/tools/<slug>), in the homepage's style. The shared stylesheet for tools; everything is under .tl
+   and built on the .hp tokens in home.css. Square corners, 2px ink rules, gold only as a block. A tool's own
+   rules live in its component, every selector under the tool's root class, so removing a tool leaves none here. */
+.tl .tl-sec { padding-block:48px; }
+.tl .tl-sec-s { padding-block:32px; }
+.tl .tl-stack { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
+.tl .tl-two { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; }
+.tl .tl-panel { border-top:2px solid var(--ink); padding-top:20px; display:grid; gap:16px; align-content:start; }
+.tl .tl-none { color:var(--mut); }
+.tl .tl-note { font-size:15px; color:var(--mut); }
+/* colors the .hp tokens (home.css) lack: white grounds, and muted words, rules and bar tracks on the ink
+   band (#121212). Tools use these, never raw hex. */
+.tl { --white:#fff; --on-ink-mut:#D6D0C6; --on-ink-line:var(--mut); --on-ink-track:#33302B; }
+/* focus. home.css's `.hp :is(a,button,summary,input):focus-visible { outline:3px solid currentColor }` (0,2,1) draws a
+   white ring around an ink button on white, and an ink ring on the red band. These rules outrank it ((0,3,0) and up):
+   ink on light grounds (cream, white, sand, gold: 15:1 or more), gold on the ink band (11:1), white on the red band
+   (6.6:1). The ring sits 3px outside the control, so it is measured against the band, not the control. */
+.tl :focus-visible,
+.tl :is(a,button,summary,input,select,textarea,output,[tabindex]):focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.tl .hp-ink :focus-visible,
+.tl .hp-ink :is(a,button,summary,input,select,textarea,output,[tabindex]):focus-visible { outline-color:var(--gold); }
+.tl .hp-red :focus-visible,
+.tl .hp-red :is(a,button,summary,input,select,textarea,output,[tabindex]):focus-visible { outline-color:var(--white); }
+
+/* shared utilities, so tools do not copy them.
+   .tl-vh: visually hidden, still read by screen readers (focusable children show again on focus).
+   [hidden] always hides, even on elements a rule gives display:grid or flex. */
+.tl .tl-vh:not(:focus-within) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.tl [hidden] { display:none !important; }
+
+/* invalid input: give the field aria-invalid="true" and point aria-describedby at a .tl-err message */
+.tl :is(.tl-input, .tl-pick select, input, select, textarea)[aria-invalid="true"] { border-color:var(--red); box-shadow:inset 0 0 0 1px var(--red); }
+.tl .tl-err { color:var(--red); font-weight:600; font-size:15px; }
+.tl .tl-err:empty { display:none; }
+.tl .hp-ink :is(.tl-input, input, select, textarea)[aria-invalid="true"] { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.tl .hp-ink .tl-err { color:var(--gold); }
+
+/* forms: a stack of fields (.tl-form) and one labelled field (.tl-field: label, hint, control, .tl-err) */
+.tl .tl-form { display:grid; gap:28px; max-width:640px; }
+.tl .tl-field { display:grid; gap:8px; }
+/* one result in words, set large: the summary under a form or for a picked county. Hidden while empty. */
+.tl .tl-line { font:800 clamp(22px,4.5vw,30px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
+.tl .tl-line:empty { display:none; }
+/* a list of rules or facts, one per ruled row */
+.tl .tl-rules { display:grid; border-top:2px solid var(--ink); max-width:900px; }
+.tl .tl-rules li { padding:16px 0; border-bottom:1px solid var(--line); font-size:18px; }
+/* a side column that stays in view beside a long one (two columns only) */
+@media (min-width:768px) { .tl .tl-sticky { position:sticky; top:140px; align-self:start; } }
+
+/* hero: the site header is fixed and floats over the page (76px tall on phones, its bottom edge at
+   124px from 64rem, as features.css .mi-page notes), so the hero's top padding clears it. */
+.tl-hero { padding-block:calc(76px + 40px) 40px; border-bottom:2px solid var(--ink); }
+.tl-hero .hp-in { display:grid; gap:18px; justify-items:start; }
+.tl .tl-h1 { font:800 clamp(40px,10vw,72px)/1.02 var(--disp); letter-spacing:-.035em; text-wrap:balance; max-width:1080px; }
+.tl .tl-h1 mark { background:var(--gold); color:var(--ink); padding:0 .16em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+.tl .tl-lead { font-size:19px; max-width:760px; }
+
+/* stats (the homepage pattern, in normal flow) */
+.tl .tl-stats { border-top:2px solid var(--ink); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tl-stats > div { display:flex; flex-direction:column; justify-content:flex-start; padding:20px 12px 18px 0; border-bottom:1px solid var(--line); }
+.tl-stats > div:nth-child(even) { padding-left:18px; border-left:1px solid var(--line); }
+.tl-stats dt { font-size:16px; color:var(--mut); padding-top:6px; font-weight:500; order:1; }
+.tl-stats dd.tl-v { font:800 clamp(34px,9vw,52px)/1 var(--disp); letter-spacing:-.035em; overflow-wrap:anywhere; min-height:1em; }
+.tl-stats dd.tl-v.tl-none { font-size:20px; line-height:clamp(34px,9vw,52px); letter-spacing:0; font-family:Inter,sans-serif; font-weight:600; }
+.tl-stats dd.tl-note { order:2; padding-top:4px; }
+
+/* bars */
+.tl .tl-bars { display:grid; border-top:2px solid var(--ink); }
+.tl-bars li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 16px; align-items:baseline; padding:12px 0 14px; border-bottom:1px solid var(--line); }
+.tl .tl-bar-l { font-weight:600; overflow-wrap:anywhere; color:inherit; }
+.tl a.tl-bar-l { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
+.tl .tl-bar-v { font:800 22px/1 var(--disp); letter-spacing:-.02em; white-space:nowrap; }
+.tl .tl-bar-v.tl-none { font:600 15px/1.2 Inter,sans-serif; }
+.tl-bar-t { grid-column:1/-1; height:12px; background:var(--sand); }
+.tl-bar-t > span { display:block; height:100%; width:calc(var(--w, 0) * 100%); background:var(--ink); }
+.tl .hp-ink .tl-bar-t { background:var(--on-ink-track); } .tl .hp-ink .tl-bar-t > span { background:var(--gold); }
+
+/* on the ink band: muted text and rules readable on #121212 (as service.css does for .sp-small) */
+.tl .hp-ink :is(.tl-none, .tl-note, .tl-src, .tl-stats dt) { color:var(--on-ink-mut); }
+.tl .hp-ink :is(.tl-bars, .tl-stats, .tl-src, .tl-panel, .tl-table-wrap) { border-top-color:var(--gold); }
+.tl .hp-ink :is(.tl-bars li, .tl-stats > div) { border-color:var(--on-ink-line); }
+.tl .hp-ink .tl-src-h { color:var(--white); }
+
+/* county picker and form controls */
+.tl .tl-pick { display:grid; gap:8px; max-width:460px; }
+.tl .tl-pick label, .tl .tl-label { font-weight:700; font-size:17px; }
+.tl :is(.tl-pick select, .tl-input) { min-height:56px; width:100%; box-sizing:border-box; padding:0 16px; border:2px solid var(--ink); border-radius:0; background-color:var(--white); color:var(--ink); font:500 17px/1.2 Inter,sans-serif; }
+.tl :is(.tl-pick select, select.tl-input) { appearance:none; padding-right:48px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 18px center; }
+
+/* status: always in the accessibility tree. Idle and loading take no space (the dimmed figures show
+   loading); empty, error and missing show as a box. */
+.tl .tl-status { border:2px solid var(--ink); padding:14px 18px; font-weight:600; background:var(--white); }
+.tl .tl-status:is([data-state="idle"], [data-state="loading"]) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+.tl .tl-status[data-state="error"] { border-color:var(--red); color:var(--red); }
+.tl .tl-status[data-state="empty"], .tl .tl-status[data-state="missing"] { background:var(--sand); border-color:var(--sand); }
+.tl [aria-busy="true"] .tl-stats dd, .tl [aria-busy="true"] .tl-bars { opacity:.45; }
+
+/* tables. A table wider than a phone scrolls inside its wrapper, which keyboard users must be able to reach:
+     <div class="tl-table-wrap" role="region" tabindex="0" aria-labelledby="<caption or heading id>"> <table class="tl-table">
+   (ScrollTable.astro writes it). Or add .tl-table-stack to the table and data-label="<column name>" to each <td>: below
+   640px each row becomes a block of "label: value" lines, so nothing scrolls sideways. */
+.tl .tl-table-wrap { overflow-x:auto; border-top:2px solid var(--ink); }
+.tl .tl-table { width:100%; border-collapse:collapse; font-size:16px; }
+.tl .tl-table :is(th,td) { text-align:left; padding:12px 14px 12px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+.tl .tl-table thead th { font-weight:700; font-size:15px; color:var(--mut); }
+.tl .tl-table td.tl-num, .tl .tl-table th.tl-num { text-align:right; font-variant-numeric:tabular-nums; }
+.tl .tl-table caption { text-align:left; font-weight:600; padding:12px 0; }
+@media (max-width:639.98px) {
+  .tl .tl-table-stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .tl .tl-table-stack :is(tbody, tr, th, td) { display:block; }
+  .tl .tl-table-stack tr { padding:12px 0; border-bottom:1px solid var(--line); }
+  .tl .tl-table-stack :is(th, td) { border-bottom:0; padding:2px 0; text-align:left; }
+  .tl .tl-table-stack td.tl-num { text-align:left; }
+  .tl .tl-table-stack tbody th { font-weight:700; font-size:18px; }
+  .tl .tl-table-stack td[data-label]::before { content:attr(data-label) ": "; font-weight:600; color:var(--mut); }
+  .tl .hp-ink .tl-table-stack td[data-label]::before { color:var(--on-ink-mut); }
+}
+
+/* source line */
+.tl .tl-src { border-top:2px solid var(--ink); padding:16px 0 4px; display:grid; gap:6px; font-size:15px; color:var(--mut); }
+.tl .tl-src-h { font-weight:700; color:var(--ink); }
+.tl .tl-src ul { display:grid; gap:0; }
+.tl .tl-src li { display:flex; flex-wrap:wrap; align-items:center; column-gap:.5em; }
+.tl .tl-src a { color:inherit; text-decoration:underline; text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px; }
+.tl .tl-src-d { padding-block:4px; }
+
+@media (min-width:768px) {
+  .tl-hero { padding-bottom:56px; }
+  .tl .tl-sec { padding-block:72px; }
+  .tl .tl-two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; }
+  .tl .tl-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .tl-stats > div, .tl-stats > div:nth-child(even) { border-left:0; padding:22px 20px 20px 0; }
+  /* (0,2,2): outranks the nth-child(even) reset above, so every item after the first gets its rule */
+  .tl .tl-stats > div + div { padding-left:20px; border-left:1px solid var(--line); }
+  .tl-bars li { grid-template-columns:minmax(0,14em) minmax(0,1fr) auto; }
+  .tl-bar-t { grid-column:2; grid-row:1; align-self:center; }
+  .tl .tl-bar-v { grid-column:3; grid-row:1; }
+}
+@media (min-width:64rem) {
+  .tl-hero { padding-top:calc(124px + 56px); }
+}
+@media print { .tl .tl-pick select { border-width:1px; } .tl-bar-t > span { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+
+/* listing picker (ListingPicker.astro): a combobox over a listbox of Google listings */
+.tl .tl-listing { display:grid; gap:8px; max-width:640px; }
+.tl .tl-combo { position:relative; }
+.tl .tl-combo-list { position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:-2px; max-height:20rem; overflow-y:auto; background:var(--white); border:2px solid var(--ink); color:var(--ink); }
+.tl .tl-combo-list li { display:grid; gap:2px; padding:12px 16px; min-height:44px; box-sizing:border-box; cursor:pointer; border-top:1px solid var(--line); }
+.tl .tl-combo-list li:first-child { border-top:0; }
+.tl .tl-combo-list li:hover { background:var(--cream); }
+.tl .tl-combo-list li[aria-selected="true"] { background:var(--gold); outline:2px solid var(--ink); outline-offset:-2px; }
+.tl .tl-combo-sub { font-size:14px; color:var(--mut); }
+.tl .tl-combo-msg { font-weight:600; }
+.tl .tl-combo-msg:empty { display:none; }
+.tl .tl-combo-picked { display:grid; gap:12px; justify-items:start; border-top:2px solid var(--ink); padding-top:14px; }
+.tl .tl-combo-name { font:800 22px/1.2 var(--disp); letter-spacing:-.02em; }
+
+/* busy: inside a tool root with aria-busy="true", an element marked .tl-results (opt-in) dims while it is replaced.
+   Every tool dims this way; none writes its own opacity rule.
+   A button whose work is running (opt-in: aria-busy="true" on the button) shows a progress cursor and fades. */
+.tl [aria-busy="true"] .tl-results { opacity:.45; transition:opacity .15s; }
+.tl :is(button, .hp-btn)[aria-busy="true"] { cursor:progress; opacity:.7; }
+@media (prefers-reduced-motion:reduce) { .tl [aria-busy="true"] .tl-results { transition:none; } }
+
+/* status boxes: empty and missing sit on sand with ink words on every band (white on sand was 1.3:1 on the ink band) */
+.tl .tl-status:is([data-state="empty"], [data-state="missing"]) { color:var(--ink); }
+/* class="tl-status-show": the loading state shows as a box too (a first run has no figures to dim) */
+.tl .tl-status.tl-status-show[data-state="loading"] { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; clip-path:none; white-space:normal; padding:14px 18px; border:2px solid var(--ink); background:var(--cream); color:var(--ink); }
+
+/* a check's state as a badge (pass, fail, check yourself), shared by the listing tools */
+.tl .tl-state { justify-self:start; font:700 14px/1 Inter,sans-serif; padding:6px 10px; border:2px solid var(--ink); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+.tl .tl-state[data-state="pass"] { background:var(--ink); color:var(--white); }
+.tl .tl-state[data-state="fail"] { border-color:var(--red); color:var(--red); background:var(--white); }
+.tl .tl-state[data-state="signin"] { background:transparent; }

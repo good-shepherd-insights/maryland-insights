@@ -1,0 +1,38 @@
+{
+  "_note": "Append `entry` to the seo-site document's `defaults` array (document _id \"seo-site\", _type \"seoSite\"). Modelled on the live servicePage entry. It must go live together with `toolPage: \"/tools/{slug}\"` in ROUTES (src/lib/seo/contract.mjs): with only the ROUTES line every build stops with \"seo-site.defaults has no entry for toolPage\", and with only this entry it stops with 'docType \"toolPage\" must be one of: ...'. See README.md load step 4.",
+  "documentId": "seo-site",
+  "field": "defaults",
+  "entry": {
+    "_key": "toolPage",
+    "docType": "toolPage",
+    "title": "{title} | Maryland Insights",
+    "description": "{description}",
+    "jsonLd": [
+      {
+        "_key": "schemaWebPage",
+        "_type": "schemaWebPage",
+        "pageType": "WebPage"
+      },
+      {
+        "_key": "schemaBreadcrumb",
+        "_type": "schemaBreadcrumb",
+        "parents": [
+          {
+            "_key": "home",
+            "name": "Home",
+            "path": "/"
+          },
+          {
+            "_key": "tools",
+            "name": "Tools",
+            "path": "/tools"
+          }
+        ]
+      },
+      {
+        "_key": "schemaFaq",
+        "_type": "schemaFaq"
+      }
+    ]
+  }
+}

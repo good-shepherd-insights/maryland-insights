@@ -726,6 +726,9 @@ const auditPlatformIcons = platforms;---
     const wrongListing = form.querySelector<HTMLButtonElement>(".lookup-wrong-listing");
     let notListedTimer = 0;
     let searchSettled = true;
+    // One Google billing session per search: every autocomplete call shares it, and choosing a result ends it.
+    let lookupSession = "";
+    const sessionFor = () => (lookupSession ||= typeof crypto.randomUUID === "function" ? crypto.randomUUID() : "");
 
     function placeWrongListing() {
       if (!wrongListing || wrongListing.hidden || !submitBtn) return;
@@ -1079,7 +1082,7 @@ const auditPlatformIcons = platforms;---
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: "autocomplete", query: rawQuery }),
+          body: JSON.stringify({ mode: "autocomplete", query: rawQuery, session: sessionFor() || undefined }),
           signal: requestController.signal,
         });
         if (controller !== requestController || input.value.trim() !== rawQuery) return;
@@ -1272,10 +1275,12 @@ const auditPlatformIcons = platforms;---
       if (placeIdField) placeIdField.value = item.placeId;
       updateAuditQuery(item.placeId);
       if (!endpoint) return;
+      const session = lookupSession;
+      lookupSession = "";
       const detailsRequest = fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "details", placeId: item.placeId }),
+        body: JSON.stringify({ mode: "details", placeId: item.placeId, session: session || undefined }),
       });
 
       const fieldTransition = transitionState(

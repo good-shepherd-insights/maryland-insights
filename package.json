@@ -17,6 +17,7 @@
     "seo:docs": "node scripts/seo.mjs docs",
     "seo:write": "node scripts/seo.mjs write",
     "format": "prettier -w ./src",
+    "tool-data": "node scripts/tool-data/run.mjs",
     "test": "npm run build && vitest run"
   },
   "dependencies": {

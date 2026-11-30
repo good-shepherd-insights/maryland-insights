@@ -1,0 +1,726 @@
+{
+  "_id": "toolPage-visibility-audit",
+  "_type": "toolPage",
+  "title": "Local visibility audit",
+  "slug": {
+    "_type": "slug",
+    "current": "visibility-audit"
+  },
+  "tool": "visibility-audit",
+  "description": "Check your Google listing, map position and area pages against the Maryland ZIPs you serve, with the homes and rival firms in each.",
+  "copy": [
+    {
+      "_key": "c000",
+      "key": "heroEyebrow",
+      "value": "Free tool for Maryland home-service contractors"
+    },
+    {
+      "_key": "c001",
+      "key": "heroTitle",
+      "value": "How visible are you, and what are you missing?"
+    },
+    {
+      "_key": "c002",
+      "key": "heroMark",
+      "value": "what are you missing?"
+    },
+    {
+      "_key": "c003",
+      "key": "heroLead",
+      "value": "Check your Google listing, your map position and your website's area pages against the ZIPs you serve, then see the homes and competing firms in those ZIPs."
+    },
+    {
+      "_key": "c004",
+      "key": "formEyebrow",
+      "value": "Run the audit"
+    },
+    {
+      "_key": "c005",
+      "key": "formTitle",
+      "value": "Tell us where you work."
+    },
+    {
+      "_key": "c006",
+      "key": "formLead",
+      "value": "Pick your Google listing, add your website, choose your trade and list the ZIPs you serve. Each part is optional except the ZIPs; the audit covers what you give it."
+    },
+    {
+      "_key": "c007",
+      "key": "noScript",
+      "value": "This audit runs in your browser. Turn on JavaScript to use it."
+    },
+    {
+      "_key": "c008",
+      "key": "listingLabel",
+      "value": "Your Google listing"
+    },
+    {
+      "_key": "c009",
+      "key": "listingHint",
+      "value": "Start typing your business name, then pick it from the list."
+    },
+    {
+      "_key": "c010",
+      "key": "listingListLabel",
+      "value": "Matching businesses"
+    },
+    {
+      "_key": "c011",
+      "key": "listingSearching",
+      "value": "Searching Google listings…"
+    },
+    {
+      "_key": "c012",
+      "key": "listingNone",
+      "value": "No matching business found. Try the name as it appears on Google."
+    },
+    {
+      "_key": "c013",
+      "key": "listingError",
+      "value": "The listing search did not answer. Try again in a moment."
+    },
+    {
+      "_key": "c014",
+      "key": "listingUnavailable",
+      "value": "The listing search is not available right now. You can still check your website and market."
+    },
+    {
+      "_key": "c015",
+      "key": "listingRateLimited",
+      "value": "Too many searches from your connection. Wait a few minutes and try again."
+    },
+    {
+      "_key": "c016",
+      "key": "listingDetailsError",
+      "value": "We could not read that listing's details, so add your website yourself."
+    },
+    {
+      "_key": "c017",
+      "key": "listingPicked",
+      "value": "Auditing: {name}"
+    },
+    {
+      "_key": "c018",
+      "key": "listingChange",
+      "value": "Pick a different listing"
+    },
+    {
+      "_key": "c200",
+      "key": "errListing",
+      "value": "Pick your business from the list, or clear this field to skip the listing checks."
+    },
+    {
+      "_key": "c019",
+      "key": "siteLabel",
+      "value": "Your website"
+    },
+    {
+      "_key": "c020",
+      "key": "siteHint",
+      "value": "Your site's address, such as example.com. We read its sitemap only."
+    },
+    {
+      "_key": "c021",
+      "key": "tradeLabel",
+      "value": "Your trade"
+    },
+    {
+      "_key": "c022",
+      "key": "trade238220",
+      "value": "Plumbing, heating and air conditioning"
+    },
+    {
+      "_key": "c023",
+      "key": "trade238160",
+      "value": "Roofing"
+    },
+    {
+      "_key": "c024",
+      "key": "trade238210",
+      "value": "Electrical"
+    },
+    {
+      "_key": "c025",
+      "key": "phrase238220",
+      "value": "hvac contractor"
+    },
+    {
+      "_key": "c026",
+      "key": "phrase238160",
+      "value": "roofing contractor"
+    },
+    {
+      "_key": "c027",
+      "key": "phrase238210",
+      "value": "electrician"
+    },
+    {
+      "_key": "c028",
+      "key": "zipsLabel",
+      "value": "ZIPs you serve"
+    },
+    {
+      "_key": "c029",
+      "key": "zipsHint",
+      "value": "Up to {max} Maryland ZIP codes, separated by commas or spaces."
+    },
+    {
+      "_key": "c030",
+      "key": "runLabel",
+      "value": "Run audit"
+    },
+    {
+      "_key": "c201",
+      "key": "runBusy",
+      "value": "Running the audit…"
+    },
+    {
+      "_key": "c202",
+      "key": "auditLoading",
+      "value": "Running the audit. Each part of the results fills in as it finishes."
+    },
+    {
+      "_key": "c203",
+      "key": "auditDone",
+      "value": "Audit finished. The results are below."
+    },
+    {
+      "_key": "c031",
+      "key": "errZipsEmpty",
+      "value": "List at least one ZIP code you serve."
+    },
+    {
+      "_key": "c032",
+      "key": "errZipsInvalid",
+      "value": "ZIP codes are five digits each. Check the list and try again."
+    },
+    {
+      "_key": "c033",
+      "key": "errZipsTooMany",
+      "value": "List {max} ZIP codes or fewer."
+    },
+    {
+      "_key": "c034",
+      "key": "errZipsUnknown",
+      "value": "These are not Maryland ZIP areas we have figures for: {zips}."
+    },
+    {
+      "_key": "c035",
+      "key": "errSite",
+      "value": "That does not look like a website address. Try something like example.com."
+    },
+    {
+      "_key": "c036",
+      "key": "youEyebrow",
+      "value": "You"
+    },
+    {
+      "_key": "c037",
+      "key": "youTitle",
+      "value": "How customers find you now."
+    },
+    {
+      "_key": "c038",
+      "key": "youLabel",
+      "value": "Your visibility"
+    },
+    {
+      "_key": "c039",
+      "key": "youMissing",
+      "value": "Not checked"
+    },
+    {
+      "_key": "c040",
+      "key": "rowChecks",
+      "value": "Google listing checks passed"
+    },
+    {
+      "_key": "c041",
+      "key": "rowChecksValue",
+      "value": "{passed} of {total}"
+    },
+    {
+      "_key": "c042",
+      "key": "rowRank",
+      "value": "Average map position"
+    },
+    {
+      "_key": "c043",
+      "key": "rowRankValue",
+      "value": "{rank}"
+    },
+    {
+      "_key": "c044",
+      "key": "rowRankNote",
+      "value": "ZIPs searched: {checked}. Found in: {found}."
+    },
+    {
+      "_key": "c045",
+      "key": "rowRankNone",
+      "value": "Not in top {depth}"
+    },
+    {
+      "_key": "c046",
+      "key": "rowReviews",
+      "value": "Google reviews"
+    },
+    {
+      "_key": "c047",
+      "key": "rowReviewsValue",
+      "value": "{count}"
+    },
+    {
+      "_key": "c048",
+      "key": "rowReviewsRating",
+      "value": "Average rating {rating}"
+    },
+    {
+      "_key": "c049",
+      "key": "rowPages",
+      "value": "ZIPs with a page on your site"
+    },
+    {
+      "_key": "c050",
+      "key": "rowPagesValue",
+      "value": "{found} of {total}"
+    },
+    {
+      "_key": "c051",
+      "key": "noListing",
+      "value": "No listing picked, so the listing checks and map positions are skipped."
+    },
+    {
+      "_key": "c052",
+      "key": "noSite",
+      "value": "No website given, so the area-page check is skipped."
+    },
+    {
+      "_key": "c053",
+      "key": "scanLoading",
+      "value": "Checking your listing and searching from each ZIP…"
+    },
+    {
+      "_key": "c054",
+      "key": "scanError",
+      "value": "Google did not answer for your listing. Try again in a few minutes."
+    },
+    {
+      "_key": "c055",
+      "key": "scanRateLimited",
+      "value": "Too many audits from your connection. Wait a few minutes and try again."
+    },
+    {
+      "_key": "c056",
+      "key": "scanNotConfigured",
+      "value": "Listing checks are not available right now. Your website and market figures are below."
+    },
+    {
+      "_key": "c057",
+      "key": "scanNotFound",
+      "value": "Google could not find that listing. Pick it again from the search list."
+    },
+    {
+      "_key": "c058",
+      "key": "scanBadRequest",
+      "value": "The listing check could not run with these details. Pick your listing again and check the ZIPs."
+    },
+    {
+      "_key": "c059",
+      "key": "siteLoading",
+      "value": "Reading the sitemap of {site}…"
+    },
+    {
+      "_key": "c060",
+      "key": "siteError",
+      "value": "We could not reach {site}. Check the address and try again."
+    },
+    {
+      "_key": "c061",
+      "key": "siteNotFound",
+      "value": "{site} has no sitemap we could read, so we cannot see its pages. A sitemap lists a site's pages for search engines."
+    },
+    {
+      "_key": "c062",
+      "key": "siteBadRequest",
+      "value": "We cannot read {site}. Check that it is your public website address."
+    },
+    {
+      "_key": "c063",
+      "key": "siteRateLimited",
+      "value": "Too many site checks from your connection. Wait a few minutes and try again."
+    },
+    {
+      "_key": "c064",
+      "key": "checksTitle",
+      "value": "Your Google listing, check by check"
+    },
+    {
+      "_key": "c065",
+      "key": "checkPass",
+      "value": "Done"
+    },
+    {
+      "_key": "c066",
+      "key": "checkFail",
+      "value": "Missing"
+    },
+    {
+      "_key": "c067",
+      "key": "checkSignin",
+      "value": "Check in your Business Profile"
+    },
+    {
+      "_key": "c068",
+      "key": "check.status",
+      "value": "Listing shows you as open"
+    },
+    {
+      "_key": "c069",
+      "key": "check.category",
+      "value": "Main business category set"
+    },
+    {
+      "_key": "c070",
+      "key": "check.hours",
+      "value": "Opening hours listed"
+    },
+    {
+      "_key": "c071",
+      "key": "check.photos",
+      "value": "Photos on the listing"
+    },
+    {
+      "_key": "c072",
+      "key": "check.website",
+      "value": "Website linked"
+    },
+    {
+      "_key": "c073",
+      "key": "check.reviews",
+      "value": "Has Google reviews"
+    },
+    {
+      "_key": "c074",
+      "key": "check.reviewLink",
+      "value": "Review link available to share"
+    },
+    {
+      "_key": "c075",
+      "key": "check.serviceArea",
+      "value": "Service area set"
+    },
+    {
+      "_key": "c076",
+      "key": "check.posts",
+      "value": "Recent posts"
+    },
+    {
+      "_key": "c077",
+      "key": "check.replies",
+      "value": "Replies to reviews"
+    },
+    {
+      "_key": "c078",
+      "key": "marketEyebrow",
+      "value": "Your market"
+    },
+    {
+      "_key": "c079",
+      "key": "marketTitle",
+      "value": "Who you could be reaching."
+    },
+    {
+      "_key": "c080",
+      "key": "marketLoading",
+      "value": "Loading figures for {county}…"
+    },
+    {
+      "_key": "c081",
+      "key": "marketError",
+      "value": "The figures for {county} did not load. Run the audit again."
+    },
+    {
+      "_key": "c082",
+      "key": "statsLabel",
+      "value": "Homes and businesses in your ZIPs"
+    },
+    {
+      "_key": "c083",
+      "key": "statHomes",
+      "value": "homes in your ZIPs"
+    },
+    {
+      "_key": "c084",
+      "key": "statPre1980",
+      "value": "of them built before 1980"
+    },
+    {
+      "_key": "c085",
+      "key": "statOwner",
+      "value": "owner-occupied"
+    },
+    {
+      "_key": "c086",
+      "key": "statOwnerNote",
+      "value": "{share} of homes"
+    },
+    {
+      "_key": "c087",
+      "key": "statFirms",
+      "value": "{trade} business locations in these ZIPs"
+    },
+    {
+      "_key": "c088",
+      "key": "statMissing",
+      "value": "No estimate"
+    },
+    {
+      "_key": "c089",
+      "key": "sumPartial",
+      "value": "ZIP areas left out of the home totals because no estimate is published: {count}."
+    },
+    {
+      "_key": "c204",
+      "key": "firmsPartial",
+      "value": "The Census Bureau publishes a ZIP’s count of business locations (establishments) only when it has 3 or more, so the total is a floor. ZIPs with no count published (0 to 2 locations each): {count}."
+    },
+    {
+      "_key": "c090",
+      "key": "countyLine",
+      "value": "{trade} business locations in {county}: {firms}, about one for every {perFirm} of its {homes} homes."
+    },
+    {
+      "_key": "c091",
+      "key": "countyLineNoFirms",
+      "value": "{trade} business locations in {county}: none published."
+    },
+    {
+      "_key": "c092",
+      "key": "barsTitle",
+      "value": "Homes built before 1980, by ZIP"
+    },
+    {
+      "_key": "c093",
+      "key": "tableTitle",
+      "value": "ZIP by ZIP"
+    },
+    {
+      "_key": "c094",
+      "key": "tableCaption",
+      "value": "{trade}: your map position, your pages and your market in each ZIP"
+    },
+    {
+      "_key": "c095",
+      "key": "colZip",
+      "value": "ZIP"
+    },
+    {
+      "_key": "c096",
+      "key": "colRank",
+      "value": "Map position"
+    },
+    {
+      "_key": "c097",
+      "key": "colPage",
+      "value": "Page on your site"
+    },
+    {
+      "_key": "c098",
+      "key": "colHomes",
+      "value": "Homes"
+    },
+    {
+      "_key": "c099",
+      "key": "colPre1980",
+      "value": "Built before 1980"
+    },
+    {
+      "_key": "c100",
+      "key": "colOwner",
+      "value": "Owner-occupied"
+    },
+    {
+      "_key": "c101",
+      "key": "colFirms",
+      "value": "Business locations of your trade"
+    },
+    {
+      "_key": "c102",
+      "key": "cellMissing",
+      "value": "No estimate"
+    },
+    {
+      "_key": "c205",
+      "key": "cellLoading",
+      "value": "Checking…"
+    },
+    {
+      "_key": "c206",
+      "key": "cellFailed",
+      "value": "Did not load"
+    },
+    {
+      "_key": "c207",
+      "key": "firmsNone",
+      "value": "0–2, not published"
+    },
+    {
+      "_key": "c103",
+      "key": "rankAt",
+      "value": "#{rank}"
+    },
+    {
+      "_key": "c104",
+      "key": "rankNone",
+      "value": "Not found"
+    },
+    {
+      "_key": "c105",
+      "key": "rankFailed",
+      "value": "Not checked"
+    },
+    {
+      "_key": "c106",
+      "key": "rankSkipped",
+      "value": "No listing"
+    },
+    {
+      "_key": "c107",
+      "key": "pageNone",
+      "value": "No page"
+    },
+    {
+      "_key": "c108",
+      "key": "pageSkipped",
+      "value": "No website"
+    },
+    {
+      "_key": "c208",
+      "key": "pageFailed",
+      "value": "Not checked"
+    },
+    {
+      "_key": "c109",
+      "key": "placesTitle",
+      "value": "Town and county pages"
+    },
+    {
+      "_key": "c110",
+      "key": "placesLead",
+      "value": "{site}: pages listed: {pages}. Sitemap files read: {sitemaps}."
+    },
+    {
+      "_key": "c111",
+      "key": "placesFound",
+      "value": "Pages found"
+    },
+    {
+      "_key": "c112",
+      "key": "placesMissing",
+      "value": "No page yet"
+    },
+    {
+      "_key": "c113",
+      "key": "placesEmpty",
+      "value": "No page names your county or its towns."
+    },
+    {
+      "_key": "c114",
+      "key": "sitemapTruncated",
+      "value": "Your sitemaps are large, so we read only part of them. Some pages may be missing from this check."
+    },
+    {
+      "_key": "c115",
+      "key": "liveNote",
+      "value": "Listing checks and search positions come live from Google’s Places search when you run the audit; positions in Google Maps can differ. Area pages come from your site’s own sitemap."
+    },
+    {
+      "_key": "c116",
+      "key": "ctaTitle",
+      "value": "Close the gap with us."
+    },
+    {
+      "_key": "c117",
+      "key": "ctaLabel",
+      "value": "Talk to us"
+    },
+    {
+      "_key": "c118",
+      "key": "ctaHref",
+      "value": "/contact"
+    },
+    {
+      "_key": "c119",
+      "key": "sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "c120",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c121",
+      "key": "faqTitle",
+      "value": "Questions about the audit"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s01",
+      "label": "sitemaps.org: the Sitemaps protocol (sitemap index files and the robots.txt Sitemap line)",
+      "url": "https://www.sitemaps.org/protocol.html"
+    },
+    {
+      "_key": "s02",
+      "label": "Google Search Central: image sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps"
+    },
+    {
+      "_key": "s03",
+      "label": "Google Search Central: news sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap"
+    },
+    {
+      "_key": "s04",
+      "label": "Google Search Central: video sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps"
+    },
+    {
+      "_key": "s05",
+      "label": "Google Places API: the Place resource and its fields",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places"
+    },
+    {
+      "_key": "s06",
+      "label": "Google Places API: Text Search",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/text-search"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "f01",
+      "_type": "faqItem",
+      "question": "How do you find my area pages?",
+      "answer": "We read your site's robots.txt and sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP counts as covered when its code is a word in a page's address or in a news, video or image title your sitemap gives for the page, using Google's sitemap extensions (Google no longer documents image titles, but we still read them). Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
+    },
+    {
+      "_key": "f02",
+      "_type": "faqItem",
+      "question": "How is my map position measured?",
+      "answer": "For each ZIP you list, we run a Google Places search for your trade, weighted toward the center of that ZIP area, and note where your listing appears in the first 20 results. Positions in Google Maps can differ. The average covers the ZIPs where your listing appears; the table shows every ZIP."
+    },
+    {
+      "_key": "f03",
+      "_type": "faqItem",
+      "question": "Why do some listing checks say to check my Business Profile?",
+      "answer": "A listing's service area, posts and replies to reviews show on your public listing, but Google's Places API, the data this audit reads, does not include them. Only Google's Business Profile APIs return them, and those need the owner's sign-in. So check them yourself in your Google Business Profile."
+    },
+    {
+      "_key": "f04",
+      "_type": "faqItem",
+      "question": "Where do the market figures come from?",
+      "answer": "Homes, homes built before 1980 and owner-occupied homes are U.S. Census Bureau American Community Survey estimates for each ZIP area. Business location counts are the Census Bureau's County Business Patterns establishment counts for your trade. The sources are listed under the tool."
+    }
+  ]
+}

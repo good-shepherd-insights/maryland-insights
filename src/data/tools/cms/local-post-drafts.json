@@ -1,0 +1,426 @@
+{
+  "_id": "toolPage-local-post-drafts",
+  "_type": "toolPage",
+  "title": "Local post drafts",
+  "slug": {
+    "_type": "slug",
+    "current": "local-post-drafts"
+  },
+  "tool": "local-post-drafts",
+  "description": "Free Google Business Profile post drafts and an article outline for your Maryland ZIP code, each built on a real Census figure about local homes.",
+  "copy": [
+    {
+      "_key": "c01",
+      "key": "heroEyebrow",
+      "value": "Free tool: local post drafts"
+    },
+    {
+      "_key": "c02",
+      "key": "heroTitle",
+      "value": "Local posts your town will recognize."
+    },
+    {
+      "_key": "c03",
+      "key": "heroMark",
+      "value": "your town"
+    },
+    {
+      "_key": "c04",
+      "key": "heroLead",
+      "value": "Pick your county, your ZIP and your trade. You get Google Business Profile post drafts and a website article outline, each built on a real figure about the homes in that ZIP, with its source named. Edit them, then post them as your own."
+    },
+    {
+      "_key": "c05",
+      "key": "formEyebrow",
+      "value": "Step 1"
+    },
+    {
+      "_key": "c06",
+      "key": "formTitle",
+      "value": "Where you work and what you do"
+    },
+    {
+      "_key": "c07",
+      "key": "formLead",
+      "value": "The drafts change with every pick. Nothing you type here leaves your browser."
+    },
+    {
+      "_key": "c08",
+      "key": "pickLabel",
+      "value": "County"
+    },
+    {
+      "_key": "c09",
+      "key": "zipLabel",
+      "value": "ZIP code"
+    },
+    {
+      "_key": "c10",
+      "key": "zipHint",
+      "value": "ZIP code areas whose land is mostly in the county you picked. Areas with fewer than 100 homes in the Census figures are left out, because estimates for so few homes are too uncertain."
+    },
+    {
+      "_key": "c11",
+      "key": "tradeLabel",
+      "value": "Your trade"
+    },
+    {
+      "_key": "c12",
+      "key": "townLabel",
+      "value": "Town or neighborhood (optional)"
+    },
+    {
+      "_key": "c13",
+      "key": "townHint",
+      "value": "How your customers name the place. Left blank, the drafts say the ZIP code instead."
+    },
+    {
+      "_key": "c14",
+      "key": "townFallback",
+      "value": "the {zip} area"
+    },
+    {
+      "_key": "c15",
+      "key": "postsEyebrow",
+      "value": "Step 2"
+    },
+    {
+      "_key": "c16",
+      "key": "postsTitle",
+      "value": "Business Profile post drafts"
+    },
+    {
+      "_key": "c17",
+      "key": "postsLead",
+      "value": "Each draft rests on real figures for the ZIP you picked. A draft whose figures have no estimate for that ZIP is left out."
+    },
+    {
+      "_key": "c18",
+      "key": "countLine",
+      "value": "{count} characters"
+    },
+    {
+      "_key": "c19",
+      "key": "copyPost",
+      "value": "Copy post"
+    },
+    {
+      "_key": "c20",
+      "key": "copied",
+      "value": "Copied. Paste it into your Business Profile."
+    },
+    {
+      "_key": "c21",
+      "key": "copyFailed",
+      "value": "Copying did not work in this browser. Select the text and copy it by hand."
+    },
+    {
+      "_key": "c22",
+      "key": "outlineEyebrow",
+      "value": "Step 3"
+    },
+    {
+      "_key": "c23",
+      "key": "outlineTitle",
+      "value": "Website article outline"
+    },
+    {
+      "_key": "c24",
+      "key": "outlineLead",
+      "value": "A plan for a longer article on your own site, built on the same figures. Write each section in your own words."
+    },
+    {
+      "_key": "c25",
+      "key": "outlinePosition",
+      "value": "Outline {n} of {total}"
+    },
+    {
+      "_key": "c26",
+      "key": "outlineNext",
+      "value": "Show another outline"
+    },
+    {
+      "_key": "c27",
+      "key": "copyOutline",
+      "value": "Copy outline"
+    },
+    {
+      "_key": "c28",
+      "key": "noOutline",
+      "value": "No outline fits the figures published for the {zip} ZIP code area. Try a neighboring ZIP."
+    },
+    {
+      "_key": "c29",
+      "key": "figuresLine",
+      "value": "Figures: {sourceName}, retrieved {sourceDate}."
+    },
+    {
+      "_key": "c30",
+      "key": "tipsTitle",
+      "value": "Before you post"
+    },
+    {
+      "_key": "c31",
+      "key": "tip1",
+      "value": "Read each draft and make it yours. Google's guidance for posts asks you to avoid misspelled words, text that adds no value, and auto-generated content."
+    },
+    {
+      "_key": "c32",
+      "key": "tip2",
+      "value": "Google offers three kinds of post: updates, offers and events. An update can carry a description, a photo or video, and an action button that links to a page where customers can book, order or learn more."
+    },
+    {
+      "_key": "c33",
+      "key": "tip3",
+      "value": "Leave your phone number out of the text. Google may reject a post with a phone number it cannot verify as connected to your business; its content policy suggests attaching a Call now button instead."
+    },
+    {
+      "_key": "c34",
+      "key": "tip4",
+      "value": "Posts older than six months are archived unless a date range is set, so come back for a fresh draft."
+    },
+    {
+      "_key": "c35",
+      "key": "loading",
+      "value": "Loading the ZIP codes for {county}"
+    },
+    {
+      "_key": "c36",
+      "key": "error",
+      "value": "The figures for {county} did not load. Check your connection and try again."
+    },
+    {
+      "_key": "c37",
+      "key": "empty",
+      "value": "No ZIP code area has most of its land in {county}."
+    },
+    {
+      "_key": "c38",
+      "key": "missing",
+      "value": "The Census figures for the {zip} ZIP code area cover too few homes to build a draft on. Try a neighboring ZIP."
+    },
+    {
+      "_key": "c39",
+      "key": "sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "c40",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c41",
+      "key": "faqTitle",
+      "value": "Questions about local post drafts"
+    },
+    {
+      "_key": "c42",
+      "key": "post1Label",
+      "value": "Age of homes"
+    },
+    {
+      "_key": "c43",
+      "key": "post1",
+      "value": "{pre1980Share} of the estimated {homes} homes in the {zip} ZIP code area were built before 1980, according to the Census Bureau. If your home in {town} still has some of its original systems, now is a good time to have them checked. We are local {trade} serving {town} and the rest of {county}. Ask us for a visit."
+    },
+    {
+      "_key": "c44",
+      "key": "post2Label",
+      "value": "Next to the county"
+    },
+    {
+      "_key": "c45",
+      "key": "post2",
+      "value": "How old are the homes in {town}? {pre1980Share} of homes in the {zip} ZIP code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Houses of every age need a different eye, and as local {trade} we know what to look for. Book a visit."
+    },
+    {
+      "_key": "c46",
+      "key": "post3Label",
+      "value": "Homeowners"
+    },
+    {
+      "_key": "c47",
+      "key": "post3",
+      "value": "{ownerShare} of the occupied homes in the {zip} ZIP code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are local {trade} serving {town}."
+    },
+    {
+      "_key": "c48",
+      "key": "post4Label",
+      "value": "Neighbors"
+    },
+    {
+      "_key": "c49",
+      "key": "post4",
+      "value": "There are about {homes} homes in the {zip} ZIP code area, according to the Census Bureau, and we would like to look after yours. We are local {trade} serving {town} and the rest of {county}. Tell us what you need."
+    },
+    {
+      "_key": "c50",
+      "key": "outline1Title",
+      "value": "The age of the homes in {town}: what {trade} check first"
+    },
+    {
+      "_key": "c51",
+      "key": "outline1Point1",
+      "value": "How the housing here compares: {pre1980Share} of homes in the {zip} ZIP code area were built before 1980, against {countyPre1980Share} across {county}."
+    },
+    {
+      "_key": "c52",
+      "key": "outline1Point2",
+      "value": "What wears out first in homes built before 1980, what wears out in newer ones, and the warning signs a homeowner can spot."
+    },
+    {
+      "_key": "c53",
+      "key": "outline1Point3",
+      "value": "Who decides on repairs: {ownerShare} of the occupied homes here are lived in by their owners."
+    },
+    {
+      "_key": "c54",
+      "key": "outline1Point4",
+      "value": "What a visit from us includes, and how to book one in {town}."
+    },
+    {
+      "_key": "c55",
+      "key": "outline1Point5",
+      "value": "Sources: {sourceName}, retrieved {sourceDate}."
+    },
+    {
+      "_key": "c56",
+      "key": "outline2Title",
+      "value": "A homeowner's guide to hiring {trade} in {town}"
+    },
+    {
+      "_key": "c57",
+      "key": "outline2Point1",
+      "value": "The housing here: about {homes} homes in the {zip} ZIP code area, and {ownerShare} of the occupied ones are lived in by their owners."
+    },
+    {
+      "_key": "c58",
+      "key": "outline2Point2",
+      "value": "Questions to ask before you hire, and what a fair written estimate includes."
+    },
+    {
+      "_key": "c59",
+      "key": "outline2Point3",
+      "value": "Planning the budget: how to explain the options at more than one price."
+    },
+    {
+      "_key": "c60",
+      "key": "outline2Point4",
+      "value": "How to reach us, and the parts of {county} we cover."
+    },
+    {
+      "_key": "c61",
+      "key": "outline2Point5",
+      "value": "Sources: {sourceName}, retrieved {sourceDate}."
+    },
+    {
+      "_key": "c62",
+      "key": "outline3Title",
+      "value": "Caring for your home in {town}, whatever its age"
+    },
+    {
+      "_key": "c63",
+      "key": "outline3Point1",
+      "value": "The age of the housing: {pre1980Share} of the estimated {homes} homes in the {zip} ZIP code area were built before 1980."
+    },
+    {
+      "_key": "c64",
+      "key": "outline3Point2",
+      "value": "What {trade} see most often in homes built before 1980, and in newer ones."
+    },
+    {
+      "_key": "c65",
+      "key": "outline3Point3",
+      "value": "Small checks a homeowner can do each season."
+    },
+    {
+      "_key": "c66",
+      "key": "outline3Point4",
+      "value": "When to call a professional, and how to book us in {town}."
+    },
+    {
+      "_key": "c67",
+      "key": "outline3Point5",
+      "value": "Sources: {sourceName}, retrieved {sourceDate}."
+    },
+    {
+      "_key": "c68",
+      "key": "pointLine",
+      "value": "{n}. {point}"
+    },
+    {
+      "_key": "c69",
+      "key": "trade238160",
+      "value": "roofing contractors"
+    },
+    {
+      "_key": "c70",
+      "key": "trade238210",
+      "value": "electrical contractors"
+    },
+    {
+      "_key": "c71",
+      "key": "trade238220",
+      "value": "plumbing, heating and air-conditioning contractors"
+    },
+    {
+      "_key": "c72",
+      "key": "retry",
+      "value": "Try again"
+    },
+    {
+      "_key": "c73",
+      "key": "noPosts",
+      "value": "No post draft fits the figures published for the {zip} ZIP code area. Try a neighboring ZIP."
+    },
+    {
+      "_key": "c74",
+      "key": "copiedOutline",
+      "value": "Copied. Paste it into a new page on your website and write each section in your own words."
+    },
+    {
+      "_key": "c75",
+      "key": "outlineShown",
+      "value": "Showing outline {n} of {total}: {title}"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s1",
+      "label": "Google Business Profile Help: Create and manage posts on your Business Profile",
+      "url": "https://support.google.com/business/answer/7662907"
+    },
+    {
+      "_key": "s2",
+      "label": "Google Business Profile Help: Business Profile photos, videos and posts content policy",
+      "url": "https://support.google.com/business/answer/7213077"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "f1",
+      "_type": "faqItem",
+      "question": "Where do the figures come from?",
+      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for your ZIP code area and its county. The source and the date it was retrieved are named under every set of drafts and listed under Sources."
+    },
+    {
+      "_key": "f2",
+      "_type": "faqItem",
+      "question": "Why are some drafts missing for my ZIP?",
+      "answer": "A draft appears only when the Census Bureau published every figure it uses for that ZIP code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too, so small or unusual areas get fewer drafts, or none."
+    },
+    {
+      "_key": "f3",
+      "_type": "faqItem",
+      "question": "Does this tool use AI to write the drafts?",
+      "answer": "No. Every draft is a template written by our team and filled with the figures for the ZIP you pick. The town you type stays in your browser."
+    },
+    {
+      "_key": "f4",
+      "_type": "faqItem",
+      "question": "Can I post a draft exactly as it is?",
+      "answer": "You can, but it reads better in your own words. Google's guidance for posts asks you to avoid auto-generated content, so add something only your business would say."
+    }
+  ]
+}

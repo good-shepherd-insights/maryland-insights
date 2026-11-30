@@ -1,0 +1,18 @@
+{
+  "_note": "How each tool gets a card on /tools. The grid is the live `toolsGrid` document; its `tools` field is a list of references to `integration` documents with kind \"tool\" (see integration-seo-fundamentals). Each tool's own card document is in <slug>.card.json next to its <slug>.json page; load every card document, then append one reference per card to toolsGrid.tools after the existing references, in the order listed in `order` (or folder order if `order` is empty). Do not remove or reorder the two existing references.",
+  "gridDocumentId": "toolsGrid",
+  "field": "tools",
+  "existing": ["integration-maryland-business-online", "integration-seo-fundamentals"],
+  "order": [],
+  "referenceShape": { "_key": "ref-integration-tool-<slug>", "_type": "reference", "_ref": "integration-tool-<slug>" },
+  "cardShape": {
+    "_id": "integration-tool-<slug>",
+    "_type": "integration",
+    "kind": "tool",
+    "featured": true,
+    "title": "<card title, from the tool's page copy>",
+    "description": "<one sentence, like the existing cards>",
+    "tag": "<one word, like Directory or Guide>",
+    "link": "/tools/<slug>"
+  }
+}

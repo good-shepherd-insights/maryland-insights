@@ -1,0 +1,309 @@
+---
+// Tool 10: local PR angles. Finds where a ZIP area stands out from its county (ACS shares and income)
+// plus the county's BEPS covered-building count, and writes each as a pitch a reporter can check, with
+// the exact source line for the figures used. Every word is the toolPage's Sanity copy; every figure is
+// data.ts at build or /tools/data/<fips>.json after a county pick.
+// Logic: src/lib/tools/local-pr-angles/angles.ts; copy and setup: ./setup.ts there.
+import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import type { ToolProps as Props } from "@/lib/tools/content";
+import { countyPayload } from "@/lib/tools/county";
+import { counties } from "@/lib/tools/data";
+import { formatNumber } from "@/lib/tools/format";
+import { fill } from "@/lib/tools/text";
+import { anglesView } from "@/lib/tools/local-pr-angles/angles";
+import { buildSetup } from "@/lib/tools/local-pr-angles/setup";
+
+const { doc } = Astro.props as Props;
+const { t, ctaHref, setup } = buildSetup(doc);
+
+const first = counties[0];
+const data = countyPayload(first.fips);
+const view = anglesView(data, setup, "");
+const messages = { loading: t.loading, error: t.error, empty: t.empty, missing: t.missing };
+const ui = {
+  moreTitle: t.moreTitle, copied: t.copied, copiedShort: t.copiedShort, copyFailed: t.copyFailed,
+  pitchShow: t.pitchShow, pitchHide: t.pitchHide, leadEyebrow: t.leadEyebrow, leadEyebrowAny: t.leadEyebrowAny,
+  resultsLine: t.resultsLine, resultsTrade: t.resultsTrade,
+};
+---
+
+<div class="lpa" data-lpa aria-busy="false">
+  <section class="tl-sec-s lpa-pick" aria-labelledby="lpa-pick-h">
+    <div class="hp-in tl-stack">
+      <div>
+        <p class="sp-eyebrow">{t.pickEyebrow}</p>
+        <h2 class="sp-h2 sp-h2-s" id="lpa-pick-h">{t.pickTitle}</h2>
+      </div>
+      <div class="lpa-pickers">
+        <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="lpa-county" />
+        <div class="tl-pick">
+          <label for="lpa-trade">{t.tradeLabel}</label>
+          {t.tradeHint && <p class="sp-small" id="lpa-trade-hint">{t.tradeHint}</p>}
+          <select id="lpa-trade" name="trade" aria-describedby={t.tradeHint ? "lpa-trade-hint" : undefined} data-lpa-trade>
+            <option value="">{t.tradeAny}</option>
+            {setup.trades.map((tr) => <option value={tr.id}>{tr.label}</option>)}
+          </select>
+        </div>
+      </div>
+      <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+      <ToolStatus messages={messages} state={view.state} />
+      <p class="tl-vh" role="status" aria-live="polite" data-lpa-said></p>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-ink" aria-labelledby="lpa-lead-h" data-lpa-lead hidden={!view.lead}>
+    <div class="hp-in lpa-lead-in tl-results">
+      <div class="lpa-lead-text tl-stack">
+        <div>
+          <p class="sp-eyebrow" data-lpa-eyebrow>{t.leadEyebrowAny}</p>
+          <h2 class="sp-h2 sp-h2-s" id="lpa-lead-h" data-lpa-f="headline">{view.lead?.headline}</h2>
+        </div>
+        <p class="tl-lead" data-lpa-f="story">{view.lead?.story}</p>
+        <p class="tl-note"><strong>{t.sourceLabel}</strong> <span data-lpa-f="source">{view.lead?.source}</span></p>
+        <details class="lpa-pitch">
+          <summary data-show={t.pitchShow} data-hide={t.pitchHide}>{t.pitchShow}</summary>
+          <p data-lpa-f="pitch">{view.lead?.pitch}</p>
+        </details>
+        <div class="lpa-copy-row">
+          <button type="button" class="hp-btn hp-btn-gold" data-lpa-copy={view.lead?.copyText ?? ""} aria-describedby="lpa-lead-h lpa-copy-hint">{t.copyButton}</button>
+          <p class="tl-note" id="lpa-copy-hint">{t.copyHint}</p>
+        </div>
+      </div>
+      <div class="lpa-lead-fig">
+        <p class="lpa-big-gold" data-lpa-f="big">{view.lead?.big}</p>
+        <p class="lpa-big-l" data-lpa-f="label">{view.lead?.label}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tl-sec" aria-labelledby="lpa-more-h" data-lpa-more hidden={view.rest.length === 0}>
+    <div class="hp-in tl-stack">
+      <h2 class="sp-h2 sp-h2-s" id="lpa-more-h" data-lpa-more-title>{fill(t.moreTitle, { county: data.county.name })}</h2>
+      <ol class="lpa-list tl-results" data-lpa-list>
+        {view.rest.map((c) => (
+          <li class="lpa-item">
+            <div class="lpa-text">
+              <h3 class="sp-label" id={`lpa-a-${c.id}`} data-lpa-f="headline">{c.headline}</h3>
+              <p data-lpa-f="story">{c.story}</p>
+              <p class="tl-note"><strong>{t.sourceLabel}</strong> <span data-lpa-f="source">{c.source}</span></p>
+              <details class="lpa-pitch">
+                <summary data-show={t.pitchShow} data-hide={t.pitchHide}>{t.pitchShow}</summary>
+                <p data-lpa-f="pitch">{c.pitch}</p>
+              </details>
+            </div>
+            <div class="lpa-fig">
+              <p class="lpa-big" data-lpa-f="big">{c.big}</p>
+              <p class="lpa-big-l" data-lpa-f="label">{c.label}</p>
+            </div>
+            <button type="button" class="hp-btn hp-btn-line lpa-copy" data-lpa-copy={c.copyText} aria-describedby={`lpa-a-${c.id} lpa-copy-hint`}>{t.copyButton}</button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <template data-lpa-item>
+    <li class="lpa-item">
+      <div class="lpa-text">
+        <h3 class="sp-label" data-lpa-f="headline"></h3>
+        <p data-lpa-f="story"></p>
+        <p class="tl-note"><strong>{t.sourceLabel}</strong> <span data-lpa-f="source"></span></p>
+        <details class="lpa-pitch">
+          <summary data-show={t.pitchShow} data-hide={t.pitchHide}>{t.pitchShow}</summary>
+          <p data-lpa-f="pitch"></p>
+        </details>
+      </div>
+      <div class="lpa-fig">
+        <p class="lpa-big" data-lpa-f="big"></p>
+        <p class="lpa-big-l" data-lpa-f="label"></p>
+      </div>
+      <button type="button" class="hp-btn hp-btn-line lpa-copy" data-lpa-copy="">{t.copyButton}</button>
+    </li>
+  </template>
+
+  <section class="tl-sec hp-sand" aria-labelledby="lpa-method-h">
+    <div class="hp-in tl-stack">
+      <h2 class="sp-h2 sp-h2-s" id="lpa-method-h">{t.methodTitle}</h2>
+      <p class="lpa-method">{fill(t.methodNote, { minHomes: formatNumber(setup.config.minHomes)!, minGap: formatNumber(setup.config.minGap)! })}</p>
+    </div>
+  </section>
+
+  <section class="tl-sec hp-red">
+    <div class="hp-in lpa-cta">
+      <p class="lpa-cta-t">{t.ctaText}</p>
+      <a class="hp-btn hp-btn-gold" href={ctaHref}>{t.ctaButton}</a>
+    </div>
+  </section>
+
+  <section class="tl-sec-s">
+    <div class="hp-in">
+      <SourceLine label={t.sourcesLabel} used={["homes", "beps", "places"]} refs={doc.sources} fetched={t.fetched} />
+    </div>
+  </section>
+  <ToolProps name="lpa" value={{ setup, ui }} />
+</div>
+
+<style>
+  .lpa-pickers { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+  .lpa-pickers :global(.tl-pick) { max-width:none; }
+  .lpa-lead-in { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
+  .lpa-lead-fig { order:-1; }
+  .lpa-big-gold { font:800 clamp(56px,8vw,128px)/.95 var(--disp); letter-spacing:-.045em; color:var(--gold); white-space:nowrap; }
+  .lpa-big { font:800 clamp(40px,4.4vw,56px)/1 var(--disp); letter-spacing:-.04em; color:var(--red); white-space:nowrap; }
+  .lpa-big-l { font-size:16px; padding-top:8px; color:var(--mut); max-width:22em; }
+  .hp-ink .lpa-big-l { color:var(--on-ink-mut); font-size:18px; }
+  .lpa-copy-row { display:grid; gap:10px; justify-items:start; }
+  .lpa-list { display:grid; border-top:2px solid var(--ink); list-style:none; padding:0; margin:0; }
+  .lpa-item { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"fig" "text" "btn"; gap:16px; padding:28px 0; border-bottom:1px solid var(--line); }
+  .lpa-fig { grid-area:fig; }
+  .lpa-text { grid-area:text; display:grid; gap:8px; align-content:start; }
+  .lpa-copy { grid-area:btn; justify-self:start; }
+  .lpa-pitch summary { display:inline-flex; align-items:center; gap:10px; min-height:44px; font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:3px; list-style:none; }
+  .lpa-pitch summary::-webkit-details-marker { display:none; }
+  .lpa-pitch summary::before { content:"+"; display:inline-grid; place-items:center; width:24px; height:24px; border:2px solid currentColor; font:800 18px/1 var(--disp); text-decoration:none; }
+  .lpa-pitch[open] summary::before { content:"\2212"; }
+  .lpa-pitch p { border-left:2px solid currentColor; padding:4px 0 4px 16px; max-width:760px; white-space:pre-line; }
+  .lpa-method { font-size:18px; max-width:900px; }
+  .lpa-cta { display:grid; gap:20px; justify-items:start; }
+  .lpa-cta-t { font:800 clamp(26px,6vw,36px)/1.1 var(--disp); letter-spacing:-.025em; max-width:900px; }
+  @media (min-width:768px) {
+    .lpa-pickers { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; max-width:960px; align-items:end; }
+    .lpa-item { grid-template-columns:minmax(0,max-content) minmax(0,1fr); grid-template-areas:"fig text" "fig btn"; gap:16px 40px; }
+    .lpa-fig { min-width:180px; }
+    .lpa-cta { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:20px 40px; }
+  }
+  @media (min-width:1024px) {
+    .lpa-lead-in { grid-template-columns:minmax(0,max-content) minmax(0,1fr); gap:56px; align-items:start; }
+    .lpa-item { grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto; grid-template-areas:"fig text btn"; align-items:start; }
+  }
+</style>
+
+<script>
+  import { copyText, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { anglesView, type AnglesSetup, type Card } from "@/lib/tools/local-pr-angles/angles";
+  import { fill } from "@/lib/tools/text";
+
+  type Ui = {
+    moreTitle: string; copied: string; copiedShort: string; copyFailed: string; pitchShow: string; pitchHide: string;
+    leadEyebrow: string; leadEyebrowAny: string; resultsLine: string; resultsTrade: string;
+  };
+
+  /** Put a card's words into the [data-lpa-f] fields of `el`. */
+  function paintCard(el: HTMLElement, c: Card): void {
+    for (const f of ["big", "label", "headline", "story", "source", "pitch"] as const) {
+      const node = el.querySelector<HTMLElement>(`[data-lpa-f="${f}"]`);
+      if (node) node.textContent = c[f];
+    }
+    const btn = el.querySelector<HTMLButtonElement>("[data-lpa-copy]");
+    if (btn) btn.dataset.lpaCopy = c.copyText;
+  }
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.lpaReady) return;
+    root.dataset.lpaReady = "1";
+    const { setup: s, ui } = readProps<{ setup: AnglesSetup; ui: Ui }>(root, "lpa");
+    const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    const trade = root.querySelector<HTMLSelectElement>("[data-lpa-trade]")!;
+    const lead = root.querySelector<HTMLElement>("[data-lpa-lead]")!;
+    const eyebrow = root.querySelector<HTMLElement>("[data-lpa-eyebrow]")!;
+    const more = root.querySelector<HTMLElement>("[data-lpa-more]")!;
+    const moreTitle = root.querySelector<HTMLElement>("[data-lpa-more-title]")!;
+    const list = root.querySelector<HTMLOListElement>("[data-lpa-list]")!;
+    const tpl = root.querySelector<HTMLTemplateElement>("template[data-lpa-item]")!;
+    const said = root.querySelector<HTMLElement>("[data-lpa-said]")!;
+    let data: CountyPayload | null = null;
+
+    const say = (message: string) => {
+      said.textContent = "";
+      requestAnimationFrame(() => (said.textContent = message));
+    };
+
+    // A shared link may ask for a trade (?trade=<id>), as CountyPicker does for the county.
+    try {
+      const asked = new URL(location.href).searchParams.get("trade");
+      if (asked && Array.from(trade.options).some((o) => o.value === asked)) trade.value = asked;
+    } catch {
+      /* keep the default */
+    }
+
+    function render(announce: boolean): void {
+      if (!data) return;
+      const view = anglesView(data, s, trade.value);
+      const values = { county: data.county.name };
+      // Leave a loading or error message alone: a trade change must not hide it.
+      if (!["loading", "error"].includes(status?.dataset.state ?? "")) setStatus(status, view.state, values);
+      lead.hidden = !view.lead;
+      if (view.lead) paintCard(lead, view.lead);
+      eyebrow.textContent = trade.value ? ui.leadEyebrow : ui.leadEyebrowAny;
+      more.hidden = view.rest.length === 0;
+      moreTitle.textContent = fill(ui.moreTitle, values);
+      list.replaceChildren(
+        ...view.rest.map((c) => {
+          const li = (tpl.content.firstElementChild as HTMLLIElement).cloneNode(true) as HTMLLIElement;
+          paintCard(li, c);
+          const h = li.querySelector<HTMLElement>('[data-lpa-f="headline"]')!;
+          h.id = `lpa-a-${c.id}`;
+          li.querySelector("[data-lpa-copy]")!.setAttribute("aria-describedby", `${h.id} lpa-copy-hint`);
+          return li;
+        }),
+      );
+      const count = String((view.lead ? 1 : 0) + view.rest.length);
+      const label = trade.selectedOptions[0]?.textContent?.trim() ?? "";
+      if (announce && view.state === "idle") say(trade.value ? fill(ui.resultsTrade, { count, county: data.county.name, trade: label }) : fill(ui.resultsLine, { count, county: data.county.name }));
+    }
+
+    root.addEventListener("toggle", (e) => {
+      const details = e.target as HTMLDetailsElement;
+      const summary = details.querySelector<HTMLElement>(":scope > summary");
+      if (summary) summary.textContent = details.open ? (summary.dataset.hide ?? ui.pitchHide) : (summary.dataset.show ?? ui.pitchShow);
+    }, true);
+
+    root.addEventListener("click", async (e) => {
+      const btn = (e.target as Element).closest<HTMLButtonElement>("[data-lpa-copy]");
+      if (!btn || !btn.dataset.lpaCopy) return;
+      const done = await copyText(btn.dataset.lpaCopy);
+      say(done ? ui.copied : ui.copyFailed);
+      if (done) {
+        // Say it on the button too, for sighted visitors, then put the label back.
+        const label = btn.dataset.lpaLabel ?? btn.textContent ?? "";
+        btn.dataset.lpaLabel = label;
+        btn.textContent = ui.copiedShort;
+        window.setTimeout(() => (btn.textContent = label), 2500);
+      } else {
+        // Open the pitch so it can be selected by hand.
+        const details = btn.closest(".lpa-item, [data-lpa-lead]")?.querySelector("details");
+        if (details) details.open = true;
+      }
+    });
+
+    trade.addEventListener("change", () => {
+      const url = new URL(location.href);
+      if (trade.value) url.searchParams.set("trade", trade.value);
+      else url.searchParams.delete("trade");
+      history.replaceState(history.state, "", url);
+      render(true);
+    });
+
+    watchCountyData(root, {
+      status,
+      onData: (payload) => {
+        const first = data === null;
+        data = payload;
+        render(!first);
+      },
+      onError: () => {
+        // The figures on screen belong to another county now: take them away.
+        data = null;
+        lead.hidden = true;
+        more.hidden = true;
+      },
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-lpa]").forEach(setup);
+  });
+</script>

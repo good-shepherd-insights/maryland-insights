@@ -1,0 +1,240 @@
+---
+// Tool 01: annual report (Form 1) deadlines, getting back into good standing, and business personal
+// property tax rates by county and town. Every word is the toolPage's Sanity copy; every rate is SDAT's
+// table via data.ts (build) or /tools/data/<fips>.json (after a county pick). No standing lookup: the
+// tool links out to SDAT's Business Entity Search.
+import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import StatRow from "@/components/tools/shared/StatRow.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import { copy, copyLink, copyList, pick, type ToolProps as Props } from "@/lib/tools/content";
+import { counties, taxYear } from "@/lib/tools/data";
+import { fill } from "@/lib/tools/text";
+import { TAX_KEYS, TAX_TOKENS, taxView, type TaxCopy } from "@/lib/tools/annual-report-deadlines/tax";
+
+const { doc } = Astro.props as Props;
+
+const SHOWN = [
+  "deadlinesEyebrow", "deadlinesTitle",
+  "dueLabel", "dueDate", "dueText",
+  "extensionLabel", "extensionDate", "extensionText",
+  "lateLabel", "lateDate", "lateText",
+  "extensionTitle", "extensionBody", "extensionButton",
+  "missedTitle", "standingTitle", "forfeitedTitle",
+  "lookupEyebrow", "lookupTitle", "lookupBody", "lookupButton",
+  "taxEyebrow", "pickLabel", "statsLabel", "townsLead",
+  "colTown", "colTownRate", "colCountyRate", "colTotal",
+  "sourcesLabel",
+] as const;
+const OPTIONAL = ["extensionNote", "lookupNote", "forfeitedNote", "pickHint"] as const;
+const t = copy(doc, [...SHOWN, ...TAX_KEYS, "taxLead", "townsCaption", "loading", "error", "fetched"], {
+  optional: OPTIONAL,
+  tokens: {
+    ...Object.fromEntries([...SHOWN, ...OPTIONAL].map((k) => [k, []])),
+    ...TAX_TOKENS,
+    taxLead: ["year"],
+    townsCaption: ["year"],
+    loading: ["county"],
+    error: ["county"],
+    fetched: ["date"],
+  },
+});
+const missedPoints = copyList(doc, "missedPoint");
+const standingSteps = copyList(doc, "standingStep");
+const forfeitedSteps = copyList(doc, "forfeitedStep");
+const extensionHref = copyLink(doc, "extensionHref");
+const lookupHref = copyLink(doc, "lookupHref");
+
+const taxCopy = pick(t, TAX_KEYS) as TaxCopy;
+const first = counties[0];
+const view = taxView(first, taxCopy, taxYear);
+const dates = [
+  { label: t.dueLabel, date: t.dueDate, text: t.dueText },
+  { label: t.extensionLabel, date: t.extensionDate, text: t.extensionText },
+  { label: t.lateLabel, date: t.lateDate, text: t.lateText },
+];
+---
+
+<section class="tl-sec" aria-labelledby="ard-dates-h">
+  <div class="hp-in tl-stack">
+    <p class="sp-eyebrow">{t.deadlinesEyebrow}</p>
+    <h2 id="ard-dates-h" class="sp-h2">{t.deadlinesTitle}</h2>
+    <ol class="ard-dates">
+      {dates.map((d) => (
+        <li class="tl-panel">
+          <p class="sp-strong">{d.label}</p>
+          <p class="ard-date">{d.date}</p>
+          <p>{d.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="tl-sec hp-sand" aria-labelledby="ard-ext-h">
+  <div class="hp-in tl-two">
+    <h2 id="ard-ext-h" class="sp-h2 sp-h2-s">{t.extensionTitle}</h2>
+    <div class="tl-panel">
+      <p>{t.extensionBody}</p>
+      {t.extensionNote && <p class="tl-note">{t.extensionNote}</p>}
+      <p><a class="hp-btn hp-btn-ink" href={extensionHref} rel="noopener">{t.extensionButton}</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="tl-sec" aria-labelledby="ard-missed-h">
+  <div class="hp-in tl-stack">
+    <h2 id="ard-missed-h" class="sp-h2">{t.missedTitle}</h2>
+    <ul class="ard-list">
+      {missedPoints.map((p) => <li class="sp-rule">{p}</li>)}
+    </ul>
+    <div class="tl-two">
+      <div class="tl-stack">
+        <h3 class="sp-label">{t.standingTitle}</h3>
+        <ol class="ard-steps">
+          {standingSteps.map((s, i) => <li class="sp-ledger sp-ledger-n"><span class="sp-ledger-num" aria-hidden="true">{i + 1}</span><p>{s}</p></li>)}
+        </ol>
+      </div>
+      <div class="tl-stack">
+        <h3 class="sp-label">{t.forfeitedTitle}</h3>
+        <ol class="ard-steps">
+          {forfeitedSteps.map((s, i) => <li class="sp-ledger sp-ledger-n"><span class="sp-ledger-num" aria-hidden="true">{i + 1}</span><p>{s}</p></li>)}
+        </ol>
+        {t.forfeitedNote && <p class="tl-note">{t.forfeitedNote}</p>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tl-sec hp-ink" aria-labelledby="ard-lookup-h">
+  <div class="hp-in tl-two">
+    <div class="tl-stack">
+      <p class="sp-eyebrow">{t.lookupEyebrow}</p>
+      <h2 id="ard-lookup-h" class="sp-h2 sp-h2-s">{t.lookupTitle}</h2>
+    </div>
+    <div class="tl-panel">
+      <p>{t.lookupBody}</p>
+      {t.lookupNote && <p class="tl-note">{t.lookupNote}</p>}
+      <p><a class="hp-btn hp-btn-gold" href={lookupHref} rel="noopener">{t.lookupButton}</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="tl-sec" aria-labelledby="ard-tax-h" data-ard-tax aria-busy="false">
+  <div class="hp-in tl-stack">
+    <p class="sp-eyebrow">{t.taxEyebrow}</p>
+    <h2 id="ard-tax-h" class="sp-h2" data-ard="title">{view.title}</h2>
+    <p class="tl-lead">{fill(t.taxLead, { year: taxYear })}</p>
+    <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="ard-county" />
+    <ToolStatus messages={{ loading: t.loading, error: t.error, missing: t.missingTax }} />
+    {view.missingNote && <p class="tl-note" data-ard="missing-build">{view.missingNote}</p>}
+    <div class="tl-stack" data-ard="result">
+    <StatRow items={view.stats} missing={t.missing} label={t.statsLabel} />
+    <p class="tl-note" data-ard="zero" hidden={!view.zeroNote}>{view.zeroNote}</p>
+
+    <h3 class="sp-label" data-ard="towns-title">{view.townsTitle}</h3>
+    <p class="tl-note">{t.townsLead}</p>
+    <p class="tl-note" data-ard="towns-empty" hidden={!view.townsEmpty}>{view.townsEmpty}</p>
+    <div class="tl-table-wrap tl-results ard-towns" data-ard="towns-wrap" role="region" aria-labelledby="ard-towns-cap" tabindex="0" hidden={!view.towns.length}>
+      <table class="tl-table">
+        <caption id="ard-towns-cap">{fill(t.townsCaption, { year: taxYear })}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t.colTown}</th>
+            <th scope="col" class="tl-num">{t.colTownRate}</th>
+            <th scope="col" class="tl-num">{t.colCountyRate}</th>
+            <th scope="col" class="tl-num">{t.colTotal}</th>
+          </tr>
+        </thead>
+        <tbody data-ard="towns">
+          {view.towns.map((r) => (
+            <tr>
+              <th scope="row">{r.name}</th>
+              <td class:list={["tl-num", { "tl-none": r.town === null }]}>{r.town ?? t.missing}</td>
+              <td class:list={["tl-num", { "tl-none": r.county === null }]}>{r.county ?? t.missing}</td>
+              <td class:list={["tl-num", { "tl-none": r.total === null }]}>{r.total ?? t.missing}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    </div>
+    <ToolProps name="ard-tax" value={{ copy: taxCopy, year: taxYear }} />
+    <SourceLine label={t.sourcesLabel} used={["tax"]} refs={doc.sources} fetched={t.fetched} />
+  </div>
+</section>
+
+<style>
+  .ard-dates, .ard-list, .ard-steps { display:grid; gap:20px; list-style:none; padding:0; margin:0; }
+  .ard-steps { gap:0; }
+  .ard-date { font:800 clamp(30px,7vw,44px)/1.05 var(--disp); letter-spacing:-.03em; }
+  /* One headline figure: give it the full row so a rate such as $0.95375 never breaks mid-number. */
+  :global(.tl) [data-ard-tax] :global(.tl-stats) { grid-template-columns:minmax(0,1fr); }
+  :global(.tl) [data-ard-tax] :global(.tl-stats dd.tl-v) { white-space:nowrap; overflow-wrap:normal; }
+  /* Four columns fit a 375px screen: tighter gaps, and long town names wrap instead of widening the table. */
+  @media (max-width:479px) {
+    .ard-towns :is(th,td) { padding-right:8px; }
+    .ard-towns :is(th,td):last-child { padding-right:0; }
+    .ard-towns tbody th { overflow-wrap:anywhere; hyphens:auto; }
+  }
+  @media (min-width:768px) { .ard-dates { grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; } }
+</style>
+
+<script>
+  import { cell, readProps, setStat, setStatus, watchCountyData } from "@/lib/tools/client";
+  import { fill } from "@/lib/tools/text";
+  import { taxView, type TaxCopy, type TaxView } from "@/lib/tools/annual-report-deadlines/tax";
+
+  type Props = { copy: TaxCopy; year: string };
+
+  function paint(root: HTMLElement, v: TaxView, missing: string, status: HTMLElement | null, values: { county: string; year: string }): void {
+    const part = (name: string) => root.querySelector<HTMLElement>(`[data-ard="${name}"]`);
+    const show = (name: string, text: string | null) => {
+      const el = part(name);
+      if (!el) return;
+      el.textContent = text ?? "";
+      el.hidden = text === null;
+    };
+    part("title")!.textContent = v.title;
+    part("towns-title")!.textContent = v.townsTitle;
+    const built = part("missing-build");
+    if (built) built.hidden = true;
+    if (v.missingNote) setStatus(status, "missing", values);
+    part("result")!.hidden = false;
+    show("zero", v.zeroNote);
+    show("towns-empty", v.townsEmpty);
+    for (const s of v.stats) setStat(root, s.key, s.value);
+    const wrap = part("towns-wrap");
+    if (wrap) wrap.hidden = v.towns.length === 0;
+    part("towns")?.replaceChildren(
+      ...v.towns.map((r) => {
+        const tr = document.createElement("tr");
+        const num = (text: string | null) => cell(text, { missing, num: true });
+        tr.append(cell(r.name, { tag: "th" }), num(r.town), num(r.county), num(r.total));
+        return tr;
+      }),
+    );
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-ard-tax]");
+    if (!root) return;
+    const { copy, year } = readProps<Props>(root, "ard-tax");
+    const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    const select = root.querySelector<HTMLSelectElement>("[data-tool-county] select");
+    const nameOf = (fips: string) => Array.from(select?.options ?? []).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
+    watchCountyData(root, {
+      status,
+      onData: ({ county }) => paint(root, taxView(county, copy, year), copy.missing, status, { county: county.name, year }),
+      // The error message names the picked county; hide the previous county's figures so they are
+      // never read as this one's, and title the section for the county that failed.
+      onError: (_error, fips) => {
+        root.querySelector<HTMLElement>('[data-ard="title"]')!.textContent = fill(copy.taxTitle, { county: nameOf(fips) });
+        const built = root.querySelector<HTMLElement>('[data-ard="missing-build"]');
+        if (built) built.hidden = true;
+        root.querySelector<HTMLElement>('[data-ard="result"]')!.hidden = true;
+      },
+    });
+  });
+</script>

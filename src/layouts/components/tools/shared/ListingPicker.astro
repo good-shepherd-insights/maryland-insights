@@ -1,0 +1,62 @@
+---
+import ToolProps from "./ToolProps.astro";
+import { LISTING_LIMITS, type ListingCopy } from "@/lib/tools/listing";
+import { tokensOf } from "@/lib/tools/text";
+
+// The visitor's Google listing, picked from the site's /api/business-lookup search: a labelled
+// combobox with a listbox of matches, a live message line, the picked listing with an optional
+// "change" button, and a field error line. Every word comes in through props (the tool's Sanity copy).
+// Wire it in the tool's script with bindListingPicker(el) from @/lib/tools/listing, which does the
+// debounced search, the keyboard listbox and Google billing sessions.
+type Props = {
+  /** Unique on the page; the input's id. */
+  id: string;
+  label: string;
+  hint?: string;
+  /** Accessible name of the list of matches. */
+  listLabel: string;
+  /** Words for the button that undoes a pick; no button without it. */
+  change?: string;
+  copy: ListingCopy;
+};
+const { id, label, hint, listLabel, change, copy } = Astro.props as Props;
+if (!/^[A-Za-z][\w-]*$/.test(id)) throw new Error(`ListingPicker: "${id}" is not a usable id.`);
+for (const k of ["searching", "none", "error", "picked"] as const) if (!copy[k]?.trim()) throw new Error(`ListingPicker: copy.${k} is empty.`);
+const bad = tokensOf(copy.picked).filter((t) => t !== "name");
+if (bad.length) throw new Error(`ListingPicker: copy.picked may use only {name}, not ${bad.map((t) => `{${t}}`).join(", ")}.`);
+for (const k of ["searching", "none", "error", "unavailable", "rateLimited", "detailsError"] as const) {
+  if (copy[k] && tokensOf(copy[k]!).length) throw new Error(`ListingPicker: copy.${k} is shown as written and may use no {tokens}.`);
+}
+// The picked name (not its wrapper, which holds the "change" button) describes the field.
+const described = [hint ? `${id}-hint` : null, `${id}-msg`, `${id}-picked`, `${id}-err`].filter(Boolean).join(" ");
+---
+
+<div class="tl-listing" data-tool-listing>
+  <label class="tl-label" for={id}>{label}</label>
+  {hint && <p class="tl-note" id={`${id}-hint`}>{hint}</p>}
+  <div class="tl-combo">
+    <input
+      class="tl-input"
+      id={id}
+      type="text"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="false"
+      aria-autocomplete="list"
+      aria-controls={`${id}-list`}
+      aria-describedby={described}
+      maxlength={LISTING_LIMITS.maxChars}
+      data-listing-input
+    />
+    <ul class="tl-combo-list" id={`${id}-list`} role="listbox" aria-label={listLabel} hidden data-listing-list></ul>
+  </div>
+  <p class="tl-combo-msg" id={`${id}-msg`} role="status" aria-live="polite" data-listing-msg></p>
+  <div class="tl-combo-picked" hidden data-listing-picked>
+    <p class="tl-combo-name" id={`${id}-picked`} data-listing-picked-name></p>
+    {change && <button type="button" class="hp-btn hp-btn-line" data-listing-change>{change}</button>}
+  </div>
+  <p class="tl-err" id={`${id}-err`} data-listing-err></p>
+  <ToolProps name="listing" value={copy} />
+</div>

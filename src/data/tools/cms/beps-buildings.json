@@ -1,0 +1,352 @@
+{
+  "_id": "toolPage-beps-buildings",
+  "_type": "toolPage",
+  "title": "BEPS covered buildings",
+  "slug": {
+    "_type": "slug",
+    "current": "beps-buildings"
+  },
+  "tool": "beps-buildings",
+  "description": "See how many Maryland buildings fall under BEPS energy standards in each county, by property type, with the largest in each.",
+  "copy": [
+    {
+      "_key": "c00",
+      "key": "heroEyebrow",
+      "value": "Free tool for building-service contractors"
+    },
+    {
+      "_key": "c01",
+      "key": "heroTitle",
+      "value": "Find the Maryland buildings covered by BEPS."
+    },
+    {
+      "_key": "c02",
+      "key": "heroMark",
+      "value": "covered by BEPS"
+    },
+    {
+      "_key": "c03",
+      "key": "heroLead",
+      "value": "Maryland's Building Energy Performance Standards apply to commercial and multifamily buildings of 35,000 square feet or more. See where the state's list of covered buildings sits, county by county, and the largest buildings in each county."
+    },
+    {
+      "_key": "c04",
+      "key": "statsLabel",
+      "value": "Covered buildings in Maryland"
+    },
+    {
+      "_key": "c05",
+      "key": "statTotal",
+      "value": "covered buildings on the state's list"
+    },
+    {
+      "_key": "c06",
+      "key": "statTop",
+      "value": "in one county, the most of any"
+    },
+    {
+      "_key": "c07",
+      "key": "statTopNote",
+      "value": "{county}"
+    },
+    {
+      "_key": "c08",
+      "key": "statUnassigned",
+      "value": "buildings with no county"
+    },
+    {
+      "_key": "c09",
+      "key": "statUnassignedNote",
+      "value": "On the list, but with a county code that is blank, unknown or names no single county."
+    },
+    {
+      "_key": "c10",
+      "key": "statUpdated",
+      "value": "list last updated"
+    },
+    {
+      "_key": "c11",
+      "key": "statMissing",
+      "value": "Not published"
+    },
+    {
+      "_key": "c12",
+      "key": "unassignedLine",
+      "value": "{unassigned} of the {total} buildings on the list carry no county we can match, so the map and the county figures add up to {inCounties}."
+    },
+    {
+      "_key": "c13",
+      "key": "mapEyebrow",
+      "value": "Statewide"
+    },
+    {
+      "_key": "c14",
+      "key": "mapTitle",
+      "value": "Where the covered buildings are"
+    },
+    {
+      "_key": "c15",
+      "key": "mapLead",
+      "value": "Each county is shaded by how many buildings the Maryland Department of the Environment lists as covered there. Darker red means more buildings."
+    },
+    {
+      "_key": "c16",
+      "key": "mapAlt",
+      "value": "Map of Maryland's counties shaded from sand to red by the number of covered buildings. The ranked list gives every county's figure."
+    },
+    {
+      "_key": "c17",
+      "key": "mapTip",
+      "value": "{county}: {count} covered buildings"
+    },
+    {
+      "_key": "c18",
+      "key": "legendTitle",
+      "value": "Covered buildings per county"
+    },
+    {
+      "_key": "c19",
+      "key": "legendMissing",
+      "value": "No figure published"
+    },
+    {
+      "_key": "c20",
+      "key": "rankTitle",
+      "value": "Counties ranked by covered buildings"
+    },
+    {
+      "_key": "c21",
+      "key": "rankHint",
+      "value": "Choose a county to see its property types and largest buildings."
+    },
+    {
+      "_key": "c22",
+      "key": "countyEyebrow",
+      "value": "By county"
+    },
+    {
+      "_key": "c23",
+      "key": "countyTitle",
+      "value": "The covered buildings in one county"
+    },
+    {
+      "_key": "c24",
+      "key": "pickLabel",
+      "value": "County"
+    },
+    {
+      "_key": "c25",
+      "key": "pickHint",
+      "value": "Figures change as soon as you choose."
+    },
+    {
+      "_key": "c26",
+      "key": "loading",
+      "value": "Loading the covered buildings in {county}."
+    },
+    {
+      "_key": "c27",
+      "key": "error",
+      "value": "The figures for {county} did not load. Check your connection and choose the county again."
+    },
+    {
+      "_key": "c57",
+      "key": "countyFailed",
+      "value": "No figures loaded for {county}."
+    },
+    {
+      "_key": "c28",
+      "key": "countyLine",
+      "value": "{county}: {count} covered buildings"
+    },
+    {
+      "_key": "c29",
+      "key": "countyEmpty",
+      "value": "The state's list has no covered buildings in {county}."
+    },
+    {
+      "_key": "c30",
+      "key": "countyMissing",
+      "value": "The state's list has no figures for {county}."
+    },
+    {
+      "_key": "c31",
+      "key": "typesTitle",
+      "value": "By property type"
+    },
+    {
+      "_key": "c32",
+      "key": "typesOther",
+      "value": "{count} other property types"
+    },
+    {
+      "_key": "c33",
+      "key": "largestTitle",
+      "value": "Largest covered buildings"
+    },
+    {
+      "_key": "c34",
+      "key": "largestCaption",
+      "value": "The largest covered buildings in {county}, by estimated floor area"
+    },
+    {
+      "_key": "c58",
+      "key": "largestNote",
+      "value": "Floor areas are shown as MDE publishes them. A few are far larger than the building could be, so check a figure before relying on it."
+    },
+    {
+      "_key": "c35",
+      "key": "colAddress",
+      "value": "Address"
+    },
+    {
+      "_key": "c38",
+      "key": "colType",
+      "value": "Property type"
+    },
+    {
+      "_key": "c39",
+      "key": "colSqft",
+      "value": "Square feet"
+    },
+    {
+      "_key": "c40",
+      "key": "noAddress",
+      "value": "No street address listed"
+    },
+    {
+      "_key": "c41",
+      "key": "cellMissing",
+      "value": "Not listed"
+    },
+    {
+      "_key": "c42",
+      "key": "rulesEyebrow",
+      "value": "What BEPS asks of owners"
+    },
+    {
+      "_key": "c43",
+      "key": "rulesTitle",
+      "value": "Who is covered, and what they must do"
+    },
+    {
+      "_key": "c44",
+      "key": "rules.size",
+      "value": "A covered building is a commercial or multifamily residential building of 35,000 square feet or more, not counting parking garage area. Single-family homes and townhomes are not covered."
+    },
+    {
+      "_key": "c45",
+      "key": "rules.campus",
+      "value": "Two or more buildings count together when they share an electric or gas meter, or the same heating or cooling system that is not a district energy system."
+    },
+    {
+      "_key": "c46",
+      "key": "rules.benchmark",
+      "value": "Every year, starting in 2025, owners must benchmark: share the building's energy use with the Maryland Department of the Environment through EPA's ENERGY STAR Portfolio Manager by June 1."
+    },
+    {
+      "_key": "c47",
+      "key": "rules.verify",
+      "value": "In 2026, and every five years after, the benchmarking data must be checked by a qualified third-party verifier."
+    },
+    {
+      "_key": "c48",
+      "key": "rules.fee",
+      "value": "Since 2026, owners pay an annual reporting fee for each covered building: $100, adjusted for inflation each year, due by June 1."
+    },
+    {
+      "_key": "c49",
+      "key": "rules.standards",
+      "value": "From 2030, buildings must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment for emissions above their standard."
+    },
+    {
+      "_key": "c50",
+      "key": "rules.exempt",
+      "value": "Individually designated historic buildings, elementary and secondary schools, manufacturing and agricultural buildings, federally owned buildings, hospitals and demolished buildings can apply for an exemption through MDE's BEPS Portal."
+    },
+    {
+      "_key": "c51",
+      "key": "rules.listCheck",
+      "value": "The list is a starting point, not the last word: a building that meets the size rule must comply even if its owner got no notice from MDE, and an owner listed by mistake can ask to be removed through the BEPS Portal."
+    },
+    {
+      "_key": "c52",
+      "key": "rules.montgomery",
+      "value": "Since October 1, 2025, buildings in Montgomery County follow the county's own BEPS program instead of the statewide one. The state's list still includes them."
+    },
+    {
+      "_key": "c53",
+      "key": "rules.estimate",
+      "value": "MDE says the building information on its BEPS Portal is often an estimate based on state data, updated with what owners report in ENERGY STAR Portfolio Manager, so floor areas and property types here are estimates too."
+    },
+    {
+      "_key": "c54",
+      "key": "sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "c55",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c56",
+      "key": "faqTitle",
+      "value": "Questions about BEPS"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s0",
+      "label": "Maryland Department of the Environment: Building Energy Performance Standards",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Pages/BEPS.aspx"
+    },
+    {
+      "_key": "s1",
+      "label": "MDE: Maryland Building Energy Performance Standards Program Overview (PDF)",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Documents/BEPS/BEPSProgramOverview.pdf"
+    },
+    {
+      "_key": "s2",
+      "label": "MDE: BEPS Coverage Status Flowchart and How to Get Started (PDF)",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Documents/BEPS/Coverage%20Status%20and%20Getting%20Started.pdf"
+    },
+    {
+      "_key": "s3",
+      "label": "MDE: Building Energy Performance Standards Frequently Asked Questions (PDF)",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Documents/BEPS%20materials/BEPS_FAQ.pdf"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "f0",
+      "_type": "faqItem",
+      "question": "Which buildings does Maryland's BEPS cover?",
+      "answer": "Commercial and multifamily residential buildings in Maryland with a gross floor area of 35,000 square feet or more, not counting parking garage area. Two or more buildings served by the same electric or gas meter, or by the same heating or cooling system that is not a district energy system, count together. Single-family homes and townhomes are not covered."
+    },
+    {
+      "_key": "f1",
+      "_type": "faqItem",
+      "question": "What do owners of covered buildings have to do?",
+      "answer": "Every year, starting in 2025, they benchmark the building's energy use in EPA's ENERGY STAR Portfolio Manager and share it with the Maryland Department of the Environment by June 1. Starting with reports submitted in 2026, they also pay an annual reporting fee for each building, due by the same date: $100, adjusted for inflation each year. From 2030 they must meet performance standards that step down to net-zero emissions by 2040, or make an alternative compliance payment."
+    },
+    {
+      "_key": "f2",
+      "_type": "faqItem",
+      "question": "Which buildings can be exempt?",
+      "answer": "Owners of individually designated historic buildings, public and nonpublic elementary and secondary schools, manufacturing buildings, agricultural buildings, federally owned buildings, hospitals and demolished buildings can apply for an exemption through MDE's BEPS Portal."
+    },
+    {
+      "_key": "f3",
+      "_type": "faqItem",
+      "question": "A building is not on the list. Is it off the hook?",
+      "answer": "No. MDE says a building that meets the coverage rules must comply even if its owner received no notice. An owner can ask for a missing building to be added, and an owner whose building is listed but is under 35,000 square feet can submit an exemption form on the BEPS Portal."
+    },
+    {
+      "_key": "f4",
+      "_type": "faqItem",
+      "question": "Why are Montgomery County buildings on the map?",
+      "answer": "Since October 1, 2025, buildings in Montgomery County, which runs its own BEPS program, no longer take part in the statewide program. The state's list still includes them, so the map shows them as published."
+    }
+  ]
+}

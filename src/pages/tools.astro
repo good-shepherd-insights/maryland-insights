@@ -24,6 +24,15 @@ const SHOTS: Record<string, string> = {
   "seo-fundamentals.marylandinsights.com": "/images/tools/seo-fundamentals.jpg",
 };
 const hostOf = (t: any) => { try { return new URL(t?.link ?? "").host; } catch { return ""; } };
+// A tool on this site (/tools/<slug>) opens in the same tab; an external site opens in a new one.
+// The button words are the grid's {title} templates in Sanity.
+const isOnSite = (t: any) => typeof t?.link === "string" && t.link.startsWith("/");
+const labelFor = (t: any) => {
+  const field = isOnSite(t) ? "openLabelTemplate" : "visitLabelTemplate";
+  const template = grid.ui?.[field];
+  if (typeof template !== "string" || !template.trim()) throw new Error(`toolsGrid.ui.${field} is missing: the /tools card buttons need it.`);
+  return template.replaceAll("{title}", t.title);
+};
 ---
 
 <Base {...page} title={header.title} meta_title={header.metaTitle} description={header.description} ui={settingsUi} seoId={page._id}>
@@ -40,7 +49,9 @@ const hostOf = (t: any) => { try { return new URL(t?.link ?? "").host; } catch {
         {tools.map((t: any) => (
           <div class="pg-tool">
             <h3>{t.title}</h3><p>{t.description}</p>
-            {t.link && <a class="hp-btn hp-btn-ink" href={t.link} target="_blank" rel="noopener noreferrer">Visit {t.title}</a>}
+            {t.link && (isOnSite(t)
+              ? <a class="hp-btn hp-btn-ink" href={t.link}>{labelFor(t)}</a>
+              : <a class="hp-btn hp-btn-ink" href={t.link} target="_blank" rel="noopener noreferrer">{labelFor(t)}</a>)}
             {SHOTS[hostOf(t)] && <div class="pg-shot"><p aria-hidden="true">{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></div>}
           </div>
         ))}

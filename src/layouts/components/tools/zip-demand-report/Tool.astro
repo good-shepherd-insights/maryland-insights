@@ -1,0 +1,320 @@
+---
+// Tool 06: ZIP demand report. An agency picks a client's county and trade and gets a printable report:
+// county figures, then every ZIP area mostly in the county by homes, with home age, ownership, income,
+// sale prices and firms in the trade. Every word is the toolPage's Sanity copy; every figure comes from
+// data.ts (build, via countyPayload) or /tools/data/<fips>.json (after a pick). Logic lives in
+// src/lib/tools/zip-demand-report/report.ts.
+import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import StatRow from "@/components/tools/shared/StatRow.astro";
+import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ZipRowView from "./ZipRow.astro";
+import { copy, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
+import { countyPayload } from "@/lib/tools/county";
+import { counties, industries, sources } from "@/lib/tools/data";
+import { formatDate } from "@/lib/tools/format";
+import { fill } from "@/lib/tools/text";
+import { AGENCY_MAX_CHARS, REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+
+const { doc } = Astro.props as Props;
+
+const PLAIN = [
+  "formTitle", "pickLabel", "tradeLabel", "agencyLabel", "agencyHint", "printButton", "printHint", "noScript",
+  "statsLabel", "colZip", "colHomes", "colOwner", "colIncome", "colSale",
+  "notesTitle", "noteHomes", "noteOwner", "noteIncome", "noteFirms", "noteZips", "notePartial",
+  "sourcesLabel",
+] as const;
+const OPTIONAL = ["pickHint", "formEyebrow"] as const;
+const naicsCodes = Object.keys(industries);
+const tradeKeys = naicsCodes.map(tradeKey);
+const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "notePre1980", "prepared", "noteSales", "loading", "error", "fetched"], {
+  optional: OPTIONAL,
+  tokens: {
+    ...Object.fromEntries([...PLAIN, ...OPTIONAL, ...tradeKeys].map((k) => [k, []])),
+    ...REPORT_TOKENS,
+    colPre1980: ["year"],
+    notePre1980: ["year", "last"],
+    prepared: ["agency"],
+    noteSales: ["date"],
+    loading: ["county"],
+    error: ["county"],
+    fetched: ["date"],
+  },
+}) as Record<string, string>;
+
+const reportCopy = {
+  ...pick(t, REPORT_KEYS),
+  trades: Object.fromEntries(naicsCodes.map((n) => [n, t[tradeKey(n)]])),
+} as ReportCopy;
+const places: Places = Object.fromEntries(counties.map((c) => [c.fips, { name: c.name, jurs: c.jurs }]));
+const first = counties[0];
+const naics = naicsCodes[0];
+const built = builtBefore(sources.homes.note ?? "");
+const view = reportView(countyPayload(first.fips), naics, reportCopy, places, built.year);
+const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.period))! });
+const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncome, salesNote, t.noteFirms, t.noteZips, t.notePartial];
+---
+
+<div class="zdr" data-zdr-root aria-busy="false" data-firms-none={view.firmsNone ? "" : undefined}>
+  <section class="tl-sec zdr-controls" aria-labelledby="zdr-form-h">
+    <div class="hp-in tl-stack">
+      <div>
+        {t.formEyebrow && <p class="sp-eyebrow">{t.formEyebrow}</p>}
+        <h2 class="sp-h2 sp-h2-s" id="zdr-form-h">{t.formTitle}</h2>
+      </div>
+      <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+      <div class="zdr-fields">
+        <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="zdr-county" />
+        <div class="tl-pick">
+          <label for="zdr-trade">{t.tradeLabel}</label>
+          <select id="zdr-trade" name="trade" data-zdr-trade>
+            {naicsCodes.map((n) => <option value={n} selected={n === naics}>{reportCopy.trades[n]}</option>)}
+          </select>
+        </div>
+        <div class="tl-pick">
+          <label for="zdr-agency">{t.agencyLabel}</label>
+          <p class="sp-small" id="zdr-agency-hint">{t.agencyHint}</p>
+          <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength={AGENCY_MAX_CHARS} autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
+        </div>
+      </div>
+      <div class="zdr-print" data-zdr-print hidden>
+        <button type="button" class="hp-btn hp-btn-ink" data-zdr-print-btn>{t.printButton}</button>
+        <p class="sp-small">{t.printHint}</p>
+      </div>
+      <ToolStatus messages={{ loading: t.loading, error: t.error }} />
+    </div>
+  </section>
+
+  <section class="tl-sec-s hp-sand zdr-sheet" aria-labelledby="zdr-title">
+    <div class="hp-in">
+      <article class="zdr-report">
+        <header class="zdr-head hp-gold tl-results">
+          <p class="zdr-eyebrow" data-zdr="eyebrow">{view.eyebrow}</p>
+          <h2 class="sp-h2 sp-h2-s" id="zdr-title" data-zdr="title">{view.title}</h2>
+          <p class="zdr-by" data-zdr="prepared" hidden></p>
+        </header>
+        <div class="zdr-body tl-stack">
+          <StatRow items={view.stats} missing={t.missing} label={t.statsLabel} />
+          <p class="tl-status" data-state="empty" data-zdr="empty" hidden={!view.empty}>{view.empty}</p>
+          <p class="zdr-caption" id="zdr-caption" data-zdr="caption" hidden={!view.caption}>{view.caption ?? view.partialTitle}</p>
+          <div class="tl-table-wrap" role="region" aria-labelledby="zdr-caption" tabindex="0" data-zdr="wrap" hidden={!view.rows.length && !view.partial.length}>
+            <table class="tl-table zdr-table" aria-labelledby="zdr-caption">
+              <thead>
+                <tr>
+                  <th scope="col">{t.colZip}</th>
+                  <th scope="col" class="tl-num">{t.colHomes}</th>
+                  <th scope="col" class="zdr-pre">{fill(t.colPre1980, { year: built.year })}</th>
+                  <th scope="col" class="tl-num">{t.colOwner}</th>
+                  <th scope="col" class="tl-num">{t.colIncome}</th>
+                  <th scope="col" class="tl-num">{t.colSale}</th>
+                  <th scope="col" class="tl-num" data-zdr="col-firms">{view.colFirms}</th>
+                </tr>
+              </thead>
+              <tbody class="tl-results" data-zdr="rows">
+                {view.rows.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
+              </tbody>
+              <tbody class="zdr-partial tl-results" data-zdr="partial" hidden={!view.partial.length}>
+                <tr><th scope="rowgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
+                {view.partial.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
+              </tbody>
+            </table>
+          </div>
+          <div class="zdr-notes">
+            <h3 class="sp-label">{t.notesTitle}</h3>
+            <ul>{notes.map((n) => <li>{n}</li>)}</ul>
+          </div>
+          <SourceLine label={t.sourcesLabel} used={["homes", "sales", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
+        </div>
+      </article>
+    </div>
+  </section>
+  <ToolProps name="zdr" value={{ copy: reportCopy, places, year: built.year, missing: t.missing, prepared: t.prepared }} />
+</div>
+
+<style is:global>
+  /* Global so the ZipRow component's cells are styled too; every selector is under .zdr (this tool only). */
+  .zdr .zdr-fields { display:grid; gap:24px; }
+  .zdr .zdr-print { display:grid; gap:10px; justify-items:start; }
+  .zdr .zdr-report { background:var(--white); border:2px solid var(--ink); }
+  .zdr .zdr-head { padding:24px 16px; border-bottom:2px solid var(--ink); display:grid; gap:8px; }
+  .zdr .zdr-eyebrow { font-weight:700; font-size:16px; }
+  .zdr .zdr-by { font-weight:600; }
+  .zdr .zdr-body { padding:24px 16px 8px; }
+  .tl .zdr .tl-stats dd.tl-v { font-size:clamp(26px,7vw,48px); }
+  .tl .zdr .tl-stats dd.tl-v.tl-none { font-size:18px; line-height:clamp(26px,7vw,48px); }
+  .zdr .zdr-table { min-width:760px; }
+  .zdr .zdr-caption { font-weight:600; }
+  .zdr .zdr-fields > * { align-content:start; }
+  .tl .zdr .zdr-table th.zdr-pre { text-align:right; }
+  .tl .zdr[data-firms-none] [data-stat="firms"] dd.tl-v { font:600 18px/clamp(26px,7vw,48px) Inter,sans-serif; letter-spacing:0; color:var(--mut); }
+  .zdr[data-zdr-stale] .zdr-report { opacity:.45; }
+  .zdr .zdr-table th[scope="row"] { font-weight:700; }
+  .zdr :is(.zdr-zip, .zdr-sub) { display:block; }
+  .zdr .zdr-sub { font-size:14px; font-weight:400; color:var(--mut); }
+  .zdr .zdr-pre { min-width:150px; }
+  .zdr .zdr-pct { display:block; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+  .zdr .zdr-pre .tl-bar-t { display:block; height:8px; margin-top:6px; }
+  .zdr .zdr-table th.zdr-group { padding-top:28px; font:800 20px/1.2 var(--disp); color:var(--ink); }
+  .zdr .zdr-notes { display:grid; gap:10px; }
+  .zdr .zdr-notes ul { display:grid; gap:8px; list-style:disc; padding-left:1.2em; font-size:15px; color:var(--mut); max-width:900px; }
+  @media (min-width:768px) {
+    /* tools.css drops the divider on even items (two-column phones); five columns need one between every item. */
+    .tl .zdr .tl-stats > div + div { border-left:1px solid var(--line); padding-left:20px; }
+    .zdr .zdr-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .zdr .zdr-head { padding:32px 40px; }
+    .zdr .zdr-body { padding:28px 40px 12px; }
+  }
+  @media (min-width:1100px) { .tl .zdr .tl-stats { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+
+  /* Print: only the report, as one document. :has() limits the hiding to pages that carry this tool. */
+  @media print {
+    body:has([data-zdr-root]) > :not(main) { display:none !important; }
+    .tl:has([data-zdr-root]) > :not([data-zdr-root]) { display:none !important; }
+    .zdr .zdr-controls { display:none !important; }
+    .zdr .zdr-sheet { background:var(--white); padding:0; }
+    .zdr .zdr-sheet .hp-in { padding:0; max-width:none; }
+    .zdr .zdr-report { border:0; }
+    .zdr :is(.zdr-head, .zdr-pre .tl-bar-t) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .zdr .zdr-head { padding:12px 14px; }
+    .tl .zdr .zdr-head .sp-h2 { font-size:28px; }
+    .zdr .zdr-body { padding:12px 0 0; gap:14px; }
+    .tl .zdr .tl-table-wrap { overflow:visible; }
+    .zdr .zdr-table { min-width:0; font-size:11.5px; }
+    .zdr .zdr-table :is(th,td) { padding:5px 6px 5px 0; }
+    .tl .zdr .zdr-table :is(thead th, .zdr-sub) { font-size:10px; }
+    .tl .zdr .zdr-table tr:has(th.zdr-group) { break-after:avoid; }
+    .tl .zdr .zdr-table th.zdr-group { font-size:13px; padding-top:12px; }
+    .tl .zdr .tl-stats dt { font-size:11px; }
+    .tl .zdr .tl-stats > div { padding:10px 8px; }
+    .tl .zdr .tl-stats > div:first-child { padding-left:0; }
+    .zdr .zdr-table tr { break-inside:avoid; }
+    .tl .zdr .tl-stats { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .tl .zdr .tl-stats dd.tl-v { font-size:24px; }
+    .zdr :is(.zdr-notes ul, .tl-src) { font-size:10.5px; }
+    .zdr .tl-src a::after { content:" (" attr(href) ")"; overflow-wrap:anywhere; text-decoration:none; }
+    .tl .zdr .tl-src a { min-height:0; display:inline; }
+    .zdr .zdr-caption { font-size:12px; }
+    .zdr :is(.zdr-notes, .tl-src) { break-inside:avoid; }
+  }
+</style>
+
+<script>
+  import { cell, readProps, setStat, setStatLabel, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { fill } from "@/lib/tools/text";
+  import { reportView, type Places, type ReportCopy, type ZipRow } from "@/lib/tools/zip-demand-report/report";
+
+  type Props = { copy: ReportCopy; places: Places; year: string; missing: string; prepared: string };
+
+  function sub(text: string): HTMLSpanElement {
+    const s = document.createElement("span");
+    s.className = "zdr-sub";
+    s.textContent = text;
+    return s;
+  }
+
+  function row(r: ZipRow, p: Props): HTMLTableRowElement {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    const zip = document.createElement("span");
+    zip.className = "zdr-zip";
+    zip.textContent = r.zip;
+    th.append(zip);
+    if (r.mostlyIn) th.append(sub(r.mostlyIn));
+    const pre = document.createElement("td");
+    pre.className = "zdr-pre";
+    const pct = document.createElement("span");
+    pct.className = r.pre1980 === null ? "zdr-pct tl-none" : "zdr-pct";
+    pct.textContent = r.pre1980 ?? p.missing;
+    const track = document.createElement("span");
+    track.className = "tl-bar-t";
+    track.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("span");
+    bar.style.setProperty("--w", String(r.pre1980Width));
+    track.append(bar);
+    pre.append(pct, track);
+    const td = (text: string | null) => cell(text, { missing: p.missing, num: true });
+    const sale = td(r.sale);
+    if (r.saleCount) sale.append(sub(r.saleCount));
+    if (r.saleWhere) sale.append(sub(r.saleWhere));
+    const firms = cell(r.firms, { missing: r.firmsNone ? p.copy.firmsNone : p.missing, num: true });
+    tr.append(th, td(r.homes), pre, td(r.owner), td(r.income), sale, firms);
+    return tr;
+  }
+
+  function setup(root: HTMLElement): void {
+    if (root.dataset.zdrReady) return;
+    root.dataset.zdrReady = "1";
+    const p = readProps<Props>(root, "zdr");
+    const part = (name: string) => root.querySelector<HTMLElement>(`[data-zdr="${name}"]`)!;
+    const trade = root.querySelector<HTMLSelectElement>("[data-zdr-trade]")!;
+    const agency = root.querySelector<HTMLInputElement>("[data-zdr-agency]")!;
+    const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    let data: CountyPayload | null = null;
+
+    const asked = new URL(location.href).searchParams.get("trade");
+    if (asked && Object.hasOwn(p.copy.trades, asked)) trade.value = asked;
+
+    function paint(): void {
+      if (!data) return;
+      const v = reportView(data, trade.value, p.copy, p.places, p.year);
+      part("eyebrow").textContent = v.eyebrow;
+      part("title").textContent = v.title;
+      for (const s of v.stats) {
+        setStat(root, s.key, s.value);
+        setStatLabel(root, s.key, s.label);
+      }
+      part("col-firms").textContent = v.colFirms;
+      part("caption").textContent = v.caption ?? v.partialTitle;
+      part("caption").hidden = v.caption === null;
+      root.toggleAttribute("data-firms-none", v.firmsNone);
+      part("empty").textContent = v.empty ?? "";
+      part("empty").hidden = v.empty === null;
+      part("wrap").hidden = !v.rows.length && !v.partial.length;
+      part("rows").replaceChildren(...v.rows.map((r) => row(r, p)));
+      const partial = part("partial");
+      partial.hidden = v.partial.length === 0;
+      part("partial-title").textContent = v.partialTitle;
+      partial.replaceChildren(partial.firstElementChild!, ...v.partial.map((r) => row(r, p)));
+    }
+
+    trade.addEventListener("change", () => {
+      const url = new URL(location.href);
+      url.searchParams.set("trade", trade.value);
+      history.replaceState(history.state, "", url);
+      paint();
+    });
+    const showAgency = () => {
+      const name = agency.value.replace(/\s+/g, " ").trim();
+      const by = part("prepared");
+      by.textContent = name ? fill(p.prepared, { agency: name }) : "";
+      by.hidden = !name;
+    };
+    agency.addEventListener("input", showAgency);
+    // A browser may restore the field on reload without an input event.
+    showAgency();
+    const print = root.querySelector<HTMLElement>("[data-zdr-print]")!;
+    print.hidden = false;
+    root.querySelector("[data-zdr-print-btn]")!.addEventListener("click", () => window.print());
+
+    watchCountyData(root, {
+      status,
+      onData: (d) => {
+        data = d;
+        print.hidden = false;
+        delete root.dataset.zdrStale;
+        paint();
+      },
+      // The report still shows the last county that loaded; keep it from being printed as the picked one.
+      onError: () => {
+        print.hidden = true;
+        root.dataset.zdrStale = "";
+      },
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-zdr-root]").forEach(setup);
+  });
+</script>

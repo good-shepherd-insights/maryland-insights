@@ -1,0 +1,19 @@
+---
+// One post draft. Tool.astro renders it for the prerendered ZIP and once, empty, inside a <template>
+// that its script clones for every redraw, so the markup lives in one place. Fields carry
+// data-lpd-f so the script can fill them.
+type Props = { index?: number; label?: string; text?: string; count?: string; warning?: string | null; copyLabel: string };
+const { index, label = "", text = "", count = "", warning = null, copyLabel } = Astro.props as Props;
+const id = index === undefined ? undefined : `lpd-post-${index}`;
+---
+
+<li class="lpd-post">
+  <h3 class="sp-label" id={id} data-lpd-f="label">{label}</h3>
+  <p class="lpd-text" data-lpd-f="text">{text}</p>
+  <p class="tl-note" id={id && `${id}-count`} data-lpd-f="count">{count}</p>
+  <p class="lpd-warn" data-lpd-f="warning" hidden={!warning}>{warning}</p>
+  <div class="lpd-act">
+    <button type="button" class="hp-btn hp-btn-ink" data-lpd-copy="post" aria-describedby={id && `${id} ${id}-count`}>{copyLabel}</button>
+    <p class="tl-note" data-lpd-f="said"></p>
+  </div>
+</li>

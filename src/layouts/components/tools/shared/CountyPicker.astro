@@ -1,0 +1,45 @@
+---
+import { counties } from "@/lib/tools/data";
+
+// An accessible select of Maryland's 24 counties. On change it dispatches a bubbling
+// "tool:county" event ({ detail: { fips } }) and keeps ?county=<fips> in the address,
+// so a picked county can be shared. Follow it with watchCountyData(root, { onData, status }) (or
+// watchCounty(root, fn)) from @/lib/tools/client. For a shared ?county= link, watchCountyData starts with
+// the asked county and marks the tool root (give it aria-busy="false") busy, so the prerendered
+// county's figures show dimmed until the asked one loads.
+type Props = { label: string; value?: string; hint?: string; id?: string };
+const { label, value = counties[0].fips, hint, id = "tool-county" } = Astro.props as Props;
+if (!counties.some((c) => c.fips === value)) throw new Error(`CountyPicker: no county has FIPS "${value}".`);
+const options = [...counties].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<div class="tl-pick" data-tool-county>
+  <label for={id}>{label}</label>
+  {hint && <p class="sp-small" id={`${id}-hint`}>{hint}</p>}
+  <select id={id} name="county" aria-describedby={hint ? `${id}-hint` : undefined}>
+    {options.map((c) => <option value={c.fips} selected={c.fips === value}>{c.name}</option>)}
+  </select>
+</div>
+
+<script>
+  import { COUNTY_EVENT, askedCounty } from "@/lib/tools/client";
+
+  const send = (select: HTMLSelectElement) =>
+    select.dispatchEvent(new CustomEvent(COUNTY_EVENT, { bubbles: true, detail: { fips: select.value } }));
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLSelectElement>("[data-tool-county] select").forEach((select) => {
+      const asked = askedCounty(select);
+      if (asked && asked !== select.value) {
+        select.value = asked;
+        send(select);
+      }
+      select.addEventListener("change", () => {
+        const url = new URL(location.href);
+        url.searchParams.set("county", select.value);
+        history.replaceState(history.state, "", url);
+        send(select);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-zip-demand-report",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "ZIP demand report",
+  "description": "Show a client where the demand is: homes, home age, ownership, income, sale prices and trade firms for every ZIP in their county, ready to print.",
+  "tag": "Report",
+  "link": "/tools/zip-demand-report"
+}
