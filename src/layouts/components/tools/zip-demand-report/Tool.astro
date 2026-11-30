@@ -203,18 +203,12 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
 </style>
 
 <script>
-  import { readProps, setStat, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { cell, readProps, setStat, setStatLabel, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
   import { reportView, type Places, type ReportCopy, type ZipRow } from "@/lib/tools/zip-demand-report/report";
 
   type Props = { copy: ReportCopy; places: Places; year: string; missing: string; prepared: string };
 
-  function td(text: string | null, missing: string, cls = "tl-num"): HTMLTableCellElement {
-    const el = document.createElement("td");
-    el.className = text === null ? `${cls} tl-none` : cls;
-    el.textContent = text ?? missing;
-    return el;
-  }
   function sub(text: string): HTMLSpanElement {
     const s = document.createElement("span");
     s.className = "zdr-sub";
@@ -243,11 +237,12 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     bar.style.setProperty("--w", String(r.pre1980Width));
     track.append(bar);
     pre.append(pct, track);
-    const sale = td(r.sale, p.missing);
+    const td = (text: string | null) => cell(text, { missing: p.missing, num: true });
+    const sale = td(r.sale);
     if (r.saleCount) sale.append(sub(r.saleCount));
     if (r.saleWhere) sale.append(sub(r.saleWhere));
-    const firms = td(r.firms, r.firmsNone ? p.copy.firmsNone : p.missing);
-    tr.append(th, td(r.homes, p.missing), pre, td(r.owner, p.missing), td(r.income, p.missing), sale, firms);
+    const firms = cell(r.firms, { missing: r.firmsNone ? p.copy.firmsNone : p.missing, num: true });
+    tr.append(th, td(r.homes), pre, td(r.owner), td(r.income), sale, firms);
     return tr;
   }
 
@@ -271,8 +266,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
       part("title").textContent = v.title;
       for (const s of v.stats) {
         setStat(root, s.key, s.value);
-        const dt = root.querySelector(`[data-stat="${s.key}"] dt`);
-        if (dt) dt.textContent = s.label;
+        setStatLabel(root, s.key, s.label);
       }
       part("col-firms").textContent = v.colFirms;
       part("caption").textContent = v.caption ?? v.partialTitle;

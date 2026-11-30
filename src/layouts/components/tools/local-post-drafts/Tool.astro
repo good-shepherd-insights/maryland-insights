@@ -9,12 +9,12 @@ import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import PostCard from "./PostCard.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, copyList, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
 import { fill } from "@/lib/tools/text";
 import { TOWN_MAX, draftsView, firstZip, sourceMonth, zipChoices, type DraftPlace, type FigureSource, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
-import { limitOf, listOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
+import { limitOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
 
 const { doc } = Astro.props as Props;
 
@@ -45,15 +45,15 @@ const t = copy(doc, [...SHOWN, "townFallback", "countLine", "pointLine", "outlin
   },
 });
 const templates = templatesOf(doc);
-const tips = listOf(doc, "tip");
+const tips = copyList(doc, "tip");
 const viewCopy: ViewCopy = { townFallback: t.townFallback, countLine: t.countLine, pointLine: t.pointLine, limit: limitOf(doc) };
 const source: FigureSource = { sourceName: sources.homes.name, sourceDate: sourceMonth(sources.homes.fetched) };
 // Picker labels are County Business Patterns' industry names; how each reads mid-sentence is copy
 // ("trade<NAICS code>"), so adding an industry to data.ts fails the build until its words exist.
 const codes = Object.keys(industries);
 if (!codes.length) throw new Error("local-post-drafts: data.ts lists no industries to offer as trades.");
-const tradeCopy = copy(doc, codes.map((code) => `trade${code}`), { tokens: Object.fromEntries(codes.map((code) => [`trade${code}`, []])) });
-const trades = codes.map((code) => ({ code, label: industries[code], words: tradeCopy[`trade${code}`] }));
+const tradeCopy = copy(doc, codes.map(tradeKey), { tokens: Object.fromEntries(codes.map((code) => [tradeKey(code), []])) });
+const trades = codes.map((code) => ({ code, label: industries[code], words: tradeCopy[tradeKey(code)] }));
 
 // The prerendered state: the picker's first county, its first ZIP with any draft, the first trade.
 // Its payload is embedded too, so the pickers work before (or without) the county fetch.
@@ -189,7 +189,7 @@ const words = {
 </style>
 
 <script>
-  import { COUNTY_EVENT, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload, type CountyZip } from "@/lib/tools/client";
+  import { COUNTY_EVENT, copyText, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload, type CountyZip } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
   import { draftsView, firstZip, outlineText, zipChoices, type DraftsView, type FigureSource, type Templates, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
 
@@ -354,9 +354,7 @@ const words = {
         if (note) note.textContent = msg;
         announce(msg);
       };
-      const write = navigator.clipboard?.writeText(text);
-      if (!write) return tell(P.words.copyFailed);
-      write.then(() => tell(isOutline ? P.words.copiedOutline : P.words.copied), () => tell(P.words.copyFailed));
+      void copyText(text).then((done) => tell(!done ? P.words.copyFailed : isOutline ? P.words.copiedOutline : P.words.copied));
     });
   });
 </script>

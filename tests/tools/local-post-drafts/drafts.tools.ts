@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copy, type ToolPage } from "../../../src/lib/tools/content";
+import { copy, copyList, type ToolPage } from "../../../src/lib/tools/content";
 import { countyFips, countyPayload } from "../../../src/lib/tools/county";
 import { countyByFips, industries, sources, zipByCode, zipsInCounty, type Homes } from "../../../src/lib/tools/data";
 import { formatMoney, formatNumber, formatShare } from "../../../src/lib/tools/format";
@@ -19,7 +19,7 @@ import {
   type Templates,
   type ViewCopy,
 } from "../../../src/lib/tools/local-post-drafts/posts";
-import { limitOf, listOf, templatesOf } from "../../../src/lib/tools/local-post-drafts/templates";
+import { limitOf, templatesOf } from "../../../src/lib/tools/local-post-drafts/templates";
 import { fixture, renderTool, textOf } from "../harness";
 
 const SLUG = "local-post-drafts";
@@ -276,8 +276,8 @@ describe("build validation", () => {
     expect(() => templatesOf(withCopy({ outline9Point1: "{homes}" }))).toThrow(/outline9Point1 do not belong/);
   });
   it("tips are shown as written", () => {
-    expect(listOf(doc(), "tip")[0]).toBe(words("tip1"));
-    expect(() => listOf(withCopy({ tip1: "In {county}" }), "tip")).toThrow(/uses \{county\}/);
+    expect(copyList(doc(), "tip")[0]).toBe(words("tip1"));
+    expect(() => copyList(withCopy({ tip1: "In {county}" }), "tip")).toThrow(/uses \{county\}/);
   });
   it("states no post length limit unless the CMS sets one, and then checks it", () => {
     expect(limitOf(doc())).toBeUndefined();

@@ -3,7 +3,7 @@
  * (every key, with the tokens each may use) and joins it with data.ts into the AnglesSetup the
  * component renders and hands to its browser script. The page and the tests both build it here.
  */
-import { copy, type ToolPage } from "../content";
+import { copy, copyLink, docName, pick, type ToolPage } from "../content";
 import { bepsTotals, counties, sources } from "../data";
 import { formatDate } from "../format";
 import { ANGLE_KEYS, ANGLE_TOKENS, CONFIG_KEYS, parseConfig, parseTradeAngles, tradeKeys, type AnglesSetup, type ConfigKey, type Trade } from "./angles";
@@ -41,19 +41,18 @@ export function buildSetup(doc: ToolPage) {
   });
 
   const keys = tradeKeys(doc.copy.map((c) => c.key));
-  if (keys.length === 0) throw new Error(`toolPage "${doc.slug.current}": copy needs at least one trade1Label with trade1Angles.`);
+  if (keys.length === 0) throw new Error(`${docName(doc)}: copy needs at least one trade1Label with trade1Angles.`);
   const tradeCopy: Record<string, string> = copy(doc, keys.flatMap((k) => [k.label, k.angles]), { tokens: none(keys.flatMap((k) => [k.label, k.angles])) });
   const trades: Trade[] = keys.map((k) => ({ id: k.n, label: tradeCopy[k.label], angles: parseTradeAngles(k.angles, tradeCopy[k.angles]) }));
 
-  const ctaHref = t.ctaHref.trim();
-  if (!/^(\/(?!\/)|https:\/\/)/.test(ctaHref)) throw new Error(`toolPage "${doc.slug.current}": copy "ctaHref" must be a site path (/...) or an https URL, not "${ctaHref}".`);
+  const ctaHref = copyLink(doc, "ctaHref", { allowPath: true });
 
   const bepsRetrieved = formatDate(sources.beps.fetched);
   if (!bepsRetrieved) throw new Error("local-pr-angles: the BEPS data has no retrieval date.");
 
   const setup: AnglesSetup = {
-    copy: Object.fromEntries(ANGLE_KEYS.map((k) => [k, t[k]])) as AnglesSetup["copy"],
-    config: parseConfig(Object.fromEntries(CONFIG_KEYS.map((k) => [k, t[k]])) as Record<ConfigKey, string>),
+    copy: pick(t, ANGLE_KEYS) as AnglesSetup["copy"],
+    config: parseConfig(pick(t, CONFIG_KEYS) as Record<ConfigKey, string>),
     trades,
     names: Object.fromEntries(counties.map((c) => [c.fips, c.name])),
     datasets: { homes: sources.homes.name, beps: sources.beps.name },

@@ -1,6 +1,7 @@
 /**
  * Browser helpers for tool <script>s: load one county's data on demand, follow the CountyPicker,
- * read props a component embedded, and update the shared StatRow, BarList and ToolStatus markup.
+ * read props a component embedded, update the shared StatRow, BarList and ToolStatus markup, and build
+ * table cells, field errors and clipboard copies the same way in every tool.
  * Imports only types and pure modules, so a tool's script never bundles the data files.
  *
  * Scripts run with Astro's client router, so start them from "astro:page-load":
@@ -244,6 +245,52 @@ export function renderBars(list: HTMLElement | null, items: readonly BarItem[], 
       return li;
     }),
   );
+}
+
+export type CellOptions = {
+  /** Shown (and styled .tl-none) when the text is null: the table's "no estimate" words. */
+  missing?: string;
+  /** Right-aligned figures (.tl-num). */
+  num?: boolean;
+  /** Styles filled words as no-figure too (.tl-none), say "Loading" or "Not checked". */
+  none?: boolean;
+  /** The column name a stacked table shows before the value (data-label, tools.css .tl-table-stack). */
+  label?: string;
+  /** Classes of the tool's own, before the shared ones. */
+  className?: string;
+  /** "th" makes a row header (scope="row"). */
+  tag?: "td" | "th";
+};
+
+/** One table cell for a row a script builds, the same markup the tools render on the server. */
+export function cell(text: string | null, { missing = "", num = false, none = false, label, className, tag = "td" }: CellOptions = {}): HTMLTableCellElement {
+  const el = document.createElement(tag);
+  if (tag === "th") el.scope = "row";
+  el.textContent = text ?? missing;
+  const classes = [className, num ? "tl-num" : "", none || text === null ? "tl-none" : ""].filter(Boolean);
+  if (classes.length) el.className = classes.join(" ");
+  if (label !== undefined) el.dataset.label = label;
+  return el;
+}
+
+/**
+ * Show or clear a field's error: `text` in `errEl` (a .tl-err the field's aria-describedby names) and
+ * aria-invalid on the field, which tools.css outlines. Empty text clears both.
+ */
+export function setFieldError(input: HTMLElement, errEl: HTMLElement | null, text: string): void {
+  if (errEl) errEl.textContent = text;
+  if (text) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+}
+
+/** Put text on the clipboard. False when the browser refuses (no permission, no clipboard, an insecure page). */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** A tool route's error codes (src/lib/tools/http.ts), plus "network" when no answer came back at all. */

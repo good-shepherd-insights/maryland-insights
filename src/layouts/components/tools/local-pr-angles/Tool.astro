@@ -185,7 +185,7 @@ const ui = {
 </style>
 
 <script>
-  import { readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { copyText, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { anglesView, type AnglesSetup, type Card } from "@/lib/tools/local-pr-angles/angles";
   import { fill } from "@/lib/tools/text";
 
@@ -202,15 +202,6 @@ const ui = {
     }
     const btn = el.querySelector<HTMLButtonElement>("[data-lpa-copy]");
     if (btn) btn.dataset.lpaCopy = c.copyText;
-  }
-
-  async function copyText(text: string): Promise<boolean> {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      return false;
-    }
   }
 
   function setup(root: HTMLElement): void {

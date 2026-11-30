@@ -104,6 +104,8 @@ export const sources = {
 };
 
 export const industries = cbpFile.source.industries as Record<string, string>;
+/** The trade a tool opens on: plumbing, heating and air-conditioning when the firm data covers it, else its first industry. */
+export const DEFAULT_TRADE = Object.hasOwn(industries, "238220") ? "238220" : Object.keys(industries)[0];
 export const taxYear = tax.year;
 export const bepsTotals = { total: beps.total, updated: beps.updated, unassigned: beps.unassigned };
 

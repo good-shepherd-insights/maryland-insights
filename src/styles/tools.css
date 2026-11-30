@@ -157,10 +157,6 @@
 .tl .lsc-summary { font:800 clamp(24px,5vw,34px)/1.1 var(--disp); letter-spacing:-.02em; }
 .tl .lsc-checks { display:grid; border-top:2px solid var(--ink); }
 .tl .lsc-checks li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; padding:16px 0; border-bottom:1px solid var(--line); }
-.tl .lsc-state { justify-self:start; font:700 14px/1 Inter,sans-serif; padding:6px 10px; border:2px solid var(--ink); text-transform:uppercase; letter-spacing:.04em; }
-.tl .lsc-state[data-state="pass"] { background:var(--ink); color:#fff; }
-.tl .lsc-state[data-state="fail"] { border-color:var(--red); color:var(--red); background:#fff; }
-.tl .lsc-state[data-state="signin"] { background:transparent; }
 .tl .lsc-check-t { font-weight:700; font-size:18px; }
 .tl .lsc-rank td:last-child { font-weight:700; }
 .tl .lsc-rank tr[data-band="top3"] td:last-child span, .tl .lsc-swatch { background:var(--gold); padding:0 .3em; }
@@ -173,8 +169,8 @@
 .tl .lsc-qr-box .lsc-qr-bg { fill:#fff; }
 @media (min-width:768px) {
   .tl .lsc-checks li { grid-template-columns:9em minmax(0,1fr); }
-  .tl .lsc-checks li > :not(.lsc-state) { grid-column:2; }
-  .tl .lsc-checks .lsc-state { grid-row:1 / span 3; }
+  .tl .lsc-checks li > :not(.tl-state) { grid-column:2; }
+  .tl .lsc-checks .tl-state { grid-row:1 / span 3; }
 }
 
 /* a check's state as a badge (pass, fail, check yourself), shared by the listing tools */

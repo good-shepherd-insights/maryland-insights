@@ -209,31 +209,21 @@ const rules = (["rules.size", "rules.campus", "rules.benchmark", "rules.verify",
 
 <script>
   import { countyPanel, type BuildingRow, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
-  import { readProps, renderBars, watchCountyData } from "@/lib/tools/client";
+  import { cell, readProps, renderBars, watchCountyData } from "@/lib/tools/client";
   import { fill } from "@/lib/tools/text";
 
   type Props = { copy: PanelCopy & { largestCaption: string; cellMissing: string; countyFailed: string } };
 
-  function cell(text: string | null, missing: string, num = false): HTMLTableCellElement {
-    const td = document.createElement("td");
-    td.textContent = text ?? missing;
-    if (num) td.classList.add("tl-num");
-    if (text === null) td.classList.add("tl-none");
-    return td;
-  }
-
   function row(r: BuildingRow, missing: string): HTMLTableRowElement {
     const tr = document.createElement("tr");
-    const addr = document.createElement("td");
-    addr.className = "beps-addr";
-    addr.textContent = r.address;
+    const addr = cell(r.address, { className: "beps-addr" });
     if (r.place) {
       const place = document.createElement("span");
       place.className = "beps-place";
       place.textContent = r.place;
       addr.append(place);
     }
-    tr.append(addr, cell(r.type, missing), cell(r.sqft, missing, true));
+    tr.append(addr, cell(r.type, { missing }), cell(r.sqft, { missing, num: true }));
     return tr;
   }
 

@@ -4,7 +4,7 @@
 // toolPage document; the figures come from the visitor's own entries (src/lib/tools/mbe-goal-calculator/mbe.ts).
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, copyLink, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX } from "@/lib/tools/mbe-goal-calculator/mbe";
 
 const { doc } = Astro.props as Props;
@@ -16,7 +16,7 @@ const plain = [
   "resultLabel", "resultEmpty",
   "subTitle", "subIntro", "subNameLabel", "subPercentLabel", "subAdd", "subAmountEmpty", "subTotalLabel",
   "rulesTitle", "rules.perContract", "rules.certified", "rules.naics", "rules.solicit", "rules.schedule",
-  "dirEyebrow", "dirTitle", "dirBody", "dirCaptcha", "dirNoticeLabel", "dirNotice", "dirLink", "dirHref", "dirCheck",
+  "dirEyebrow", "dirTitle", "dirBody", "dirCaptcha", "dirNoticeLabel", "dirNotice", "dirLink", "dirCheck",
   "sourcesLabel",
   ...bidErrors, ...goalErrors,
 ] as const;
@@ -24,25 +24,13 @@ const templated = { resultLine: ["goal", "bid"], subLegend: ["n"], subRemove: ["
 const tokens: Record<string, readonly string[]> = { ...Object.fromEntries(plain.map((k) => [k, []])), ...templated };
 const t = copy(doc, [...plain, ...(Object.keys(templated) as Array<keyof typeof templated>)], { tokens });
 
-let dirHref: URL;
-try {
-  dirHref = new URL(t.dirHref);
-} catch {
-  throw new Error(`toolPage "${doc.slug.current}": copy "dirHref" must be a full https URL, not "${t.dirHref}".`);
-}
-if (dirHref.protocol !== "https:") throw new Error(`toolPage "${doc.slug.current}": copy "dirHref" must use https.`);
+// The directory link must be an https URL, so an editor's typo fails the build.
+const dirHref = copyLink(doc, "dirHref");
 
-const pick = (keys: readonly string[], prefix: string) => Object.fromEntries(keys.map((k) => [k.slice(prefix.length), (t as Record<string, string>)[k]]));
 const scriptCopy = {
-  resultLine: t.resultLine,
-  resultEmpty: t.resultEmpty,
-  subLegend: t.subLegend,
-  subRemove: t.subRemove,
-  subLimit: t.subLimit,
-  subAmountEmpty: t.subAmountEmpty,
-  subTotalLine: t.subTotalLine,
-  bidError: pick(bidErrors, "bidError."),
-  goalError: pick(goalErrors, "goalError."),
+  ...pick(t, ["resultLine", "resultEmpty", "subLegend", "subRemove", "subLimit", "subAmountEmpty", "subTotalLine"]),
+  bidError: pick(t, bidErrors, "bidError."),
+  goalError: pick(t, goalErrors, "goalError."),
 };
 ---
 
@@ -140,7 +128,7 @@ const scriptCopy = {
       <p class="tl-label" id="mbe-notice-h">{t.dirNoticeLabel}</p>
       <p>{t.dirNotice}</p>
     </aside>
-    <div class="hp-btns"><a class="hp-btn hp-btn-gold" href={dirHref.href} rel="noopener">{t.dirLink}</a></div>
+    <div class="hp-btns"><a class="hp-btn hp-btn-gold" href={dirHref} rel="noopener">{t.dirLink}</a></div>
     <p class="tl-note">{t.dirCheck}</p>
   </div>
 </section>
@@ -179,7 +167,7 @@ const scriptCopy = {
 </style>
 
 <script>
-  import { readProps } from "@/lib/tools/client";
+  import { readProps, setFieldError } from "@/lib/tools/client";
   import { formatMoney, formatPercent } from "@/lib/tools/format";
   import { calculate, dollars, percentValue, type Calculation, type MoneyError, type PercentError } from "@/lib/tools/mbe-goal-calculator/mbe";
   import { fill } from "@/lib/tools/text";
@@ -221,8 +209,7 @@ const scriptCopy = {
     /** Show a field's error once the visitor has left it (or submitted); "empty" only after submit. */
     function showError(input: HTMLInputElement, el: HTMLElement | null, error: string | null, message: string | undefined): void {
       const show = error !== null && (submitted || (touched.has(input) && error !== "empty"));
-      if (el) el.textContent = show && message ? message : "";
-      input.setAttribute("aria-invalid", String(show));
+      setFieldError(input, el, show && message ? message : "");
     }
 
     function render(): Calculation {

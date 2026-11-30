@@ -8,9 +8,9 @@ import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { copy, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
-import { counties, industries, sources, zips } from "@/lib/tools/data";
+import { DEFAULT_TRADE, counties, industries, sources, zips } from "@/lib/tools/data";
 import { formatDate } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
 import {
@@ -71,7 +71,7 @@ const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof 
 });
 const text = t as Record<string, string>;
 const VIEW_KEYS = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
-const viewCopy = Object.fromEntries(VIEW_KEYS.map((k) => [k, t[k]])) as ViewCopy;
+const viewCopy = pick(text, VIEW_KEYS) as ViewCopy;
 
 // When the sales records start, from the data set's own period ("Transfers from 2023-01-01").
 const salesStart = /\d{4}-\d{2}-\d{2}/.exec((sources.sales as { period?: string }).period ?? "")?.[0];
@@ -80,7 +80,7 @@ if (!since) throw new Error("Town page planner: the sales data set names no star
 
 // The prerendered plan: the picker's first county, the first trade, ranked by older homes.
 const firstCounty = counties[0].fips;
-const defaultTrade = trades.includes("238220") ? "238220" : trades[0];
+const defaultTrade = DEFAULT_TRADE;
 const defaultBy: RankBy = "pre1980";
 const payload = countyPayload(firstCounty);
 const ctx: ViewContext = { trade: text[titleTradeKey(defaultTrade)], measure: text[rankKey[defaultBy]], since };
@@ -94,7 +94,7 @@ const scriptKeys = [
   ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
 ];
 const props = {
-  copy: Object.fromEntries(scriptKeys.map((k) => [k, text[k]])),
+  copy: pick(text, scriptKeys),
   index: zipCounties(zips),
   max: MAX_ZIPS,
   rankKey,
@@ -252,7 +252,7 @@ const props = {
 </style>
 
 <script>
-  import { COUNTY_EVENT, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { COUNTY_EVENT, getJson, loadCounty, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
   import {
@@ -422,8 +422,7 @@ const props = {
       listArea = null;
       countyArea = null;
       zipsInput.value = "";
-      if (zipsErr) zipsErr.textContent = "";
-      zipsInput.removeAttribute("aria-invalid");
+      setFieldError(zipsInput, zipsErr, "");
     });
     watchCountyData(root, {
       status: planStatus,
@@ -443,8 +442,7 @@ const props = {
 
     async function planList(value: string): Promise<boolean> {
       const mine = ++listRun;
-      if (zipsErr) zipsErr.textContent = "";
-      zipsInput.removeAttribute("aria-invalid");
+      setFieldError(zipsInput, zipsErr, "");
       if (!value.trim()) {
         listArea = null;
         draw();
@@ -454,8 +452,7 @@ const props = {
       if (!checked.ok) {
         const msg =
           checked.error === "too-many" ? fill(c.errZipsTooMany, { max }) : checked.error === "unknown" ? fill(c.errZipsUnknown, { zips: checked.unknown.join(", ") }) : c.errZipsInvalid;
-        if (zipsErr) zipsErr.textContent = msg;
-        zipsInput.setAttribute("aria-invalid", "true");
+        setFieldError(zipsInput, zipsErr, msg);
         zipsInput.focus();
         return false;
       }
@@ -494,16 +491,14 @@ const props = {
       site = null;
       siteWanted = false;
       siteWaiting(null);
-      if (siteErr) siteErr.textContent = "";
-      siteInput.removeAttribute("aria-invalid");
+      setFieldError(siteInput, siteErr, "");
       setStatus(siteStatus, "idle");
       draw();
       const raw = siteInput.value.trim();
       if (!raw) return true;
       const host = siteHost(raw);
       if (!host) {
-        if (siteErr) siteErr.textContent = c.errSite;
-        siteInput.setAttribute("aria-invalid", "true");
+        setFieldError(siteInput, siteErr, c.errSite);
         return false;
       }
       const a = area();
@@ -511,30 +506,21 @@ const props = {
       setStatus(siteStatus, "loading", { site: host });
       siteWaiting(fill(c.siteLoading, { site: host }));
       const query = "county" in a.query ? { site: host, zips: null, county: a.query.county } : { site: host, zips: a.query.zips, county: null };
-      try {
-        const res = await fetch(sitePagesPath(query), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) });
-        if (mine !== siteRun) return true;
-        siteWaiting(null);
-        if (!res.ok) {
-          const code = ((await res.json().catch(() => ({}))) as { error?: unknown }).error;
-          const key = typeof code === "string" ? SITE_ERRORS[code] : undefined;
-          if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
-          setStatus(siteStatus, "error");
-          return true;
-        }
-        const result = (await res.json()) as SitePagesResult;
-        if (mine !== siteRun) return true;
-        if (!Array.isArray(result?.zips)) throw new Error("Unexpected answer from the website check.");
-        site = { areaKey: a.key, host, result };
-        siteWanted = true;
-        setStatus(siteStatus, "idle");
-        draw();
-      } catch {
-        if (mine !== siteRun) return true;
-        siteWaiting(null);
-        if (siteStatus) siteStatus.dataset.msgError = fill(c.siteError, { site: host });
+      // The shared reader, as the visibility audit uses it; a check that takes too long counts as failed.
+      const r = await getJson(sitePagesPath(query), { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) }) });
+      if (mine !== siteRun) return true;
+      siteWaiting(null);
+      const result = r.ok ? (r.body as unknown as SitePagesResult) : null;
+      if (!result || !Array.isArray(result.zips)) {
+        const key = r.ok ? undefined : SITE_ERRORS[r.code];
+        if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
         setStatus(siteStatus, "error");
+        return true;
       }
+      site = { areaKey: a.key, host, result };
+      siteWanted = true;
+      setStatus(siteStatus, "idle");
+      draw();
       return true;
     }
 

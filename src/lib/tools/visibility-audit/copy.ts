@@ -3,15 +3,17 @@
  * and the typed record the component and its script share. Pure: no DOM, network or data files.
  */
 import { DATA_CHECKS, SIGNIN_CHECKS } from "../scan-query";
+import { tradeKey } from "../text";
 
-/** The trades the tool offers, by NAICS code (County Business Patterns industries); each needs a label and a search phrase. */
-export const TRADES = ["238160", "238210", "238220"] as const;
-export type Trade = (typeof TRADES)[number];
-/** The trade picked when the page opens. */
-export const DEFAULT_TRADE: Trade = "238220";
-
-export const tradeKey = (naics: string) => `trade${naics}` as `trade${Trade}`;
-export const phraseKey = (naics: string) => `phrase${naics}` as `phrase${Trade}`;
+/**
+ * The tool offers every County Business Patterns industry in the data (data.ts `industries`; the page
+ * reads them, this module stays data-free). Each needs a label (tradeKey) and a search phrase (phraseKey).
+ */
+export { tradeKey };
+export const phraseKey = <N extends string>(naics: N) => `phrase${naics}` as const;
+/** The copy keys every offered trade needs. */
+export const tradeCopyKeys = (trades: readonly string[]): TradeKey[] => [...trades.map(tradeKey), ...trades.map(phraseKey)];
+export type TradeKey = `trade${string}` | `phrase${string}`;
 const checkIds = [...DATA_CHECKS, ...SIGNIN_CHECKS] as const;
 type CheckKey = `check.${(typeof checkIds)[number]}`;
 
@@ -32,7 +34,7 @@ export const PLAIN_KEYS = [
   "cellMissing", "cellLoading", "cellFailed", "firmsNone", "rankNone", "rankFailed", "rankSkipped", "pageNone", "pageSkipped", "pageFailed",
   "placesTitle", "placesFound", "placesMissing", "placesEmpty", "sitemapTruncated",
   "sourcesLabel", "liveNote",
-  ...TRADES.map(tradeKey), ...TRADES.map(phraseKey), ...checkIds.map((id) => `check.${id}` as CheckKey),
+  ...checkIds.map((id) => `check.${id}` as CheckKey),
 ] as const;
 export const OPTIONAL_KEYS = ["ctaTitle", "ctaLabel", "ctaHref"] as const;
 
@@ -70,7 +72,7 @@ export const TEMPLATES = {
 export type PlainKey = (typeof PLAIN_KEYS)[number];
 export type TemplateKey = keyof typeof TEMPLATES;
 export type OptionalKey = (typeof OPTIONAL_KEYS)[number];
-export type VisibilityCopy = Record<PlainKey | TemplateKey, string> & Partial<Record<OptionalKey, string>>;
+export type VisibilityCopy = Record<PlainKey | TemplateKey | TradeKey, string> & Partial<Record<OptionalKey, string>>;
 
 export const COPY_KEYS = [...PLAIN_KEYS, ...(Object.keys(TEMPLATES) as TemplateKey[])];
 export const COPY_TOKENS: Record<string, readonly string[]> = { ...Object.fromEntries([...PLAIN_KEYS, ...OPTIONAL_KEYS].map((k) => [k, []])), ...TEMPLATES };
