@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { copy, copyList, type ToolPage } from "../../../src/lib/tools/content";
 import { countyFips, countyPayload } from "../../../src/lib/tools/county";
 import { countyByFips, industries, sources, zipByCode, zipsInCounty, type Homes } from "../../../src/lib/tools/data";
-import { formatMoney, formatNumber, formatShare } from "../../../src/lib/tools/format";
+import { formatMoney, formatNumber, formatPercent, shareOf } from "../../../src/lib/tools/format";
 import {
   FIGURE_TOKENS,
   MIN_HOMES,
@@ -46,9 +46,9 @@ describe("figures", () => {
     const h = z.homes!;
     const c = frederick.homes!;
     expect(figuresOf(z, frederick)).toEqual({
-      pre1980Share: formatShare(h.pre1980, h.builtTotal),
-      countyPre1980Share: formatShare(c.pre1980, c.builtTotal),
-      ownerShare: formatShare(h.owner, h.occupied),
+      pre1980Share: formatPercent(shareOf(h.pre1980, h.builtTotal)),
+      countyPre1980Share: formatPercent(shareOf(c.pre1980, c.builtTotal)),
+      ownerShare: formatPercent(shareOf(h.owner, h.occupied)),
       homes: formatNumber(h.units),
       income: formatMoney(h.income),
     });

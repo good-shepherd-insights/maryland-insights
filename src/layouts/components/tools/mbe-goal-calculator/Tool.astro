@@ -4,7 +4,7 @@
 // toolPage document; the figures come from the visitor's own entries (src/lib/tools/mbe-goal-calculator/mbe.ts).
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
-import { copy, copyLink, pick, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, copyLink, noTokens, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX } from "@/lib/tools/mbe-goal-calculator/mbe";
 
 const { doc } = Astro.props as Props;
@@ -21,7 +21,7 @@ const plain = [
   ...bidErrors, ...goalErrors,
 ] as const;
 const templated = { resultLine: ["goal", "bid"], subLegend: ["n"], subRemove: ["n"], subLimit: ["max"], subTotalLine: ["percent", "amount"] } as const;
-const tokens: Record<string, readonly string[]> = { ...Object.fromEntries(plain.map((k) => [k, []])), ...templated };
+const tokens: Record<string, readonly string[]> = { ...noTokens(plain), ...templated };
 const t = copy(doc, [...plain, ...(Object.keys(templated) as Array<keyof typeof templated>)], { tokens });
 
 // The directory link must be an https URL, so an editor's typo fails the build.

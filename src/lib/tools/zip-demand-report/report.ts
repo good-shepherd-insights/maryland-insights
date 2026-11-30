@@ -8,7 +8,7 @@
 import type { County, Homes } from "../data";
 import type { CountyZip } from "../county";
 import { formatDate, formatMoney, formatNumber, formatPercent } from "../format";
-import { firmsFor, formatIncome, ownerShare, pre1980Share } from "../measures";
+import { MIN_QUOTED_SALES, firmsFor, formatIncome, ownerShare, pre1980Share } from "../measures";
 import { fill } from "../text";
 import { barRows, type StatItem } from "../view";
 
@@ -28,6 +28,7 @@ export const REPORT_TOKENS = {
   caption: ["county", "count", "homes"],
   colFirms: ["trade"],
   salesCount: ["sales"],
+  salesFew: ["min"],
   salesElsewhere: ["county"],
   partialTitle: ["county"],
   mostlyIn: ["county"],
@@ -60,7 +61,10 @@ export type ZipRow = {
   owner: string | null;
   income: string | null;
   sale: string | null;
-  /** "From the latest recorded sale of each of 1,720 homes", or null when there is no sales median. */
+  /**
+   * "From the latest recorded sale of each of 1,720 homes"; for a ZIP with fewer than MIN_QUOTED_SALES
+   * sales (its price then shows the missing words), "Too few sales to quote"; null with no sales at all.
+   */
   saleCount: string | null;
   /** Names the county that recorded most of a ZIP's sales when it is not the ZIP's own county, else null. */
   saleWhere: string | null;
@@ -135,6 +139,8 @@ function zipRow(z: CountyZip, naics: string, c: ReportCopy, places: Places): Zip
   const f = firmsFor(z.firms, naics);
   const income = { top: c.incomeTop, bottom: c.incomeBottom };
   const home = places[z.county];
+  // A median of a handful of sales is noise: below the shared threshold the price is not quoted.
+  const quoted = !!z.sales && finite(z.sales.sales) && z.sales.sales >= MIN_QUOTED_SALES;
   const salesIn = z.sales ? Object.values(places).find((p) => p.jurs === z.sales!.jurs) : undefined;
   return {
     zip: z.zip,
@@ -143,9 +149,9 @@ function zipRow(z: CountyZip, naics: string, c: ReportCopy, places: Places): Zip
     pre1980Width: bar.width,
     owner: formatPercent(ownerShare(z.homes)),
     income: formatIncome(z.homes, income),
-    sale: formatMoney(z.sales?.median),
-    saleCount: z.sales && finite(z.sales.sales) ? fill(c.salesCount, { sales: formatNumber(z.sales.sales)! }) : null,
-    saleWhere: z.sales && salesIn && salesIn.jurs !== home?.jurs ? fill(c.salesElsewhere, { county: salesIn.name }) : null,
+    sale: quoted ? formatMoney(z.sales?.median) : null,
+    saleCount: !z.sales || !finite(z.sales.sales) ? null : quoted ? fill(c.salesCount, { sales: formatNumber(z.sales.sales)! }) : fill(c.salesFew, { min: formatNumber(MIN_QUOTED_SALES)! }),
+    saleWhere: quoted && salesIn && salesIn.jurs !== home?.jurs ? fill(c.salesElsewhere, { county: salesIn.name }) : null,
     firms: formatNumber(f.n),
     firmsNone: f.none,
     mostlyIn: z.partial ? fill(c.mostlyIn, { county: home?.name ?? z.county }) : null,

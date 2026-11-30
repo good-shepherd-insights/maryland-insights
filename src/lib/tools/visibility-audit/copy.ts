@@ -3,13 +3,12 @@
  * and the typed record the component and its script share. Pure: no DOM, network or data files.
  */
 import { DATA_CHECKS, SIGNIN_CHECKS } from "../scan-query";
-import { tradeKey } from "../text";
+import { noTokens, tradeKey } from "../text";
 
 /**
  * The tool offers every County Business Patterns industry in the data (data.ts `industries`; the page
  * reads them, this module stays data-free). Each needs a label (tradeKey) and a search phrase (phraseKey).
  */
-export { tradeKey };
 export const phraseKey = <N extends string>(naics: N) => `phrase${naics}` as const;
 /** The copy keys every offered trade needs. */
 export const tradeCopyKeys = (trades: readonly string[]): TradeKey[] => [...trades.map(tradeKey), ...trades.map(phraseKey)];
@@ -75,7 +74,7 @@ export type OptionalKey = (typeof OPTIONAL_KEYS)[number];
 export type VisibilityCopy = Record<PlainKey | TemplateKey | TradeKey, string> & Partial<Record<OptionalKey, string>>;
 
 export const COPY_KEYS = [...PLAIN_KEYS, ...(Object.keys(TEMPLATES) as TemplateKey[])];
-export const COPY_TOKENS: Record<string, readonly string[]> = { ...Object.fromEntries([...PLAIN_KEYS, ...OPTIONAL_KEYS].map((k) => [k, []])), ...TEMPLATES };
+export const COPY_TOKENS: Record<string, readonly string[]> = { ...noTokens([...PLAIN_KEYS, ...OPTIONAL_KEYS]), ...TEMPLATES };
 
 /** Keys only the page itself shows; the script is handed every other key. */
 export const PAGE_ONLY = ["formEyebrow", "formTitle", "formLead", "noScript", "sourcesLabel", "fetched", "ctaTitle", "ctaLabel", "ctaHref"] as const satisfies ReadonlyArray<PlainKey | TemplateKey | OptionalKey>;

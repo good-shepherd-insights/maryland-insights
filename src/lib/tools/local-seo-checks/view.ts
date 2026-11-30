@@ -6,7 +6,7 @@
 import { formatNumber } from "../format";
 import type { Check, CheckId, RankPoint, ScanError } from "../scan-query";
 import { DATA_CHECKS, SIGNIN_CHECKS, rankBand } from "../scan-query";
-import { fill } from "../text";
+import { fill, noTokens } from "../text";
 
 /** Keys shown as written: no {tokens} allowed. */
 export const PLAIN_KEYS = [
@@ -70,7 +70,7 @@ export type TemplateKey = keyof typeof TEMPLATES;
 export type ScanCopy = Record<PlainKey | TemplateKey, string>;
 
 export const COPY_KEYS = [...PLAIN_KEYS, ...(Object.keys(TEMPLATES) as TemplateKey[])];
-export const COPY_TOKENS: Record<string, readonly string[]> = { ...Object.fromEntries(PLAIN_KEYS.map((k) => [k, []])), ...TEMPLATES };
+export const COPY_TOKENS: Record<string, readonly string[]> = { ...noTokens(PLAIN_KEYS), ...TEMPLATES };
 
 const ERROR_KEY: Record<ScanError | "network", PlainKey> = {
   "bad-request": "error.badRequest",

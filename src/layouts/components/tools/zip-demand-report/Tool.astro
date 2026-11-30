@@ -12,9 +12,9 @@ import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ZipRowView from "./ZipRow.astro";
 import { copy, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
-import { counties, industries, sources } from "@/lib/tools/data";
-import { formatDate } from "@/lib/tools/format";
-import { fill } from "@/lib/tools/text";
+import { INCOME_BOTTOM, INCOME_TOP, MIN_QUOTED_SALES, counties, industries, sources } from "@/lib/tools/data";
+import { formatDate, formatMoney, formatNumber } from "@/lib/tools/format";
+import { fill, noTokens } from "@/lib/tools/text";
 import { AGENCY_MAX_CHARS, REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
 
 const { doc } = Astro.props as Props;
@@ -22,21 +22,22 @@ const { doc } = Astro.props as Props;
 const PLAIN = [
   "formTitle", "pickLabel", "tradeLabel", "agencyLabel", "agencyHint", "printButton", "printHint", "noScript",
   "statsLabel", "colZip", "colHomes", "colOwner", "colIncome", "colSale",
-  "notesTitle", "noteHomes", "noteOwner", "noteIncome", "noteFirms", "noteZips", "notePartial",
+  "notesTitle", "noteHomes", "noteOwner", "noteFirms", "noteZips", "notePartial",
   "sourcesLabel",
 ] as const;
 const OPTIONAL = ["pickHint", "formEyebrow"] as const;
 const naicsCodes = Object.keys(industries);
 const tradeKeys = naicsCodes.map(tradeKey);
-const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "notePre1980", "prepared", "noteSales", "loading", "error", "fetched"], {
+const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "notePre1980", "prepared", "noteSales", "noteIncome", "loading", "error", "fetched"], {
   optional: OPTIONAL,
   tokens: {
-    ...Object.fromEntries([...PLAIN, ...OPTIONAL, ...tradeKeys].map((k) => [k, []])),
+    ...noTokens([...PLAIN, ...OPTIONAL, ...tradeKeys]),
     ...REPORT_TOKENS,
     colPre1980: ["year"],
     notePre1980: ["year", "last"],
     prepared: ["agency"],
-    noteSales: ["date"],
+    noteSales: ["date", "min"],
+    noteIncome: ["top", "bottom"],
     loading: ["county"],
     error: ["county"],
     fetched: ["date"],
@@ -52,8 +53,10 @@ const first = counties[0];
 const naics = naicsCodes[0];
 const built = builtBefore(sources.homes.note ?? "");
 const view = reportView(countyPayload(first.fips), naics, reportCopy, places, built.year);
-const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.period))! });
-const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncome, salesNote, t.noteFirms, t.noteZips, t.notePartial];
+const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.period))!, min: formatNumber(MIN_QUOTED_SALES)! });
+// The Census Bureau's income codes are figures from data.ts, never written into copy.
+const incomeNote = fill(t.noteIncome, { top: formatMoney(INCOME_TOP)!, bottom: formatMoney(INCOME_BOTTOM)! });
+const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, incomeNote, salesNote, t.noteFirms, t.noteZips, t.notePartial];
 ---
 
 <div class="zdr" data-zdr-root aria-busy="false" data-firms-none={view.firmsNone ? "" : undefined}>

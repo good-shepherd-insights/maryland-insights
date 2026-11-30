@@ -7,9 +7,9 @@
 import { sanityClient } from "@/lib/sanity/client";
 import { PAGE_LIST_QUERY } from "@/lib/seo/contract.mjs";
 import { pickPages } from "@/lib/seo/pages.mjs";
-import { tokensOf } from "./text";
+import { docName, tokensOf } from "./text";
 
-export { tradeKey } from "./text";
+export { docName, noTokens, tradeKey } from "./text";
 
 export type CopyEntry = { _key: string; key: string; value: string };
 export type SourceRef = { _key: string; label: string; url: string };
@@ -42,9 +42,6 @@ export const FAQ_TOKENS = { faqTitle: [] } as const;
 
 const isText = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const KEY = /^[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*)*$/;
-/** How build errors name a document: `toolPage "zip-demand-report" (toolPage-zip-demand-report)`. Safe on a malformed one. */
-export const docName = (doc: { _id?: unknown; slug?: { current?: unknown } } | null | undefined) =>
-  `toolPage "${String(doc?.slug?.current ?? "?")}" (${String(doc?._id ?? "no _id")})`;
 
 /** Problems with the `_key`s of a list: Sanity needs one on every item, unique within the list. */
 function keyProblems(list: any[], field: string): string[] {
@@ -163,7 +160,13 @@ export function copy<const K extends string, const O extends string = never>(
 export function pick<const K extends string>(t: Partial<Record<string, string>>, keys: readonly K[]): Record<K, string>;
 export function pick(t: Partial<Record<string, string>>, keys: readonly string[], strip: string): Record<string, string>;
 export function pick(t: Partial<Record<string, string>>, keys: readonly string[], strip = ""): Record<string, string> {
-  return Object.fromEntries(keys.map((k) => [k.startsWith(strip) ? k.slice(strip.length) : k, t[k] as string]));
+  return Object.fromEntries(
+    keys.map((k) => {
+      const v = t[k];
+      if (v === undefined) throw new Error(`pick(): copy "${k}" was not requested with copy(), so it cannot be handed on.`);
+      return [k.startsWith(strip) ? k.slice(strip.length) : k, v];
+    }),
+  );
 }
 
 /** Published toolPage documents, by the same rules every other page type uses. */

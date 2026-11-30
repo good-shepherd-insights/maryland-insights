@@ -4,13 +4,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import type { APIContext } from "astro";
 import { FAQ_KEYS, FAQ_TOKENS, PAGE_KEYS, PAGE_OPTIONAL_KEYS, PAGE_TOKENS, assertToolPage, copy, getToolPage, getToolPageById, getToolPagePaths, getToolPageSlugs, problemsOf, type ToolPage } from "../../src/lib/tools/content";
 import { fill, safeJson, tokensOf } from "../../src/lib/tools/text";
-import { formatDate, formatMoney, formatNumber, formatPercent, formatShare, shareOf } from "../../src/lib/tools/format";
+import { formatDate, formatMoney, formatNumber, formatPercent, percentOf, shareOf } from "../../src/lib/tools/format";
 import { cleanText, clientIp, fail, json, limiter, upstreamJson } from "../../src/lib/tools/http";
 import { countyFips, countyPayload } from "../../src/lib/tools/county";
 import { askedCounty, latestOnly, loadCounty, setStat, setStatus, watchCounty, watchCountyData, type CountyPayload } from "../../src/lib/tools/client";
 import { keyTools, pickTool, tools } from "../../src/lib/tools/registry";
 import { barRows } from "../../src/lib/tools/view";
-import { counties, share, zips, zipsInCounty } from "../../src/lib/tools/data";
+import { counties, zips, zipsInCounty } from "../../src/lib/tools/data";
 import { sources } from "../../src/lib/tools/sources";
 import { GET, getStaticPaths } from "../../src/pages/tools/data/[fips].json";
 import { CMS_DIR, fixture, renderComponent, renderTool, textOf } from "./harness";
@@ -113,9 +113,9 @@ describe("format", () => {
   it("percent and share, with the same rounding as data.ts", () => {
     expect(formatPercent(42)).toBe("42%");
     expect(formatPercent(4.25, 1)).toBe("4.3%");
-    for (const [p, w] of [[1, 3], [2, 3], [0, 5], [5, 0], [null, 4], [3, null]] as const) expect(shareOf(p, w)).toBe(share(p, w));
-    expect(formatShare(1, 3)).toBe("33%");
-    expect(formatShare(1, 0)).toBeNull();
+    expect([shareOf(1, 3), shareOf(2, 3), shareOf(0, 5), shareOf(5, 0), shareOf(null, 4), shareOf(3, null)]).toEqual([33, 67, 0, null, null, null]);
+    expect(percentOf(3, 8)).toBe(37.5);
+    expect(percentOf(3, 0)).toBeNull();
   });
   it("dates as calendar days, whatever the time zone", () => {
     expect(formatDate("2026-11-29")).toBe("November 29, 2026");

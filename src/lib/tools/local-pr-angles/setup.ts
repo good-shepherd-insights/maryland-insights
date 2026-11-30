@@ -3,7 +3,7 @@
  * (every key, with the tokens each may use) and joins it with data.ts into the AnglesSetup the
  * component renders and hands to its browser script. The page and the tests both build it here.
  */
-import { copy, copyLink, docName, pick, type ToolPage } from "../content";
+import { copy, copyLink, docName, noTokens, pick, type ToolPage } from "../content";
 import { bepsTotals, counties, sources } from "../data";
 import { formatDate } from "../format";
 import { ANGLE_KEYS, ANGLE_TOKENS, CONFIG_KEYS, parseConfig, parseTradeAngles, tradeKeys, type AnglesSetup, type ConfigKey, type Trade } from "./angles";
@@ -31,18 +31,16 @@ export const TEMPLATE_TOKENS = {
 type TemplateKey = keyof typeof TEMPLATE_TOKENS;
 const TEMPLATE_KEYS = Object.keys(TEMPLATE_TOKENS) as TemplateKey[];
 
-const none = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, [] as const]));
-
 /** The page's copy, validated, plus the setup its angles are built from. Throws (failing the build) on any problem. */
 export function buildSetup(doc: ToolPage) {
   const t = copy(doc, [...PLAIN_KEYS, ...TEMPLATE_KEYS, ...ANGLE_KEYS, ...CONFIG_KEYS], {
     optional: OPTIONAL_KEYS,
-    tokens: { ...none([...PLAIN_KEYS, ...OPTIONAL_KEYS, ...CONFIG_KEYS]), ...TEMPLATE_TOKENS, ...ANGLE_TOKENS },
+    tokens: { ...noTokens([...PLAIN_KEYS, ...OPTIONAL_KEYS, ...CONFIG_KEYS]), ...TEMPLATE_TOKENS, ...ANGLE_TOKENS },
   });
 
   const keys = tradeKeys(doc.copy.map((c) => c.key));
   if (keys.length === 0) throw new Error(`${docName(doc)}: copy needs at least one trade1Label with trade1Angles.`);
-  const tradeCopy: Record<string, string> = copy(doc, keys.flatMap((k) => [k.label, k.angles]), { tokens: none(keys.flatMap((k) => [k.label, k.angles])) });
+  const tradeCopy: Record<string, string> = copy(doc, keys.flatMap((k) => [k.label, k.angles]), { tokens: noTokens(keys.flatMap((k) => [k.label, k.angles])) });
   const trades: Trade[] = keys.map((k) => ({ id: k.n, label: tradeCopy[k.label], angles: parseTradeAngles(k.angles, tradeCopy[k.angles]) }));
 
   const ctaHref = copyLink(doc, "ctaHref", { allowPath: true });

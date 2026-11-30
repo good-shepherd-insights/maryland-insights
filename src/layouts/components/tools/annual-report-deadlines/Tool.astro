@@ -10,7 +10,7 @@ import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import { copy, copyLink, copyList, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { counties, taxYear } from "@/lib/tools/data";
-import { fill } from "@/lib/tools/text";
+import { fill, noTokens } from "@/lib/tools/text";
 import { TAX_KEYS, TAX_TOKENS, taxView, type TaxCopy } from "@/lib/tools/annual-report-deadlines/tax";
 
 const { doc } = Astro.props as Props;
@@ -31,7 +31,7 @@ const OPTIONAL = ["extensionNote", "lookupNote", "forfeitedNote", "pickHint"] as
 const t = copy(doc, [...SHOWN, ...TAX_KEYS, "taxLead", "townsCaption", "loading", "error", "fetched"], {
   optional: OPTIONAL,
   tokens: {
-    ...Object.fromEntries([...SHOWN, ...OPTIONAL].map((k) => [k, []])),
+    ...noTokens([...SHOWN, ...OPTIONAL]),
     ...TAX_TOKENS,
     taxLead: ["year"],
     townsCaption: ["year"],

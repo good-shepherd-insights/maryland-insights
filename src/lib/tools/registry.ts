@@ -8,7 +8,8 @@
  * own rules live in its component, every selector under the tool's root class, so they hold wherever
  * the bundler puts them and deleting the folder leaves no dead CSS (src/data/tools/cms/README.md).
  */
-import { docName, type ToolPage } from "./content";
+import type { ToolPage } from "./content";
+import { docName } from "./text";
 
 // Astro component factories are opaque here; the route renders whatever the folder exports.
 type Component = (...args: any[]) => any;

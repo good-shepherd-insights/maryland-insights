@@ -14,7 +14,7 @@ import { DEFAULT_TRADE, counties, industries, sources, zips } from "@/lib/tools/
 import { formatDate } from "@/lib/tools/format";
 import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
 import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
-import { fill } from "@/lib/tools/text";
+import { fill, noTokens, tradeKey } from "@/lib/tools/text";
 import {
   MAX_ZIPS,
   RANK_BY,
@@ -23,7 +23,6 @@ import {
   planView,
   rankZips,
   titleTradeKey,
-  tradeKey,
   zipCounties,
   type RankBy,
   type Tier,
@@ -69,7 +68,7 @@ const TEMPLATED = {
   fetched: ["date"],
 } as const;
 const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
-  tokens: { ...Object.fromEntries(PLAIN.map((k) => [k, []])), ...TEMPLATED },
+  tokens: { ...noTokens(PLAIN), ...TEMPLATED },
 });
 const text = t as Record<string, string>;
 const VIEW_KEYS = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
@@ -249,7 +248,7 @@ const props = {
 <script>
   import { COUNTY_EVENT, getJson, loadCounty, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
-  import { fill } from "@/lib/tools/text";
+  import { fill, tradeKey } from "@/lib/tools/text";
   import {
     checkZipList,
     countyInputs,
@@ -260,7 +259,6 @@ const props = {
     siteCoverage,
     sitePagesByZip,
     titleTradeKey,
-    tradeKey,
     type CardView,
     type PlanInput,
     type RankBy,
@@ -508,8 +506,7 @@ const props = {
       const result = r.ok ? (r.body as unknown as SitePagesResult) : null;
       if (!result || !Array.isArray(result.zips)) {
         const key = r.ok ? undefined : SITE_ERRORS[r.code];
-        if (siteStatus) siteStatus.dataset.msgError = fill(key ? c[key] : c.siteError, { site: host });
-        setStatus(siteStatus, "error");
+        setStatus(siteStatus, "error", { site: host }, key ? c[key] : c.siteError);
         return true;
       }
       site = { areaKey: a.key, host, result };

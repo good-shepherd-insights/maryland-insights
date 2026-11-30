@@ -15,6 +15,7 @@
  * autocomplete call of that search and ended by the details call made when the visitor picks.
  * Google then bills the search's autocomplete calls as part of the details call.
  */
+import { setFieldError } from "./client";
 import { fill } from "./text";
 
 export const LISTING_ENDPOINT = "/api/business-lookup";
@@ -285,11 +286,7 @@ export function bindListingPicker(wrap: HTMLElement, { onPick, onDetails, onClea
       highlight(-1);
     } else close();
   };
-  const setError = (text: string) => {
-    if (err) err.textContent = text;
-    if (text) input.setAttribute("aria-invalid", "true");
-    else input.removeAttribute("aria-invalid");
-  };
+  const setError = (text: string) => setFieldError(input, err, text);
   const unpick = () => {
     const had = choice !== null;
     choice = null;

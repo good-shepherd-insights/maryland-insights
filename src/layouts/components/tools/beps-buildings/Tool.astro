@@ -14,7 +14,7 @@ import { countyPanel, legendTicks, mapCounties, mapViewBox, maxCount, rankCounti
 import { copy, type ToolProps as Props } from "@/lib/tools/content";
 import { bepsTotals, counties } from "@/lib/tools/data";
 import { formatDate, formatNumber } from "@/lib/tools/format";
-import { fill } from "@/lib/tools/text";
+import { fill, noTokens } from "@/lib/tools/text";
 
 const { doc } = Astro.props as Props;
 
@@ -44,7 +44,7 @@ const TEMPLATED = {
 } as const;
 const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
   optional: OPTIONAL,
-  tokens: { ...Object.fromEntries([...PLAIN, ...OPTIONAL].map((k) => [k, []])), ...TEMPLATED },
+  tokens: { ...noTokens([...PLAIN, ...OPTIONAL]), ...TEMPLATED },
 });
 
 // Statewide figures, map and ranking.

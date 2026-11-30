@@ -12,7 +12,7 @@ import PostCard from "./PostCard.astro";
 import { copy, copyList, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
-import { fill } from "@/lib/tools/text";
+import { fill, noTokens } from "@/lib/tools/text";
 import { TOWN_MAX, draftsView, firstZip, sourceMonth, zipChoices, type DraftPlace, type FigureSource, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
 import { limitOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
 
@@ -28,7 +28,7 @@ const OPTIONAL = ["pickHint", "zipHint"] as const;
 const t = copy(doc, [...SHOWN, "townFallback", "countLine", "pointLine", "outlinePosition", "outlineShown", "noPosts", "noOutline", "figuresLine", "loading", "error", "empty", "missing", "fetched"], {
   optional: OPTIONAL,
   tokens: {
-    ...Object.fromEntries([...SHOWN, ...OPTIONAL].map((k) => [k, []])),
+    ...noTokens([...SHOWN, ...OPTIONAL]),
     townFallback: ["zip"],
     countLine: ["count"],
     pointLine: ["n", "point"],

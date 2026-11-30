@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { copy } from "../../../src/lib/tools/content";
 import { industries } from "../../../src/lib/tools/data";
 import { DATA_CHECKS, SIGNIN_CHECKS } from "../../../src/lib/tools/scan-query";
-import { MAX_ZIPS, phraseKey, tradeKey } from "../../../src/lib/tools/visibility-audit/audit";
+import { MAX_ZIPS } from "../../../src/lib/tools/visibility-audit/audit";
+import { phraseKey } from "../../../src/lib/tools/visibility-audit/copy";
+import { tradeKey } from "../../../src/lib/tools/text";
 import { fill } from "../../../src/lib/tools/text";
 import { fixture, renderTool, textOf } from "../harness";
 

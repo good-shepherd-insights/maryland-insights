@@ -32,8 +32,7 @@ export function formatPercent(n: Maybe, digits = 0): string | null {
 
 /**
  * Share as a whole percent, or null when either side is missing or the whole is zero.
- * The only copy of this rule: data.ts re-exports it as `share`, and browser code imports it here
- * so it never loads the data files.
+ * The only copy of this rule (measures.ts builds the tools' shares on it).
  */
 export function shareOf(part: Maybe, whole: Maybe): number | null {
   const exact = percentOf(part, whole);
@@ -43,11 +42,6 @@ export function shareOf(part: Maybe, whole: Maybe): number | null {
 /** The same share unrounded (37.5 for 3 of 8), for comparing shares before they are shown. Same null rule. */
 export function percentOf(part: Maybe, whole: Maybe): number | null {
   return !ok(part) || !ok(whole) || whole === 0 ? null : (100 * part) / whole;
-}
-
-/** "37%" of a whole, or null. */
-export function formatShare(part: Maybe, whole: Maybe): string | null {
-  return formatPercent(shareOf(part, whole));
 }
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
