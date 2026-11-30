@@ -7,8 +7,29 @@
 .tl .tl-panel { border-top:2px solid var(--ink); padding-top:20px; display:grid; gap:16px; align-content:start; }
 .tl .tl-none { color:var(--mut); }
 .tl .tl-note { font-size:15px; color:var(--mut); }
-.tl :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
-.tl .hp-ink :focus-visible { outline-color:var(--gold); }
+/* focus. home.css's `.hp :is(a,button,summary,input):focus-visible { outline:3px solid currentColor }` (0,2,1) draws a
+   white ring around an ink button on white, and an ink ring on the red band. These rules outrank it ((0,3,0) and up):
+   ink on light grounds (cream, white, sand, gold: 15:1 or more), gold on the ink band (11:1), white on the red band
+   (6.6:1). The ring sits 3px outside the control, so it is measured against the band, not the control. */
+.tl :focus-visible,
+.tl :is(a,button,summary,input,select,textarea,output,[tabindex]):focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.tl .hp-ink :focus-visible,
+.tl .hp-ink :is(a,button,summary,input,select,textarea,output,[tabindex]):focus-visible { outline-color:var(--gold); }
+.tl .hp-red :focus-visible,
+.tl .hp-red :is(a,button,summary,input,select,textarea,output,[tabindex]):focus-visible { outline-color:#fff; }
+
+/* shared utilities, so tools do not copy them.
+   .tl-vh: visually hidden, still read by screen readers (focusable children show again on focus).
+   [hidden] always hides, even on elements a rule gives display:grid or flex. */
+.tl .tl-vh:not(:focus-within) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.tl [hidden] { display:none !important; }
+
+/* invalid input: give the field aria-invalid="true" and point aria-describedby at a .tl-err message */
+.tl :is(.tl-input, .tl-pick select, input, select, textarea)[aria-invalid="true"] { border-color:var(--red); box-shadow:inset 0 0 0 1px var(--red); }
+.tl .tl-err { color:var(--red); font-weight:600; font-size:15px; }
+.tl .tl-err:empty { display:none; }
+.tl .hp-ink :is(.tl-input, input, select, textarea)[aria-invalid="true"] { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.tl .hp-ink .tl-err { color:var(--gold); }
 
 /* hero: the site header is fixed and floats over the page (76px tall on phones, its bottom edge at
    124px from 64rem, as features.css .mi-page notes), so the hero's top padding clears it. */
@@ -48,7 +69,7 @@
 .tl .tl-pick { display:grid; gap:8px; max-width:460px; }
 .tl .tl-pick label, .tl .tl-label { font-weight:700; font-size:17px; }
 .tl :is(.tl-pick select, .tl-input) { min-height:56px; width:100%; box-sizing:border-box; padding:0 16px; border:2px solid var(--ink); border-radius:0; background-color:#fff; color:var(--ink); font:500 17px/1.2 Inter,sans-serif; }
-.tl .tl-pick select { appearance:none; padding-right:48px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 18px center; }
+.tl :is(.tl-pick select, select.tl-input) { appearance:none; padding-right:48px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23121212' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 18px center; }
 
 /* status: always in the accessibility tree. Idle and loading take no space (the dimmed figures show
    loading); empty, error and missing show as a box. */
@@ -58,12 +79,26 @@
 .tl .tl-status[data-state="empty"], .tl .tl-status[data-state="missing"] { background:var(--sand); border-color:var(--sand); }
 .tl [aria-busy="true"] .tl-stats dd, .tl [aria-busy="true"] .tl-bars { opacity:.45; }
 
-/* tables */
+/* tables. A table wider than a phone scrolls inside its wrapper, which keyboard users must be able to reach:
+     <div class="tl-table-wrap" role="region" tabindex="0" aria-labelledby="<caption or heading id>"> <table class="tl-table">
+   (ScrollTable.astro writes it). Or add .tl-table-stack to the table and data-label="<column name>" to each <td>: below
+   640px each row becomes a block of "label: value" lines, so nothing scrolls sideways. */
 .tl .tl-table-wrap { overflow-x:auto; border-top:2px solid var(--ink); }
 .tl .tl-table { width:100%; border-collapse:collapse; font-size:16px; }
 .tl .tl-table :is(th,td) { text-align:left; padding:12px 14px 12px 0; border-bottom:1px solid var(--line); vertical-align:top; }
 .tl .tl-table thead th { font-weight:700; font-size:15px; color:var(--mut); }
 .tl .tl-table td.tl-num, .tl .tl-table th.tl-num { text-align:right; font-variant-numeric:tabular-nums; }
+.tl .tl-table caption { text-align:left; font-weight:600; padding:12px 0; }
+@media (max-width:639.98px) {
+  .tl .tl-table-stack thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .tl .tl-table-stack :is(tbody, tr, th, td) { display:block; }
+  .tl .tl-table-stack tr { padding:12px 0; border-bottom:1px solid var(--line); }
+  .tl .tl-table-stack :is(th, td) { border-bottom:0; padding:2px 0; text-align:left; }
+  .tl .tl-table-stack td.tl-num { text-align:left; }
+  .tl .tl-table-stack tbody th { font-weight:700; font-size:18px; }
+  .tl .tl-table-stack td[data-label]::before { content:attr(data-label) ": "; font-weight:600; color:var(--mut); }
+  .tl .hp-ink .tl-table-stack td[data-label]::before { color:#D6D0C6; }
+}
 
 /* source line */
 .tl .tl-src { border-top:2px solid var(--ink); padding:16px 0 4px; display:grid; gap:6px; font-size:15px; color:var(--mut); }
@@ -79,7 +114,8 @@
   .tl .tl-two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; }
   .tl .tl-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .tl-stats > div, .tl-stats > div:nth-child(even) { border-left:0; padding:22px 20px 20px 0; }
-  .tl-stats > div + div { padding-left:20px; border-left:1px solid var(--line); }
+  /* (0,2,2): outranks the nth-child(even) reset above, so every item after the first gets its rule */
+  .tl .tl-stats > div + div { padding-left:20px; border-left:1px solid var(--line); }
   .tl-bars li { grid-template-columns:minmax(0,14em) minmax(0,1fr) auto; }
   .tl-bar-t { grid-column:2; grid-row:1; align-self:center; }
   .tl .tl-bar-v { grid-column:3; grid-row:1; }
@@ -88,3 +124,71 @@
   .tl-hero { padding-top:calc(124px + 56px); }
 }
 @media print { .tl .tl-pick select { border-width:1px; } .tl-bar-t > span { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+
+/* listing picker (ListingPicker.astro): a combobox over a listbox of Google listings */
+.tl .tl-listing { display:grid; gap:8px; max-width:640px; }
+.tl .tl-combo { position:relative; }
+.tl .tl-combo-list { position:absolute; z-index:20; left:0; right:0; top:100%; margin-top:-2px; max-height:20rem; overflow-y:auto; background:#fff; border:2px solid var(--ink); color:var(--ink); }
+.tl .tl-combo-list li { display:grid; gap:2px; padding:12px 16px; min-height:44px; box-sizing:border-box; cursor:pointer; border-top:1px solid var(--line); }
+.tl .tl-combo-list li:first-child { border-top:0; }
+.tl .tl-combo-list li:hover { background:var(--cream); }
+.tl .tl-combo-list li[aria-selected="true"] { background:var(--gold); outline:2px solid var(--ink); outline-offset:-2px; }
+.tl .tl-combo-sub { font-size:14px; color:var(--mut); }
+.tl .tl-combo-msg { font-weight:600; }
+.tl .tl-combo-msg:empty { display:none; }
+.tl .tl-combo-picked { display:grid; gap:12px; justify-items:start; border-top:2px solid var(--ink); padding-top:14px; }
+.tl .tl-combo-name { font:800 22px/1.2 var(--disp); letter-spacing:-.02em; }
+
+/* busy: inside a tool root with aria-busy="true", an element marked .tl-results (opt-in) dims while it is replaced.
+   A button whose work is running (opt-in: aria-busy="true" on the button) shows a progress cursor and fades. */
+.tl [aria-busy="true"] .tl-results { opacity:.45; transition:opacity .15s; }
+.tl :is(button, .hp-btn)[aria-busy="true"] { cursor:progress; opacity:.7; }
+@media (prefers-reduced-motion:reduce) { .tl [aria-busy="true"] .tl-results { transition:none; } }
+
+/* status boxes: empty and missing sit on sand with ink words on every band (white on sand was 1.3:1 on the ink band) */
+.tl .tl-status:is([data-state="empty"], [data-state="missing"]) { color:var(--ink); }
+/* class="tl-status-show": the loading state shows as a box too (a first run has no figures to dim) */
+.tl .tl-status.tl-status-show[data-state="loading"] { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; clip-path:none; white-space:normal; padding:14px 18px; border:2px solid var(--ink); background:var(--cream); color:var(--ink); }
+
+/* ---------- tool 05, local SEO checks (.lsc) ---------- */
+.tl .lsc-field { display:grid; gap:8px; max-width:640px; }
+.tl .lsc-form { display:grid; gap:28px; }
+.tl .lsc-copied:empty { display:none; }
+.tl .lsc-summary { font:800 clamp(24px,5vw,34px)/1.1 var(--disp); letter-spacing:-.02em; }
+.tl .lsc-checks { display:grid; border-top:2px solid var(--ink); }
+.tl .lsc-checks li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; padding:16px 0; border-bottom:1px solid var(--line); }
+.tl .lsc-state { justify-self:start; font:700 14px/1 Inter,sans-serif; padding:6px 10px; border:2px solid var(--ink); text-transform:uppercase; letter-spacing:.04em; }
+.tl .lsc-state[data-state="pass"] { background:var(--ink); color:#fff; }
+.tl .lsc-state[data-state="fail"] { border-color:var(--red); color:var(--red); background:#fff; }
+.tl .lsc-state[data-state="signin"] { background:transparent; }
+.tl .lsc-check-t { font-weight:700; font-size:18px; }
+.tl .lsc-rank td:last-child { font-weight:700; }
+.tl .lsc-rank tr[data-band="top3"] td:last-child span, .tl .lsc-swatch { background:var(--gold); padding:0 .3em; }
+.tl .lsc-rank tr:is([data-band="none"], [data-band="failed"]) td:last-child { color:var(--mut); font-weight:600; }
+.tl .lsc-legend { display:flex; align-items:center; gap:10px; font-size:15px; color:var(--mut); }
+.tl .lsc-swatch { display:inline-block; width:1.6em; height:1.1em; padding:0; border:1px solid var(--ink); }
+.tl .lsc-home { display:inline-block; margin-left:.5em; font-size:13px; font-weight:700; border:2px solid var(--ink); padding:2px 6px; }
+.tl .lsc-qr { margin:0; display:grid; gap:12px; justify-items:start; align-content:start; }
+.tl .lsc-qr-box svg { display:block; width:min(100%, 280px); height:auto; background:#fff; color:var(--ink); }
+.tl .lsc-qr-box .lsc-qr-bg { fill:#fff; }
+@media (min-width:768px) {
+  .tl .lsc-checks li { grid-template-columns:9em minmax(0,1fr); }
+  .tl .lsc-checks li > :not(.lsc-state) { grid-column:2; }
+  .tl .lsc-checks .lsc-state { grid-row:1 / span 3; }
+}
+
+/* a check's state as a badge (pass, fail, check yourself), shared by the listing tools */
+.tl .tl-state { justify-self:start; font:700 14px/1 Inter,sans-serif; padding:6px 10px; border:2px solid var(--ink); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+.tl .tl-state[data-state="pass"] { background:var(--ink); color:#fff; }
+.tl .tl-state[data-state="fail"] { border-color:var(--red); color:var(--red); background:#fff; }
+.tl .tl-state[data-state="signin"] { background:transparent; }
+
+/* ---------- tool 07, visibility audit (.va) ---------- */
+.tl .va-form { display:grid; gap:28px; max-width:640px; }
+.tl .va-field { display:grid; gap:8px; }
+.tl .va-line { font:800 clamp(22px,4.5vw,30px)/1.2 var(--disp); letter-spacing:-.02em; max-width:900px; }
+.tl .va-line:empty { display:none; }
+.tl :is(.va-checks, .va-places) { display:grid; border-top:2px solid var(--ink); }
+.tl :is(.va-checks, .va-places) li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding:12px 0; border-bottom:1px solid var(--line); }
+.tl .va-check-name { font-weight:600; }
+.tl :is(.va-places, .va .tl-table) a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; }

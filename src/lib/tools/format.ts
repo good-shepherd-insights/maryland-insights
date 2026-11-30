@@ -6,7 +6,9 @@
 
 const LOCALE = "en-US";
 type Maybe = number | null | undefined;
-const ok = (n: Maybe): n is number => typeof n === "number" && Number.isFinite(n);
+/** True for a real, finite number (not NaN, not Infinity, not a numeric string). */
+export const isFiniteNumber = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+const ok = (n: Maybe): n is number => isFiniteNumber(n);
 
 /** 12,345 or 1.5 with `digits` decimals. */
 export function formatNumber(n: Maybe, digits = 0): string | null {

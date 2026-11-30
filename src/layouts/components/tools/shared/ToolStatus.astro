@@ -5,18 +5,21 @@ import { TOOL_STATES, type ToolState } from "@/lib/tools/view";
 // come from Sanity copy; scripts switch state with setStatus(el, state, values) from @/lib/tools/client.
 // It is never `hidden`, so screen readers hear every change. While idle or loading it takes no space
 // (tools.css); the dimmed figures show loading. Empty, error and missing show as a box.
-type Props = { messages: Partial<Record<Exclude<ToolState, "idle">, string>>; state?: ToolState; id?: string };
-const { messages, state = "idle", id } = Astro.props as Props;
+// class="tl-status-show" also shows the loading state as a box, for a tool with no figures to dim on its first run.
+// live={false} drops role="status": for a box that only shows, when another live region already
+// announces the same work (several at once would talk over each other).
+type Props = { messages: Partial<Record<Exclude<ToolState, "idle">, string>>; state?: ToolState; id?: string; class?: string; live?: boolean };
+const { messages, state = "idle", id, class: extra, live = true } = Astro.props as Props;
 if (!TOOL_STATES.includes(state)) throw new Error(`ToolStatus: unknown state "${state}".`);
 if (state !== "idle" && !messages[state]) throw new Error(`ToolStatus: starts as "${state}" but has no message for it.`);
 const text = state === "idle" ? "" : messages[state];
 ---
 
 <p
-  class="tl-status"
+  class:list={["tl-status", extra]}
   id={id}
-  role="status"
-  aria-live="polite"
+  role={live ? "status" : undefined}
+  aria-live={live ? "polite" : undefined}
   data-tool-status
   data-state={state}
   data-msg-loading={messages.loading}

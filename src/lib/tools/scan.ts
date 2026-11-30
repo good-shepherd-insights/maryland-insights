@@ -116,21 +116,40 @@ export function auditOf(place: Place): Check[] {
 
 const component = (place: Place, type: string) => place.addressComponents?.find((c) => Array.isArray(c.types) && c.types.includes(type));
 
-/** The listing's Maryland ZIP and county, from its address; nulls when it has none or is elsewhere. */
+/**
+ * The listing's Maryland ZIP and county, from its address; nulls when it has none or is elsewhere.
+ * The county is the one Google's address names (administrative_area_level_2) when it is a Maryland
+ * county, so a listing in the Carroll part of a ZIP shared with Frederick is placed in Carroll. Only
+ * when the address names no known county does the ZIP's majority county stand in.
+ */
 export function placeArea(place: Place): { zip: string | null; county: string | null } {
   const state = cleanText(component(place, "administrative_area_level_1")?.shortText, 10);
   if (state && state !== "MD") return { zip: null, county: null };
   const code = cleanText(component(place, "postal_code")?.shortText ?? component(place, "postal_code")?.longText, 10);
   const zip = code && /^\d{5}$/.test(code) ? zipByCode(code) : undefined;
-  if (zip) return { zip: zip.zip, county: zip.county };
-  const name = cleanText(component(place, "administrative_area_level_2")?.longText, 80)?.toLowerCase();
-  const county = name ? countyNamed(name) : null;
-  return { zip: null, county };
+  const level2 = component(place, "administrative_area_level_2");
+  const named = countyNamed(cleanText(level2?.longText, 80)) ?? countyNamed(cleanText(level2?.shortText, 80));
+  return { zip: zip?.zip ?? null, county: named ?? zip?.county ?? null };
 }
 
-/** A county FIPS from Google's county name ("Howard County", lower case), or null. */
-function countyNamed(name: string): string | null {
-  return counties.find((c) => c.name.toLowerCase() === name)?.fips ?? null;
+/** A county FIPS from Google's county name ("Howard County", "Baltimore City", "St. Mary's County"), or null. */
+export function countyNamed(name: string | null | undefined): string | null {
+  if (!name) return null;
+  const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "'").replace(/\bsaint\b/g, "st.").replace(/\s+/g, " ").trim();
+  const want = norm(name);
+  return counties.find((c) => norm(c.name) === want || norm(c.name) === `${want} county`)?.fips ?? null;
+}
+
+/**
+ * What a failed Place Details call means. Google answers 404 for an unknown or expired place id,
+ * and 400 INVALID_ARGUMENT both for a malformed place id and for a bad key or field mask; only a
+ * 400 that names the place id means the listing was not found. Everything else is Google failing.
+ */
+export function detailsError(status: number, body = ""): ScanError {
+  if (status === 404) return "not-found";
+  // Google's message for a bad id reads like "Not a valid Place ID: ..." or "The provided Place ID is no longer valid."
+  if (status === 400 && /place[ _-]?id/i.test(body) && !/field ?mask|api[ _-]?key/i.test(body)) return "not-found";
+  return "upstream-failed";
 }
 
 /** ZIPs a query asks for that the data knows and can place on a map, or null when any is unknown. */
@@ -152,14 +171,23 @@ export function countyPoints(fips: string): Zip[] {
     .slice(0, SCAN_LIMITS.maxCountyPoints);
 }
 
-/** Run `work` over `items` with at most `limit` in flight, keeping order. */
-export async function pool<T, R>(items: readonly T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
+/**
+ * Run `work` over `items` with at most `limit` in flight, keeping order. With `deadline` (a
+ * Date.now() time), items not started by then are not run: `skip(item)` gives their result, so a big
+ * county's scan answers in time with the rest marked as not checked.
+ */
+export async function pool<T, R>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<R>,
+  { deadline, skip, now = Date.now }: { deadline?: number; skip?: (item: T) => R; now?: () => number } = {},
+): Promise<R[]> {
   const out = new Array<R>(items.length);
   let next = 0;
   const lanes = Array.from({ length: Math.min(limit, items.length) }, async () => {
     while (next < items.length) {
       const i = next++;
-      out[i] = await work(items[i]);
+      out[i] = deadline !== undefined && skip && now() >= deadline ? skip(items[i]) : await work(items[i]);
     }
   });
   await Promise.all(lanes);
@@ -192,15 +220,13 @@ async function rankFrom(zip: Zip, phrase: string, ids: ReadonlySet<string>, key:
     },
     SEARCH_TIMEOUT_MS,
   );
+  return { ...pointOf(zip), rank: answer.ok ? rankIn(answer.data, ids) : null, ok: answer.ok };
+}
+
+/** A rank point's place fields, with no answer yet (ok false): also the point for a ZIP the time budget skipped. */
+export function pointOf(zip: Zip): RankPoint {
   const county = countyByFips(zip.county);
-  return {
-    zip: zip.zip,
-    county: zip.county,
-    countyName: county?.name ?? zip.county,
-    households: zip.homes?.households ?? null,
-    rank: answer.ok ? rankIn(answer.data, ids) : null,
-    ok: answer.ok,
-  };
+  return { zip: zip.zip, county: zip.county, countyName: county?.name ?? zip.county, households: zip.homes?.households ?? null, rank: null, ok: false };
 }
 
 export type ScanOutcome = { ok: true; result: ScanResult; complete: boolean } | { ok: false; error: ScanError };
@@ -218,14 +244,15 @@ export function resolveQuery(params: URLSearchParams): ScanQuery | null {
 }
 
 /** Run one scan. `key` is the Google Places API key. */
-export async function runScan(query: ScanQuery, key: string): Promise<ScanOutcome> {
+export async function runScan(query: ScanQuery, key: string, now: () => number = Date.now): Promise<ScanOutcome> {
+  const started = now();
   const details = await upstreamJson<Place>(
     "tool-scan details",
     `${DETAILS_URL}${encodeURIComponent(query.place)}`,
     { headers: { "X-Goog-Api-Key": key, "X-Goog-FieldMask": DETAILS_FIELD_MASK } },
     DETAILS_TIMEOUT_MS,
   );
-  if (!details.ok) return { ok: false, error: details.status === 404 || details.status === 400 ? "not-found" : "upstream-failed" };
+  if (!details.ok) return { ok: false, error: detailsError(details.status, details.body) };
   const place = details.data ?? {};
   const placeId = cleanText(place.id, 90) ?? query.place;
   const home = placeArea(place);
@@ -243,7 +270,10 @@ export async function runScan(query: ScanQuery, key: string): Promise<ScanOutcom
   }
 
   const ids = new Set([query.place, placeId]);
-  const points = await pool(zips, SCAN_LIMITS.concurrency, (z) => rankFrom(z, query.phrase, ids, key));
+  // A total time budget: searches not started in time are reported as not checked, so a county with
+  // dozens of ZIP areas answers well inside the function's time limit instead of timing out.
+  const deadline = started + SCAN_LIMITS.budgetMs - SEARCH_TIMEOUT_MS;
+  const points = await pool(zips, SCAN_LIMITS.concurrency, (z) => rankFrom(z, query.phrase, ids, key), { deadline, skip: pointOf, now });
   if (points.length > 0 && points.every((p) => !p.ok)) return { ok: false, error: "upstream-failed" };
 
   const result: ScanResult = {

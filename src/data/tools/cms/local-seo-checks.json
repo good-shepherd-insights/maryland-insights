@@ -80,6 +80,16 @@
       "value": "The listing search is not answering right now. Try again in a minute."
     },
     {
+      "_key": "c200",
+      "key": "businessUnavailable",
+      "value": "The listing search is not available right now. Try again later."
+    },
+    {
+      "_key": "c201",
+      "key": "businessRateLimited",
+      "value": "Too many searches from your connection in a short time. Wait a few minutes, then try again."
+    },
+    {
       "_key": "c014",
       "key": "businessPicked",
       "value": "Picked: {name}"
@@ -128,6 +138,11 @@
       "_key": "c023",
       "key": "runButton",
       "value": "Run the checks"
+    },
+    {
+      "_key": "c208",
+      "key": "runBusy",
+      "value": "Checking…"
     },
     {
       "_key": "c024",
@@ -192,7 +207,7 @@
     {
       "_key": "c036",
       "key": "auditIntro",
-      "value": "Google says businesses with complete and accurate information are more likely to show up in local results. Each check below is read from your public listing, except those marked “Check yourself”, which only you can see."
+      "value": "Google says businesses with complete and accurate information are more likely to show up in local results. Each check below is read from your public listing. Those marked “Check yourself” are on your listing too, but Google’s data for tools like this one leaves them out."
     },
     {
       "_key": "c037",
@@ -310,6 +325,11 @@
       "value": "{count} photos on the listing."
     },
     {
+      "_key": "c205",
+      "key": "check.photos.passOne",
+      "value": "One photo on the listing."
+    },
+    {
       "_key": "c060",
       "key": "check.photos.passMax",
       "value": "{count} or more photos on the listing."
@@ -360,6 +380,16 @@
       "value": "{count} reviews."
     },
     {
+      "_key": "c206",
+      "key": "check.reviews.passOne",
+      "value": "One review, rated {rating}."
+    },
+    {
+      "_key": "c207",
+      "key": "check.reviews.passNoRatingOne",
+      "value": "One review."
+    },
+    {
       "_key": "c070",
       "key": "check.reviews.fail",
       "value": "No reviews yet. Use the review link below to ask your customers."
@@ -397,7 +427,7 @@
     {
       "_key": "c077",
       "key": "check.serviceArea.signin",
-      "value": "Google does not share service areas publicly. Check them in your Business Profile."
+      "value": "Service areas show on your public listing, but Google’s Places API, the data this scan reads, does not return them. Only Google’s Business Profile APIs do, with the owner’s sign-in. Check them in your Business Profile."
     },
     {
       "_key": "c078",
@@ -427,7 +457,7 @@
     {
       "_key": "c083",
       "key": "check.replies.signin",
-      "value": "Google shares owner replies only with the owner’s sign-in. Check them in your Business Profile."
+      "value": "Your replies show under your reviews on Google, but the Places API this scan reads does not return them. Only Google’s Business Profile APIs do, with the owner’s sign-in. Check them in your Business Profile."
     },
     {
       "_key": "c084",
@@ -452,12 +482,22 @@
     {
       "_key": "c088",
       "key": "rankSummary",
-      "value": "For “{phrase}”: found in {found} of {checked} ZIP areas, and in the top three in {top3} of them."
+      "value": "For “{phrase}”: found in {found} of the {checked} ZIP areas checked, and in the top {top} in {top3} of them."
+    },
+    {
+      "_key": "c202",
+      "key": "rankSummaryOne",
+      "value": "For “{phrase}”, searched from one ZIP area. Found there: {found} of 1. In the top {top} there: {top3} of 1."
+    },
+    {
+      "_key": "c203",
+      "key": "rankLegend",
+      "value": "Positions highlighted in gold are in the top {top}."
     },
     {
       "_key": "c089",
       "key": "rankFailedNote",
-      "value": "Google did not answer from {failed} of the ZIP areas, marked “Not checked”. Run the scan again later to fill them in."
+      "value": "ZIP areas Google did not answer from: {failed}, marked “Not checked”. Run the scan again later to fill them in."
     },
     {
       "_key": "c090",
@@ -473,6 +513,11 @@
       "_key": "c092",
       "key": "rankArea.zips",
       "value": "Searched from the {count} ZIP areas you listed."
+    },
+    {
+      "_key": "c204",
+      "key": "rankArea.zipsOne",
+      "value": "Searched from the one ZIP area you listed."
     },
     {
       "_key": "c093",
@@ -542,7 +587,7 @@
     {
       "_key": "c106",
       "key": "reviewOpen",
-      "value": "Open the review box"
+      "value": "Open the review box in a new tab"
     },
     {
       "_key": "c107",
@@ -646,8 +691,8 @@
     {
       "_key": "f1",
       "_type": "faqItem",
-      "question": "Why can't the scan check my service area, posts or review replies?",
-      "answer": "Google shares those only through its Business Profile tools, and every request to them needs the owner's Google sign-in. The public listing data this scan reads does not include them, so check them in your Business Profile."
+      "question": "Why does the scan not check my service area, posts or review replies?",
+      "answer": "They are on your public listing, but Google’s Places API, the public data this scan reads, does not include them. Only Google’s Business Profile APIs return them, and every request to those needs the owner’s Google sign-in. So check them yourself in your Business Profile."
     },
     {
       "_key": "f2",

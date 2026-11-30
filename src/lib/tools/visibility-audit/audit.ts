@@ -6,14 +6,13 @@
  */
 import type { CountyPayload, CountyZip } from "../county";
 import { shareOf } from "../format";
-import { SCAN_LIMITS, DATA_CHECKS, parseZipList, rankSummary, type RankPoint, type ScanResult } from "../scan-query";
+import { SCAN_LIMITS, auditCounts, parseZipList, rankSummary, type RankPoint, type ScanResult } from "../scan-query";
 import { pagesSummary, type SitePagesResult } from "../sitepages";
 
 export const MAX_ZIPS = SCAN_LIMITS.maxZips;
 
-/** Copy keys for each trade, from its NAICS code: the select label and the phrase searched on Google. */
-export const tradeKey = (naics: string) => `trade${naics}`;
-export const phraseKey = (naics: string) => `phrase${naics}`;
+/** Copy keys for each trade, from its NAICS code: the select label and the phrase searched on Google (./copy). */
+export { phraseKey, tradeKey } from "./copy";
 
 /** ZIP codes grouped by the county holding most of their land: the page embeds this, not the data. */
 export type ZipIndex = Record<string, string[]>;
@@ -138,16 +137,14 @@ export type Visibility = {
   rating: number | null;
 };
 
-const DATA = new Set<string>(DATA_CHECKS);
-
 export function visibilityOf(scan: ScanResult): Visibility {
-  const data = scan.checks.filter((c) => DATA.has(c.id));
+  const counts = auditCounts(scan.checks);
   const sum = rankSummary(scan.rank.points);
   const ranks = scan.rank.points.filter((p) => p.ok && p.rank !== null).map((p) => p.rank as number);
   const reviews = scan.checks.find((c) => c.id === "reviews");
   return {
-    checksPassed: data.filter((c) => c.state === "pass").length,
-    checksTotal: data.length,
+    checksPassed: counts.passed,
+    checksTotal: counts.total,
     avgRank: ranks.length ? Math.round((10 * ranks.reduce((a, b) => a + b, 0)) / ranks.length) / 10 : null,
     found: sum.found,
     checked: sum.checked,
@@ -168,21 +165,18 @@ export function pagesOf(site: SitePagesResult): ReturnType<typeof pagesSummary> 
   return { ...pagesSummary(site), byZip: new Map(site.zips.map((z) => [z.zip, z.pages])) };
 }
 
-/** Error code from a tool route's JSON body, or "upstream-failed" when there is none. */
-export function errorCode(body: unknown): string {
-  const code = body && typeof body === "object" && "error" in body ? (body as { error: unknown }).error : null;
-  return typeof code === "string" && /^[a-z-]{1,40}$/.test(code) ? code : "upstream-failed";
-}
+/** Firms totals: how many chosen ZIPs have no published firm count (CBP publishes only 3 or more). */
+export const unpublishedFirms = (rows: readonly MarketRow[]): number => rows.filter((r) => r.firms === null).length;
 
-/** A page address safe to link: http(s) only. */
-export function safeHref(url: unknown): string | null {
-  if (typeof url !== "string") return null;
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
-  } catch {
-    return null;
-  }
+/**
+ * Hosts that are platforms, not a business's own site: a listing whose "website" is a social page or
+ * a link page is not read as the business's site (its sitemaps would be the platform's).
+ */
+export const PLATFORM_HOSTS = ["facebook.com", "fb.com", "instagram.com", "linktr.ee", "yelp.com", "nextdoor.com", "x.com", "twitter.com", "tiktok.com", "youtube.com", "linkedin.com", "angi.com", "homeadvisor.com", "thumbtack.com", "bbb.org", "google.com", "g.page"];
+export function isPlatformHost(host: string | null | undefined): boolean {
+  if (!host) return false;
+  const h = host.toLowerCase().replace(/^www\./, "");
+  return PLATFORM_HOSTS.some((p) => h === p || h.endsWith(`.${p}`));
 }
 
 /** A page address shown without its scheme, "www." and trailing slash. */

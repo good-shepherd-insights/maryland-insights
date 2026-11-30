@@ -105,6 +105,11 @@
       "value": "Pick a different listing"
     },
     {
+      "_key": "c200",
+      "key": "errListing",
+      "value": "Pick your business from the list, or clear this field to skip the listing checks."
+    },
+    {
       "_key": "c019",
       "key": "siteLabel",
       "value": "Your website"
@@ -163,6 +168,21 @@
       "_key": "c030",
       "key": "runLabel",
       "value": "Run audit"
+    },
+    {
+      "_key": "c201",
+      "key": "runBusy",
+      "value": "Running the audit…"
+    },
+    {
+      "_key": "c202",
+      "key": "auditLoading",
+      "value": "Running the audit. Each part of the results fills in as it finishes."
+    },
+    {
+      "_key": "c203",
+      "key": "auditDone",
+      "value": "Audit finished. The results are below."
     },
     {
       "_key": "c031",
@@ -232,7 +252,7 @@
     {
       "_key": "c044",
       "key": "rowRankNote",
-      "value": "Found in {found} of {checked} ZIPs searched"
+      "value": "ZIPs searched: {checked}. Found in: {found}."
     },
     {
       "_key": "c045",
@@ -457,7 +477,12 @@
     {
       "_key": "c089",
       "key": "sumPartial",
-      "value": "Totals leave out {count} ZIP areas with no published estimate."
+      "value": "ZIP areas left out of the home totals because no estimate is published: {count}."
+    },
+    {
+      "_key": "c204",
+      "key": "firmsPartial",
+      "value": "The Census Bureau publishes a ZIP’s firm count only when it has 3 or more firms, so the firm total is a floor. ZIPs with no count published (0 to 2 firms each): {count}."
     },
     {
       "_key": "c090",
@@ -525,6 +550,21 @@
       "value": "No estimate"
     },
     {
+      "_key": "c205",
+      "key": "cellLoading",
+      "value": "Checking…"
+    },
+    {
+      "_key": "c206",
+      "key": "cellFailed",
+      "value": "Did not load"
+    },
+    {
+      "_key": "c207",
+      "key": "firmsNone",
+      "value": "0–2, not published"
+    },
+    {
       "_key": "c103",
       "key": "rankAt",
       "value": "#{rank}"
@@ -555,6 +595,11 @@
       "value": "No website"
     },
     {
+      "_key": "c208",
+      "key": "pageFailed",
+      "value": "Not checked"
+    },
+    {
       "_key": "c109",
       "key": "placesTitle",
       "value": "Town and county pages"
@@ -562,7 +607,7 @@
     {
       "_key": "c110",
       "key": "placesLead",
-      "value": "{site}: {pages} pages listed in {sitemaps} sitemap files."
+      "value": "{site}: pages listed: {pages}. Sitemap files read: {sitemaps}."
     },
     {
       "_key": "c111",
@@ -632,7 +677,7 @@
       "_key": "f01",
       "_type": "faqItem",
       "question": "How do you find my area pages?",
-      "answer": "We read your site's robots.txt and sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP counts as covered when its code is in a page's address. Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
+      "answer": "We read your site's robots.txt and sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP counts as covered when its code is a word in a page's address or in an image, news or video title your sitemap gives for the page. Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
     },
     {
       "_key": "f02",
@@ -644,7 +689,7 @@
       "_key": "f03",
       "_type": "faqItem",
       "question": "Why do some listing checks say to check my Business Profile?",
-      "answer": "A listing's service area, posts and replies to reviews are not part of the public listing data we read, so only you can check them, signed in to your Google Business Profile."
+      "answer": "A listing's service area, posts and replies to reviews show on your public listing, but Google's Places API, the data this audit reads, does not include them. Only Google's Business Profile APIs return them, and those need the owner's sign-in. So check them yourself in your Google Business Profile."
     },
     {
       "_key": "f04",

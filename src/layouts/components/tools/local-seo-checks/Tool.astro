@@ -3,16 +3,22 @@
 // autocomplete) and a search phrase, then one scan (/api/tool-scan) returns the listing audit,
 // the review link and where the listing ranks for the phrase from each ZIP area. Every word comes
 // from the toolPage document; every figure from the scan or src/lib/tools/data.ts.
+import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
+import ScrollTable from "@/components/tools/shared/ScrollTable.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import { copy, type ToolProps as Props } from "@/lib/tools/content";
 import { COPY_KEYS, COPY_TOKENS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
-import { SCAN_LIMITS } from "@/lib/tools/scan-query";
-import { fill } from "@/lib/tools/text";
+import { RANK_TOP, SCAN_LIMITS } from "@/lib/tools/scan-query";
+import { fill, tokensOf } from "@/lib/tools/text";
 
 const { doc } = Astro.props as Props;
 const t = copy(doc, COPY_KEYS, { tokens: COPY_TOKENS }) as ScanCopy;
+// The top band's size is a constant: copy names it with {top}, never with a written number.
+for (const k of ["rankSummary", "rankSummaryOne", "rankLegend"] as const) {
+  if (!tokensOf(t[k]).includes("top")) throw new Error(`toolPage "${doc.slug.current}": copy "${k}" must name the top band with {top} (it is ${RANK_TOP}), not a written number.`);
+}
 const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: SCAN_LIMITS.maxZips, depth: SCAN_LIMITS.depth };
 ---
 
@@ -27,52 +33,35 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
       <form class="lsc-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
-        <div class="lsc-field">
-          <label class="tl-label" for="lsc-business">{t.businessLabel}</label>
-          <p class="tl-note" id="lsc-business-hint">{t.businessHint}</p>
-          <div class="lsc-combo">
-            <input
-              class="tl-input"
-              id="lsc-business"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              role="combobox"
-              aria-expanded="false"
-              aria-autocomplete="list"
-              aria-controls="lsc-suggest"
-              aria-describedby="lsc-business-hint lsc-business-err lsc-business-picked"
-              maxlength="80"
-              data-lsc-business
-            />
-            <ul class="lsc-suggest" id="lsc-suggest" role="listbox" aria-label={t.suggestionsLabel} hidden data-lsc-suggest></ul>
-          </div>
-          <ToolStatus id="lsc-lookup" messages={{ loading: t.businessSearching, empty: t.businessNone, error: t.businessError }} />
-          <p class="lsc-picked" id="lsc-business-picked" data-lsc-picked></p>
-          <p class="lsc-err" id="lsc-business-err" data-lsc-err="business"></p>
-        </div>
+        <ListingPicker
+          id="lsc-business"
+          label={t.businessLabel}
+          hint={t.businessHint}
+          listLabel={t.suggestionsLabel}
+          copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
+        />
 
         <div class="lsc-field">
           <label class="tl-label" for="lsc-phrase">{t.phraseLabel}</label>
           <p class="tl-note" id="lsc-phrase-hint">{t.phraseHint}</p>
           <input class="tl-input" id="lsc-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="lsc-phrase-hint lsc-phrase-err" data-lsc-phrase />
-          <p class="lsc-err" id="lsc-phrase-err" data-lsc-err="phrase"></p>
+          <p class="tl-err" id="lsc-phrase-err" data-lsc-err="phrase"></p>
         </div>
 
         <div class="lsc-field">
           <label class="tl-label" for="lsc-zips">{t.zipsLabel}</label>
           <p class="tl-note" id="lsc-zips-hint">{fill(t.zipsHint, { max: limits.zips })}</p>
           <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
-          <p class="lsc-err" id="lsc-zips-err" data-lsc-err="zips"></p>
+          <p class="tl-err" id="lsc-zips-err" data-lsc-err="zips"></p>
         </div>
 
         <div class="hp-btns"><button type="submit" class="hp-btn hp-btn-ink" data-lsc-run>{t.runButton}</button></div>
-        <ToolStatus id="lsc-status" messages={{ loading: t.scanLoading, error: t.scanError }} />
+        <ToolStatus id="lsc-status" class="tl-status-show" messages={{ loading: t.scanLoading, error: t.scanError }} />
       </form>
     </div>
   </section>
 
-  <div class="lsc-results" hidden data-lsc-results>
+  <div class="lsc-results tl-results" hidden data-lsc-results>
     <section class="tl-sec hp-sand" aria-labelledby="lsc-result-h">
       <div class="hp-in tl-stack">
         <div>
@@ -100,9 +89,10 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
           <p class="lsc-summary" data-lsc-rank-summary></p>
           <p class="tl-note" data-lsc-rank-area></p>
           <p class="tl-note" hidden data-lsc-rank-failed></p>
-          <div class="tl-table-wrap">
+          <p class="lsc-legend"><span class="lsc-swatch" aria-hidden="true"></span>{fill(t.rankLegend, { top: RANK_TOP })}</p>
+          <ScrollTable labelledby="lsc-caption">
             <table class="tl-table lsc-rank">
-              <caption class="lsc-caption" data-lsc-caption></caption>
+              <caption id="lsc-caption" data-lsc-caption></caption>
               <thead>
                 <tr>
                   <th scope="col">{t["table.zip"]}</th>
@@ -113,7 +103,7 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
               </thead>
               <tbody data-lsc-rows></tbody>
             </table>
-          </div>
+          </ScrollTable>
           <p class="tl-note">{t.rankHow}</p>
         </div>
       </div>
@@ -153,53 +143,17 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
   <ToolProps name="lsc" value={{ copy: t, limits }} />
 </div>
 
-<style is:global>
-  .tl .lsc [hidden] { display:none !important; }
-  .tl .lsc-field { display:grid; gap:8px; max-width:640px; }
-  .tl .lsc-form { display:grid; gap:28px; }
-  .tl .lsc-combo { position:relative; }
-  .tl .lsc-suggest { position:absolute; z-index:5; left:0; right:0; top:100%; background:#fff; border:2px solid var(--ink); border-top:0; }
-  .tl .lsc-suggest li { padding:12px 16px; min-height:44px; cursor:pointer; display:grid; gap:2px; border-top:1px solid var(--line); }
-  .tl .lsc-suggest li[aria-selected="true"] { background:var(--gold); }
-  .tl .lsc-suggest .lsc-sub { font-size:14px; color:var(--mut); }
-  .tl .lsc-picked { font-weight:600; }
-  .tl .lsc-picked:empty, .tl .lsc-err:empty, .tl .lsc-copied:empty { display:none; }
-  .tl .lsc-err { color:var(--red); font-weight:600; font-size:15px; }
-  .tl .tl-input[aria-invalid="true"] { border-color:var(--red); }
-  .tl .lsc-summary { font:800 clamp(24px,5vw,34px)/1.1 var(--disp); letter-spacing:-.02em; }
-  .tl .lsc-checks { display:grid; border-top:2px solid var(--ink); }
-  .tl .lsc-checks li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; padding:16px 0; border-bottom:1px solid #C9BFAD; }
-  .tl .lsc-state { justify-self:start; font:700 14px/1 Inter,sans-serif; padding:6px 10px; border:2px solid var(--ink); text-transform:uppercase; letter-spacing:.04em; }
-  .tl .lsc-state[data-state="pass"] { background:var(--ink); color:#fff; }
-  .tl .lsc-state[data-state="fail"] { border-color:var(--red); color:var(--red); background:#fff; }
-  .tl .lsc-state[data-state="signin"] { background:transparent; }
-  .tl .lsc-check-t { font-weight:700; font-size:18px; }
-  .tl .lsc-caption { text-align:left; font-weight:700; padding:12px 0; }
-  .tl .lsc-rank td:last-child { font-weight:700; }
-  .tl .lsc-rank tr[data-band="top3"] td:last-child span { background:var(--gold); padding:0 .3em; }
-  .tl .lsc-rank tr[data-band="none"] td:last-child, .tl .lsc-rank tr[data-band="failed"] td:last-child { color:var(--mut); font-weight:600; }
-  .tl .lsc-home { display:inline-block; margin-left:.5em; font-size:13px; font-weight:700; border:2px solid var(--ink); padding:2px 6px; }
-  .tl .lsc-qr { margin:0; display:grid; gap:12px; justify-items:start; align-content:start; }
-  .tl .lsc-qr-box svg { display:block; width:min(100%, 280px); height:auto; background:#fff; }
-  @media (min-width:768px) {
-    .tl .lsc-checks li { grid-template-columns:9em minmax(0,1fr); }
-    .tl .lsc-checks li > :not(.lsc-state) { grid-column:2; }
-    .tl .lsc-checks .lsc-state { grid-row:1 / span 3; }
-  }
-</style>
-
 <script>
-  import { latestOnly, readProps, setStatus } from "@/lib/tools/client";
+  import { getJson, latestOnly, readProps, setStatus } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
-  import { auditCounts, checkView, errorReason, rankText, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
+  import { auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
+  import { bindListingPicker } from "@/lib/tools/listing";
   import { encodeQr, qrPath } from "@/lib/tools/qr";
   import { normalizePhrase, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "@/lib/tools/scan-query";
   import { fill } from "@/lib/tools/text";
 
   type Props = { copy: ScanCopy; limits: { min: number; max: number; zips: number; depth: number } };
-  type Suggestion = { placeId: string; name: string; detail: string };
   const SVG = "http://www.w3.org/2000/svg";
-  const LOOKUP_DELAY_MS = 250;
 
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
@@ -214,10 +168,6 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     const { copy: t, limits } = readProps<Props>(root, "lsc");
     const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
     const form = q<HTMLFormElement>("[data-lsc-form]");
-    const business = q<HTMLInputElement>("[data-lsc-business]");
-    const suggest = q<HTMLUListElement>("[data-lsc-suggest]");
-    const lookupStatus = q<HTMLElement>("#lsc-lookup");
-    const picked = q<HTMLElement>("[data-lsc-picked]");
     const phrase = q<HTMLInputElement>("[data-lsc-phrase]");
     const zips = q<HTMLInputElement>("[data-lsc-zips]");
     const status = q<HTMLElement>("#lsc-status");
@@ -225,106 +175,15 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     const results = q<HTMLElement>("[data-lsc-results]");
 
     /* ---------- field errors ---------- */
-    const setError = (field: "business" | "phrase" | "zips", text: string) => {
+    const setError = (field: "phrase" | "zips", text: string) => {
       q<HTMLElement>(`[data-lsc-err="${field}"]`).textContent = text;
-      const input = { business, phrase, zips }[field];
+      const input = { phrase, zips }[field];
       if (text) input.setAttribute("aria-invalid", "true");
       else input.removeAttribute("aria-invalid");
     };
 
-    /* ---------- business combobox (the site's /api/business-lookup) ---------- */
-    let choice: Suggestion | null = null;
-    let options: Suggestion[] = [];
-    let active = -1;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const lookup = latestOnly(async (query: string): Promise<Suggestion[]> => {
-      const res = await fetch("/api/business-lookup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "autocomplete", query }) });
-      if (!res.ok) throw new Error(`lookup ${res.status}`);
-      const data: unknown = await res.json();
-      return Array.isArray(data) ? data.filter((s): s is Suggestion => !!s && typeof s.placeId === "string" && typeof s.name === "string") : [];
-    });
-
-    const close = () => {
-      suggest.hidden = true;
-      business.setAttribute("aria-expanded", "false");
-      business.removeAttribute("aria-activedescendant");
-      active = -1;
-    };
-    const highlight = (i: number) => {
-      active = i;
-      Array.from(suggest.children).forEach((li, n) => li.setAttribute("aria-selected", String(n === i)));
-      if (i >= 0) business.setAttribute("aria-activedescendant", `lsc-opt-${i}`);
-      else business.removeAttribute("aria-activedescendant");
-    };
-    const choose = (s: Suggestion) => {
-      choice = s;
-      business.value = s.name;
-      picked.textContent = fill(t.businessPicked, { name: [s.name, s.detail].filter(Boolean).join(", ") });
-      setError("business", "");
-      close();
-    };
-    const show = (list: Suggestion[]) => {
-      options = list;
-      suggest.replaceChildren(
-        ...list.map((s, i) => {
-          const li = el("li");
-          li.id = `lsc-opt-${i}`;
-          li.setAttribute("role", "option");
-          li.setAttribute("aria-selected", "false");
-          li.append(el("span", "", s.name), el("span", "lsc-sub", s.detail));
-          li.addEventListener("mousedown", (e) => e.preventDefault());
-          li.addEventListener("click", () => choose(s));
-          return li;
-        }),
-      );
-      suggest.hidden = list.length === 0;
-      business.setAttribute("aria-expanded", String(list.length > 0));
-      highlight(-1);
-    };
-
-    business.addEventListener("input", () => {
-      choice = null;
-      picked.textContent = "";
-      clearTimeout(timer);
-      const query = business.value.replace(/\s+/g, " ").trim();
-      if (query.length < 3) {
-        show([]);
-        setStatus(lookupStatus, "idle");
-        return;
-      }
-      timer = setTimeout(() => {
-        setStatus(lookupStatus, "loading");
-        lookup(query).then(
-          (list) => {
-            // A newer search, or a pick, has replaced this one.
-            if (!list || choice || business.value.replace(/\s+/g, " ").trim() !== query) return;
-            show(list);
-            setStatus(lookupStatus, list.length ? "idle" : "empty");
-          },
-          () => {
-            if (choice || business.value.replace(/\s+/g, " ").trim() !== query) return;
-            show([]);
-            setStatus(lookupStatus, "error");
-          },
-        );
-      }, LOOKUP_DELAY_MS);
-    });
-    business.addEventListener("keydown", (e) => {
-      if (suggest.hidden || options.length === 0) return;
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        highlight((active + 1) % options.length);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        highlight((active - 1 + options.length) % options.length);
-      } else if (e.key === "Enter" && active >= 0) {
-        e.preventDefault();
-        choose(options[active]);
-      } else if (e.key === "Escape") {
-        close();
-      }
-    });
-    business.addEventListener("blur", close);
+    /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
+    const picker = bindListingPicker(q<HTMLElement>("[data-tool-listing]"));
 
     /* ---------- results ---------- */
     const renderAudit = (r: ScanResult) => {
@@ -350,16 +209,14 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       q<HTMLElement>("[data-lsc-rank]").hidden = none;
       if (none) return;
       const sum = rankSummary(rank.points);
-      q<HTMLElement>("[data-lsc-rank-summary]").textContent = fill(t.rankSummary, {
+      q<HTMLElement>("[data-lsc-rank-summary]").textContent = fill(sum.checked === 1 ? t.rankSummaryOne : t.rankSummary, {
         found: formatNumber(sum.found) ?? "",
         checked: formatNumber(sum.checked) ?? "",
         top3: formatNumber(sum.top3) ?? "",
+        top: formatNumber(sum.top) ?? "",
         phrase: rank.phrase,
       });
-      q<HTMLElement>("[data-lsc-rank-area]").textContent =
-        rank.area === "zips"
-          ? fill(t["rankArea.zips"], { count: formatNumber(rank.points.length) ?? "" })
-          : fill(t[rank.area === "county" ? "rankArea.county" : "rankArea.listing"], { county: rank.countyName ?? "" });
+      q<HTMLElement>("[data-lsc-rank-area]").textContent = rankAreaText(rank, t);
       const failed = q<HTMLElement>("[data-lsc-rank-failed]");
       failed.hidden = sum.failed === 0;
       failed.textContent = sum.failed ? fill(t.rankFailedNote, { failed: formatNumber(sum.failed) ?? "" }) : "";
@@ -409,17 +266,17 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
       const bg = document.createElementNS(SVG, "rect");
       bg.setAttribute("width", String(side));
       bg.setAttribute("height", String(side));
-      bg.setAttribute("fill", "#fff");
+      bg.setAttribute("class", "lsc-qr-bg");
       const path = document.createElementNS(SVG, "path");
       path.setAttribute("d", qrPath(code, border));
-      path.setAttribute("fill", "#121212");
+      path.setAttribute("fill", "currentColor");
       svg.append(bg, path);
       box.replaceChildren(svg);
       caption.textContent = t.qrCaption;
     };
 
     const render = (r: ScanResult) => {
-      const name = r.place.name ?? choice?.name ?? t.nameMissing;
+      const name = r.place.name ?? picker.choice?.name ?? t.nameMissing;
       q<HTMLElement>("[data-lsc-name]").textContent = fill(t.resultTitle, { name });
       q<HTMLElement>("[data-lsc-address]").textContent = r.place.address ?? "";
       renderAudit(r);
@@ -446,41 +303,47 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
 
     /* ---------- the scan ---------- */
     const scan = latestOnly(async (path: string): Promise<ScanResult> => {
-      let res: Response;
-      try {
-        res = await fetch(path, { headers: { Accept: "application/json" } });
-      } catch {
-        throw "network";
-      }
-      const body: unknown = await res.json().catch(() => null);
-      if (!res.ok) throw (body as { error?: unknown } | null)?.error ?? "network";
-      return body as ScanResult;
+      const r = await getJson(path);
+      if (!r.ok) throw r.code;
+      return r.body as unknown as ScanResult;
     });
+
+    let running = false;
+    const setRunning = (on: boolean) => {
+      running = on;
+      // aria-disabled, not disabled: the button keeps focus, and a second submit is ignored while one runs.
+      run.setAttribute("aria-busy", String(on));
+      if (on) run.setAttribute("aria-disabled", "true");
+      else run.removeAttribute("aria-disabled");
+      run.textContent = on ? t.runBusy : t.runButton;
+    };
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (running) return;
       const words = normalizePhrase(phrase.value);
       const list = parseZipList(zips.value);
-      setError("business", choice ? "" : t.businessRequired);
+      const choice = picker.choice;
+      picker.setError(choice ? "" : t.businessRequired);
       setError("phrase", words ? "" : fill(t.phraseRequired, { min: limits.min, max: limits.max }));
       setError("zips", list.ok ? "" : list.error === "too-many" ? fill(t.zipsTooMany, { max: limits.zips }) : t.zipsInvalid);
-      const first = !choice ? business : !words ? phrase : !list.ok ? zips : null;
+      const first = !choice ? picker : !words ? phrase : !list.ok ? zips : null;
       if (first || !choice || !words || !list.ok) {
         first?.focus();
         return;
       }
       const path = scanPath({ place: choice.placeId, phrase: words, zips: list.zips.length ? list.zips : null, county: null });
       setStatus(status, "loading", { phrase: words });
-      run.disabled = true;
+      setRunning(true);
       scan(path).then(
         (result) => {
           if (!result) return;
           setStatus(status, "idle");
-          run.disabled = false;
+          setRunning(false);
           render(result);
         },
         (code: unknown) => {
-          run.disabled = false;
+          setRunning(false);
           setStatus(status, "error", { reason: errorReason(code, t) });
         },
       );

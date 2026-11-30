@@ -34,8 +34,11 @@ describe("visibility audit page", () => {
     const html = await renderTool("visibility-audit");
     expect(html).toMatch(/role="combobox"[^>]*aria-controls="va-listing-list"|aria-controls="va-listing-list"[^>]*role="combobox"/);
     expect(html).toContain('role="listbox"');
+    // One live region for the run, one for "finished", and the listing picker's message line; the per-part boxes are not live.
     expect(html.match(/role="status"/g)?.length).toBe(3);
-    expect(html).toMatch(/<div hidden data-va-results[ >]/);
+    expect(html).toMatch(/<div class="tl-results" hidden aria-busy="false" data-va-results[ >]/);
+    expect(html).toMatch(/<div class="tl-table-wrap" role="region" tabindex="0" aria-labelledby="va-cap">/);
+    expect(html).not.toMatch(/<style/);
     expect(html).toContain('aria-busy="false"');
     expect(textOf(html)).not.toMatch(/\{\w+\}/);
   });

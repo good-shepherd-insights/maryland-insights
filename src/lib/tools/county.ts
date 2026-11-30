@@ -7,9 +7,13 @@ import { counties, countyByFips, zips as allZips, type County, type Zip } from "
 /**
  * A ZIP in the payload. `county` is the FIPS holding most of its land; `partial` is true when
  * that is another county (the ZIP only touches this one), so its figures are not all this county's.
- * `sales.jurs` names the jurisdiction the sales median comes from, which can differ from `county`.
+ * `share` is the share (0 to 1) of the ZIP area's land in this county: a tool can skip slivers
+ * with `z.share >= MIN_PIECE_SHARE` from ./view (browser-safe) or its own threshold.
+ * `sales` covers the whole ZIP; `sales.jurs` names the county with the most of its sales.
  */
-export type CountyZip = Zip & { partial: boolean };
+export type CountyZip = Zip & { partial: boolean; share: number };
+
+export { MIN_PIECE_SHARE } from "./view";
 export type CountyPayload = { county: County; zips: CountyZip[] };
 
 /** Every county FIPS code, for prerendering. */
@@ -24,7 +28,7 @@ export function countyPayload(fips: string): CountyPayload {
   if (!county) throw new Error(`No Maryland county has FIPS ${fips}.`);
   const zips = allZips
     .filter((z) => z.county === fips || z.counties.includes(fips))
-    .map((z) => ({ ...z, partial: z.county !== fips }))
+    .map((z) => ({ ...z, partial: z.county !== fips, share: z.landShare[fips] ?? 0 }))
     .sort((a, b) => a.zip.localeCompare(b.zip));
   return { county, zips };
 }

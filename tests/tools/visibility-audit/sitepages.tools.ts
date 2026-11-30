@@ -295,6 +295,10 @@ describe("GET /api/tool-sitepages", () => {
       "https://down.com/sitemap.xml": { status: -1 },
     });
     vi.stubGlobal("fetch", fetcher);
+    // The route passes no deps, so its reads go through the module's default fetch.
+    return import("../../../src/lib/tools/sitepages-read").then((m) => {
+      m.readerDefaults.fetch = fetcher;
+    });
   });
   afterEach(() => {
     vi.doUnmock("node:dns/promises");
@@ -333,5 +337,86 @@ describe("GET /api/tool-sitepages", () => {
     for (let i = 0; i < 11; i++) statuses.push((await call("site=acme.com&zips=21701", "198.51.100.7")).status);
     expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
     expect(statuses[10]).toBe(429);
+  });
+});
+
+describe("review fixes (site reader)", () => {
+  it("blocks special ranges isPrivate misses, including IPv4 carried in IPv6", async () => {
+    const { isBlockedAddress } = await import("../../../src/lib/tools/sitepages-read");
+    for (const ip of ["64:ff9b::7f00:1", "64:ff9b::127.0.0.1", "::127.0.0.1", "2002:7f00:1::", "2002:a00:1::", "ff02::1", "fec0::1", "198.18.0.1", "198.19.255.255", "192.0.0.1", "224.0.0.1", "127.0.0.1", "10.1.2.3", "::1", "fd00::1"]) expect(isBlockedAddress(ip), ip).toBe(true);
+    for (const ip of ["93.184.216.34", "2606:2800:220:1:248:1893:25c8:1946", "198.20.0.1", "64:ff9b::5db8:d822", "2002:5db8:d822::"]) expect(isBlockedAddress(ip), ip).toBe(false);
+  });
+  it("the connection's own DNS lookup refuses a rebinding answer", async () => {
+    const { pinnedLookup } = await import("../../../src/lib/tools/sitepages-read");
+    let n = 0;
+    const rebinding: Lookup = async () => (n++ === 0 ? [{ address: "93.184.216.34" }] : [{ address: "127.0.0.1" }]);
+    expect(await guard(new URL("https://rebind.com/"), rebinding)).toBe("ok"); // the guard's look
+    const look = pinnedLookup(rebinding);
+    const err = await new Promise<any>((resolve) => (look as any)("rebind.com", {}, (e: unknown) => resolve(e)));
+    expect(err?.code).toBe("EBLOCKED"); // the connection's look gets 127.0.0.1 and is refused
+    const ok = await new Promise<any[]>((resolve) => (pinnedLookup(publicDns) as any)("a.test", { all: true }, (_e: unknown, list: any[]) => resolve(list)));
+    expect(ok).toEqual([{ address: "93.184.216.34", family: 4 }]);
+    const one = await new Promise<any[]>((resolve) => (pinnedLookup(publicDns) as any)("a.test", 0, (...args: any[]) => resolve(args)));
+    expect(one).toEqual([null, "93.184.216.34", 4]);
+  });
+  it("a gzipped sitemap too big to unpack marks the reading truncated", async () => {
+    const big = gzipSync(Buffer.from(urlset(["https://acme.com/x-21701/"]) + " ".repeat(10_500_000)));
+    const { fetcher } = web({
+      "https://acme.com/sitemap.xml": index(["https://acme.com/big.xml.gz", "https://acme.com/small.xml"]),
+      "https://acme.com/big.xml.gz": { body: new Uint8Array(big) },
+      "https://acme.com/small.xml": urlset(["https://acme.com/a/"]),
+    });
+    const out = await readSitemaps("acme.com", { fetch: fetcher, lookup: publicDns });
+    expect(out).toMatchObject({ ok: true, truncated: true, complete: false });
+  });
+  it("reads a file once when two addresses redirect to it", async () => {
+    const { fetcher } = web({
+      "https://acme.com/robots.txt": "Sitemap: https://acme.com/sitemap_index.xml",
+      "https://acme.com/sitemap.xml": { status: 301, headers: { location: "https://acme.com/sitemap_index.xml" } },
+      "https://acme.com/sitemap_index.xml": urlset(["https://acme.com/a/"]),
+    });
+    const out = await readSitemaps("acme.com", { fetch: fetcher, lookup: publicDns });
+    expect(out.ok && out.sitemaps).toHaveLength(1);
+  });
+  it("keeps to a time budget and says the answer is incomplete when a sitemap fails", async () => {
+    let clock = 0;
+    const { fetcher } = web({
+      "https://acme.com/sitemap.xml": index(["https://acme.com/a.xml", "https://acme.com/b.xml"]),
+      "https://acme.com/a.xml": { status: 503 },
+      "https://acme.com/b.xml": urlset(["https://acme.com/b/"]),
+    });
+    const slow = (async (u: any, i: any) => ((clock += 30_000), fetcher(u, i))) as typeof fetch;
+    const late = await readSitemaps("acme.com", { fetch: slow, lookup: publicDns, now: () => clock });
+    expect(late).toMatchObject({ ok: true, truncated: true, complete: false });
+    const failing = await readSitemaps("acme.com", { fetch: fetcher, lookup: publicDns });
+    expect(failing).toMatchObject({ ok: true, truncated: false, complete: false });
+  });
+  it("takes an entry's own <loc>, not an image's", () => {
+    const body = `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><image:image><image:loc>https://cdn.test/pic.jpg</image:loc></image:image><loc>https://acme.com/frederick/</loc></url></urlset>`;
+    const parsed = parseSitemap(body);
+    expect(parsed.kind === "urlset" && parsed.pages.map((p) => p.url)).toEqual(["https://acme.com/frederick/"]);
+  });
+  it("does not match a town inside a longer place name, before 'county', or after a compass word", () => {
+    const e = (url: string) => ({ url, titles: [] as string[] });
+    const places = [
+      { name: "Queen Anne", kind: "town" as const, county: "035" },
+      { name: "Queen Anne's County", kind: "county" as const, county: "035" },
+      { name: "Frederick", kind: "town" as const, county: "021" },
+      { name: "Chevy Chase", kind: "town" as const, county: "031" },
+      { name: "North Chevy Chase", kind: "town" as const, county: "031" },
+      { name: "Brentwood", kind: "town" as const, county: "033" },
+    ];
+    const out = matchPages(
+      [e("https://a.test/queen-annes-county-plumber/"), e("https://a.test/frederick-county/"), e("https://a.test/north-chevy-chase/"), e("https://a.test/north-brentwood-hvac/"), e("https://a.test/frederick-md/"), e("https://a.test/queen-anne-md/")],
+      [],
+      places,
+    );
+    const pages = Object.fromEntries(out.places.map((p) => [p.name, p.pages]));
+    expect(pages["Queen Anne"]).toEqual(["https://a.test/queen-anne-md/"]);
+    expect(pages["Queen Anne's County"]).toEqual(["https://a.test/queen-annes-county-plumber/"]);
+    expect(pages["Frederick"]).toEqual(["https://a.test/frederick-md/"]);
+    expect(pages["Chevy Chase"]).toEqual([]);
+    expect(pages["North Chevy Chase"]).toEqual(["https://a.test/north-chevy-chase/"]);
+    expect(pages["Brentwood"]).toEqual([]);
   });
 });

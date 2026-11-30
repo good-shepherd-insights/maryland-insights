@@ -147,7 +147,7 @@ describe("county data endpoint", () => {
     expect(out.zips.filter((z: any) => !z.partial).map((z: any) => z.zip)).toEqual(main);
     expect(out.zips.length).toBeGreaterThan(0);
     for (const z of out.zips) {
-      expect(Object.keys(z).sort()).toEqual(["center", "counties", "county", "firms", "homes", "partial", "sales", "zip"]);
+      expect(Object.keys(z).sort()).toEqual(["center", "counties", "county", "firms", "homes", "landShare", "mdShare", "partial", "sales", "share", "zip"]);
       expect(z.counties).toContain(fips);
       expect(z.partial).toBe(z.county !== fips);
     }
@@ -341,7 +341,7 @@ describe("http helpers", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(new Response('{"ok":1}')).mockResolvedValueOnce(new Response("secret body", { status: 403 })).mockRejectedValueOnce(new Error("down")));
     expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: true, data: { ok: 1 } });
-    expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: false, status: 403 });
+    expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: false, status: 403, body: "secret body" }); // the body stays on the server, for telling error kinds apart
     expect(await upstreamJson("t", "https://api.test/a")).toEqual({ ok: false, status: 0 });
   });
 });

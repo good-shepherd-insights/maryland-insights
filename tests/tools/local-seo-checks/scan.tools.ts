@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { GET } from "../../../src/pages/api/tool-scan";
 import { zipByCode } from "../../../src/lib/tools/data";
-import { DETAILS_FIELD_MASK, RANK_FIELD_MASK, auditOf, countyPoints, googleLink, placeArea, pool, rankIn } from "../../../src/lib/tools/scan";
-import { SCAN_LIMITS, parseScanQuery, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "../../../src/lib/tools/scan-query";
+import { DETAILS_FIELD_MASK, RANK_FIELD_MASK, auditOf, countyNamed, countyPoints, detailsError, googleLink, placeArea, pool, rankIn, runScan } from "../../../src/lib/tools/scan";
+import { RANK_TOP, SCAN_LIMITS, parseScanQuery, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "../../../src/lib/tools/scan-query";
 
 const PLACE = "ChIJ_test_place_0001";
 const OTHER = (n: number) => `ChIJ_other_place_${String(n).padStart(4, "0")}`;
@@ -125,7 +125,7 @@ describe("GET /api/tool-scan: rank math", () => {
     const r = (await bodyOf(await get(q(base)))) as ScanResult;
     expect(r.rank.points.length).toBeGreaterThan(0);
     expect(r.rank.points.every((p) => p.rank === null && p.ok)).toBe(true);
-    expect(rankSummary(r.rank.points)).toEqual({ checked: r.rank.points.length, found: 0, top3: 0, failed: 0 });
+    expect(rankSummary(r.rank.points)).toEqual({ checked: r.rank.points.length, found: 0, top3: 0, failed: 0, top: RANK_TOP });
   });
 
   it("uses the ZIPs the visitor lists instead of the county", async () => {
@@ -321,5 +321,78 @@ describe("scan helpers", () => {
     expect(rankBand({ ok: true, rank: 11 })).toBe("top20");
     expect(rankBand({ ok: true, rank: null })).toBe("none");
     expect(rankBand({ ok: false, rank: null })).toBe("failed");
+  });
+});
+
+describe("review fixes", () => {
+  const carroll21771 = {
+    ...howardPlace,
+    addressComponents: [
+      { shortText: "21771", longText: "21771", types: ["postal_code"] },
+      { shortText: "Carroll County", longText: "Carroll County", types: ["administrative_area_level_2", "political"] },
+      { shortText: "MD", longText: "Maryland", types: ["administrative_area_level_1", "political"] },
+    ],
+  };
+  it("places a listing in the county its address names, not the split ZIP's majority county", () => {
+    expect(zipByCode("21771")?.county).toBe("021"); // Frederick holds most of 21771's land
+    expect(zipByCode("21771")?.counties).toContain("013");
+    expect(placeArea(carroll21771)).toEqual({ zip: "21771", county: "013" });
+    // An address county the data does not know falls back to the ZIP's majority county.
+    const odd = { addressComponents: [{ shortText: "21771", types: ["postal_code"] }, { longText: "Nowhere County", types: ["administrative_area_level_2"] }] };
+    expect(placeArea(odd)).toEqual({ zip: "21771", county: "021" });
+    expect(countyNamed("Baltimore City")).toBe("510");
+    expect(countyNamed("Saint Mary's County")).toBe("037");
+    expect(countyNamed("St. Mary’s County")).toBe("037");
+    expect(countyNamed("Baltimore County")).toBe("005");
+  });
+  it("searches the address county's ZIP areas for a split-ZIP listing", async () => {
+    details = { status: 200, body: carroll21771 };
+    const body = await bodyOf(await get(q(base)));
+    expect(body.rank.area).toBe("listing");
+    expect(body.rank.county).toBe("013");
+    expect(body.place.county).toBe("013");
+  });
+  it("maps only a missing place to not-found; a bad key or field mask is Google failing", async () => {
+    expect(detailsError(404)).toBe("not-found");
+    expect(detailsError(400, '{"error":{"code":400,"message":"Not a valid Place ID: ChIJ_x","status":"INVALID_ARGUMENT"}}')).toBe("not-found");
+    expect(detailsError(400, '{"error":{"message":"Invalid field mask: places.foo","status":"INVALID_ARGUMENT"}}')).toBe("upstream-failed");
+    expect(detailsError(400, '{"error":{"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}')).toBe("upstream-failed");
+    expect(detailsError(403, "")).toBe("upstream-failed");
+    expect(detailsError(0)).toBe("upstream-failed");
+    details = { status: 400, body: { error: { message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT" } } };
+    const res = await get(q(base));
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "upstream-failed" });
+    details = { status: 400, body: { error: { message: "Not a valid Place ID: ChIJ_test_place_0001", status: "INVALID_ARGUMENT" } } };
+    expect((await get(q(base))).status).toBe(404);
+  });
+  it("pool stops starting work at the deadline and fills the rest with skip()", async () => {
+    let t = 0;
+    const out = await pool([1, 2, 3, 4, 5], 2, async (n) => ((t += 10), n), { deadline: 20, skip: (n) => -n, now: () => t });
+    expect(out).toEqual([1, 2, -3, -4, -5]);
+    expect(await pool([1, 2], 2, async (n) => n, { deadline: 0 })).toEqual([1, 2]); // no skip: ignored
+  });
+  it("a big county scan keeps to the time budget, marking unstarted ZIP areas not checked", async () => {
+    let clock = 0;
+    const points = countyPoints("031");
+    expect(points.length).toBeGreaterThan(40);
+    vi.stubGlobal("fetch", async (url: string) => {
+      clock += 3000; // each Google call takes 3 s of the budget
+      if (url.includes("searchText")) return new Response(JSON.stringify({ places: [{ id: PLACE }] }), { status: 200 });
+      return new Response(JSON.stringify(howardPlace), { status: 200 });
+    });
+    const out = await runScan({ place: PLACE, phrase: "hvac", zips: null, county: "031" }, "k", () => clock);
+    expect(out.ok).toBe(true);
+    if (!out.ok) return;
+    const ok = out.result.rank.points.filter((p) => p.ok).length;
+    expect(ok).toBeGreaterThan(0);
+    expect(ok).toBeLessThan(points.length);
+    expect(out.result.rank.points).toHaveLength(points.length);
+    expect(out.complete).toBe(false);
+    expect(clock).toBeLessThanOrEqual(SCAN_LIMITS.budgetMs + SCAN_LIMITS.concurrency * 3000);
+  });
+  it("the summary's band size is a constant the copy fills, not a written number", () => {
+    expect(rankSummary([{ zip: "1", county: "0", countyName: "", households: null, rank: RANK_TOP, ok: true }])).toMatchObject({ top3: 1, top: RANK_TOP });
+    expect(rankBand({ ok: true, rank: RANK_TOP + 1 })).toBe("top10");
   });
 });

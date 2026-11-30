@@ -12,7 +12,11 @@ export const meta = {
   name: `County Business Patterns ${YEAR}`,
   urls: [`https://api.census.gov/data/${YEAR}/cbp`],
   industries: INDUSTRIES,
-  note: "Establishments by NAICS 2017 code. A place missing from an industry has none published.",
+  note:
+    "Establishments by NAICS 2017 code. Since reference year 2017 the Census Bureau publishes a cell only when it has three or more establishments " +
+    "(census.gov, County Business Patterns methodology), so a place missing from an industry has \"none published\": it may have none, one or two. " +
+    "Never read a missing cell as zero.",
+  minPublished: 3,
 };
 
 export async function pull() {

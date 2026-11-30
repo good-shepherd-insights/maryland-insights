@@ -11,22 +11,22 @@ import { fill } from "../text";
 /** Keys shown as written: no {tokens} allowed. */
 export const PLAIN_KEYS = [
   "formEyebrow", "formTitle", "formIntro", "noScript",
-  "businessLabel", "businessHint", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessRequired",
-  "phraseLabel", "phraseHint", "zipsLabel", "zipsInvalid", "runButton",
+  "businessLabel", "businessHint", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired",
+  "phraseLabel", "phraseHint", "zipsLabel", "zipsInvalid", "runButton", "runBusy",
   "error.badRequest", "error.notFound", "error.rateLimited", "error.upstreamFailed", "error.notConfigured", "error.network",
   "resultEyebrow", "nameMissing",
   "auditTitle", "auditIntro", "state.pass", "state.fail", "state.signin",
   "check.status.title", "check.status.rule", "check.status.pass", "check.status.failTemporary", "check.status.failPermanent", "check.status.failFuture", "check.status.failUnknown",
   "check.category.title", "check.category.rule", "check.category.passNoLabel", "check.category.fail",
   "check.hours.title", "check.hours.rule", "check.hours.pass", "check.hours.fail",
-  "check.photos.title", "check.photos.rule", "check.photos.fail",
+  "check.photos.title", "check.photos.rule", "check.photos.fail", "check.photos.passOne",
   "check.website.title", "check.website.rule", "check.website.fail",
-  "check.reviews.title", "check.reviews.rule", "check.reviews.fail",
+  "check.reviews.title", "check.reviews.rule", "check.reviews.fail", "check.reviews.passNoRatingOne",
   "check.reviewLink.title", "check.reviewLink.rule", "check.reviewLink.pass", "check.reviewLink.fail",
   "check.serviceArea.title", "check.serviceArea.rule", "check.serviceArea.signin",
   "check.posts.title", "check.posts.rule", "check.posts.signin",
   "check.replies.title", "check.replies.rule", "check.replies.signin",
-  "rankTitle", "rankIntro", "rankNoArea", "rankHow",
+  "rankTitle", "rankIntro", "rankNoArea", "rankHow", "rankArea.zipsOne",
   "table.zip", "table.county", "table.households", "table.rank", "table.home",
   "rank.failed", "householdsMissing",
   "reviewTitle", "reviewIntro", "reviewLinkLabel", "reviewOpen", "copyButton", "copyDone", "copyFailed", "qrCaption", "qrTooLong", "reviewMissing",
@@ -49,10 +49,13 @@ export const TEMPLATES = {
   "check.website.pass": ["host"],
   "check.reviews.pass": ["count", "rating"],
   "check.reviews.passNoRating": ["count"],
+  "check.reviews.passOne": ["rating"],
   "rankArea.listing": ["county"],
   "rankArea.county": ["county"],
   "rankArea.zips": ["count"],
-  rankSummary: ["found", "checked", "top3", "phrase"],
+  rankSummary: ["found", "checked", "top3", "top", "phrase"],
+  rankSummaryOne: ["found", "top3", "top", "phrase"],
+  rankLegend: ["top"],
   rankFailedNote: ["failed"],
   "table.caption": ["phrase"],
   "rank.position": ["rank"],
@@ -103,6 +106,7 @@ export function checkView(check: Check, t: ScanCopy): CheckView {
         return t[check.state === "pass" ? "check.hours.pass" : "check.hours.fail"];
       case "photos": {
         if (check.state === "fail") return t["check.photos.fail"];
+        if (check.count === 1 && !check.capped) return t["check.photos.passOne"];
         const count = formatNumber(check.count) ?? String(check.count);
         return fill(t[check.capped ? "check.photos.passMax" : "check.photos.pass"], { count });
       }
@@ -112,6 +116,7 @@ export function checkView(check: Check, t: ScanCopy): CheckView {
         if (check.state === "fail") return t["check.reviews.fail"];
         const count = formatNumber(check.count) ?? String(check.count);
         const rating = formatNumber(check.rating, 1);
+        if (check.count === 1) return rating ? fill(t["check.reviews.passOne"], { rating }) : t["check.reviews.passNoRatingOne"];
         return rating ? fill(t["check.reviews.pass"], { count, rating }) : fill(t["check.reviews.passNoRating"], { count });
       }
       case "reviewLink":
@@ -123,11 +128,8 @@ export function checkView(check: Check, t: ScanCopy): CheckView {
   return { ...base, result };
 }
 
-/** Passed checks out of those the public listing can answer. */
-export function auditCounts(checks: readonly Check[]): { passed: number; total: number } {
-  const data = checks.filter((c) => c.state !== "signin");
-  return { passed: data.filter((c) => c.state === "pass").length, total: data.length };
-}
+/** Passed checks out of those the public listing can answer (shared, in scan-query.ts). */
+export { auditCounts } from "../scan-query";
 
 /** A rank cell's words. */
 export function rankText(point: Pick<RankPoint, "rank" | "ok">, depth: number, t: ScanCopy): string {
@@ -135,6 +137,12 @@ export function rankText(point: Pick<RankPoint, "rank" | "ok">, depth: number, t
   if (band === "failed") return t["rank.failed"];
   if (band === "none") return fill(t["rank.none"], { depth: formatNumber(depth) ?? String(depth) });
   return fill(t["rank.position"], { rank: formatNumber(point.rank) ?? String(point.rank) });
+}
+
+/** Where the search points came from, in words. */
+export function rankAreaText(rank: { area: "zips" | "county" | "listing" | null; points: readonly unknown[]; countyName: string | null }, t: ScanCopy): string {
+  if (rank.area === "zips") return rank.points.length === 1 ? t["rankArea.zipsOne"] : fill(t["rankArea.zips"], { count: formatNumber(rank.points.length) ?? String(rank.points.length) });
+  return fill(t[rank.area === "county" ? "rankArea.county" : "rankArea.listing"], { county: rank.countyName ?? "" });
 }
 
 /** Every check id the tool can show, for copy coverage checks. */
