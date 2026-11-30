@@ -1,10 +1,10 @@
 {
-  "_id": "toolPage-get-in-local-news",
+  "_id": "toolPage-local-news-planner",
   "_type": "toolPage",
   "title": "Get Your Maryland Business in Local News",
   "slug": {
     "_type": "slug",
-    "current": "get-in-local-news"
+    "current": "local-news-planner"
   },
   "tool": "local-pr-angles",
   "description": "Pick what is happening at your business and your county. Get checked chamber, local paper, county and Patch contacts, with drafts to send. Free.",

@@ -1,10 +1,10 @@
 {
-  "_id": "toolPage-beps-covered-buildings",
+  "_id": "toolPage-beps-building-map",
   "_type": "toolPage",
   "title": "Maryland BEPS Covered Buildings Map",
   "slug": {
     "_type": "slug",
-    "current": "beps-covered-buildings"
+    "current": "beps-building-map"
   },
   "tool": "beps-buildings",
   "description": "See how many Maryland buildings are on the BEPS covered list in each county, the 10 largest by address, and the deadlines owners face from 2025 to 2040.",

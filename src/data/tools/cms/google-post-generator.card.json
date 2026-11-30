@@ -1,10 +1,10 @@
 {
-  "_id": "integration-tool-google-business-profile-post-generator",
+  "_id": "integration-tool-google-post-generator",
   "_type": "integration",
   "kind": "tool",
   "featured": true,
   "title": "Google Post Generator",
   "description": "Get ready-to-paste Google Business Profile posts built on real Census facts about the homes in your Maryland ZIP Code.",
   "tag": "Marketing",
-  "link": "/tools/google-business-profile-post-generator"
+  "link": "/tools/google-post-generator"
 }

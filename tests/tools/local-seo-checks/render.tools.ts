@@ -6,7 +6,7 @@ import { fill } from "../../../src/lib/tools/text";
 import { getJson } from "../../../src/lib/tools/client";
 import { fixture, renderTool, textOf } from "../harness";
 
-const SLUG = "google-business-profile-audit";
+const SLUG = "google-profile-audit";
 const doc = () => fixture(SLUG);
 const t = (): ScanCopy => copy(doc(), COPY_KEYS, { tokens: COPY_TOKENS }) as ScanCopy;
 const without = (key: string): ToolPage => ({ ...doc(), copy: doc().copy.filter((c) => c.key !== key) });

@@ -17,7 +17,7 @@ vi.mock("@/lib/tools/data", async (importOriginal) => {
 
 describe("a county with zero buildings", () => {
   it("prerenders the empty line, hides the detail, and marks the county without data on the map", async () => {
-    const doc = fixture("beps-covered-buildings");
+    const doc = fixture("beps-building-map");
     const t = copy(doc, ["countyEmpty", "legendMissing", "statMissing", "mapTip"]);
     const html = await renderTool(doc);
     const text = textOf(html);
