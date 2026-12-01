@@ -129,13 +129,13 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
           <div class="rd-field" role="group" aria-labelledby="pp-trade-l">
             <p class="rd-label" id="pp-trade-l">{t.tradeLabel}</p>
             <div class="rd-opts" data-pp-trades>
-              {trades.map((naics) => <button type="button" class="rd-opt" aria-pressed={String(naics === defaultTrade)} data-value={naics}>{text[`tradeBtn${naics}`]}</button>)}
+              {trades.map((naics) => <button type="button" class="rd-opt" aria-pressed={naics === defaultTrade ? "true" : "false"} data-value={naics}>{text[`tradeBtn${naics}`]}</button>)}
             </div>
           </div>
           <div class="rd-field" role="group" aria-labelledby="pp-by-l">
             <p class="rd-label" id="pp-by-l">{t.rankByLabel}</p>
             <div class="rd-opts" data-pp-by>
-              {RANK_BY.map((by) => <button type="button" class="rd-opt" aria-pressed={String(by === defaultBy)} data-value={by}>{text[rankBtnKey[by]]}</button>)}
+              {RANK_BY.map((by) => <button type="button" class="rd-opt" aria-pressed={by === defaultBy ? "true" : "false"} data-value={by}>{text[rankBtnKey[by]]}</button>)}
             </div>
           </div>
           <div class="rd-field">

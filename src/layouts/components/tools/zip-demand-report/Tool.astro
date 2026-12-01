@@ -114,7 +114,7 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
           <div class="rd-field" role="group" aria-labelledby="zdr-trade-l">
             <p class="rd-label" id="zdr-trade-l">{t.tradeLabel}</p>
             <div class="rd-opts" data-zdr-trades>
-              {naicsCodes.map((code) => <button type="button" class="rd-opt" aria-pressed={String(code === naics)} data-value={code}>{t[`tradeBtn${code}`]}</button>)}
+              {naicsCodes.map((code) => <button type="button" class="rd-opt" aria-pressed={code === naics ? "true" : "false"} data-value={code}>{t[`tradeBtn${code}`]}</button>)}
             </div>
           </div>
           <div class="rd-field">
