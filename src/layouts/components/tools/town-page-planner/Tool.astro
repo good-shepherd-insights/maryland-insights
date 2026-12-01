@@ -39,7 +39,7 @@ const PLAIN = [
   "planTitleOne", "planMarkOne", "pagesTitle", "pagesMark", "pagesLead", "pageOnSite", "pageNoSite",
   "factNone", "titleLabel", "siteRateLimited", "siteTruncated",
   "adviceTitle", "adviceMark", "adviceBody", "adviceBarsTitle", "sourcesLabel",
-  ...Object.values(rankKey), ...Object.values(rankBtnKey), ...trades.map(tradeKey), ...trades.map((n) => `tradeBtn${n}`), ...trades.map(titleTradeKey),
+  ...Object.values(rankKey), ...Object.values(rankBtnKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
 ] as const;
 const TEMPLATED = {
   ...VIEW_TEMPLATES,
@@ -77,6 +77,8 @@ if (!since) throw new Error("Service Area Page Planner: the sales data set names
 // The prerendered plan: Frederick County, the default trade, ranked by older homes.
 const firstCounty = "021";
 const defaultTrade = DEFAULT_TRADE;
+// Every trade the firm data covers, as a dropdown sorted by its name.
+const tradeOptions = trades.map((naics) => ({ naics, label: text[tradeKey(naics)] })).sort((x, y) => x.label.localeCompare(y.label));
 const defaultBy: RankBy = "pre1980";
 const payload = countyPayload(firstCounty);
 const ctx: ViewContext = { trade: text[titleTradeKey(defaultTrade)], measure: text[rankKey[defaultBy]], since, towns };
@@ -126,11 +128,11 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
       <div class="rd-two">
         <form class="rd-form" novalidate data-pp-form aria-labelledby="pp-form-h">
           <CountyPicker label={t.countyLabel} value={firstCounty} id="pp-county" />
-          <div class="rd-field" role="group" aria-labelledby="pp-trade-l">
-            <p class="rd-label" id="pp-trade-l">{t.tradeLabel}</p>
-            <div class="rd-opts" data-pp-trades>
-              {trades.map((naics) => <button type="button" class="rd-opt" aria-pressed={naics === defaultTrade ? "true" : "false"} data-value={naics}>{text[`tradeBtn${naics}`]}</button>)}
-            </div>
+          <div class="tl-pick">
+            <label for="pp-trade">{t.tradeLabel}</label>
+            <select id="pp-trade" name="trade" data-pp-trade>
+              {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === defaultTrade}>{o.label}</option>)}
+            </select>
           </div>
           <div class="rd-field" role="group" aria-labelledby="pp-by-l">
             <p class="rd-label" id="pp-by-l">{t.rankByLabel}</p>
@@ -349,8 +351,9 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
         }),
       );
     };
-    options("[data-pp-trades]", (v) => {
-      trade = v;
+    const tradeSelect = $<HTMLSelectElement>("[data-pp-trade]");
+    tradeSelect?.addEventListener("change", () => {
+      trade = tradeSelect.value;
       draw();
     });
     options("[data-pp-by]", (v) => {

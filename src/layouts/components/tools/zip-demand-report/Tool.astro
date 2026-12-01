@@ -35,7 +35,6 @@ const PLAIN = [
 ] as const;
 const naicsCodes = Object.keys(industries);
 const tradeKeys = naicsCodes.map(tradeKey);
-const btnKeys = naicsCodes.map((n) => `tradeBtn${n}`);
 const TEMPLATED = {
   ...REPORT_TOKENS,
   colPre1980: ["year"],
@@ -53,8 +52,8 @@ const TEMPLATED = {
   mapTitleOne: ["first"],
   mapMarkOne: ["first"],
 } as const;
-const t = copy(doc, [...PLAIN, ...tradeKeys, ...btnKeys, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
-  tokens: { ...Object.fromEntries([...PLAIN, ...tradeKeys, ...btnKeys].map((k) => [k, []])), ...TEMPLATED },
+const t = copy(doc, [...PLAIN, ...tradeKeys, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
+  tokens: { ...Object.fromEntries([...PLAIN, ...tradeKeys].map((k) => [k, []])), ...TEMPLATED },
 }) as Record<string, string>;
 for (const [title, mark] of [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["tableTitle", "tableMark"], ["closeTitle", "closeMark"]] as const) {
   if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
@@ -70,6 +69,8 @@ const towns = (zipNames as { data: Record<string, string> }).data;
 const firstFips = "021";
 const payload = countyPayload(firstFips);
 const naics = naicsCodes.includes("238220") ? "238220" : naicsCodes[0];
+// Every trade the firm data covers, as a dropdown sorted by its name.
+const tradeOptions = naicsCodes.map((code) => ({ naics: code, label: t[tradeKey(code)] })).sort((x, y) => x.label.localeCompare(y.label));
 const built = builtBefore(sources.homes.note ?? "");
 const view = reportView(payload, naics, reportCopy, places, built.year);
 const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.period))! });
@@ -111,11 +112,11 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
       <div class="rd-two">
         <form class="rd-form" novalidate data-zdr-form aria-labelledby="zdr-form-h">
           <CountyPicker label={t.pickLabel} value={firstFips} id="zdr-county" />
-          <div class="rd-field" role="group" aria-labelledby="zdr-trade-l">
-            <p class="rd-label" id="zdr-trade-l">{t.tradeLabel}</p>
-            <div class="rd-opts" data-zdr-trades>
-              {naicsCodes.map((code) => <button type="button" class="rd-opt" aria-pressed={code === naics ? "true" : "false"} data-value={code}>{t[`tradeBtn${code}`]}</button>)}
-            </div>
+          <div class="tl-pick">
+            <label for="zdr-trade">{t.tradeLabel}</label>
+            <select id="zdr-trade" name="trade" data-zdr-trade>
+              {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === naics}>{o.label}</option>)}
+            </select>
           </div>
           <div class="rd-field">
             <label class="rd-label" for="zdr-agency">{t.agencyLabel}</label>
@@ -381,25 +382,23 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
     const status = root.querySelector<HTMLElement>("[data-tool-status]");
     const n = (v: number) => formatNumber(v) ?? String(v);
     let data: CountyPayload | null = null;
-    let trade = root.querySelector<HTMLButtonElement>('[data-zdr-trades] [aria-pressed="true"]')?.dataset.value ?? Object.keys(p.copy.trades)[0];
+    const tradeSelect = root.querySelector<HTMLSelectElement>("[data-zdr-trade]");
+    let trade = tradeSelect?.value ?? Object.keys(p.copy.trades)[0];
     let mapTurn = 0;
 
-    const tradeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-zdr-trades] button")];
     const pickTrade = (value: string) => {
       trade = value;
-      tradeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
+      if (tradeSelect) tradeSelect.value = value;
     };
     const asked = new URL(location.href).searchParams.get("trade");
     if (asked && Object.hasOwn(p.copy.trades, asked)) pickTrade(asked);
-    tradeButtons.forEach((b) =>
-      b.addEventListener("click", () => {
-        pickTrade(b.dataset.value ?? trade);
-        const url = new URL(location.href);
-        url.searchParams.set("trade", trade);
-        history.replaceState(history.state, "", url);
-        paint();
-      }),
-    );
+    tradeSelect?.addEventListener("change", () => {
+      pickTrade(tradeSelect.value);
+      const url = new URL(location.href);
+      url.searchParams.set("trade", trade);
+      history.replaceState(history.state, "", url);
+      paint();
+    });
 
     function paint(): void {
       if (!data) return;
