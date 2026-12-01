@@ -32,12 +32,12 @@
     {
       "_key": "g000",
       "key": "formTitle",
-      "value": "Start with your business name"
+      "value": "Google Profile Audit"
     },
     {
       "_key": "g001",
       "key": "formMark",
-      "value": "your business name"
+      "value": "Profile Audit"
     },
     {
       "_key": "g932",
@@ -47,7 +47,7 @@
     {
       "_key": "g002",
       "key": "formLead",
-      "value": "Find your business, then pick what customers search for."
+      "value": "Checks your Google Business Profile, shows where you rank on Google Maps in each ZIP Code near you, and gives you a review link and QR code."
     },
     {
       "_key": "g003",
@@ -993,6 +993,131 @@
       "_key": "c117",
       "key": "faqTitle",
       "value": "Questions about Google Business Profiles and these checks"
+    },
+    {
+      "_key": "g934",
+      "key": "formAfterHint",
+      "value": "Your Google search keyword and the ZIP Codes near you appear once you pick your business."
+    },
+    {
+      "_key": "g935",
+      "key": "exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "g936",
+      "key": "heroMapLabel",
+      "value": "Example: Maps position in each ZIP Code near a business in Frederick County"
+    },
+    {
+      "_key": "g937",
+      "key": "wygTitle",
+      "value": "What the Google Profile Audit shows you"
+    },
+    {
+      "_key": "g938",
+      "key": "wygMark",
+      "value": "shows you"
+    },
+    {
+      "_key": "g939",
+      "key": "wygLead",
+      "value": "One read of your public Google profile, live from Google, with nothing to sign in to."
+    },
+    {
+      "_key": "g940",
+      "key": "wygMapTitle",
+      "value": "Your Maps position in each ZIP Code"
+    },
+    {
+      "_key": "g941",
+      "key": "wygMapText",
+      "value": "Searched from the middle of every ZIP Code near you."
+    },
+    {
+      "_key": "g942",
+      "key": "wygChecksTitle",
+      "value": "Every profile check, passed or to fix"
+    },
+    {
+      "_key": "g943",
+      "key": "wygChecksText",
+      "value": "Hours, category, photos, website, reviews and service area."
+    },
+    {
+      "_key": "g944",
+      "key": "wygRatingTitle",
+      "value": "Your rating and a review code"
+    },
+    {
+      "_key": "g945",
+      "key": "wygRatingText",
+      "value": "Print the code or send the link the day a job is done."
+    },
+    {
+      "_key": "g946",
+      "key": "wygReviews",
+      "value": "52 Google reviews"
+    },
+    {
+      "_key": "g947",
+      "key": "wygCheck1",
+      "value": "Open for business"
+    },
+    {
+      "_key": "g948",
+      "key": "wygCheck2",
+      "value": "Category set"
+    },
+    {
+      "_key": "g949",
+      "key": "wygCheck3",
+      "value": "Opening hours listed"
+    },
+    {
+      "_key": "g950",
+      "key": "wygCheck4",
+      "value": "Photos on the profile"
+    },
+    {
+      "_key": "g951",
+      "key": "wygCheck5",
+      "value": "Website linked"
+    },
+    {
+      "_key": "g952",
+      "key": "wygCheck6",
+      "value": "Has Google reviews"
+    },
+    {
+      "_key": "g953",
+      "key": "wygCheck7",
+      "value": "Review link ready"
+    },
+    {
+      "_key": "g954",
+      "key": "wygCheck8",
+      "value": "Service area shown"
+    },
+    {
+      "_key": "g955",
+      "key": "bandTop",
+      "value": "Top 3"
+    },
+    {
+      "_key": "g956",
+      "key": "bandNear",
+      "value": "4 to 10"
+    },
+    {
+      "_key": "g957",
+      "key": "bandDeep",
+      "value": "11 to 20"
+    },
+    {
+      "_key": "g958",
+      "key": "bandNone",
+      "value": "Not in top 20"
     }
   ],
   "sources": [

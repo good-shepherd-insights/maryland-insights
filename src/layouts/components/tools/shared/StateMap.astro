@@ -1,0 +1,11 @@
+---
+// Every Maryland county's real shape (Census, public/tools/geo) as an SVG, filled per county FIPS.
+import { stateMap } from "@/lib/tools/geo-svg";
+type Props = { fills?: Record<string, string>; width?: number; label: string; class?: string };
+const { fills = {}, width = 760, label, class: extra } = Astro.props as Props;
+const map = stateMap(width);
+---
+
+<svg class:list={["zmap", extra]} viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={label}>
+  {map.counties.map((c) => <path d={c.d} style={`fill:${fills[c.fips] ?? "var(--zmap-off, #ECE8E1)"};stroke:var(--white)`} stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd"><title>{c.name}</title></path>)}
+</svg>

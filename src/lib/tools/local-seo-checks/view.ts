@@ -14,7 +14,10 @@ import { hoursSummary } from "./zips";
 /** Keys shown as written: no {tokens} allowed. */
 export const PLAIN_KEYS = [
   // form (GPA-00 B)
-  "formTitle", "formMark", "formLead", "noScript",
+  "formTitle", "formMark", "formLead", "formAfterHint", "exampleTag", "heroMapLabel", "noScript",
+  // what you get (GPA-00b A)
+  "wygTitle", "wygMark", "wygLead", "wygMapTitle", "wygMapText", "wygChecksTitle", "wygChecksText", "wygRatingTitle", "wygRatingText", "wygReviews",
+  "wygCheck1", "wygCheck2", "wygCheck3", "wygCheck4", "wygCheck5", "wygCheck6", "wygCheck7", "wygCheck8", "bandTop", "bandNear", "bandDeep", "bandNone",
   "businessLabel", "businessPlaceholder", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired", "businessChange", "notListed", "notYours",
   "phraseLabel", "phraseHint", "phraseOwn", "runButton", "runBusy", "photoCredit",
   "zipsLabel", "zipsNone", "zipsNoArea", "zipsLoading", "zipsFailed", "zipsHidden", "zipsPickTitle", "zipsPickedOne", "countyLabel", "countyChoose",
@@ -129,7 +132,7 @@ export const COPY_KEYS = [...PLAIN_KEYS, ...(Object.keys(TEMPLATES) as TemplateK
 export const COPY_TOKENS: Record<string, readonly string[]> = { ...Object.fromEntries(PLAIN_KEYS.map((k) => [k, []])), ...TEMPLATES };
 
 /** Highlighted words each title must contain (checked at build time). */
-export const MARKS = [["formTitle", "formMark"], ["checksTitle", "checksMark"], ["reviewTitle", "reviewMark"]] as const;
+export const MARKS = [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["checksTitle", "checksMark"], ["reviewTitle", "reviewMark"]] as const;
 
 const ERROR_KEY: Record<ScanError | "network", PlainKey> = {
   "bad-request": "error.badRequest",

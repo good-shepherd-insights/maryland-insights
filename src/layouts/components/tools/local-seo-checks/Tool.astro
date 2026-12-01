@@ -10,6 +10,9 @@ import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
 import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import MapLegend from "@/components/tools/shared/MapLegend.astro";
+import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
 import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { COPY_KEYS, COPY_TOKENS, MARKS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
@@ -25,6 +28,22 @@ for (const [title, mark] of MARKS) {
   if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
 }
 const form = markParts(t.formTitle, t.formMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+// The explainer's example (boards GPA-00 Hero A and GPA-00b What you get A): real Frederick County ZIP
+// Code shapes with example Maps positions, tagged "Example results" on the page.
+const EX_RANKS: Record<string, number | null> = { "21703": 2, "21714": 5, "21716": 1, "21717": 12, "21718": null, "21755": 3, "21758": 8, "21769": 15 };
+const bandColor = (r: number | null) => (r === null ? "var(--gpa-none)" : r <= RANK_TOP ? "var(--gold)" : r <= RANK_NEAR ? "var(--gpa-near)" : "var(--white)");
+const exFills = Object.fromEntries(Object.entries(EX_RANKS).map(([z, r]) => [z, bandColor(r)]));
+const exLabels = Object.fromEntries(Object.entries(EX_RANKS).map(([z, r]) => [z, r === null ? "None" : `#${r}`]));
+const bandKey = [
+  { color: "var(--gold)", label: t.bandTop },
+  { color: "var(--gpa-near)", label: t.bandNear },
+  { color: "var(--white)", label: t.bandDeep },
+  { color: "var(--gpa-none)", label: t.bandNone },
+];
+const wygChecks = [t.wygCheck1, t.wygCheck2, t.wygCheck3, t.wygCheck4, t.wygCheck5, t.wygCheck6, t.wygCheck7, t.wygCheck8];
+const exQr = encodeQr(new URL(Astro.url.pathname, Astro.site ?? "https://marylandinsights.com").href);
+const exQrPath = exQr ? qrPath(exQr) : null;
 const checksH = markParts(t.checksTitle, t.checksMark);
 const reviewH = markParts(t.reviewTitle, t.reviewMark);
 const depth = SCAN_LIMITS.depth;
@@ -35,9 +54,11 @@ const stars = [1, 2, 3, 4, 5];
 
 <div class="gpa" data-gpa aria-busy="false">
   <!-- GPA-00 Form B -->
+  <!-- GPA-00 Hero A: the tool's name, what it does, the form; an example map beside it until a business is picked -->
   <section class="gpa-sec gpa-hero" aria-labelledby="gpa-form-h">
-    <div class="hp-in">
-      <h1 class="gpa-h2 gpa-h1" id="gpa-form-h" data-gpa-form-title>{form.before}<mark>{form.mark}</mark>{form.after}</h1>
+    <div class="hp-in gpa-hero-grid" data-gpa-hero-grid>
+    <div class="gpa-hero-main">
+      <h1 class="gpa-h2 gpa-h1 gpa-h1-big" id="gpa-form-h" data-gpa-form-title>{form.before}<mark>{form.mark}</mark>{form.after}</h1>
       <p class="gpa-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
@@ -53,6 +74,7 @@ const stars = [1, 2, 3, 4, 5];
           />
           <GoogleMaps class="gpa-gmp gpa-gmp-picker" />
           <p class="gpa-not-listed" hidden data-gpa-not-listed>{t.notListed}</p>
+          <p class="gpa-note gpa-after-hint" data-gpa-after-hint>{t.formAfterHint}</p>
           <div class="gpa-after" hidden data-gpa-after>
           <div class="tl-field gpa-phrase-field">
             <p class="gpa-label gpa-phrase-q" id="gpa-phrase-q">{t.phraseLabel}</p>
@@ -87,6 +109,53 @@ const stars = [1, 2, 3, 4, 5];
           <ToolStatus id="gpa-status" class="tl-status-show" messages={{ loading: t.scanLoading, error: t.scanError }} />
         </div>
       </form>
+    </div>
+    <div class="gpa-hero-side" data-gpa-hero-side>
+      <div class="gpa-ex-panel">
+        <p class="gpa-ex-tag">{t.exampleTag}</p>
+        <div class="gpa-ex-map"><ZipMap fips="021" fills={exFills} labels={exLabels} width={520} label={t.heroMapLabel} /></div>
+        <MapLegend items={bandKey} />
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- GPA-00b What you get A -->
+  <section class="gpa-sec gpa-wyg" aria-labelledby="gpa-wyg-h" data-gpa-wyg>
+    <div class="hp-in">
+      <h2 class="gpa-h2 gpa-h1" id="gpa-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="gpa-lead">{t.wygLead}</p>
+      <p class="gpa-ex-tag gpa-ex-tag-top">{t.exampleTag}</p>
+      <div class="gpa-wyg-grid">
+        <figure class="gpa-wyg-item gpa-wyg-big">
+          <div class="gpa-wyg-box">
+            <ZipMap fips="021" fills={exFills} labels={exLabels} width={600} label={t.heroMapLabel} />
+            <MapLegend items={bandKey} />
+          </div>
+          <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
+        </figure>
+        <div class="gpa-wyg-stack">
+          <figure class="gpa-wyg-item">
+            <div class="gpa-wyg-box">
+              <ul class="gpa-wyg-checks">
+                {wygChecks.map((c) => <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d={ICONS.checkCircle} /></svg>{c}</li>)}
+              </ul>
+            </div>
+            <figcaption><strong>{t.wygChecksTitle}</strong><span>{t.wygChecksText}</span></figcaption>
+          </figure>
+          <figure class="gpa-wyg-item">
+            <div class="gpa-wyg-box gpa-wyg-rating">
+              <div>
+                <span class="gpa-wyg-n">5.0</span>
+                <span class="gpa-stars gpa-wyg-stars" aria-hidden="true">{stars.map(() => <svg viewBox="0 0 256 256"><path d={ICONS.star} /></svg>)}</span>
+                <span class="gpa-strong">{t.wygReviews}</span>
+              </div>
+              {exQrPath && exQr && <svg class="gpa-wyg-qr" viewBox={`0 0 ${exQr.size + 8} ${exQr.size + 8}`} aria-hidden="true"><rect width="100%" height="100%" style="fill:var(--white)" /><path d={exQrPath} style="fill:var(--ink)" /></svg>}
+            </div>
+            <figcaption><strong>{t.wygRatingTitle}</strong><span>{t.wygRatingText}</span></figcaption>
+          </figure>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -483,6 +552,31 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .gpa-sources a { color:inherit; overflow-wrap:anywhere; }
   .gpa .gpa-sources a:hover { color:var(--red); }
 
+  /* hero A + what you get A */
+  .gpa .gpa-hero-grid { display:grid; gap:36px; }
+  .gpa .gpa-h1-big { font-size:clamp(40px,5.6vw,72px); }
+  .gpa .gpa-after-hint { margin:0; }
+  .gpa .gpa-after-hint[hidden], .gpa .gpa-hero-side[hidden], .gpa .gpa-wyg[hidden] { display:none; }
+  .gpa .gpa-ex-panel { background:var(--sand); padding:18px; }
+  .gpa .gpa-ex-tag { display:inline-block; margin:0 0 12px; padding:3px 9px; background:var(--red); color:var(--white); font-size:13px; font-weight:700; }
+  .gpa .gpa-ex-tag-top { margin-top:14px; }
+  .gpa .gpa-ex-map { border:2px solid var(--ink); background:var(--white); padding:10px; }
+  .gpa .gpa-wyg { border-top:2px solid var(--ink); }
+  .gpa .gpa-wyg-grid { display:grid; gap:28px; margin-top:24px; }
+  .gpa .gpa-wyg-stack { display:grid; gap:28px; }
+  .gpa .gpa-wyg-item { margin:0; }
+  .gpa .gpa-wyg-box { border:2px solid var(--ink); background:var(--white); padding:16px; }
+  .gpa .gpa-wyg-item figcaption { margin-top:10px; font-size:15px; }
+  .gpa .gpa-wyg-item figcaption strong { display:block; }
+  .gpa .gpa-wyg-item figcaption span { display:block; color:var(--mut); }
+  .gpa .gpa-wyg-checks { list-style:none; margin:0; padding:0; font-size:15px; }
+  .gpa .gpa-wyg-checks li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .gpa .gpa-wyg-checks svg { width:22px; height:22px; flex:none; color:var(--ink); }
+  .gpa .gpa-wyg-rating { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; }
+  .gpa .gpa-wyg-n { display:block; font:800 clamp(44px,5vw,56px)/1 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-wyg-stars { display:flex; gap:2px; margin:6px 0; }
+  .gpa .gpa-wyg-stars svg { width:22px; height:22px; color:var(--gold); }
+  .gpa .gpa-wyg-qr { width:clamp(104px,12vw,120px); height:auto; display:block; }
   @media (min-width:768px) {
     .gpa .gpa-zip-grid { grid-template-columns:repeat(7,minmax(0,1fr)); }
     .gpa .gpa-tiles { grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); }
@@ -494,6 +588,11 @@ const stars = [1, 2, 3, 4, 5];
     .gpa .gpa-hero { padding-top:calc(100px + 112px); }
   }
   @media (min-width:1024px) {
+    .gpa .gpa-hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:start; }
+    .gpa .gpa-hero-grid.is-picked { grid-template-columns:minmax(0,1fr); }
+    .gpa .gpa-hero-grid.is-picked .gpa-h1-big { font-size:clamp(40px,4.6vw,56px); }
+    .gpa .gpa-hero-grid:not(.is-picked) .gpa-form { grid-template-columns:minmax(0,1fr); }
+    .gpa .gpa-wyg-grid { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:40px; align-items:start; }
     .gpa .gpa-form { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-rows:auto auto; }
     .gpa .gpa-form-main { grid-column:1; grid-row:1; }
     .gpa .gpa-zips { grid-column:2; grid-row:1 / span 2; }
@@ -721,6 +820,9 @@ const stars = [1, 2, 3, 4, 5];
     const after = q<HTMLElement>("[data-gpa-after]");
     const actions = q<HTMLElement>("[data-gpa-actions]");
     const formTitle = q<HTMLElement>("[data-gpa-form-title]");
+    const heroGrid = q<HTMLElement>("[data-gpa-hero-grid]");
+    const heroSide = q<HTMLElement>("[data-gpa-hero-side]");
+    const afterHint = q<HTMLElement>("[data-gpa-after-hint]");
     const notListed = q<HTMLElement>("[data-gpa-not-listed]");
     const listInput = listingWrap.querySelector<HTMLInputElement>("[data-listing-input]")!;
     const listBox = listingWrap.querySelector<HTMLElement>("[data-listing-list]")!;
@@ -746,6 +848,9 @@ const stars = [1, 2, 3, 4, 5];
         notListed.hidden = true;
         chosenName = choice.name;
         setFormTitle(choice.name);
+        heroGrid.classList.add("is-picked");
+        heroSide.hidden = true;
+        afterHint.hidden = true;
         after.hidden = false;
         actions.hidden = false;
         run.textContent = fill(t.runButtonPicked, { business: choice.name });
@@ -764,6 +869,9 @@ const stars = [1, 2, 3, 4, 5];
       onClear: () => {
         chosenName = "";
         setFormTitle(null);
+        heroGrid.classList.remove("is-picked");
+        heroSide.hidden = false;
+        afterHint.hidden = false;
         after.hidden = true;
         actions.hidden = true;
         run.textContent = t.runButton;
