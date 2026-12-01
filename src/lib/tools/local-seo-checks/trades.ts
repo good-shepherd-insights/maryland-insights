@@ -70,6 +70,12 @@ export function phrasesFor(primaryType: string | null | undefined, label: string
   return name && name.length <= 60 ? [name] : [];
 }
 
+/** The trade a listing belongs to ("roofing", "salon"...), from its type code, else its display name's words; null when neither fits. */
+export function tradeOf(primaryType: string | null | undefined, label: string | null | undefined): string | null {
+  const name = (label ?? "").trim().toLowerCase();
+  return (primaryType && BY_TYPE[primaryType]) || BY_WORDS.find(([re]) => re.test(name))?.[1] || null;
+}
+
 /** The trade as the helper line names it ("Roofing Contractor" gives "roofing contractors"), or null. */
 export function tradePlural(label: string | null | undefined): string | null {
   const name = (label ?? "").trim().toLowerCase();

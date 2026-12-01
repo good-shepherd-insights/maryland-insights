@@ -10,401 +10,921 @@
   "description": "Free Google Business Profile post generator for Maryland contractors. Get ready-to-paste posts built on Census facts about the homes in your ZIP Code.",
   "copy": [
     {
-      "_key": "c01",
-      "key": "heroEyebrow",
-      "value": "Free tool: local post drafts"
-    },
-    {
-      "_key": "c02",
-      "key": "heroTitle",
-      "value": "Business Profile posts built on your own ZIP Code."
-    },
-    {
-      "_key": "c03",
-      "key": "heroMark",
-      "value": "your own ZIP Code"
-    },
-    {
-      "_key": "c04",
-      "key": "heroLead",
-      "value": "A Google Business Profile post is a short update customers see on your free Google listing in Search and Maps. This tool drafts posts and a website article from a real Census Bureau figure about the homes in your ZIP Code."
-    },
-    {
-      "_key": "c05",
-      "key": "formEyebrow",
-      "value": "Step 1"
-    },
-    {
-      "_key": "c06",
+      "_key": "g000",
       "key": "formTitle",
-      "value": "Where you work and what you do"
+      "value": "Google Post Generator"
     },
     {
-      "_key": "c07",
+      "_key": "g001",
+      "key": "formMark",
+      "value": "Post Generator"
+    },
+    {
+      "_key": "g002",
       "key": "formLead",
-      "value": "The drafts change with every pick. Nothing you type here leaves your browser."
+      "value": "Three ready-to-post Google posts for your business: an update, an offer and an event, each built on a real Census fact about the homes in your ZIP Code."
     },
     {
-      "_key": "c08",
-      "key": "pickLabel",
-      "value": "County"
+      "_key": "g003",
+      "key": "formTitlePicked",
+      "value": "Google posts for {business}"
     },
     {
-      "_key": "c09",
-      "key": "zipLabel",
-      "value": "ZIP Code"
+      "_key": "g004",
+      "key": "businessLabel",
+      "value": "Business name"
     },
     {
-      "_key": "c10",
-      "key": "zipHint",
-      "value": "ZIP Code areas whose land is mostly in the county you picked. Areas with fewer than 100 homes in the Census figures are left out, because estimates for so few homes are too uncertain."
+      "_key": "g005",
+      "key": "businessPlaceholder",
+      "value": "Ames HVAC Services"
     },
     {
-      "_key": "c11",
-      "key": "tradeLabel",
-      "value": "Your trade"
+      "_key": "g006",
+      "key": "suggestionsLabel",
+      "value": "Matching Google Business Profiles"
     },
     {
-      "_key": "c12",
-      "key": "townLabel",
-      "value": "Town or neighborhood (optional)"
+      "_key": "g007",
+      "key": "businessChange",
+      "value": "Change business"
     },
     {
-      "_key": "c13",
-      "key": "townHint",
-      "value": "How your customers name the place. Left blank, the drafts say the ZIP Code instead."
+      "_key": "g008",
+      "key": "businessSearching",
+      "value": "Searching Maryland Businesses"
     },
     {
-      "_key": "c14",
-      "key": "townFallback",
-      "value": "the {zip} area"
+      "_key": "g009",
+      "key": "businessNone",
+      "value": "No match — keep typing manually"
     },
     {
-      "_key": "c15",
-      "key": "postsEyebrow",
-      "value": "Step 2"
+      "_key": "g010",
+      "key": "businessError",
+      "value": "Search is unavailable. Please try again."
     },
     {
-      "_key": "c16",
+      "_key": "g011",
+      "key": "businessUnavailable",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "g012",
+      "key": "businessRateLimited",
+      "value": "Too many searches. Please try again in a few minutes."
+    },
+    {
+      "_key": "g013",
+      "key": "businessPicked",
+      "value": "{name}"
+    },
+    {
+      "_key": "g014",
+      "key": "businessRequired",
+      "value": "Pick your business from the list first."
+    },
+    {
+      "_key": "g015",
+      "key": "notListed",
+      "value": "Business not listed?"
+    },
+    {
+      "_key": "g016",
+      "key": "notYours",
+      "value": "Not your business listing?"
+    },
+    {
+      "_key": "g017",
+      "key": "formAfterHint",
+      "value": "Your trade and ZIP Code come from your Google profile. Nothing else to fill in."
+    },
+    {
+      "_key": "g018",
+      "key": "writeButton",
+      "value": "Write my posts"
+    },
+    {
+      "_key": "g019",
+      "key": "writePicked",
+      "value": "Write posts for {business}"
+    },
+    {
+      "_key": "g020",
+      "key": "writing",
+      "value": "Writing your posts."
+    },
+    {
+      "_key": "g021",
+      "key": "noScript",
+      "value": "This tool runs in your browser and needs JavaScript."
+    },
+    {
+      "_key": "g022",
+      "key": "exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "g023",
+      "key": "tabOverview",
+      "value": "Overview"
+    },
+    {
+      "_key": "g024",
+      "key": "tabUpdates",
+      "value": "Updates"
+    },
+    {
+      "_key": "g025",
+      "key": "tabReviews",
+      "value": "Reviews"
+    },
+    {
+      "_key": "g026",
+      "key": "exampleBusiness",
+      "value": "Your business"
+    },
+    {
+      "_key": "g027",
+      "key": "kindUpdate",
+      "value": "Update"
+    },
+    {
+      "_key": "g028",
+      "key": "kindOffer",
+      "value": "Offer"
+    },
+    {
+      "_key": "g029",
+      "key": "kindEvent",
+      "value": "Event"
+    },
+    {
+      "_key": "g030",
+      "key": "photoSpot",
+      "value": "Your own photo of a real {town} job"
+    },
+    {
+      "_key": "g031",
+      "key": "endsLine",
+      "value": "Ends {date}"
+    },
+    {
+      "_key": "g032",
+      "key": "rangeLine",
+      "value": "{start} to {end}"
+    },
+    {
+      "_key": "g033",
+      "key": "btnCall",
+      "value": "Call now"
+    },
+    {
+      "_key": "g034",
+      "key": "btnBook",
+      "value": "Book"
+    },
+    {
+      "_key": "g035",
+      "key": "btnOrder",
+      "value": "Order online"
+    },
+    {
+      "_key": "g036",
+      "key": "btnLearn",
+      "value": "Learn more"
+    },
+    {
+      "_key": "g037",
+      "key": "btnViewOffer",
+      "value": "View offer"
+    },
+    {
+      "_key": "g038",
+      "key": "viewOfferNote",
+      "value": "Google adds this button to every offer."
+    },
+    {
+      "_key": "g039",
+      "key": "wygTitle",
+      "value": "What the Google Post Generator writes for you"
+    },
+    {
+      "_key": "g040",
+      "key": "wygMark",
+      "value": "writes for you"
+    },
+    {
+      "_key": "g041",
+      "key": "wygLead",
+      "value": "One post of each type Google offers, with a title, a suggested button and a note on which photo to use."
+    },
+    {
+      "_key": "g042",
+      "key": "wygUpdate",
+      "value": "News, built on a Census fact"
+    },
+    {
+      "_key": "g043",
+      "key": "wygOffer",
+      "value": "A deal, with the dates Google requires"
+    },
+    {
+      "_key": "g044",
+      "key": "wygEvent",
+      "value": "Something on your calendar"
+    },
+    {
+      "_key": "g045",
       "key": "postsTitle",
-      "value": "Business Profile post drafts"
+      "value": "Ready to copy into Google"
     },
     {
-      "_key": "c17",
+      "_key": "g046",
+      "key": "postsMark",
+      "value": "copy into Google"
+    },
+    {
+      "_key": "g047",
       "key": "postsLead",
-      "value": "Copy one of these into your Business Profile. Each names a real figure about the homes in the ZIP you picked, so it says something about your customers' own houses that a generic post from any business cannot. A draft is left out when the Census Bureau published no estimate for its figure in that ZIP."
+      "value": "One post at a time. Edit it in place, then copy."
     },
     {
-      "_key": "c18",
+      "_key": "g048",
+      "key": "tabsLabel",
+      "value": "Post type"
+    },
+    {
+      "_key": "g049",
+      "key": "updateTextLabel",
+      "value": "Post text"
+    },
+    {
+      "_key": "g050",
+      "key": "updateTextHint",
+      "value": "The first line is your headline. Google updates have no title field."
+    },
+    {
+      "_key": "g051",
+      "key": "offerTitleLabel",
+      "value": "Offer title"
+    },
+    {
+      "_key": "g052",
+      "key": "eventTitleLabel",
+      "value": "Event title"
+    },
+    {
+      "_key": "g053",
+      "key": "requiredHint",
+      "value": "Required by Google."
+    },
+    {
+      "_key": "g054",
+      "key": "startsLabel",
+      "value": "Starts"
+    },
+    {
+      "_key": "g055",
+      "key": "endsLabel",
+      "value": "Ends"
+    },
+    {
+      "_key": "g056",
+      "key": "couponLabel",
+      "value": "Coupon code"
+    },
+    {
+      "_key": "g057",
+      "key": "optionalHint",
+      "value": "Optional"
+    },
+    {
+      "_key": "g058",
+      "key": "postTextLabel",
+      "value": "Post text"
+    },
+    {
+      "_key": "g059",
       "key": "countLine",
       "value": "{count} characters"
     },
     {
-      "_key": "c19",
-      "key": "copyPost",
-      "value": "Copy post"
+      "_key": "g060",
+      "key": "eventTimesHint",
+      "value": "Without times, Google shows the event as lasting 24 hours on those dates."
     },
     {
-      "_key": "c20",
+      "_key": "g061",
+      "key": "suggestedButton",
+      "value": "Suggested button: {button}"
+    },
+    {
+      "_key": "g062",
+      "key": "noteCall",
+      "value": "Call now uses the phone number on your profile, so leave numbers out of the text."
+    },
+    {
+      "_key": "g063",
+      "key": "noteBook",
+      "value": "Link the button to the page where customers book."
+    },
+    {
+      "_key": "g064",
+      "key": "noteOrder",
+      "value": "Link the button to the page where customers order."
+    },
+    {
+      "_key": "g065",
+      "key": "noteLearn",
+      "value": "Link the button to your website."
+    },
+    {
+      "_key": "g066",
+      "key": "offerNote",
+      "value": "Google adds a View offer button to every offer, so there is no button to choose. Hotels cannot post offers."
+    },
+    {
+      "_key": "g067",
+      "key": "lodgingNote",
+      "value": "Google does not let hotels post offers. Post an update or an event instead."
+    },
+    {
+      "_key": "g068",
+      "key": "fillHint",
+      "value": "Replace the words in [brackets] before you copy."
+    },
+    {
+      "_key": "g069",
+      "key": "copyUpdate",
+      "value": "Copy the update"
+    },
+    {
+      "_key": "g070",
+      "key": "copyOffer",
+      "value": "Copy the offer"
+    },
+    {
+      "_key": "g071",
+      "key": "copyEvent",
+      "value": "Copy the event"
+    },
+    {
+      "_key": "g072",
       "key": "copied",
-      "value": "Copied. Paste it into your Business Profile."
+      "value": "Copied."
     },
     {
-      "_key": "c21",
+      "_key": "g073",
       "key": "copyFailed",
-      "value": "Copying did not work in this browser. Select the text and copy it by hand."
+      "value": "Copy did not work. Select the text and copy it yourself."
     },
     {
-      "_key": "c22",
-      "key": "outlineEyebrow",
-      "value": "Step 3"
-    },
-    {
-      "_key": "c23",
-      "key": "outlineTitle",
-      "value": "Website article outline"
-    },
-    {
-      "_key": "c24",
-      "key": "outlineLead",
-      "value": "A plan for an article on your own website, built on the same figures. A post is short and is archived after six months unless it has a date range; a page on your site stays up, explains the topic in full, and can be the page a post's button links to. Write each section in your own words."
-    },
-    {
-      "_key": "c25",
-      "key": "outlinePosition",
-      "value": "Outline {n} of {total}"
-    },
-    {
-      "_key": "c26",
-      "key": "outlineNext",
-      "value": "Show another outline"
-    },
-    {
-      "_key": "c27",
-      "key": "copyOutline",
-      "value": "Copy outline"
-    },
-    {
-      "_key": "c28",
-      "key": "noOutline",
-      "value": "No outline fits the figures published for the {zip} ZIP Code area. Try a neighboring ZIP."
-    },
-    {
-      "_key": "c29",
-      "key": "figuresLine",
+      "_key": "g074",
+      "key": "figureLine",
       "value": "Figures: {sourceName}, retrieved {sourceDate}."
     },
     {
-      "_key": "c30",
-      "key": "tipsTitle",
-      "value": "Next: edit, add a photo, post"
+      "_key": "g075",
+      "key": "noFigure",
+      "value": "The Census Bureau publishes no usable figure for the {zip} ZIP Code area, so these drafts leave it out."
     },
     {
-      "_key": "c31",
-      "key": "tip1",
-      "value": "Edit the draft and add something only your business would say. Google asks posts to avoid misspelled words, text that adds no value, and auto-generated content."
+      "_key": "g076",
+      "key": "dataError",
+      "value": "The Census figures did not load, so these drafts leave them out."
     },
     {
-      "_key": "c32",
-      "key": "tip2",
-      "value": "Add a photo of your own work. An update can carry a description, a photo or video, and a button that links to a page where customers can book, order or learn more, such as the article from Step 3."
+      "_key": "g077",
+      "key": "couponLine",
+      "value": "Coupon code: {code}"
     },
     {
-      "_key": "c33",
-      "key": "tip3",
-      "value": "To publish, go to business.google.com, open your Business Profile, select Posts, then Add post, choose Update, paste your text and select Post. Leave your phone number out: Google may remove posts with unverified contact information and suggests a Call now button instead."
+      "_key": "g078",
+      "key": "today",
+      "value": "Today"
     },
     {
-      "_key": "c34",
-      "key": "tip4",
-      "value": "Google sets no schedule for posts, but posts older than six months are archived unless a date range is set. Come back for a fresh draft well before then, and post whenever you have news, an offer or an event."
+      "_key": "g079",
+      "key": "emailTitle",
+      "value": "Email me these posts"
     },
     {
-      "_key": "c35",
-      "key": "loading",
-      "value": "Loading the ZIP Codes for {county}"
+      "_key": "g080",
+      "key": "emailMark",
+      "value": "Email me"
     },
     {
-      "_key": "c36",
-      "key": "error",
-      "value": "The figures for {county} did not load. Check your connection and try again."
+      "_key": "g081",
+      "key": "emailLead",
+      "value": "All three posts and Google's posting steps, in your inbox, so you can post from your phone later."
     },
     {
-      "_key": "c37",
-      "key": "empty",
-      "value": "No ZIP Code area has most of its land in {county}."
+      "_key": "g082",
+      "key": "emailLabel",
+      "value": "Your email"
     },
     {
-      "_key": "c38",
-      "key": "missing",
-      "value": "The Census figures for the {zip} ZIP Code area cover too few homes to build a draft on. Try a neighboring ZIP."
+      "_key": "g083",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
     },
     {
-      "_key": "c39",
+      "_key": "g084",
+      "key": "emailButton",
+      "value": "Email me these posts"
+    },
+    {
+      "_key": "g085",
+      "key": "emailNote",
+      "value": "This opens your email app with the posts addressed to you. Nothing is sent from this site."
+    },
+    {
+      "_key": "g086",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "g087",
+      "key": "copyAll",
+      "value": "Copy all three"
+    },
+    {
+      "_key": "g088",
+      "key": "copiedAll",
+      "value": "All three posts are copied."
+    },
+    {
+      "_key": "g089",
+      "key": "emailSubject",
+      "value": "Your Google posts for {business}"
+    },
+    {
+      "_key": "g090",
+      "key": "emailStepsHeading",
+      "value": "How to post it on Google"
+    },
+    {
+      "_key": "g091",
+      "key": "stepsTitle",
+      "value": "Eight steps, in Google's own order"
+    },
+    {
+      "_key": "g092",
+      "key": "stepsMark",
+      "value": "Eight steps"
+    },
+    {
+      "_key": "g093",
+      "key": "stepsLead",
+      "value": "A simplified drawing of the Add post screen, beside the steps from Google Business Profile Help."
+    },
+    {
+      "_key": "g094",
+      "key": "drawAdd",
+      "value": "Add post"
+    },
+    {
+      "_key": "g095",
+      "key": "drawPhoto",
+      "value": "Add your photo"
+    },
+    {
+      "_key": "g096",
+      "key": "drawPaste",
+      "value": "Paste your post here"
+    },
+    {
+      "_key": "g097",
+      "key": "drawButton",
+      "value": "Button: Call now"
+    },
+    {
+      "_key": "g098",
+      "key": "drawPost",
+      "value": "Post"
+    },
+    {
+      "_key": "g099",
+      "key": "step1",
+      "value": "Go to your Business Profile"
+    },
+    {
+      "_key": "g100",
+      "key": "step1Hint",
+      "value": "It must be verified, or your post stays Pending."
+    },
+    {
+      "_key": "g101",
+      "key": "step2",
+      "value": "Select Posts, then Add post"
+    },
+    {
+      "_key": "g103",
+      "key": "step3",
+      "value": "Choose Update, Offer or Event"
+    },
+    {
+      "_key": "g104",
+      "key": "step3Hint",
+      "value": "Match the draft you copied."
+    },
+    {
+      "_key": "g105",
+      "key": "step4",
+      "value": "Add the button or coupon code"
+    },
+    {
+      "_key": "g106",
+      "key": "step4Hint",
+      "value": "Use the suggested button. Offers take a coupon code instead."
+    },
+    {
+      "_key": "g107",
+      "key": "step5",
+      "value": "Paste the title and text, set dates, add your photo"
+    },
+    {
+      "_key": "g108",
+      "key": "step5Hint",
+      "value": "You can also turn on Schedule this post, or Repeats."
+    },
+    {
+      "_key": "g109",
+      "key": "step6",
+      "value": "Select Post"
+    },
+    {
+      "_key": "g111",
+      "key": "step7",
+      "value": "Share it to your other profiles, or select Skip"
+    },
+    {
+      "_key": "g113",
+      "key": "step8",
+      "value": "Check the status: Live, Pending or Not approved"
+    },
+    {
+      "_key": "g114",
+      "key": "step8Hint",
+      "value": "If it is not approved, the marker names the rule. Edit and post again."
+    },
+    {
+      "_key": "g115",
+      "key": "nextTitle",
+      "value": "After you post"
+    },
+    {
+      "_key": "g116",
+      "key": "nextMark",
+      "value": "After you post"
+    },
+    {
+      "_key": "g117",
+      "key": "nextLead",
+      "value": "Google reviews every post. Posts older than 6 months are archived unless a date range is set."
+    },
+    {
+      "_key": "g118",
+      "key": "statusPending",
+      "value": "Pending"
+    },
+    {
+      "_key": "g119",
+      "key": "statusPendingText",
+      "value": "Google is reviewing it, or your profile is not verified yet."
+    },
+    {
+      "_key": "g120",
+      "key": "statusLive",
+      "value": "Live"
+    },
+    {
+      "_key": "g121",
+      "key": "statusLiveText",
+      "value": "Customers see it in the Updates tab and on your profile."
+    },
+    {
+      "_key": "g122",
+      "key": "statusRejected",
+      "value": "Not approved"
+    },
+    {
+      "_key": "g123",
+      "key": "statusRejectedText",
+      "value": "A marker names the rule it broke. Edit and post again."
+    },
+    {
+      "_key": "g124",
+      "key": "rejectTitle",
+      "value": "Keep it from being rejected"
+    },
+    {
+      "_key": "g125",
+      "key": "reject1",
+      "value": "No phone number, email or social handle in the text"
+    },
+    {
+      "_key": "g126",
+      "key": "reject1Text",
+      "value": "Google may remove posts with contact details. The Call now button uses your profile's number."
+    },
+    {
+      "_key": "g127",
+      "key": "reject2",
+      "value": "Your own photo, not stock"
+    },
+    {
+      "_key": "g128",
+      "key": "reject2Text",
+      "value": "In a 2021 study of 1,000+ posts, stock photos drew about 5.6 times fewer clicks."
+    },
+    {
+      "_key": "g129",
+      "key": "reject3",
+      "value": "No keyword stuffing"
+    },
+    {
+      "_key": "g130",
+      "key": "reject3Text",
+      "value": "Experts rate keyword-stuffed posts a suspension risk for your profile."
+    },
+    {
+      "_key": "g131",
+      "key": "reject4",
+      "value": "Links to your own site"
+    },
+    {
+      "_key": "g132",
+      "key": "reject4Text",
+      "value": "Google asks that links go to trusted sites."
+    },
+    {
+      "_key": "g133",
+      "key": "whyTitle",
+      "value": "Deals get the clicks"
+    },
+    {
+      "_key": "g134",
+      "key": "whyMark",
+      "value": "Deals"
+    },
+    {
+      "_key": "g135",
+      "key": "whyLead",
+      "value": "What the evidence on Google posts says, and what it does not."
+    },
+    {
+      "_key": "g136",
+      "key": "whyStat",
+      "value": "3.06"
+    },
+    {
+      "_key": "g137",
+      "key": "whyStatText",
+      "value": "profile clicks per offer post, against 0.76 for a plain update."
+    },
+    {
+      "_key": "g138",
+      "key": "whyStatSource",
+      "value": "Sterling Sky, about 1,000 posts, 2021 data. Observed, not a controlled test."
+    },
+    {
+      "_key": "g139",
+      "key": "whyDo",
+      "value": "What posts do"
+    },
+    {
+      "_key": "g140",
+      "key": "whyDoText",
+      "value": "Keep your profile current, and give people who found you one more reason to call."
+    },
+    {
+      "_key": "g141",
+      "key": "whyDont",
+      "value": "What they do not do"
+    },
+    {
+      "_key": "g142",
+      "key": "whyDontText",
+      "value": "Move you up the map. No test has shown that, and Google does not say so."
+    },
+    {
+      "_key": "g143",
+      "key": "whyTakes",
+      "value": "What it takes"
+    },
+    {
+      "_key": "g144",
+      "key": "whyTakesText",
+      "value": "A few minutes, one of your own photos and a draft you have made your own."
+    },
+    {
+      "_key": "g145",
       "key": "sourcesLabel",
-      "value": "Sources"
+      "value": "Sources."
     },
     {
-      "_key": "c40",
-      "key": "fetched",
-      "value": "retrieved {date}"
+      "_key": "g146",
+      "key": "update1Title",
+      "value": "{town} homes are getting older"
     },
     {
-      "_key": "c41",
+      "_key": "g147",
+      "key": "update1For",
+      "value": "home"
+    },
+    {
+      "_key": "g148",
+      "key": "update1",
+      "value": "{pre1980Share} of the homes in the {zip} ZIP Code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Homes that age often still have original parts that wear out. We are {aTrade} serving {town}, and we will tell you plainly what yours needs."
+    },
+    {
+      "_key": "g149",
+      "key": "update2Title",
+      "value": "Older homes in {town}"
+    },
+    {
+      "_key": "g150",
+      "key": "update2For",
+      "value": "home"
+    },
+    {
+      "_key": "g151",
+      "key": "update2",
+      "value": "{pre1980Share} of the homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau. Homes that age often still have original parts that wear out. We are {aTrade} serving {town}, and we will tell you plainly what yours needs."
+    },
+    {
+      "_key": "g152",
+      "key": "update3Title",
+      "value": "For {town} homeowners"
+    },
+    {
+      "_key": "g153",
+      "key": "update3For",
+      "value": "home"
+    },
+    {
+      "_key": "g154",
+      "key": "update3",
+      "value": "{ownerShare} of the occupied homes in the {zip} ZIP Code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are {aTrade} serving {town}."
+    },
+    {
+      "_key": "g155",
+      "key": "update4Title",
+      "value": "Your neighbors in {town}"
+    },
+    {
+      "_key": "g156",
+      "key": "update4For",
+      "value": "all"
+    },
+    {
+      "_key": "g157",
+      "key": "update4",
+      "value": "There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and we are proud to serve the people who live in them. We are {aTrade} in {town}. Tell us what you need."
+    },
+    {
+      "_key": "g158",
+      "key": "offer1For",
+      "value": "home"
+    },
+    {
+      "_key": "g159",
+      "key": "offer1",
+      "value": "For {town} homeowners: {deal}. {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau, so small problems are common here. Ask for this offer when you book."
+    },
+    {
+      "_key": "g160",
+      "key": "offer2For",
+      "value": "all"
+    },
+    {
+      "_key": "g161",
+      "key": "offer2",
+      "value": "For our neighbors in {town}: {deal}. There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and this offer is for every one of them. Ask for it when you get in touch."
+    },
+    {
+      "_key": "g162",
+      "key": "event1For",
+      "value": "home"
+    },
+    {
+      "_key": "g163",
+      "key": "event1",
+      "value": "Come meet our crew at {place}. We will answer questions for {town} homeowners. {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau."
+    },
+    {
+      "_key": "g164",
+      "key": "event2For",
+      "value": "all"
+    },
+    {
+      "_key": "g165",
+      "key": "event2",
+      "value": "Join us at {place}. There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and everyone in {town} is welcome."
+    },
+    {
+      "_key": "g166",
+      "key": "plainUpdateTitle",
+      "value": "News from {aTrade} in {town}"
+    },
+    {
+      "_key": "g167",
+      "key": "plainUpdate",
+      "value": "We are {aTrade} serving {town} and the rest of {county}. Tell us what you need."
+    },
+    {
+      "_key": "g168",
+      "key": "plainOffer",
+      "value": "For customers in {town}: {deal}. Ask for this offer when you get in touch."
+    },
+    {
+      "_key": "g169",
+      "key": "plainEvent",
+      "value": "Join us at {place}. Everyone in {town} is welcome."
+    },
+    {
+      "_key": "g170",
+      "key": "fillDeal",
+      "value": "[what the deal is]"
+    },
+    {
+      "_key": "g171",
+      "key": "fillPlace",
+      "value": "[place]"
+    },
+    {
+      "_key": "g172",
+      "key": "townFallback",
+      "value": "the {zip} area"
+    },
+    {
+      "_key": "g173",
+      "key": "tradeFallback",
+      "value": "local business"
+    },
+    {
+      "_key": "h0",
+      "key": "heroTitle",
+      "value": "Google Post Generator"
+    },
+    {
+      "_key": "h1",
+      "key": "heroMark",
+      "value": "Post Generator"
+    },
+    {
+      "_key": "h2",
+      "key": "heroLead",
+      "value": "Three ready-to-post Google posts for your business: an update, an offer and an event, each built on a real Census fact about the homes in your ZIP Code."
+    },
+    {
+      "_key": "h3",
       "key": "faqTitle",
-      "value": "Questions about Business Profile posts"
-    },
-    {
-      "_key": "c42",
-      "key": "post1Label",
-      "value": "Age of homes"
-    },
-    {
-      "_key": "c43",
-      "key": "post1",
-      "value": "{pre1980Share} of the estimated {homes} homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau. If your home in {town} still has some of its original systems, now is a good time to have them checked. We are local {trade} serving {town} and the rest of {county}. Ask us for a visit."
-    },
-    {
-      "_key": "c44",
-      "key": "post2Label",
-      "value": "Next to the county"
-    },
-    {
-      "_key": "c45",
-      "key": "post2",
-      "value": "How old are the homes in {town}? {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Older and newer homes wear out in different places, and as local {trade} we know where to look. Book a visit."
-    },
-    {
-      "_key": "c46",
-      "key": "post3Label",
-      "value": "Homeowners"
-    },
-    {
-      "_key": "c47",
-      "key": "post3",
-      "value": "{ownerShare} of the occupied homes in the {zip} ZIP Code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are local {trade} serving {town}."
-    },
-    {
-      "_key": "c48",
-      "key": "post4Label",
-      "value": "Neighbors"
-    },
-    {
-      "_key": "c49",
-      "key": "post4",
-      "value": "There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and we would like to look after yours. We are local {trade} serving {town} and the rest of {county}. Tell us what you need."
-    },
-    {
-      "_key": "c50",
-      "key": "outline1Title",
-      "value": "The age of the homes in {town}: what {trade} check first"
-    },
-    {
-      "_key": "c51",
-      "key": "outline1Point1",
-      "value": "How the housing here compares: {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, against {countyPre1980Share} across {county}."
-    },
-    {
-      "_key": "c52",
-      "key": "outline1Point2",
-      "value": "What wears out first in homes built before 1980, what wears out in newer ones, and the warning signs a homeowner can spot."
-    },
-    {
-      "_key": "c53",
-      "key": "outline1Point3",
-      "value": "Who decides on repairs: {ownerShare} of the occupied homes here are lived in by their owners."
-    },
-    {
-      "_key": "c54",
-      "key": "outline1Point4",
-      "value": "What a visit from us includes, and how to book one in {town}."
-    },
-    {
-      "_key": "c55",
-      "key": "outline1Point5",
-      "value": "Sources: {sourceName}, retrieved {sourceDate}."
-    },
-    {
-      "_key": "c56",
-      "key": "outline2Title",
-      "value": "A homeowner's guide to hiring {trade} in {town}"
-    },
-    {
-      "_key": "c57",
-      "key": "outline2Point1",
-      "value": "The housing here: about {homes} homes in the {zip} ZIP Code area, and {ownerShare} of the occupied ones are lived in by their owners."
-    },
-    {
-      "_key": "c58",
-      "key": "outline2Point2",
-      "value": "Questions to ask before you hire, and what a fair written estimate includes."
-    },
-    {
-      "_key": "c59",
-      "key": "outline2Point3",
-      "value": "Planning the budget: the options at more than one price, and what each one gets you."
-    },
-    {
-      "_key": "c60",
-      "key": "outline2Point4",
-      "value": "How to reach us, and the parts of {county} we cover."
-    },
-    {
-      "_key": "c61",
-      "key": "outline2Point5",
-      "value": "Sources: {sourceName}, retrieved {sourceDate}."
-    },
-    {
-      "_key": "c62",
-      "key": "outline3Title",
-      "value": "Caring for your home in {town}, whatever its age"
-    },
-    {
-      "_key": "c63",
-      "key": "outline3Point1",
-      "value": "The age of the housing: {pre1980Share} of the estimated {homes} homes in the {zip} ZIP Code area were built before 1980."
-    },
-    {
-      "_key": "c64",
-      "key": "outline3Point2",
-      "value": "What {trade} see most often in homes built before 1980, and in newer ones."
-    },
-    {
-      "_key": "c65",
-      "key": "outline3Point3",
-      "value": "Small checks a homeowner can do each season."
-    },
-    {
-      "_key": "c66",
-      "key": "outline3Point4",
-      "value": "When to call a professional, and how to book us in {town}."
-    },
-    {
-      "_key": "c67",
-      "key": "outline3Point5",
-      "value": "Sources: {sourceName}, retrieved {sourceDate}."
-    },
-    {
-      "_key": "c68",
-      "key": "pointLine",
-      "value": "{n}. {point}"
-    },
-    {
-      "_key": "c69",
-      "key": "trade238160",
-      "value": "roofing contractors"
-    },
-    {
-      "_key": "c70",
-      "key": "trade238210",
-      "value": "electrical contractors"
-    },
-    {
-      "_key": "c71",
-      "key": "trade238220",
-      "value": "plumbing, heating and air-conditioning contractors"
-    },
-    {
-      "_key": "c72",
-      "key": "retry",
-      "value": "Try again"
-    },
-    {
-      "_key": "c73",
-      "key": "noPosts",
-      "value": "No post draft fits the figures published for the {zip} ZIP Code area. Try a neighboring ZIP."
-    },
-    {
-      "_key": "c74",
-      "key": "copiedOutline",
-      "value": "Copied. Paste it into a new page on your website and write each section in your own words."
-    },
-    {
-      "_key": "c75",
-      "key": "outlineShown",
-      "value": "Showing outline {n} of {total}: {title}"
+      "value": "Questions about Google posts"
     }
   ],
   "sources": [
     {
       "_key": "s1",
-      "label": "Google Business Profile Help: Create and manage posts on your Business Profile",
-      "url": "https://support.google.com/business/answer/7662907"
-    },
-    {
-      "_key": "s2",
-      "label": "Google Business Profile Help: Business Profile photos, videos and posts content policy",
-      "url": "https://support.google.com/business/answer/7213077"
-    },
-    {
-      "_key": "s3",
-      "label": "Google Business Profile Help: Create & manage posts on your Business Profile (tips, steps, archiving)",
+      "label": "Post types, fields and statuses: Google Business Profile Help 7342169",
       "url": "https://support.google.com/business/answer/7342169"
     },
     {
+      "_key": "s2",
+      "label": "Posting steps and scheduling: Google Business Profile Help 7662907",
+      "url": "https://support.google.com/business/answer/7662907"
+    },
+    {
+      "_key": "s3",
+      "label": "Contact details and buttons: Google Business Profile Help 7213077",
+      "url": "https://support.google.com/business/answer/7213077"
+    },
+    {
       "_key": "s4",
-      "label": "Google Business Profile Help: Get started with Google Business Profile",
-      "url": "https://support.google.com/business/answer/7039811"
+      "label": "Prohibited content: Google Maps content policy 7400114",
+      "url": "https://support.google.com/contributionpolicy/answer/7400114"
+    },
+    {
+      "_key": "s5",
+      "label": "Ranking: Google Business Profile Help 7091",
+      "url": "https://support.google.com/business/answer/7091"
+    },
+    {
+      "_key": "s6",
+      "label": "Clicks per post: Sterling Sky, Google Posts study, 2023",
+      "url": "https://www.sterlingsky.ca/google-posts/"
+    },
+    {
+      "_key": "s7",
+      "label": "Keyword stuffing: Whitespark Local Search Ranking Factors 2026",
+      "url": "https://whitespark.ca/local-search-ranking-factors/"
+    },
+    {
+      "_key": "s8",
+      "label": "Homes in your ZIP Code: U.S. Census Bureau, American Community Survey 2020 to 2024 5-year estimates",
+      "url": "https://www.census.gov/programs-surveys/acs"
     }
   ],
   "faqs": [
@@ -424,7 +944,7 @@
       "_key": "faqWhyPost",
       "_type": "faqItem",
       "question": "Why should my business post at all?",
-      "answer": "Posts keep your profile current. Google says your latest updates help customers decide to visit your business; for a contractor, that is a reason to call you instead of the next listing. Google does not say posts change where your profile ranks, so write them for customers."
+      "answer": "Posts keep your profile current and give people who already found you one more reason to call. No test has shown that posts change where your profile ranks, and Google does not say they do, so write them for customers."
     },
     {
       "_key": "faqWhyLocal",
@@ -442,43 +962,31 @@
       "_key": "faqHowPublish",
       "_type": "faqItem",
       "question": "How do I publish a draft?",
-      "answer": "Copy a draft here and edit it in your own words. Go to business.google.com, open your Business Profile, select Posts, then Add post, and choose Update. Paste the text, add a photo of your own work and, if you like, a button that links to your website, then select Post."
-    },
-    {
-      "_key": "faqOutline",
-      "_type": "faqItem",
-      "question": "What is the article outline for?",
-      "answer": "It is a plan for a page on your own website, built on the same figures as the posts. A post is short; the page can explain the topic in full and stays on your site. Link a post's button to it so customers who want more can read it. Write each section in your own words."
-    },
-    {
-      "_key": "faqWhoEligible",
-      "_type": "faqItem",
-      "question": "Who can have a Google Business Profile?",
-      "answer": "Google gives Business Profiles to businesses that meet customers face to face, either at a storefront or by going to them, as contractors do. If you do not have a profile yet, set one up at business.google.com before you post."
+      "answer": "Copy a draft here and replace the words in brackets. Open your Business Profile, select Posts, then Add post, and choose the same post type. Add the suggested button or a coupon code, paste the title and text, set any dates, add a photo of your own work, then select Post. Google shows it as Pending, Live or Not approved."
     },
     {
       "_key": "faqCost",
       "_type": "faqItem",
       "question": "What does this cost?",
-      "answer": "Nothing. This tool is free, and Google does not charge for a Business Profile."
+      "answer": "Nothing. This tool is free."
     },
     {
       "_key": "f1",
       "_type": "faqItem",
       "question": "Where do the figures come from?",
-      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for your ZIP Code area and its county. The source and the date it was retrieved are named under every set of drafts and listed under Sources."
+      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for your ZIP Code area and its county. The source and the date it was retrieved are named under the drafts and listed under Sources."
     },
     {
       "_key": "f2",
       "_type": "faqItem",
-      "question": "Why are some drafts missing for my ZIP?",
-      "answer": "A draft appears only when the Census Bureau published every figure it uses for that ZIP Code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too, so small or unusual areas get fewer drafts, or none."
+      "question": "Why does a draft leave the figure out?",
+      "answer": "A figure appears only when the Census Bureau published it for your ZIP Code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too. Without a figure, the draft is still written, just without it."
     },
     {
       "_key": "f3",
       "_type": "faqItem",
       "question": "Does this tool use artificial intelligence (AI) to write the drafts?",
-      "answer": "No. Every draft is a template written by our team and filled with the figures for the ZIP you pick. The town you type stays in your browser."
+      "answer": "No. Every draft is a template written by our team and filled with the Census figures for your listing's ZIP Code. Your business name is sent to Google to find your listing; nothing else you type leaves your browser."
     },
     {
       "_key": "f4",
