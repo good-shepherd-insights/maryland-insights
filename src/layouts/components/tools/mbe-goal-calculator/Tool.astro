@@ -1,10 +1,13 @@
 ---
-// MBE goal calculator: a prime contractor's bid times the solicitation's MBE goal, plus optional
-// sub-goal lines, and a link out to the state's certified-firm directory. Every word comes from the
-// toolPage document; the figures come from the visitor's own entries (src/lib/tools/mbe-goal-calculator/mbe.ts).
+// MBE Goal Calculator, built to the owner's approved boards in page order: MBE-01 Hero A (the tool's
+// name, the bid and goal fields, and the result beside them), MBE-01b What you get A, MBE-02 Sub-goals A,
+// MBE-03 Rules A, MBE-04 Directory A and MBE-05 Sources A. The figures come from the visitor's own entries
+// (src/lib/tools/mbe-goal-calculator/mbe.ts); every word is the toolPage document's copy.
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
-import { copy, copyLink, pick, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, copyLink, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
 import { MAX_SUBGOALS, MONEY_ERRORS, PERCENT_ERRORS, SUBGOAL_LABEL_MAX } from "@/lib/tools/mbe-goal-calculator/mbe";
 
 const { doc } = Astro.props as Props;
@@ -12,147 +15,245 @@ const { doc } = Astro.props as Props;
 const bidErrors = MONEY_ERRORS.map((e) => `bidError.${e}` as const);
 const goalErrors = PERCENT_ERRORS.map((e) => `goalError.${e}` as const);
 const plain = [
-  "calcEyebrow", "calcTitle", "bidLabel", "bidHint", "goalLabel", "goalHint", "calcButton", "noScript",
-  "resultLabel", "resultEmpty",
-  "subTitle", "subIntro", "subNameLabel", "subPercentLabel", "subAdd", "subAmountEmpty", "subTotalLabel",
-  "rulesTitle", "rules.perContract", "rules.certified", "rules.naics", "rules.solicit", "rules.schedule",
-  "dirEyebrow", "dirTitle", "dirBody", "dirCaptcha", "dirNoticeLabel", "dirNotice", "dirLink", "dirCheck",
+  "calcTitle", "calcMark", "calcLead", "bidLabel", "bidHint", "goalLabel", "goalHint", "calcButton", "noScript",
+  "resultLabel", "resultEmpty", "exampleTag",
+  "wygTitle", "wygMark", "wygLead", "wygResultTitle", "wygResultText", "wygSplitTitle", "wygSplitText", "wygDirTitle", "wygDirText",
+  "wygSplitLabel", "wygSub1", "wygSub2", "wygSubRest", "wygFilter1", "wygFilter2", "wygFilter3", "wygFilterNote",
+  "subTitle", "subMark", "subIntro", "subNameLabel", "subPercentLabel", "subAdd", "subAmountEmpty", "subTotalLabel", "splitRest", "splitOwn",
+  "rulesTitle", "rulesMark", "step1", "step1Text", "step2", "step2Text", "step3", "step3Text",
+  "dirTitle", "dirMark", "dirStep1", "dirStep1Text", "dirStep2", "dirStep2Text", "dirStep3", "dirStep3Text", "dirStep4", "dirStep4Text",
+  "dirNoticeLabel", "dirNotice", "dirLink",
   "sourcesLabel",
   ...bidErrors, ...goalErrors,
 ] as const;
-const templated = { resultLine: ["goal", "bid"], subLegend: ["n"], subRemove: ["n"], subLimit: ["max"], subTotalLine: ["percent", "amount"] } as const;
+const templated = { resultLine: ["goal", "bid"], subLegend: ["n"], subRemove: ["n"], subLimit: ["max"], subTotalLine: ["percent", "amount"], barGoal: ["goal"], barBid: ["bid"], splitKey: ["label", "percent"] } as const;
 const tokens: Record<string, readonly string[]> = { ...Object.fromEntries(plain.map((k) => [k, []])), ...templated };
 const t = copy(doc, [...plain, ...(Object.keys(templated) as Array<keyof typeof templated>)], { tokens });
+for (const [title, mark] of [["calcTitle", "calcMark"], ["wygTitle", "wygMark"], ["subTitle", "subMark"], ["rulesTitle", "rulesMark"], ["dirTitle", "dirMark"]] as const) {
+  if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
+}
 
 // The directory link must be an https URL, so an editor's typo fails the build.
 const dirHref = copyLink(doc, "dirHref");
+const calcH = markParts(t.calcTitle, t.calcMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+const subH = markParts(t.subTitle, t.subMark);
+const rulesH = markParts(t.rulesTitle, t.rulesMark);
+const dirH = markParts(t.dirTitle, t.dirMark);
+const steps = [[t.step1, t.step1Text, ICONS.envelopeSimple], [t.step2, t.step2Text, ICONS.fileText], [t.step3, t.step3Text, ICONS.clock]];
+const dirSteps = [[t.dirStep1, t.dirStep1Text], [t.dirStep2, t.dirStep2Text], [t.dirStep3, t.dirStep3Text], [t.dirStep4, t.dirStep4Text]];
 
 const scriptCopy = {
-  ...pick(t, ["resultLine", "resultEmpty", "subLegend", "subRemove", "subLimit", "subAmountEmpty", "subTotalLine"]),
+  ...pick(t, ["resultLine", "resultEmpty", "subLegend", "subRemove", "subLimit", "subAmountEmpty", "subTotalLine", "barGoal", "barBid", "splitKey", "splitRest", "splitOwn"]),
   bidError: pick(t, bidErrors, "bidError."),
   goalError: pick(t, goalErrors, "goalError."),
 };
 ---
 
-<section class="tl-sec" data-mbe>
-  <div class="hp-in">
-    <form class="tl-two mbe-form" novalidate data-mbe-form aria-labelledby="mbe-calc-h">
-      <div class="tl-stack">
+<div class="mbe rd" data-mbe>
+  <!-- MBE-01 Hero A -->
+  <section class="rd-hero" aria-labelledby="mbe-calc-h">
+    <div class="hp-in">
+      <form class="mbe-hero" novalidate data-mbe-form aria-labelledby="mbe-calc-h">
         <div>
-          <p class="sp-eyebrow">{t.calcEyebrow}</p>
-          <h2 class="sp-h2" id="mbe-calc-h">{t.calcTitle}</h2>
-        </div>
-        <noscript><p class="tl-note">{t.noScript}</p></noscript>
-
-        <div class="tl-field mbe-field">
-          <label class="tl-label" for="mbe-bid">{t.bidLabel}</label>
-          <p class="tl-note" id="mbe-bid-hint">{t.bidHint}</p>
-          <input class="tl-input" id="mbe-bid" name="bid" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-bid-hint mbe-bid-err" data-mbe-bid />
-          <p class="tl-err" id="mbe-bid-err" data-mbe-err="bid"></p>
-        </div>
-
-        <div class="tl-field mbe-field">
-          <label class="tl-label" for="mbe-goal">{t.goalLabel}</label>
-          <p class="tl-note" id="mbe-goal-hint">{t.goalHint}</p>
-          <input class="tl-input" id="mbe-goal" name="goal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-goal-hint mbe-goal-err" data-mbe-goal />
-          <p class="tl-err" id="mbe-goal-err" data-mbe-err="goal"></p>
-        </div>
-
-        <div class="tl-panel" role="group" aria-labelledby="mbe-sub-h">
-          <h3 class="sp-label" id="mbe-sub-h">{t.subTitle}</h3>
-          <p class="tl-note">{t.subIntro}</p>
-          <ol class="mbe-subs" data-mbe-subs></ol>
-          <p class="tl-note" data-mbe-sub-limit hidden></p>
-          <!-- Shown by the script: without it these buttons would do nothing. -->
-          <button type="button" class="hp-btn hp-btn-line mbe-add" data-mbe-add hidden>{t.subAdd}</button>
-        </div>
-
-        <button type="submit" class="hp-btn hp-btn-ink" data-mbe-submit hidden>{t.calcButton}</button>
-      </div>
-
-      <div class="mbe-result tl-sticky">
-        <div class="tl-panel">
-          <p class="tl-label" id="mbe-need-l">{t.resultLabel}</p>
-          <output class="mbe-need tl-none" tabindex="-1" for="mbe-bid mbe-goal" aria-labelledby="mbe-need-l" data-mbe-need>{t.resultEmpty}</output>
-          <p class="tl-note" data-mbe-line></p>
-        </div>
-        <div class="tl-panel" data-mbe-total hidden>
-          <p class="tl-label" id="mbe-total-l">{t.subTotalLabel}</p>
-          <output class="mbe-total" aria-labelledby="mbe-total-l" data-mbe-total-v></output>
-        </div>
-        <!-- The figures above update as the visitor types; screen readers hear them only on submit or on leaving a field. -->
-        <p class="tl-vh" role="status" aria-live="polite" data-mbe-say></p>
-      </div>
-    </form>
-
-    <template data-mbe-row>
-      <li class="mbe-row">
-        <fieldset>
-          <legend class="tl-label" data-mbe-legend></legend>
-          <div class="mbe-row-f">
-            <label class="mbe-row-l"><span>{t.subNameLabel}</span><input class="tl-input" type="text" maxlength={SUBGOAL_LABEL_MAX} autocomplete="off" data-mbe-sub-name /></label>
-            <label class="mbe-row-l"><span>{t.subPercentLabel}</span><input class="tl-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-mbe-sub-pct /></label>
+          <h1 class="rd-h1 mbe-h1" id="mbe-calc-h">{calcH.before}<mark>{calcH.mark}</mark>{calcH.after}</h1>
+          <p class="rd-lead">{t.calcLead}</p>
+          <noscript><p class="rd-note">{t.noScript}</p></noscript>
+          <div class="rd-form">
+            <div class="rd-field">
+              <label class="rd-label" for="mbe-bid">{t.bidLabel}</label>
+              <p class="rd-hint" id="mbe-bid-hint">{t.bidHint}</p>
+              <input class="tl-input" id="mbe-bid" name="bid" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-bid-hint mbe-bid-err" data-mbe-bid />
+              <p class="tl-err" id="mbe-bid-err" data-mbe-err="bid"></p>
+            </div>
+            <div class="rd-field">
+              <label class="rd-label" for="mbe-goal">{t.goalLabel}</label>
+              <p class="rd-hint" id="mbe-goal-hint">{t.goalHint}</p>
+              <input class="tl-input" id="mbe-goal" name="goal" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mbe-goal-hint mbe-goal-err" data-mbe-goal />
+              <p class="tl-err" id="mbe-goal-err" data-mbe-err="goal"></p>
+            </div>
+            <button type="submit" class="rd-btn" data-mbe-submit hidden>{t.calcButton}</button>
           </div>
-          <p class="tl-err" data-mbe-err="sub"></p>
-          <p class="mbe-row-v"><output class="tl-none" data-mbe-sub-v>{t.subAmountEmpty}</output></p>
-          <button type="button" class="hp-btn hp-btn-line mbe-remove" data-mbe-remove></button>
-        </fieldset>
-      </li>
-    </template>
-    <ToolProps name="mbe" value={{ copy: scriptCopy, max: MAX_SUBGOALS }} />
-  </div>
-</section>
-
-<section class="tl-sec hp-sand" aria-labelledby="mbe-rules-h">
-  <div class="hp-in tl-stack">
-    <h2 class="sp-h2" id="mbe-rules-h">{t.rulesTitle}</h2>
-    <ul class="tl-rules">
-      <li>{t["rules.perContract"]}</li>
-      <li>{t["rules.certified"]}</li>
-      <li>{t["rules.naics"]}</li>
-      <li>{t["rules.solicit"]}</li>
-      <li>{t["rules.schedule"]}</li>
-    </ul>
-  </div>
-</section>
-
-<section class="tl-sec hp-ink" aria-labelledby="mbe-dir-h">
-  <div class="hp-in tl-stack">
-    <div>
-      <p class="sp-eyebrow">{t.dirEyebrow}</p>
-      <h2 class="sp-h2" id="mbe-dir-h">{t.dirTitle}</h2>
+        </div>
+        <div class="mbe-result">
+          <p class="rd-strong" id="mbe-need-l">{t.resultLabel}</p>
+          <output class="mbe-need is-empty" tabindex="-1" for="mbe-bid mbe-goal" aria-labelledby="mbe-need-l" data-mbe-need>{t.resultEmpty}</output>
+          <p class="mbe-line" data-mbe-line></p>
+          <div class="mbe-bar" aria-hidden="true" data-mbe-bar hidden><span data-mbe-bar-fill></span></div>
+          <div class="mbe-bar-k" data-mbe-bar-k hidden><span data-mbe-bar-goal></span><span data-mbe-bar-bid></span></div>
+          <!-- The figures above update as the visitor types; screen readers hear them only on submit or on leaving a field. -->
+          <p class="tl-vh" role="status" aria-live="polite" data-mbe-say></p>
+        </div>
+      </form>
     </div>
-    <p class="tl-lead">{t.dirBody}</p>
-    <p>{t.dirCaptcha}</p>
-    <aside class="tl-panel" aria-labelledby="mbe-notice-h">
-      <p class="tl-label" id="mbe-notice-h">{t.dirNoticeLabel}</p>
-      <p>{t.dirNotice}</p>
-    </aside>
-    <div class="hp-btns"><a class="hp-btn hp-btn-gold" href={dirHref} rel="noopener">{t.dirLink}</a></div>
-    <p class="tl-note">{t.dirCheck}</p>
-  </div>
-</section>
+  </section>
 
-<section class="tl-sec-s">
-  <div class="hp-in">
-    <SourceLine label={t.sourcesLabel} used={[]} refs={doc.sources} />
-  </div>
-</section>
+  <!-- MBE-01b What you get A (an example contract) -->
+  <section class="rd-sec rd-rule" aria-labelledby="mbe-wyg-h" data-mbe-example>
+    <div class="hp-in">
+      <h2 class="rd-h2 rd-h2-s" id="mbe-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="rd-lead">{t.wygLead}</p>
+      <p class="rd-tag">{t.exampleTag}</p>
+      <div class="rd-wyg-grid">
+        <figure class="rd-fig">
+          <div class="mbe-result mbe-ex">
+            <p class="rd-strong">{t.resultLabel}</p>
+            <span class="mbe-need">$312,500.00</span>
+            <p class="mbe-line">25% of $1,250,000.00, rounded up to the next cent.</p>
+            <div class="mbe-bar" aria-hidden="true"><span style="width:25%"></span></div>
+            <div class="mbe-bar-k"><span><strong>25%</strong> to certified MBE firms</span><span>$1,250,000.00 bid</span></div>
+          </div>
+          <figcaption><strong>{t.wygResultTitle}</strong><span>{t.wygResultText}</span></figcaption>
+        </figure>
+        <div class="rd-wyg-stack">
+          <figure class="rd-fig">
+            <div class="rd-box">
+              <p class="rd-strong mbe-ex-h">{t.wygSplitLabel}</p>
+              <div class="mbe-split mbe-split-s" aria-hidden="true"><span style="flex:7;background:var(--ink)"></span><span style="flex:10;background:var(--gold)"></span><span style="flex:8;background:var(--white)"></span></div>
+              <p class="mbe-ex-row"><span>{t.wygSub1}</span><strong>$87,500.00</strong></p>
+              <p class="mbe-ex-row"><span>{t.wygSub2}</span><strong>$125,000.00</strong></p>
+              <p class="mbe-ex-row"><span>{t.wygSubRest}</span><strong>$100,000.00</strong></p>
+            </div>
+            <figcaption><strong>{t.wygSplitTitle}</strong><span>{t.wygSplitText}</span></figcaption>
+          </figure>
+          <figure class="rd-fig">
+            <div class="rd-box">
+              <div class="rd-opts" aria-hidden="true"><span class="rd-opt mbe-chip is-on">{t.wygFilter1}</span><span class="rd-opt mbe-chip">{t.wygFilter2}</span><span class="rd-opt mbe-chip">{t.wygFilter3}</span></div>
+              <p class="rd-note">{t.wygFilterNote}</p>
+            </div>
+            <figcaption><strong>{t.wygDirTitle}</strong><span>{t.wygDirText}</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<style>
-  .mbe-field { max-width:520px; }
-  .mbe-result { display:grid; gap:28px; align-content:start; }
-  .mbe-need { display:block; font:800 clamp(40px,10vw,68px)/1 var(--disp); letter-spacing:-.035em; overflow-wrap:anywhere; }
-  .mbe-need.tl-none, .mbe-row-v .tl-none { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
-  .mbe-total, .mbe-row-v output { font:800 24px/1.15 var(--disp); letter-spacing:-.02em; }
-  .mbe-subs { display:grid; gap:0; }
-  .mbe-row { border-top:1px solid var(--line); padding:16px 0; }
-  .mbe-row fieldset { display:grid; gap:10px; border:0; margin:0; padding:0; min-width:0; }
-  .mbe-row-f { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
-  .mbe-row-l { display:grid; gap:6px; font-weight:600; font-size:15px; }
-  .mbe-add, .mbe-remove { justify-self:start; }
-  @media (min-width:768px) {
-    .mbe-row-f { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+  <!-- MBE-02 Sub-goals A -->
+  <section class="rd-sec rd-sand" aria-labelledby="mbe-sub-h">
+    <div class="hp-in" role="group" aria-labelledby="mbe-sub-h">
+      <h2 class="rd-h2" id="mbe-sub-h">{subH.before}<mark>{subH.mark}</mark>{subH.after}</h2>
+      <p class="rd-lead">{t.subIntro}</p>
+      <div class="mbe-split" aria-hidden="true" data-mbe-split hidden></div>
+      <ul class="mkey" data-mbe-split-key hidden></ul>
+      <ol class="mbe-subs" data-mbe-subs></ol>
+      <p class="rd-note" data-mbe-sub-limit hidden></p>
+      <div class="mbe-sub-foot">
+        <!-- Shown by the script: without it this button would do nothing. -->
+        <button type="button" class="rd-btn rd-btn-line mbe-add" data-mbe-add hidden>{t.subAdd}</button>
+        <p class="mbe-total" data-mbe-total hidden><strong id="mbe-total-l">{t.subTotalLabel}:</strong> <output aria-labelledby="mbe-total-l" data-mbe-total-v></output></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MBE-03 Rules A -->
+  <section class="rd-sec" aria-labelledby="mbe-rules-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="mbe-rules-h">{rulesH.before}<mark>{rulesH.mark}</mark>{rulesH.after}</h2>
+      <ol class="mbe-steps">
+        {steps.map(([title, text, d], i) => (
+          <li class:list={{ "is-hi": i === 1 }}><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={d} /></svg><strong>{title}</strong><span>{text}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- MBE-04 Directory A -->
+  <section class="rd-sec rd-cream" aria-labelledby="mbe-dir-h">
+    <div class="hp-in mbe-dir">
+      <div>
+        <h2 class="rd-h2" id="mbe-dir-h">{dirH.before}<mark>{dirH.mark}</mark>{dirH.after}</h2>
+        <ol class="mbe-dir-steps">
+          {dirSteps.map(([title, text], i) => <li><span class="rd-big">{i + 1}</span><div><strong>{title}</strong><span>{text}</span></div></li>)}
+        </ol>
+      </div>
+      <div>
+        <a class="rd-btn" href={dirHref} rel="noopener"><svg class="mbe-ic" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.linkSimple} /></svg>{t.dirLink}</a>
+        <aside class="rd-box mbe-notice" aria-labelledby="mbe-notice-h">
+          <p class="rd-strong mbe-notice-h" id="mbe-notice-h"><svg class="mbe-ic is-red" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.warningCircle} /></svg>{t.dirNoticeLabel}</p>
+          <p class="mbe-notice-t">{t.dirNotice}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- MBE-05 Sources A -->
+  <section class="rd-sec mbe-src">
+    <div class="hp-in">
+      <SourceLine label={t.sourcesLabel} used={[]} refs={doc.sources} />
+    </div>
+  </section>
+
+  <template data-mbe-row>
+    <li class="mbe-row">
+      <fieldset>
+        <legend class="mbe-legend" data-mbe-legend></legend>
+        <div class="mbe-row-f">
+          <label class="mbe-row-l"><span>{t.subNameLabel}</span><input class="tl-input" type="text" maxlength={SUBGOAL_LABEL_MAX} autocomplete="off" data-mbe-sub-name /></label>
+          <label class="mbe-row-l"><span>{t.subPercentLabel}</span><input class="tl-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-mbe-sub-pct /></label>
+          <p class="mbe-row-v"><output class="is-empty" data-mbe-sub-v>{t.subAmountEmpty}</output></p>
+          <button type="button" class="rd-btn rd-btn-line mbe-remove" data-mbe-remove><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.xCircle} /></svg><span class="tl-vh" data-mbe-remove-l></span></button>
+        </div>
+        <p class="tl-err" data-mbe-err="sub"></p>
+      </fieldset>
+    </li>
+  </template>
+  <ToolProps name="mbe" value={{ copy: scriptCopy, max: MAX_SUBGOALS }} />
+</div>
+
+<style is:global>
+  .mbe .mbe-hero { display:grid; gap:36px; }
+  .mbe .mbe-h1 { font-size:clamp(34px,4.4vw,56px); }
+  .mbe .mbe-result { background:var(--gold); border:2px solid var(--ink); padding:clamp(20px,2.6vw,32px); align-self:start; }
+  .mbe .mbe-result .rd-strong { margin:0; }
+  .mbe .mbe-need { display:block; margin-top:6px; font:800 clamp(44px,6vw,72px)/1 var(--disp); letter-spacing:-.035em; overflow-wrap:anywhere; }
+  .mbe .mbe-need.is-empty { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
+  .mbe .mbe-line { margin:10px 0 0; font-size:15px; }
+  .mbe .mbe-line:empty { display:none; }
+  .mbe .mbe-bar { display:flex; height:40px; border:2px solid var(--ink); margin-top:18px; background:var(--white); }
+  .mbe .mbe-bar span { display:block; background:var(--ink); }
+  .mbe .mbe-bar-k { display:flex; justify-content:space-between; gap:12px; font-size:14px; margin-top:6px; }
+  .mbe .mbe-ex-h { margin:0 0 8px; }
+  .mbe .mbe-ex-row { display:flex; justify-content:space-between; gap:12px; margin:0; padding:6px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .mbe .mbe-chip { display:inline-flex; align-items:center; cursor:default; }
+  .mbe .mbe-chip.is-on { background:var(--gold); }
+  .mbe .mbe-split { display:flex; height:clamp(44px,5vw,60px); border:2px solid var(--ink); margin-top:24px; background:var(--white); }
+  .mbe .mbe-split-s { height:36px; margin:0 0 10px; }
+  .mbe .mbe-split > span { display:flex; align-items:center; justify-content:center; font-weight:800; border-right:2px solid var(--ink); min-width:3px; overflow:hidden; white-space:nowrap; }
+  .mbe .mbe-split > span:last-child { border-right:0; }
+  .mbe .mbe-subs { list-style:none; margin:18px 0 0; padding:0; }
+  .mbe .mbe-row { border-bottom:1px solid var(--line); padding:12px 0; }
+  .mbe .mbe-row fieldset { border:0; margin:0; padding:0; min-width:0; }
+  .mbe .mbe-legend { font-weight:800; padding:0; margin-bottom:6px; }
+  .mbe .mbe-row-f { display:grid; grid-template-columns:minmax(0,1fr) 110px; gap:10px 12px; align-items:end; }
+  .mbe .mbe-row-l { display:grid; gap:6px; font-weight:700; font-size:15px; }
+  .mbe .mbe-row-v { margin:0; font:800 20px/1.2 var(--disp); }
+  .mbe .mbe-row-v .is-empty { font:600 15px/1.4 Inter,sans-serif; color:var(--mut); }
+  .mbe.rd .mbe-remove { width:56px; min-height:56px; padding:0; justify-self:end; }
+  .mbe .mbe-remove svg, .mbe .mbe-ic { width:22px; height:22px; flex:none; }
+  .mbe .mbe-ic.is-red { color:var(--red); }
+  .mbe .mbe-sub-foot { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin-top:14px; }
+  .mbe.rd .mbe-add { width:auto; }
+  .mbe .mbe-total { margin:0; font-size:17px; }
+  .mbe .mbe-steps { list-style:none; margin:28px 0 0; padding:0; display:grid; gap:28px; }
+  .mbe .mbe-steps li { border-top:4px solid var(--ink); padding-top:14px; display:grid; gap:6px; align-content:start; }
+  .mbe .mbe-steps li.is-hi { border-top-color:var(--gold); }
+  .mbe .mbe-steps svg { width:34px; height:34px; }
+  .mbe .mbe-steps strong { margin-top:6px; font-size:19px; font-weight:800; }
+  .mbe .mbe-steps span { font-size:15px; color:var(--mut); }
+  .mbe .mbe-dir { display:grid; gap:32px; }
+  .mbe .mbe-dir-steps { list-style:none; margin:20px 0 0; padding:0; }
+  .mbe .mbe-dir-steps li { display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .mbe .mbe-dir-steps .rd-big { font-size:36px; }
+  .mbe .mbe-dir-steps strong { display:block; }
+  .mbe .mbe-dir-steps div span { display:block; font-size:15px; color:var(--mut); }
+  .mbe .mbe-notice { margin-top:16px; background:var(--cream); }
+  .mbe .mbe-notice-h { display:flex; gap:8px; align-items:center; margin:0; }
+  .mbe .mbe-notice-t { margin:8px 0 0; font-size:15px; }
+  .mbe .mbe-src { padding-block:40px 56px; }
+  @media (min-width:768px) { .mbe .mbe-steps { grid-template-columns:repeat(3,minmax(0,1fr)); } .mbe .mbe-row-f { grid-template-columns:minmax(0,1.4fr) 140px 180px 56px; } }
+  @media (min-width:1024px) {
+    .mbe .mbe-hero { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:start; }
+    .mbe .mbe-dir { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:48px; align-items:start; }
   }
 </style>
 
@@ -164,7 +265,7 @@ const scriptCopy = {
 
   type Copy = {
     resultLine: string; resultEmpty: string; subLegend: string; subRemove: string; subLimit: string;
-    subAmountEmpty: string; subTotalLine: string;
+    subAmountEmpty: string; subTotalLine: string; barGoal: string; barBid: string; splitKey: string; splitRest: string; splitOwn: string;
     bidError: Record<MoneyError, string>; goalError: Record<PercentError, string>;
   };
 
@@ -189,6 +290,13 @@ const scriptCopy = {
     const say = root.querySelector<HTMLElement>("[data-mbe-say]")!;
     const submit = root.querySelector<HTMLButtonElement>("[data-mbe-submit]")!;
     const needLabel = root.querySelector<HTMLElement>("#mbe-need-l")!;
+    const bar = root.querySelector<HTMLElement>("[data-mbe-bar]")!;
+    const barFill = root.querySelector<HTMLElement>("[data-mbe-bar-fill]")!;
+    const barKey = root.querySelector<HTMLElement>("[data-mbe-bar-k]")!;
+    const barGoal = root.querySelector<HTMLElement>("[data-mbe-bar-goal]")!;
+    const barBid = root.querySelector<HTMLElement>("[data-mbe-bar-bid]")!;
+    const split = root.querySelector<HTMLElement>("[data-mbe-split]")!;
+    const splitKey = root.querySelector<HTMLElement>("[data-mbe-split-key]")!;
     const totalLabel = root.querySelector<HTMLElement>("#mbe-total-l")!;
     let said = "";
     const touched = new Set<HTMLInputElement>();
@@ -211,14 +319,20 @@ const scriptCopy = {
       showError(bid, root.querySelector("[data-mbe-err=bid]"), result.bid.ok ? null : result.bid.error, result.bid.ok ? undefined : c.bidError[result.bid.error]);
       showError(goal, root.querySelector("[data-mbe-err=goal]"), result.goal.ok ? null : result.goal.error, result.goal.ok ? undefined : c.goalError[result.goal.error]);
 
+      const goalShare = result.goal.ok ? percentValue(result.goal.value).value : null;
       if (result.need !== null && result.bid.ok && result.goal.ok) {
         need.textContent = money(result.need);
-        need.classList.remove("tl-none");
+        need.classList.remove("is-empty");
         line.textContent = fill(c.resultLine, { goal: pct(result.goal.value), bid: money(result.bid.value) });
+        barFill.style.width = `${Math.min(100, Math.max(0, goalShare ?? 0))}%`;
+        barGoal.replaceChildren(Object.assign(document.createElement("strong"), { textContent: pct(result.goal.value) }), " ", fill(c.barGoal, { goal: "" }).trim());
+        barBid.textContent = fill(c.barBid, { bid: money(result.bid.value) });
+        bar.hidden = barKey.hidden = false;
       } else {
         need.textContent = c.resultEmpty;
-        need.classList.add("tl-none");
+        need.classList.add("is-empty");
         line.textContent = "";
+        bar.hidden = barKey.hidden = true;
       }
 
       list.forEach((li, i) => {
@@ -229,8 +343,47 @@ const scriptCopy = {
         showError(input, li.querySelector("[data-mbe-err=sub]"), r.percent.ok || blank ? null : r.percent.error, r.percent.ok ? undefined : c.goalError[r.percent.error]);
         const out = li.querySelector<HTMLOutputElement>("[data-mbe-sub-v]")!;
         out.textContent = r.cents === null ? c.subAmountEmpty : money(r.cents);
-        out.classList.toggle("tl-none", r.cents === null);
+        out.classList.toggle("is-empty", r.cents === null);
       });
+
+      // The goal split: each sub-goal, the rest of the goal, and the rest of the bid (board MBE-02 A).
+      const parts: Array<{ label: string; share: number; color: string; ink: boolean }> = [];
+      const COLORS = ["var(--ink)", "var(--gold)", "var(--red)", "var(--rd-pale)", "var(--sand)"];
+      let used = 0;
+      if (goalShare !== null) {
+        result.subgoals.forEach((r, i) => {
+          if (!r.percent.ok) return;
+          const v = percentValue(r.percent.value).value;
+          const name = list[i].querySelector<HTMLInputElement>("[data-mbe-sub-name]")!.value.trim() || fill(c.subLegend, { n: String(i + 1) });
+          parts.push({ label: name, share: v, color: COLORS[i % COLORS.length], ink: i % COLORS.length === 0 || i % COLORS.length === 2 });
+          used += v;
+        });
+        if (parts.length) {
+          parts.push({ label: c.splitRest, share: Math.max(0, goalShare - used), color: "var(--rd-pale)", ink: false });
+          parts.push({ label: c.splitOwn, share: Math.max(0, 100 - Math.max(goalShare, used)), color: "var(--white)", ink: false });
+        }
+      }
+      split.hidden = splitKey.hidden = parts.length === 0;
+      split.replaceChildren(
+        ...parts.filter((x) => x.share > 0).map((x) => {
+          const el = document.createElement("span");
+          el.style.flex = String(x.share);
+          el.style.background = x.color;
+          if (x.ink) el.style.color = "var(--white)";
+          el.textContent = x.share >= 12 ? `${Math.round(x.share)}%` : "";
+          return el;
+        }),
+      );
+      splitKey.replaceChildren(
+        ...parts.map((x) => {
+          const li = document.createElement("li");
+          const sw = Object.assign(document.createElement("span"), { className: "mkey-sw" });
+          sw.style.background = x.color;
+          sw.setAttribute("aria-hidden", "true");
+          li.append(sw, fill(c.splitKey, { label: x.label, percent: `${formatPercent(x.share, Number.isInteger(x.share) ? 0 : 2) ?? ""}` }));
+          return li;
+        }),
+      );
 
       total.hidden = result.subTotal === null;
       totalV.textContent = result.subTotal ? fill(c.subTotalLine, { percent: pct(result.subTotal.percent), amount: money(result.subTotal.cents) }) : "";
@@ -241,7 +394,7 @@ const scriptCopy = {
       rows().forEach((li, i) => {
         const n = String(i + 1);
         li.querySelector("[data-mbe-legend]")!.textContent = fill(c.subLegend, { n });
-        li.querySelector("[data-mbe-remove]")!.textContent = fill(c.subRemove, { n });
+        li.querySelector("[data-mbe-remove-l]")!.textContent = fill(c.subRemove, { n });
       });
       const full = rows().length >= max;
       add.hidden = full;
@@ -280,7 +433,7 @@ const scriptCopy = {
 
     /** The result as one sentence for screen readers, built from the labels and figures on screen. */
     function summary(): string {
-      if (need.classList.contains("tl-none")) return "";
+      if (need.classList.contains("is-empty")) return "";
       const parts = [needLabel.textContent, need.textContent, line.textContent];
       if (!total.hidden) parts.push(totalLabel.textContent, totalV.textContent);
       return parts.map((p) => (p ?? "").trim().replace(/\.$/, "")).filter(Boolean).join(". ") + ".";
@@ -295,8 +448,8 @@ const scriptCopy = {
       requestAnimationFrame(() => { say.textContent = text; });
     }
 
-    form.addEventListener("input", () => render());
-    form.addEventListener("focusout", (e) => {
+    root.addEventListener("input", () => render());
+    root.addEventListener("focusout", (e) => {
       if (e.target instanceof HTMLInputElement && e.target.value.trim() !== "") touched.add(e.target);
       render();
       announce(false);

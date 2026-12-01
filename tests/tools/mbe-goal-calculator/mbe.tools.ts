@@ -191,7 +191,8 @@ describe("page", () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
     const t = Object.fromEntries(doc.copy.map((c) => [c.key, c.value]));
-    for (const k of ["calcTitle", "bidLabel", "goalLabel", "goalHint", "calcButton", "resultLabel", "resultEmpty", "subTitle", "subAdd", "rulesTitle", "rules.solicit", "dirTitle", "dirCaptcha", "dirNotice", "dirLink", "dirCheck", "sourcesLabel"]) {
+    expect(html).toMatch(/<h1[^>]*id="mbe-calc-h"[^>]*><mark>MBE Goal Calculator<\/mark>/);
+    for (const k of ["bidLabel", "goalLabel", "goalHint", "calcButton", "resultLabel", "resultEmpty", "wygTitle", "subTitle", "subAdd", "rulesTitle", "step1", "step2Text", "dirTitle", "dirStep1", "dirNotice", "dirLink", "sourcesLabel"]) {
       expect(text, k).toContain(t[k]);
     }
     expect(html).toContain(`href="${t.dirHref}"`);
@@ -209,9 +210,11 @@ describe("page", () => {
     expect(html).toMatch(/<button[^>]*data-mbe-submit[^>]*hidden/);
     expect(html).toContain("<template data-mbe-row");
     expect(html).toMatch(/data-tool-props="mbe"/);
-    // No unfilled tokens and no figure the page did not get from the visitor.
+    // No unfilled tokens, and no figure the page did not get from the visitor outside the tagged example.
     expect(text).not.toMatch(/\{\w+\}/);
-    expect(textOf(html.replace(/<script[^]*?<\/script>/g, "").replace(/<template[^]*?<\/template>/g, ""))).not.toMatch(/\$\d/);
+    expect(html).toMatch(/data-mbe-example[^]*Example results/);
+    const withoutExample = html.replace(/<section[^>]*data-mbe-example[^]*?<\/section>/, "");
+    expect(textOf(withoutExample.replace(/<script[^]*?<\/script>/g, "").replace(/<template[^]*?<\/template>/g, ""))).not.toMatch(/\$\d/);
   });
 
   it("embeds every error message and template the script needs", async () => {

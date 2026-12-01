@@ -30,34 +30,29 @@
       "value": "Many Maryland State contracts set a Minority Business Enterprise (MBE) goal: a share of the price you subcontract to certified MBE firms. A bid missing the MBE forms can be rejected, so see the dollars you need before bids are due."
     },
     {
-      "_key": "c04",
-      "key": "calcEyebrow",
-      "value": "Step 1"
-    },
-    {
       "_key": "c05",
       "key": "calcTitle",
-      "value": "Turn the goal into dollars"
+      "value": "MBE Goal Calculator: turn a State contract's goal into dollars for your bid"
     },
     {
       "_key": "c06",
       "key": "bidLabel",
-      "value": "Your bid amount, in dollars"
+      "value": "Your bid amount"
     },
     {
       "_key": "c07",
       "key": "bidHint",
-      "value": "The total price of your bid. Commas, a dollar sign and shorthand such as 750k or 1.2m are fine."
+      "value": "Commas, a dollar sign, or 750k and 1.2m all work."
     },
     {
       "_key": "c08",
       "key": "goalLabel",
-      "value": "MBE goal in the solicitation, percent"
+      "value": "MBE goal in the solicitation"
     },
     {
       "_key": "c09",
       "key": "goalHint",
-      "value": "Maryland's overall target is 29 percent of State procurement dollars, but each solicitation sets its own goal for that contract, and some contracts have none. Use the goal printed in yours."
+      "value": "Use the goal printed in yours. Some contracts have none."
     },
     {
       "_key": "c10",
@@ -87,12 +82,12 @@
     {
       "_key": "c15",
       "key": "subTitle",
-      "value": "Sub-goals"
+      "value": "Split the goal by sub-goal"
     },
     {
       "_key": "c16",
       "key": "subIntro",
-      "value": "If the solicitation also sets sub-goals for particular groups, add each one with its percent to see its dollars. Leave this empty if yours has none."
+      "value": "If the solicitation sets sub-goals for particular groups, add each one. Leave this empty if yours has none."
     },
     {
       "_key": "c17",
@@ -192,37 +187,7 @@
     {
       "_key": "c36",
       "key": "rulesTitle",
-      "value": "What counts toward the goal"
-    },
-    {
-      "_key": "c37",
-      "key": "rules.perContract",
-      "value": "Agencies set the MBE goal contract by contract, as a percentage of the contract's dollar value, and may add sub-goals for particular groups. Not every contract has a goal."
-    },
-    {
-      "_key": "c38",
-      "key": "rules.certified",
-      "value": "Only firms the State has certified as MBEs count toward an MBE goal. Being a minority-owned or woman-owned business is not enough without the certification."
-    },
-    {
-      "_key": "c39",
-      "key": "rules.naics",
-      "value": "A certified firm counts only for work in the North American Industry Classification System (NAICS) codes it is certified in, as the directory shows. NAICS codes are the standard codes for types of business. A firm marked as suspended cannot be used for credit on new contracts."
-    },
-    {
-      "_key": "c40",
-      "key": "rules.solicit",
-      "value": "Solicitations require bidders to ask certified MBEs in writing at least 10 days before bids or proposals are due, to try to make personal contact with them, and to keep a record of those attempts."
-    },
-    {
-      "_key": "c41",
-      "key": "rules.schedule",
-      "value": "With your bid you submit an MBE utilization and fair solicitation affidavit, agreeing to meet the goal or asking for a full or partial waiver, and an MBE participation schedule naming each certified MBE, its certification category and the percentage of the contract value it will be paid. If either form is missing or filled in wrong, the procurement officer gives you three business days to fix it; after that, the bid can be ruled not responsive."
-    },
-    {
-      "_key": "c42",
-      "key": "dirEyebrow",
-      "value": "Step 2"
+      "value": "What the bid has to show, and when"
     },
     {
       "_key": "c43",
@@ -230,24 +195,14 @@
       "value": "Find certified firms in the state's directory"
     },
     {
-      "_key": "c44",
-      "key": "dirBody",
-      "value": "The Department of Social and Economic Mobility's Directory of Certified Firms lists Maryland's certified Minority Business Enterprise (MBE), Disadvantaged Business Enterprise (DBE), Airport Concession Disadvantaged Business Enterprise (ACDBE) and Small Business Enterprise (SBE) firms. You can search it by certification type, business description, NAICS code and county, and download the results to Excel."
-    },
-    {
-      "_key": "c45",
-      "key": "dirCaptcha",
-      "value": "We cannot run that search for you here: the directory asks each visitor to complete a reCAPTCHA before it searches. Open it, choose Minority Business Enterprise under certification type, then add your trade's NAICS codes. The county filter narrows results to firms located in that county."
-    },
-    {
       "_key": "c46",
       "key": "dirNoticeLabel",
-      "value": "Notice posted on the directory"
+      "value": "Notice on the directory"
     },
     {
       "_key": "c47",
       "key": "dirNotice",
-      "value": "On October 3, 2025, the U.S. Department of Transportation issued an Interim Final Rule requiring all existing DBE and ACDBE certifications to be re-evaluated. Those certifications are under review and may not be used to meet contract goals or counted for compliance until recertification is complete."
+      "value": "Since October 3, 2025, DBE and ACDBE certifications are under federal review and cannot count toward goals until recertified."
     },
     {
       "_key": "c48",
@@ -260,11 +215,6 @@
       "value": "https://marylandmdbe.gob2g.com/FrontEnd/searchcertifieddirectory.asp"
     },
     {
-      "_key": "c50",
-      "key": "dirCheck",
-      "value": "Certification does not guarantee a firm's capacity to do the work. Before you list a firm on your bid, confirm it is ready, willing and able to perform your scope."
-    },
-    {
       "_key": "c51",
       "key": "sourcesLabel",
       "value": "Sources"
@@ -273,6 +223,216 @@
       "_key": "c52",
       "key": "faqTitle",
       "value": "Questions about MBE goals"
+    },
+    {
+      "_key": "m901",
+      "key": "calcMark",
+      "value": "MBE Goal Calculator"
+    },
+    {
+      "_key": "m902",
+      "key": "calcLead",
+      "value": "Enter your bid and the Minority Business Enterprise goal. See what you must subcontract to certified firms."
+    },
+    {
+      "_key": "m903",
+      "key": "barGoal",
+      "value": "{goal} to certified MBE firms"
+    },
+    {
+      "_key": "m904",
+      "key": "barBid",
+      "value": "{bid} bid"
+    },
+    {
+      "_key": "m905",
+      "key": "exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "m906",
+      "key": "wygTitle",
+      "value": "What the MBE Goal Calculator works out"
+    },
+    {
+      "_key": "m907",
+      "key": "wygMark",
+      "value": "works out"
+    },
+    {
+      "_key": "m908",
+      "key": "wygLead",
+      "value": "Your contract's MBE goal in dollars, split by sub-goal, before you price the bid."
+    },
+    {
+      "_key": "m909",
+      "key": "wygResultTitle",
+      "value": "The goal in dollars"
+    },
+    {
+      "_key": "m910",
+      "key": "wygResultText",
+      "value": "Rounded up to the next cent, as the bid has to show."
+    },
+    {
+      "_key": "m911",
+      "key": "wygSplitTitle",
+      "value": "Every sub-goal in dollars"
+    },
+    {
+      "_key": "m912",
+      "key": "wygSplitText",
+      "value": "When the solicitation sets them."
+    },
+    {
+      "_key": "m913",
+      "key": "wygDirTitle",
+      "value": "Where to find the firms"
+    },
+    {
+      "_key": "m914",
+      "key": "wygDirText",
+      "value": "Filters for the state's certified directory."
+    },
+    {
+      "_key": "m915",
+      "key": "wygSplitLabel",
+      "value": "25% goal, split by sub-goal"
+    },
+    {
+      "_key": "m916",
+      "key": "wygSub1",
+      "value": "African American-owned (7%)"
+    },
+    {
+      "_key": "m917",
+      "key": "wygSub2",
+      "value": "Women-owned (10%)"
+    },
+    {
+      "_key": "m918",
+      "key": "wygSubRest",
+      "value": "Any certified MBE (8%)"
+    },
+    {
+      "_key": "m919",
+      "key": "wygFilter1",
+      "value": "Certified MBE"
+    },
+    {
+      "_key": "m920",
+      "key": "wygFilter2",
+      "value": "Your NAICS code"
+    },
+    {
+      "_key": "m921",
+      "key": "wygFilter3",
+      "value": "Your county"
+    },
+    {
+      "_key": "m922",
+      "key": "wygFilterNote",
+      "value": "The three filters to use in the state's certified directory."
+    },
+    {
+      "_key": "m923",
+      "key": "subMark",
+      "value": "sub-goal"
+    },
+    {
+      "_key": "m924",
+      "key": "splitRest",
+      "value": "Any certified MBE"
+    },
+    {
+      "_key": "m925",
+      "key": "splitOwn",
+      "value": "Your own firm and others"
+    },
+    {
+      "_key": "m926",
+      "key": "splitKey",
+      "value": "{label}: {percent}"
+    },
+    {
+      "_key": "m927",
+      "key": "rulesMark",
+      "value": "and when"
+    },
+    {
+      "_key": "m928",
+      "key": "step1",
+      "value": "10 days before bids are due"
+    },
+    {
+      "_key": "m929",
+      "key": "step1Text",
+      "value": "Ask certified MBEs in writing, try to reach them in person, and keep a record."
+    },
+    {
+      "_key": "m930",
+      "key": "step2",
+      "value": "With your bid"
+    },
+    {
+      "_key": "m931",
+      "key": "step2Text",
+      "value": "The MBE utilization and fair solicitation affidavit, and the participation schedule naming each firm and its percent."
+    },
+    {
+      "_key": "m932",
+      "key": "step3",
+      "value": "If a form is missing or wrong"
+    },
+    {
+      "_key": "m933",
+      "key": "step3Text",
+      "value": "You get three business days to fix it. After that, the bid can be ruled not responsive."
+    },
+    {
+      "_key": "m934",
+      "key": "dirMark",
+      "value": "certified firms"
+    },
+    {
+      "_key": "m935",
+      "key": "dirStep1",
+      "value": "Open the directory"
+    },
+    {
+      "_key": "m936",
+      "key": "dirStep1Text",
+      "value": "Complete its reCAPTCHA. We cannot search it for you."
+    },
+    {
+      "_key": "m937",
+      "key": "dirStep2",
+      "value": "Choose Minority Business Enterprise"
+    },
+    {
+      "_key": "m938",
+      "key": "dirStep2Text",
+      "value": "Under certification type."
+    },
+    {
+      "_key": "m939",
+      "key": "dirStep3",
+      "value": "Add your trade's NAICS codes"
+    },
+    {
+      "_key": "m940",
+      "key": "dirStep3Text",
+      "value": "Then narrow by county if you like."
+    },
+    {
+      "_key": "m941",
+      "key": "dirStep4",
+      "value": "Download to Excel"
+    },
+    {
+      "_key": "m942",
+      "key": "dirStep4Text",
+      "value": "Check each firm can do your scope before you list it."
     }
   ],
   "sources": [
