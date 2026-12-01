@@ -90,3 +90,4 @@
   .pg-404-t { grid-template-columns:minmax(0,1fr) minmax(0,560px); gap:72px; }
 }
 @media (min-width:1600px) { .pg-close-top > img { right:max(-150px,calc((100vw - 1440px) / 2 - 250px)); } }
+.pg-hero-tools { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(10px,1.6vw,20px); } .pg-hero-tools a { display:block; border:3px solid var(--ink); background:var(--ink); } .pg-hero-tools a:hover, .pg-hero-tools a:focus-visible { outline:3px solid var(--gold, #FFC20E); outline-offset:2px; } .pg-hero-tools img { display:block; width:100%; height:auto; }
