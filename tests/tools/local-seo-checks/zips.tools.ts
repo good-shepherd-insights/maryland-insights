@@ -169,3 +169,12 @@ describe("where a business shows up in each ZIP Code (gaps)", () => {
     expect(gapCounts(Object.values(g))).toEqual({ both: 1, maps: 1, page: 1, none: 2, off: 1 });
   });
 });
+
+import { rankTags } from "../../../src/lib/tools/map-labels";
+describe("rank tags on maps", () => {
+  it("add the ZIP Code only when a town holds more than one tag", () => {
+    const town = (z: string) => ({ "21701": "Frederick", "21702": "Frederick", "21788": "Thurmont" } as Record<string, string>)[z];
+    expect(rankTags({ "21701": "1", "21702": "2", "21788": "3" }, town).map((t) => t.text)).toEqual(["1 Frederick 21701", "2 Frederick 21702", "3 Thurmont"]);
+    expect(rankTags({ "99999": "4" }, () => null)[0].text).toBe("4 99999");
+  });
+});

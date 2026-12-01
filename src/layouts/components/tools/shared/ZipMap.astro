@@ -10,7 +10,7 @@ import MapLabels from "./MapLabels.astro";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { frameFor } from "@/lib/tools/local-seo-checks/zips";
 import { readCountyGeo, readStateOutline, zipMap } from "@/lib/tools/geo-svg";
-import { locator, placeLabels, placeTitle, titleCase, type PinIn, type TagIn } from "@/lib/tools/map-labels";
+import { locator, placeLabels, placeTitle, rankTags, titleCase, type PinIn, type TagIn } from "@/lib/tools/map-labels";
 type Props = {
   fips: string;
   fills?: Record<string, string>;
@@ -34,7 +34,7 @@ const townOfZip = (zip: string) => {
   const n = geo?.zips.find((z) => z.zip === zip)?.name;
   return n ? titleCase(n) : "";
 };
-const tags: TagIn[] = givenTags ?? Object.entries(labels).map(([zip, text]) => ({ zip, text: [text, townOfZip(zip)].filter(Boolean).join(" "), short: text }));
+const tags: TagIn[] = givenTags ?? rankTags(labels, townOfZip);
 const marks = geo && frame ? placeLabels(geo as never, frame, { tags, pin, towns }) : [];
 const loc = geo ? locator(readStateOutline(), fips) : null;
 const pinAt = pin && frame ? { x: frame.x(pin.lng), y: frame.y(pin.lat) } : null;

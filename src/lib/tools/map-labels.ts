@@ -36,6 +36,21 @@ export type MapLabel = {
 export type TagIn = { zip: string; text: string; short?: string | null; tone?: string };
 export type PinIn = { lat: number; lng: number; name: string };
 
+/**
+ * Rank tags from { zip: "1" } labels: "1 Thurmont". A town that holds more than one tagged ZIP Code
+ * gets its ZIP Code too ("1 Frederick 21701"), so two tags never read the same.
+ */
+export function rankTags(labels: Record<string, string>, townOf: (zip: string) => string | null | undefined): TagIn[] {
+  const entries = Object.entries(labels);
+  const seen = new Map<string, number>();
+  for (const [zip] of entries) { const t = townOf(zip); if (t) seen.set(t, (seen.get(t) ?? 0) + 1); }
+  return entries.map(([zip, text]) => {
+    const town = townOf(zip);
+    const place = town ? ((seen.get(town) ?? 0) > 1 ? `${town} ${zip}` : town) : zip;
+    return { zip, text: `${text} ${place}`, short: text };
+  });
+}
+
 type Box = { x: number; y: number; w: number; h: number };
 const MODES = [
   { key: "wide", width: 600, char: 7.6, h: 22 },
