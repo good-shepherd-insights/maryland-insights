@@ -4,7 +4,7 @@ import { ROUTES, isRepeatable, routeOf } from "./contract.mjs";
 // sitemap and SEO all use it, so they cannot disagree.
 
 /** First path segments used by the site itself. Tests keep this complete. */
-export const RESERVED = new Set(["404", "_astro", "_image", "_server-islands", "api", "blog", "features", "fonts", "get-started", "images", "open-graph", "services", "start-for-free", "enterprise-support", "sitemap-index", "sitemap-0"]);
+export const RESERVED = new Set(["404", "_astro", "_image", "_server-islands", "api", "blog", "features", "fonts", "get-started", "images", "open-graph", "services", "start-for-free", "tools", "enterprise-support", "sitemap-index", "sitemap-0"]);
 
 /**
  * @param {any[]} rows documents with _id, _type, slug and _createdAt

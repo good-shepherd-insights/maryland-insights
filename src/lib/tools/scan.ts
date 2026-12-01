@@ -5,10 +5,14 @@
  *
  * Billing: the rank check asks Text Search for `places.id` only, which Google bills as
  * "Text Search Essentials (IDs Only)", listed with an unlimited free cap. The details call asks
- * only for the fields the audit uses.
+ * only for the fields the audit uses; opening hours, rating and website already make it a Place
+ * Details Enterprise call, so `location` (Essentials) and `pureServiceAreaBusiness` (Pro) cost nothing more.
+ * Posts and replies to reviews come from the Maps listing itself (./maps-listing.ts), read beside the
+ * rank searches.
  */
 import { counties, countyByFips, zipByCode, zipsInCounty, type Zip } from "./data";
 import { cleanText, upstreamJson } from "./http";
+import { listingChecks, readListing, type ListingRead } from "./maps-listing";
 import { SCAN_LIMITS, parseScanQuery, type Check, type RankPoint, type ScanError, type ScanQuery, type ScanResult, type StatusDetail } from "./scan-query";
 
 export const DETAILS_URL = "https://places.googleapis.com/v1/places/";
@@ -34,6 +38,8 @@ export const DETAILS_FIELD_MASK = [
   "googleMapsUri",
   "googleMapsLinks.placeUri",
   "googleMapsLinks.writeAReviewUri",
+  "location",
+  "pureServiceAreaBusiness",
 ].join(",");
 
 /** The only field the rank check reads: keeps each call on the free IDs Only SKU. */
@@ -59,6 +65,8 @@ type Place = {
   photos?: unknown[];
   googleMapsUri?: string;
   googleMapsLinks?: { placeUri?: string; writeAReviewUri?: string };
+  location?: { latitude?: number; longitude?: number };
+  pureServiceAreaBusiness?: boolean;
 };
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
@@ -91,8 +99,17 @@ export function websiteHost(value: unknown): string | null {
 
 const STATUS: Record<string, StatusDetail> = { CLOSED_TEMPORARILY: "temporary", CLOSED_PERMANENTLY: "permanent", FUTURE_OPENING: "future" };
 
-/** The audit: what the public listing shows, then the checks only the owner can make. */
-export function auditOf(place: Place): Check[] {
+/** The listing's opening hours as Google words them ("Monday: 7:00 AM – 5:00 PM"), at most seven lines. */
+export function hoursDays(place: Place): string[] {
+  const days = place.regularOpeningHours?.weekdayDescriptions;
+  return Array.isArray(days) ? days.map((d) => cleanText(d, 80)).filter((d): d is string => d !== null).slice(0, 7) : [];
+}
+
+/**
+ * The audit: what the public listing shows. `read` is the Maps listing read for posts and replies;
+ * without it those two checks are left out rather than guessed.
+ */
+export function auditOf(place: Place, read: ListingRead | null = null, now: number = Date.now()): Check[] {
   const status = cleanText(place.businessStatus, 40);
   const photos = Array.isArray(place.photos) ? Math.min(place.photos.length, PHOTO_CAP) : 0;
   const reviews = num(place.userRatingCount) ?? 0;
@@ -103,15 +120,23 @@ export function auditOf(place: Place): Check[] {
   return [
     status === "OPERATIONAL" ? { id: "status", state: "pass", detail: null } : { id: "status", state: "fail", detail: (status && STATUS[status]) || "unknown" },
     { id: "category", state: type ? "pass" : "fail", label: type ? (cleanText(place.primaryTypeDisplayName?.text, 80) ?? null) : null },
-    { id: "hours", state: hasHours ? "pass" : "fail" },
+    { id: "hours", state: hasHours ? "pass" : "fail", days: hoursDays(place) },
     { id: "photos", state: photos > 0 ? "pass" : "fail", count: photos, capped: photos >= PHOTO_CAP },
     { id: "website", state: host ? "pass" : "fail", host },
     { id: "reviews", state: reviews > 0 ? "pass" : "fail", count: reviews, rating: reviews > 0 ? num(place.rating) : null },
     { id: "reviewLink", state: googleLink(place.googleMapsLinks?.writeAReviewUri) ? "pass" : "fail" },
-    { id: "serviceArea", state: "signin" },
-    { id: "posts", state: "signin" },
-    { id: "replies", state: "signin" },
+    // Google sets pureServiceAreaBusiness only for a listing with no storefront: its address is hidden
+    // and it shows the areas it serves. Either set-up is allowed; the check says which one customers see.
+    { id: "serviceArea", state: "pass", kind: place.pureServiceAreaBusiness === true ? "service-area" : "storefront" },
+    ...listingChecks(read, now),
   ];
+}
+
+/** Where Google puts the listing, or null. */
+export function placeLocation(place: Place): { lat: number; lng: number } | null {
+  const lat = num(place.location?.latitude);
+  const lng = num(place.location?.longitude);
+  return lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
 const component = (place: Place, type: string) => place.addressComponents?.find((c) => Array.isArray(c.types) && c.types.includes(type));
@@ -243,9 +268,14 @@ export function resolveQuery(params: URLSearchParams): ScanQuery | null {
   return query;
 }
 
-/** Run one scan. `key` is the Google Places API key. */
-export async function runScan(query: ScanQuery, key: string, now: () => number = Date.now): Promise<ScanOutcome> {
+/**
+ * Run one scan. `key` is the Google Places API key; `listingKey` the Olostep key for posts and
+ * replies (without it those checks are left out).
+ */
+export async function runScan(query: ScanQuery, key: string, now: () => number = Date.now, listingKey?: string): Promise<ScanOutcome> {
   const started = now();
+  // The Maps listing read is slow (10 to 30 seconds): start it first and let it run beside the rest.
+  const listing = readListing(query.place, listingKey).catch(() => null);
   const details = await upstreamJson<Place>(
     "tool-scan details",
     `${DETAILS_URL}${encodeURIComponent(query.place)}`,
@@ -275,6 +305,7 @@ export async function runScan(query: ScanQuery, key: string, now: () => number =
   const deadline = started + SCAN_LIMITS.budgetMs - SEARCH_TIMEOUT_MS;
   const points = await pool(zips, SCAN_LIMITS.concurrency, (z) => rankFrom(z, query.phrase, ids, key), { deadline, skip: pointOf, now });
   if (points.length > 0 && points.every((p) => !p.ok)) return { ok: false, error: "upstream-failed" };
+  const read = await listing;
 
   const result: ScanResult = {
     place: {
@@ -284,8 +315,10 @@ export async function runScan(query: ScanQuery, key: string, now: () => number =
       zip: home.zip,
       county: home.county,
       mapsUri: googleLink(place.googleMapsLinks?.placeUri) ?? googleLink(place.googleMapsUri),
+      website: websiteHost(place.websiteUri) ? cleanText(place.websiteUri, 300) : null,
+      location: placeLocation(place),
     },
-    checks: auditOf(place),
+    checks: auditOf(place, read, now()),
     reviewUri: googleLink(place.googleMapsLinks?.writeAReviewUri),
     rank: {
       phrase: query.phrase,
@@ -297,5 +330,6 @@ export async function runScan(query: ScanQuery, key: string, now: () => number =
       points,
     },
   };
-  return { ok: true, result, complete: points.every((p) => p.ok) };
+  // A missing listing read is retried soon (it may have timed out), like a failed rank point.
+  return { ok: true, result, complete: points.every((p) => p.ok) && (read !== null || !listingKey) };
 }

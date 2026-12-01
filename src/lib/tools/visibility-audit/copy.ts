@@ -2,7 +2,7 @@
  * Tool 07, visibility audit: the copy keys its toolPage document must hold, the {tokens} each may use,
  * and the typed record the component and its script share. Pure: no DOM, network or data files.
  */
-import { DATA_CHECKS, SIGNIN_CHECKS } from "../scan-query";
+import { DATA_CHECKS, LISTING_CHECKS } from "../scan-query";
 import { tradeKey } from "../text";
 
 /**
@@ -14,7 +14,7 @@ export const phraseKey = <N extends string>(naics: N) => `phrase${naics}` as con
 /** The copy keys every offered trade needs. */
 export const tradeCopyKeys = (trades: readonly string[]): TradeKey[] => [...trades.map(tradeKey), ...trades.map(phraseKey)];
 export type TradeKey = `trade${string}` | `phrase${string}`;
-const checkIds = [...DATA_CHECKS, ...SIGNIN_CHECKS] as const;
+const checkIds = [...DATA_CHECKS, ...LISTING_CHECKS] as const;
 type CheckKey = `check.${(typeof checkIds)[number]}`;
 
 /** Keys shown as written: no {tokens} allowed. */

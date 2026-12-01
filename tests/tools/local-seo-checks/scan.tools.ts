@@ -52,6 +52,8 @@ beforeEach(() => {
   searchStatus = () => 200;
   details = { status: 200, body: howardPlace };
   vi.stubEnv("GOOGLE_PLACES_API_KEY", "test-key");
+  // No Olostep read in these tests (the real .env may hold a key): posts and replies are left out.
+  vi.stubEnv("OLOSTEP_API_KEY", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const headers = Object.fromEntries(Object.entries((init.headers ?? {}) as Record<string, string>));
@@ -84,7 +86,7 @@ describe("GET /api/tool-scan: requests to Google", () => {
     expect(call.headers["X-Goog-Api-Key"]).toBe("test-key");
     expect(call.headers["X-Goog-FieldMask"]).toBe(DETAILS_FIELD_MASK);
     const fields = DETAILS_FIELD_MASK.split(",");
-    for (const f of ["googleMapsLinks.writeAReviewUri", "regularOpeningHours.periods", "businessStatus", "rating", "userRatingCount", "websiteUri", "photos.name", "primaryType"]) expect(fields).toContain(f);
+    for (const f of ["googleMapsLinks.writeAReviewUri", "regularOpeningHours.periods", "businessStatus", "rating", "userRatingCount", "websiteUri", "photos.name", "primaryType", "location", "pureServiceAreaBusiness"]) expect(fields).toContain(f);
     // Nothing the audit does not read (reviews text, phone, atmosphere fields).
     for (const f of fields) expect(f).not.toMatch(/^(reviews|nationalPhoneNumber|editorialSummary|priceLevel)/);
   });
@@ -229,21 +231,40 @@ describe("GET /api/tool-scan: refusals", () => {
 describe("audit", () => {
   const check = (place: object, id: string) => auditOf(place).find((c) => c.id === id) as any;
 
-  it("a complete listing passes every public check; sign-in checks are never guessed", () => {
+  it("a complete listing passes every check it can read; posts and replies are left out without a listing read", () => {
     const checks = auditOf(howardPlace);
     expect(checks.filter((c) => c.state === "fail")).toEqual([]);
-    expect(checks.filter((c) => c.state === "signin").map((c) => c.id)).toEqual(["serviceArea", "posts", "replies"]);
+    expect(checks.map((c) => c.id)).toEqual(["status", "category", "hours", "photos", "website", "reviews", "reviewLink", "serviceArea"]);
     expect(check(howardPlace, "photos")).toEqual({ id: "photos", state: "pass", count: 10, capped: true });
     expect(check(howardPlace, "reviews")).toEqual({ id: "reviews", state: "pass", count: 58, rating: 4.7 });
     expect(check(howardPlace, "website")).toMatchObject({ host: "ames-hvac.example" });
     expect(check(howardPlace, "category")).toMatchObject({ label: "HVAC contractor" });
   });
 
-  it("an empty listing fails each public check", () => {
+  it("an empty listing fails each check it can read", () => {
     const checks = auditOf({});
     expect(checks.filter((c) => c.state === "fail").map((c) => c.id)).toEqual(["status", "category", "hours", "photos", "website", "reviews", "reviewLink"]);
     expect(check({}, "status").detail).toBe("unknown");
     expect(check({}, "reviews").rating).toBeNull();
+  });
+
+  it("says how the listing is set up, from Google's pureServiceAreaBusiness", () => {
+    expect(check({ pureServiceAreaBusiness: true }, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "service-area" });
+    expect(check({ pureServiceAreaBusiness: false }, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "storefront" });
+    expect(check({}, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "storefront" });
+  });
+
+  it("keeps Google's opening-hours lines for the summary", () => {
+    expect(check({ regularOpeningHours: { weekdayDescriptions: ["Monday: 7:00 AM – 5:00 PM", 42, ""] } }, "hours")).toEqual({ id: "hours", state: "pass", days: ["Monday: 7:00 AM – 5:00 PM"] });
+  });
+
+  it("adds posts and replies only from a trusted listing read", () => {
+    const now = Date.parse("2026-12-01T12:00:00Z");
+    const read = { posts: { count: 3, latest: "2026-11-20T00:00:00.000Z" }, replies: { replied: 4, read: 5 } };
+    const checks = auditOf(howardPlace, read, now);
+    expect(checks.find((c) => c.id === "posts")).toEqual({ id: "posts", state: "pass", latest: "2026-11-20T00:00:00.000Z", count: 3 });
+    expect(checks.find((c) => c.id === "replies")).toEqual({ id: "replies", state: "fail", replied: 4, read: 5 });
+    expect(auditOf(howardPlace, null, now).some((c) => c.id === "posts" || c.id === "replies")).toBe(false);
   });
 
   it("names the closed status", () => {

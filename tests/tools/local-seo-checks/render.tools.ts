@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { copy, type ToolPage } from "../../../src/lib/tools/content";
-import { ALL_CHECKS, COPY_KEYS, COPY_TOKENS, auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "../../../src/lib/tools/local-seo-checks/view";
-import { RANK_TOP, type Check, type ScanError } from "../../../src/lib/tools/scan-query";
+import { ALL_CHECKS, COPY_KEYS, COPY_TOKENS, MARKS, auditCounts, checkView, errorReason, rankCounts, type ScanCopy } from "../../../src/lib/tools/local-seo-checks/view";
+import { type Check, type ScanError } from "../../../src/lib/tools/scan-query";
 import { fill } from "../../../src/lib/tools/text";
 import { getJson } from "../../../src/lib/tools/client";
 import { fixture, renderTool, textOf } from "../harness";
@@ -12,29 +12,38 @@ const t = (): ScanCopy => copy(doc(), COPY_KEYS, { tokens: COPY_TOKENS }) as Sca
 const without = (key: string): ToolPage => ({ ...doc(), copy: doc().copy.filter((c) => c.key !== key) });
 const withValue = (key: string, value: string): ToolPage => ({ ...doc(), copy: doc().copy.map((c) => (c.key === key ? { ...c, value } : c)) });
 
-describe("local SEO checks page", () => {
-  it("renders the form, results scaffold and sources from the document", async () => {
+describe("Google Profile Audit page (approved boards GPA-00 B to GPA-06 A)", () => {
+  it("renders the form, the hidden results and the sources from the document", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
     const c = t();
-    for (const k of ["formTitle", "businessLabel", "phraseLabel", "zipsLabel", "runButton", "auditTitle", "rankTitle", "reviewTitle", "copyButton", "table.zip", "table.rank", "sourcesLabel"] as const) expect(text).toContain(c[k]);
+    for (const k of ["formTitle", "formLead", "businessLabel", "phraseLabel", "runButton", "checksTitle", "checksLead", "rankLead", "listTitle", "reviewTitle", "reviewLead", "signTitle", "copyButton", "reviewTest", "overTilesLabel"] as const) expect(text).toContain(c[k]);
+    // Highlighted words of each fixed heading are in a <mark>.
+    expect(html).toContain(`<mark>${c.formMark}</mark>`);
+    expect(html).toContain(`<mark>${c.checksMark}</mark>`);
+    expect(html).toContain(`<mark>${c.reviewMark}</mark>`);
     expect(html).toContain('role="combobox"');
-    expect(html).toContain('aria-controls="lsc-business-list"');
-    expect(html).toContain('role="listbox"');
-    expect(html).toMatch(/<div class="lsc-results tl-results"[^>]*hidden/);
-    expect(html).toContain('data-tool-props="lsc"');
-    for (const s of doc().sources ?? []) expect(html).toContain(s.url);
-    // Every visible token was filled.
+    expect(html).toMatch(/<div class="gpa-results tl-results"[^>]*hidden/);
+    expect(html).toMatch(/<div class="gpa-zips"[^>]*hidden/);
+    expect(html).toContain('data-tool-props="gpa"');
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
-  it("fails the build when copy is missing or uses a token the code does not fill", async () => {
-    await expect(renderTool(without("rankTitle"))).rejects.toThrow(/missing copy: rankTitle/);
-    await expect(renderTool(withValue("check.photos.pass", "{count} photos in {year}"))).rejects.toThrow(/\{year\}/);
-    await expect(renderTool(withValue("runButton", "Run {now}"))).rejects.toThrow(/no tokens/);
+  it("never asks the visitor to check something by hand", async () => {
+    const text = textOf(await renderTool(SLUG));
+    const all = [text, ...doc().copy.map((x) => x.value), ...(doc().faqs ?? []).map((f) => `${f.question} ${f.answer}`)].join("\n");
+    expect(all).not.toMatch(/check (it |them )?yourself|check in your business profile|three to check/i);
   });
 
-  it("has words for every check, state and error", () => {
+  it("fails the build when copy is missing, uses a token the code does not fill, or a mark is not in its title", async () => {
+    await expect(renderTool(without("rankLead"))).rejects.toThrow(/missing copy: rankLead/);
+    await expect(renderTool(withValue("check.photos.pass", "{count} photos in {year}"))).rejects.toThrow(/\{year\}/);
+    await expect(renderTool(withValue("runButton", "Run {now}"))).rejects.toThrow(/no tokens/);
+    await expect(renderTool(withValue("formMark", "not in the title"))).rejects.toThrow(/must be words of "formTitle"/);
+    for (const [title, mark] of MARKS) expect(t()[title]).toContain(t()[mark]);
+  });
+
+  it("has words for every check and state", () => {
     const c = t();
     const samples: Check[] = [
       { id: "status", state: "pass", detail: null },
@@ -45,93 +54,75 @@ describe("local SEO checks page", () => {
       { id: "category", state: "pass", label: "Roofing contractor" },
       { id: "category", state: "pass", label: null },
       { id: "category", state: "fail", label: null },
-      { id: "hours", state: "pass" },
-      { id: "hours", state: "fail" },
+      { id: "hours", state: "pass", days: ["Monday: 7:00 AM – 5:00 PM", "Tuesday: 7:00 AM – 5:00 PM", "Wednesday: Closed"] },
+      { id: "hours", state: "pass", days: [] },
+      { id: "hours", state: "fail", days: [] },
       { id: "photos", state: "pass", count: 4, capped: false },
+      { id: "photos", state: "pass", count: 1, capped: false },
       { id: "photos", state: "pass", count: 10, capped: true },
       { id: "photos", state: "fail", count: 0, capped: false },
       { id: "website", state: "pass", host: "example.com" },
       { id: "website", state: "fail", host: null },
       { id: "reviews", state: "pass", count: 1234, rating: 4.25 },
       { id: "reviews", state: "pass", count: 2, rating: null },
+      { id: "reviews", state: "pass", count: 1, rating: 5 },
+      { id: "reviews", state: "pass", count: 1, rating: null },
       { id: "reviews", state: "fail", count: 0, rating: null },
       { id: "reviewLink", state: "pass" },
       { id: "reviewLink", state: "fail" },
-      { id: "serviceArea", state: "signin" },
-      { id: "posts", state: "signin" },
-      { id: "replies", state: "signin" },
+      { id: "serviceArea", state: "pass", kind: "service-area" },
+      { id: "serviceArea", state: "pass", kind: "storefront" },
+      { id: "posts", state: "pass", latest: "2026-11-20T00:00:00.000Z", count: 2 },
+      { id: "posts", state: "fail", latest: "2026-08-01T00:00:00.000Z", count: 2 },
+      { id: "posts", state: "fail", latest: null, count: 0 },
+      { id: "replies", state: "pass", replied: 5, read: 5 },
+      { id: "replies", state: "fail", replied: 2, read: 5 },
     ];
     expect(new Set(samples.map((s) => s.id))).toEqual(new Set(ALL_CHECKS));
     for (const s of samples) {
       const v = checkView(s, c);
-      for (const part of [v.title, v.rule, v.result, v.stateLabel]) {
+      for (const part of [v.title, v.result, v.stateLabel]) {
         expect(part.trim()).not.toBe("");
         expect(part).not.toMatch(/\{\w+\}/);
       }
     }
-    expect(checkView(samples[15], c).result).toContain("1,234");
-    expect(checkView(samples[15], c).result).toContain("4.3");
-    expect(checkView(samples[5], c).result).toContain("Roofing contractor");
+    expect(checkView(samples[8], c).result).toBe("Mon to Tue, 7:00 AM to 5:00 PM; Wed, Closed");
+    expect(checkView(samples[17], c).result).toBe("1,234, rated 4.3");
+    expect(checkView(samples[5], c).result).toBe("Roofing contractor");
+    expect(checkView(samples[29], c).result).toContain("5");
+    expect(checkView(samples[30], c).result).toBe(fill(c["check.replies.fail"], { replied: "2", read: "5" }));
+    expect(checkView(samples[27], c).result).toContain("30");
+  });
+
+  it("words every error, and counts what the title and bar show", () => {
+    const c = t();
     const codes: ScanError[] = ["bad-request", "not-found", "rate-limited", "upstream-failed", "not-configured"];
     for (const code of [...codes, "network", 42, null]) expect(errorReason(code, c).trim()).not.toBe("");
-    expect(errorReason("rate-limited", c)).toBe(c["error.rateLimited"]);
     expect(errorReason("anything", c)).toBe(c["error.network"]);
+    expect(auditCounts([{ id: "hours", state: "pass", days: [] }, { id: "website", state: "fail", host: null }])).toEqual({ passed: 1, total: 2 });
+    expect(rankCounts([{ ok: true, rank: 1 }, { ok: true, rank: 9 }, { ok: true, rank: null }, { ok: false, rank: null }], 3)).toEqual({ checked: 3, found: 2, top3: 1, failed: 1 });
   });
 
-  it("words each rank cell", () => {
-    const c = t();
-    expect(rankText({ ok: true, rank: 2 }, 20, c)).toBe("2");
-    expect(rankText({ ok: true, rank: null }, 20, c)).toContain("20");
-    expect(rankText({ ok: false, rank: null }, 20, c)).toBe(c["rank.failed"]);
-  });
-
-  it("counts only public checks in the audit summary", () => {
-    expect(auditCounts([{ id: "hours", state: "pass" }, { id: "website", state: "fail", host: null }, { id: "posts", state: "signin" }])).toEqual({ passed: 1, total: 2 });
-  });
-});
-
-describe("review fixes (tool 05)", () => {
-  it("says singular counts in the singular", () => {
-    const c = t();
-    expect(checkView({ id: "photos", state: "pass", count: 1, capped: false }, c).result).toBe(c["check.photos.passOne"]);
-    expect(checkView({ id: "reviews", state: "pass", count: 1, rating: 5 }, c).result).toBe(fill(c["check.reviews.passOne"], { rating: "5.0" }));
-    expect(checkView({ id: "reviews", state: "pass", count: 1, rating: null }, c).result).toBe(c["check.reviews.passNoRatingOne"]);
-    expect(rankAreaText({ area: "zips", points: [1], countyName: null }, c)).toBe(c["rankArea.zipsOne"]);
-    expect(rankAreaText({ area: "zips", points: [1, 2], countyName: null }, c)).toContain("2");
-    for (const s of ["check.photos.passOne", "check.reviews.passNoRatingOne", "rankArea.zipsOne", "rankSummary", "rankSummaryOne"] as const) expect(c[s]).not.toMatch(/\b1 (photos|reviews|ZIP areas)\b/);
-  });
-  it("names the top band with {top}, filled from RANK_TOP, and shows a legend for it", async () => {
-    const html = await renderTool(SLUG);
-    expect(textOf(html)).toContain(fill(t().rankLegend, { top: RANK_TOP }));
-    expect(html).toContain('class="lsc-swatch"');
-    await expect(renderTool(withValue("rankSummary", "For “{phrase}”: found in {found} of {checked}, top three in {top3}."))).rejects.toThrow(/must name the top band with \{top\}/);
-    for (const k of ["rankSummary", "rankSummaryOne", "rankLegend"] as const) expect(t()[k]).not.toMatch(/\bthree\b/i);
-  });
   it("maps a non-JSON error page (a 504 timeout) to Google failing, not to the visitor's connection", async () => {
     const answer = (status: number, body: string) => (async () => new Response(body, { status })) as unknown as typeof fetch;
     const r = await getJson("/api/tool-scan?x", { fetch: answer(504, "<html>FUNCTION_INVOCATION_TIMEOUT</html>") });
     expect(r).toMatchObject({ ok: false, code: "upstream-failed" });
     expect(errorReason(r.ok ? null : r.code, t())).toBe(t()["error.upstreamFailed"]);
   });
-  it("words the sign-in checks as public on Google but missing from the Places API", () => {
-    const c = t();
-    for (const k of ["check.serviceArea.signin", "check.replies.signin"] as const) {
-      expect(c[k]).toMatch(/Places API/);
-      expect(c[k]).toMatch(/Business Profile APIs/);
-      expect(c[k]).not.toMatch(/does not share .* publicly|only with the owner/);
-    }
-    expect(doc().faqs?.find((f) => f._key === "f1")?.answer).toMatch(/public listing.*Places API/);
-  });
-  it("shows the scan's loading state, dims old results, tells about the new tab, and has no raw hex", async () => {
-    const html = await renderTool(SLUG);
-    expect(html).toMatch(/class="tl-status tl-status-show"[^>]*id="lsc-status"|id="lsc-status"[^>]*class="tl-status tl-status-show"/);
-    expect(html).toContain('class="lsc-results tl-results"');
-    expect(html).toMatch(/<div class="tl-table-wrap" role="region" tabindex="0" aria-labelledby="lsc-caption">/);
-    expect(t().reviewOpen).toMatch(/new tab/);
-    expect(t().runBusy.trim()).not.toBe("");
-    expect(html).not.toMatch(/<style/);
+
+  it("keeps headings clear of the sticky header, uses one mark system and has no raw hex", async () => {
     const { readFileSync } = await import("node:fs");
     const src = readFileSync(new URL("../../../src/layouts/components/tools/local-seo-checks/Tool.astro", import.meta.url), "utf8");
+    expect(src).toMatch(/scroll-margin-top:\s*\d+px/);
     expect(src).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);
+    expect(src).not.toMatch(/text-transform:\s*uppercase|border-radius:\s*[1-9]|linear-gradient|letter-spacing:\s*\.\d+em/);
+    // The review link opens in a new tab and says so to screen readers.
+    expect(src).toMatch(/target="_blank"[^>]*>\{t\.reviewOpen\} <span class="gpa-sr">\{t\.newTab\}<\/span>/);
+  });
+
+  it("explains in the FAQ how posts and replies are read, and who reads them", () => {
+    const faqs = doc().faqs ?? [];
+    expect(faqs.find((f) => f._key === "f1")?.answer).toMatch(/Olostep/);
+    expect(faqs.find((f) => f._key === "f4")?.answer).toMatch(/Olostep/);
   });
 });

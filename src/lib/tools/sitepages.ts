@@ -274,6 +274,9 @@ export type PlaceArea = { name: string; kind: "town" | "county"; county: string 
 
 export type ZipMatch = ZipArea & { pages: string[] };
 export type PlaceMatch = PlaceArea & { pages: string[] };
+/** A postal town (the name the Postal Service gives a ZIP Code) and the ZIP Codes asked about that carry it. */
+export type TownArea = { name: string; county: string; zips: string[] };
+export type TownMatch = TownArea & { pages: string[] };
 
 export type SitePagesResult = {
   /** The host read. */
@@ -288,6 +291,11 @@ export type SitePagesResult = {
   zips: ZipMatch[];
   /** The counties of those ZIPs and their incorporated towns, with the pages naming them. */
   places: PlaceMatch[];
+  /**
+   * The postal towns of the ZIPs asked about, each with the pages naming the town or carrying one of
+   * its ZIP Codes, in the order the ZIPs were asked. Absent from answers built before towns existed.
+   */
+  towns?: TownMatch[];
 };
 
 /** The home page and other pages with no path words never count as an area page. */
@@ -320,6 +328,21 @@ export function matchPages(entries: readonly SitemapEntry[], zips: readonly ZipA
       return { ...p, pages: pick((w) => placeRun(w, name, { kind: p.kind, longer })) };
     }),
   };
+}
+
+/**
+ * Which postal towns have a page: a page naming the town (as a run of its own words, not inside a
+ * longer place name from `others`) or carrying one of its ZIP Codes.
+ */
+export function matchTowns(entries: readonly SitemapEntry[], towns: readonly TownArea[], others: readonly string[] = [], perArea: number = SITEPAGES_LIMITS.pagesPerArea): TownMatch[] {
+  const indexed = entries.filter((e) => !isHome(e.url)).map((e) => ({ url: e.url, words: pageWords(e) }));
+  const names = [...towns.map((t) => t.name), ...others].map(words);
+  return towns.map((t) => {
+    const name = words(t.name);
+    const longer = names.filter((o) => o.length > name.length && hasRun(o, name));
+    const hit = (w: string[]) => t.zips.some((z) => w.includes(z)) || placeRun(w, name, { kind: "town", longer });
+    return { ...t, pages: [...new Set(indexed.filter((p) => hit(p.words)).map((p) => p.url))].sort(byLength).slice(0, perArea) };
+  });
 }
 
 /** Counts for a summary line. */
