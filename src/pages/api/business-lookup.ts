@@ -87,7 +87,8 @@ const GOOGLE_TIMEOUT_MS = 5000;
 function json(status: number, payload: unknown): Response {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { "Content-Type": "application/json" },
+    // Google Places content may not be cached (Places API policies): no browser or CDN copy.
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 

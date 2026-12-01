@@ -3,11 +3,9 @@
  * Google's Place Photos (New) endpoint with skipHttpRedirect=true, so the API key stays on the server
  * and the browser gets only Google's short-lived image address (photoUri).
  *
- * Per business cache: the answer for a place id is kept in memory for PHOTO_CACHE_MS, so the same
- * business asked again (another phrase, other ZIP Codes, a reload) makes no new Google call, whatever
- * photo names the new scan carries. The route also sends CDN cache headers for the same time.
- * Google's terms limit caching Places content (place ids aside) and say a photo name may not be
- * cached; keep PHOTO_CACHE_MS short and see docs/LOOKUPS.md.
+ * Nothing is cached: Google's Places API policies say not to cache or store Places API content
+ * (place ids aside) and that a photo name may not be cached, so each request asks Google again and
+ * the route answers with Cache-Control: no-store.
  */
 import { upstreamJson } from "./http";
 
@@ -15,7 +13,6 @@ export const PHOTO_MEDIA = (name: string, width: number) => `https://places.goog
 /** Card tiles are about 110 px wide; twice that keeps them sharp on high-density screens. */
 export const PHOTO_WIDTH = 240;
 export const MAX_PHOTOS = 4;
-export const PHOTO_CACHE_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 5000;
 const PLACE_ID = /^[A-Za-z0-9_-]{10,90}$/;
 
@@ -44,28 +41,15 @@ export function photoUri(body: unknown): string | null {
   }
 }
 
-const cache = new Map<string, { at: number; uris: Array<string | null> }>();
-
-/** Forget every cached answer (tests). */
-export function clearPhotoCache(): void {
-  cache.clear();
-}
-
 /**
- * The image addresses for a business's photos, in order (null where Google gave none). From the
- * cache when this place was asked within PHOTO_CACHE_MS; otherwise one Google call per photo.
+ * The image addresses for a business's photos, in order (null where Google gave none): one Google
+ * call per photo, every time.
  */
-export async function photosFor(query: PhotoQuery, key: string, now: () => number = Date.now): Promise<{ uris: Array<string | null>; cached: boolean }> {
-  const hit = cache.get(query.place);
-  if (hit && now() - hit.at < PHOTO_CACHE_MS) return { uris: hit.uris, cached: true };
-  const uris = await Promise.all(
+export async function photosFor(query: PhotoQuery, key: string): Promise<Array<string | null>> {
+  return Promise.all(
     query.names.map(async (name) => {
       const r = await upstreamJson<unknown>("place-photos", PHOTO_MEDIA(name, PHOTO_WIDTH), { headers: { "X-Goog-Api-Key": key } }, TIMEOUT_MS);
       return r.ok ? photoUri(r.data) : null;
     }),
   );
-  // Keep only answers with at least one photo, so a failed call is tried again next time.
-  if (uris.some((u) => u !== null)) cache.set(query.place, { at: now(), uris });
-  if (cache.size > 1000) cache.delete(cache.keys().next().value as string);
-  return { uris, cached: false };
 }

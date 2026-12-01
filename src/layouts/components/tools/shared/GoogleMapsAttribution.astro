@@ -1,0 +1,17 @@
+---
+// Google Maps attribution for Google Places content shown without a Google Map, per Google's
+// "Policies and attributions for Places API" (developers.google.com/maps/documentation/places/web-service/policies):
+// the official Google Maps logo file, unmodified (public/tools/google-maps-logo.svg, the dark gray,
+// non-outlined version for plain light backgrounds), 18px tall (allowed: 16 to 19), with clear space
+// of 10px left, right and top and 5px below, labelled "Google Maps" and never translated. Place it at
+// the top or bottom of the Google content, inside the same container.
+type Props = { class?: string };
+const { class: extra } = Astro.props as Props;
+---
+
+<span class:list={["gmp-attribution", extra]} translate="no"><img src="/tools/google-maps-logo.svg" width="98" height="18" alt="Google Maps" /></span>
+
+<style is:global>
+  .gmp-attribution { display:inline-block; padding:10px 10px 5px; line-height:0; }
+  .gmp-attribution img { display:block; height:18px; width:auto; }
+</style>

@@ -36,11 +36,18 @@ Researched and not used: SpecStream (overlaps, weeks old), Valyu (licensed acade
 | Logo.dev | Live | `src/components/CompanyLogo.astro` |
 | Our own fetch | Built on branch `feat/pr-tool-rebuild` only, not live | `src/pages/api/business-site.ts`, `src/lib/tools/local-pr-angles/site.ts` (Local News Planner) |
 | Google Places (more fields) | Built on branch `feat/pr-tool-rebuild` only, not live: the Google Profile Audit's Place Details call also asks for `location` and `pureServiceAreaBusiness` (same Enterprise SKU, no extra cost), and the listing lookup returns the listing's ZIP Code, county and map point so the audit fills in the ZIP Codes near it | `src/lib/tools/scan.ts`, `src/pages/api/business-lookup.ts`, `src/lib/tools/home-area.ts` |
-| Google Place Photos (New) | Built on branch `feat/pr-tool-rebuild` only, not live: up to 4 listing photos on the Google Profile Audit's drawn listing, through `/api/place-photos` (key stays on the server, `skipHttpRedirect=true`), with each photo's required author attribution shown under it. Kept in memory per place id for 1 hour and sent with a 1-hour CDN cache header. Google's Places policies say not to cache Places content other than place ids, and that a photo name may not be cached; this short cache is the owner's call | `src/lib/tools/place-photos.ts`, `src/pages/api/place-photos.ts` |
+| Google Place Photos (New) | Built on branch `feat/pr-tool-rebuild` only, not live: up to 4 listing photos on the Google Profile Audit's drawn listing, through `/api/place-photos` (key stays on the server, `skipHttpRedirect=true`), with each photo's required author attribution shown with it. Nothing is cached | `src/lib/tools/place-photos.ts`, `src/pages/api/place-photos.ts` |
 | Census TIGERweb, GeoNames | Static data, not live calls: ZIP Code and county shapes for the audit's map, and postal town names for its town pages. Built by `scripts/tool-data/zip-shapes.py` | `public/tools/geo/<county>.json`, `src/data/tools/zip-names.json` |
 | Keenable, TinyFish, Exa, Tavily, Parallel, Firecrawl | **Not wired up.** Keys are in `.env` only; no code calls them yet | none |
 
 Update this table whenever a provider is wired in or removed.
+
+## Google Places content: no caching, Google Maps attribution
+
+Owner decision (2026-12-01), following Google's "Policies and attributions for Places API": "You must not pre-fetch, cache, or store Places API content beyond the allowed exceptions, although the place_id is exempt from caching restrictions", and for photos: "You cannot cache a photo name."
+
+- Every answer built from Places data (`/api/tool-scan`, `/api/place-photos`, `/api/business-lookup`) is sent with `Cache-Control: no-store`, and nothing from Places is kept in memory. Only place ids may be kept.
+- Wherever Places content shows without a Google Map (our rank map is not one), the official Google Maps logo is shown at the top or bottom of that content, in the same container: `src/layouts/components/tools/shared/GoogleMapsAttribution.astro` (official file `public/tools/google-maps-logo.svg`, dark gray for plain light backgrounds, 18px tall, 10px clear space left, right and top, 5px below, alt "Google Maps", `translate="no"`). Photo author attributions show next to the photos.
 
 ## Website reading order
 

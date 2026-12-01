@@ -1,8 +1,9 @@
 /**
  * GET /api/tool-scan: one listing scan (audit, review link and rank by ZIP) for the free tools.
  * Shared infrastructure: the logic and the answer's shape are in src/lib/tools/scan.ts and
- * src/lib/tools/scan-query.ts. Answers are cached by the CDN per address for a day (shorter when
- * some rank points failed), so build the address with scanPath() from scan-query.ts.
+ * src/lib/tools/scan-query.ts. Answers are Google Places content, which Google's Places API policies
+ * say not to cache or store, so every answer is sent with Cache-Control: no-store and every scan asks
+ * Google again.
  */
 import type { APIContext } from "astro";
 import { clientIp, fail, json, limiter } from "@/lib/tools/http";
@@ -10,8 +11,6 @@ import { resolveQuery, runScan } from "@/lib/tools/scan";
 
 export const prerender = false;
 
-const DAY = 24 * 60 * 60;
-const RETRY_SOON = 5 * 60;
 // One scan makes one Place Details call, up to a county's worth of free IDs Only searches and one
 const scans = limiter({ max: 6, windowMs: 10 * 60 * 1000 });
 
@@ -26,5 +25,5 @@ export async function GET(context: APIContext): Promise<Response> {
 
   const outcome = await runScan(query, key);
   if (!outcome.ok) return fail(outcome.error);
-  return json(200, outcome.result, { cache: outcome.complete ? DAY : RETRY_SOON });
+  return json(200, outcome.result);
 }

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PHOTO_CACHE_MS, clearPhotoCache, parsePhotoQuery, photoUri, photosFor } from "../../../src/lib/tools/place-photos";
+import { POST as lookup } from "../../../src/pages/api/business-lookup";
+import { parsePhotoQuery, photoUri, photosFor } from "../../../src/lib/tools/place-photos";
 import { cardPhotos, DETAILS_FIELD_MASK } from "../../../src/lib/tools/scan";
 import { MAX_SUGGESTIONS, phrasesFor, tradePlural } from "../../../src/lib/tools/local-seo-checks/trades";
 import { GET } from "../../../src/pages/api/place-photos";
@@ -10,7 +11,6 @@ let calls: string[] = [];
 
 beforeEach(() => {
   calls = [];
-  clearPhotoCache();
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string) => {
     calls.push(url);
@@ -25,34 +25,27 @@ afterEach(() => {
 });
 
 describe("listing photos (Place Photos New, through /api/place-photos)", () => {
-  it("asks Google once per photo, with the key in a header, and not again for the same business", async () => {
+  it("asks Google once per photo, with the key in a header, every time (nothing cached)", async () => {
     const q = { place: PLACE, names: [name(1), name(2)] };
-    const first = await photosFor(q, "k");
-    expect(first).toEqual({ uris: ["https://lh3.googleusercontent.com/places/p1=s240", "https://lh3.googleusercontent.com/places/p2=s240"], cached: false });
+    expect(await photosFor(q, "k")).toEqual(["https://lh3.googleusercontent.com/places/p1=s240", "https://lh3.googleusercontent.com/places/p2=s240"]);
     expect(calls).toHaveLength(2);
     expect(calls[0]).toBe(`https://places.googleapis.com/v1/${name(1)}/media?maxWidthPx=240&skipHttpRedirect=true`);
     expect(calls[0]).not.toContain("key=");
-    // Same business, even with new photo names from a later scan: no new Google call.
-    const again = await photosFor({ place: PLACE, names: [name(3)] }, "k");
-    expect(again.cached).toBe(true);
-    expect(calls).toHaveLength(2);
-    // After the cache time it asks again.
-    const later = await photosFor(q, "k", () => Date.now() + PHOTO_CACHE_MS + 1);
-    expect(later.cached).toBe(false);
+    // The same business again goes to Google again.
+    await photosFor(q, "k");
     expect(calls).toHaveLength(4);
   });
 
-  it("the route answers the same business twice with one round of Google calls and CDN cache headers", async () => {
+  it("the route sends no-store and asks Google on every request for the same business", async () => {
     vi.stubEnv("GOOGLE_PLACES_API_KEY", "k");
     const ask = () => GET({ request: new Request(`https://x.test/api/place-photos?place=${PLACE}&n=${encodeURIComponent(name(1))}&n=${encodeURIComponent(name(2))}`), clientAddress: "1.2.3.4" } as never);
     const a = await ask();
     expect(a.status).toBe(200);
-    expect(a.headers.get("cache-control")).toMatch(/s-maxage=3600/);
+    expect(a.headers.get("cache-control")).toBe("no-store");
     expect(calls).toHaveLength(2);
     const b = await ask();
-    expect(b.status).toBe(200);
-    expect(await b.json()).toEqual(await a.json());
-    expect(calls).toHaveLength(2);
+    expect(b.headers.get("cache-control")).toBe("no-store");
+    expect(calls).toHaveLength(4);
   });
 
   it("refuses photo names of another place, too many photos and bad ids", () => {
@@ -98,5 +91,16 @@ describe("search phrases from the listing's trade", () => {
     expect(tradePlural("Roofing Contractor")).toBe("roofing contractors");
     expect(tradePlural("Movers")).toBe("movers");
     expect(tradePlural(null)).toBeNull();
+  });
+});
+
+describe("listing lookup answers are not cached either", () => {
+  it("sends no-store on a details answer", async () => {
+    vi.stubEnv("GOOGLE_PLACES_API_KEY", "k");
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ id: PLACE, displayName: { text: "Acme" }, types: ["roofing_contractor", "establishment"], primaryType: "roofing_contractor" }), { status: 200 }));
+    const res = await lookup({ request: new Request("https://x.test/api/business-lookup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode: "details", placeId: PLACE }) }), clientAddress: "9.9.9.9" } as never);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect((await res.json()).primaryType).toBe("roofing_contractor");
   });
 });

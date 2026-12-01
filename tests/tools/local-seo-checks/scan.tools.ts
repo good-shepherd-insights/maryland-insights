@@ -151,14 +151,17 @@ describe("GET /api/tool-scan: rank math", () => {
     expect(r.checks.length).toBeGreaterThan(0);
   });
 
-  it("caches a complete scan for a day, a partly failed one briefly, and errors never", async () => {
+  it("never lets a scan be cached (Google Places content), so the same scan twice asks Google twice", async () => {
     const ok = await get(q(base));
-    expect(ok.headers.get("Cache-Control")).toContain("s-maxage=86400");
+    expect(ok.headers.get("Cache-Control")).toBe("no-store");
+    const before = detailCalls().length;
+    await get(q(base));
+    expect(detailCalls().length).toBe(before + 1);
     const c21044 = zipByCode("21044")!.center![0];
     searchStatus = (lat) => (lat === c21044 ? 500 : 200);
     const partial = await get(q(base));
     expect(partial.status).toBe(200);
-    expect(partial.headers.get("Cache-Control")).toContain("s-maxage=300");
+    expect(partial.headers.get("Cache-Control")).toBe("no-store");
     const r = (await bodyOf(partial)) as ScanResult;
     expect(r.rank.points.find((p) => p.zip === "21044")).toMatchObject({ ok: false, rank: null });
     expect(rankBand(r.rank.points.find((p) => p.zip === "21044")!)).toBe("failed");

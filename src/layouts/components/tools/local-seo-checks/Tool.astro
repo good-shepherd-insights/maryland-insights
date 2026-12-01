@@ -6,6 +6,7 @@
 // One scan (/api/tool-scan) gives the profile checks, review link and Maps rank; the town pages come from
 // /api/tool-sitepages for the website on the Google profile. Every word is toolPage copy; logic in
 // src/lib/tools/local-seo-checks/. Icons: Phosphor Icons (fill), MIT License (icons.ts).
+import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
 import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
@@ -50,6 +51,7 @@ const stars = [1, 2, 3, 4, 5];
             placeholder={t.businessPlaceholder}
             copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
           />
+          <GoogleMaps class="gpa-gmp gpa-gmp-picker" />
           <div class="tl-field gpa-phrase-field">
             <p class="gpa-label gpa-phrase-q" id="gpa-phrase-q">{t.phraseLabel}</p>
             <p class="gpa-phrase-hint" id="gpa-phrase-hint" data-gpa-phrase-hint>{t.phraseHint}</p>
@@ -90,11 +92,12 @@ const stars = [1, 2, 3, 4, 5];
         <div data-gpa-over-rank>
           <p class="gpa-small-h">{t.overTilesLabel}</p>
           <ol class="gpa-tiles" data-gpa-tiles></ol>
-          <ul class="gpa-legend">
+          <ul class="gpa-legend gpa-legend-tiles">
             <li><span class="gpa-key is-top" aria-hidden="true"></span>{fill(t.legendTop, { top: RANK_TOP })}</li>
             <li><span class="gpa-key" aria-hidden="true"></span>{fill(t.legendMid, { from: RANK_TOP + 1, depth })}</li>
             <li><span class="gpa-key is-none" aria-hidden="true"></span>{fill(t.legendNone, { depth })}</li>
           </ul>
+          <GoogleMaps class="gpa-gmp" />
         </div>
         <div class="gpa-stats">
           <div class="gpa-stat">
@@ -105,6 +108,7 @@ const stars = [1, 2, 3, 4, 5];
               </span>
             </div>
             <p class="gpa-strong" data-gpa-reviews></p>
+            <GoogleMaps class="gpa-gmp" />
           </div>
           <div class="gpa-stat">
             <p class="gpa-stat-line"><span class="gpa-stat-n" data-gpa-checks-n></span> <span class="gpa-strong">{t.checksStatLabel}</span></p>
@@ -125,7 +129,8 @@ const stars = [1, 2, 3, 4, 5];
         <p class="gpa-lead">{t.checksLead}</p>
         <div class="gpa-checks-wrap">
           <div>
-          <div class="gpa-card" aria-hidden="true">
+          <div class="gpa-card">
+            <div aria-hidden="true">
             <div class="gpa-card-photos" data-gpa-card-photos></div>
             <p class="gpa-card-name" data-gpa-card-name></p>
             <div class="gpa-card-rating" data-gpa-card-rating></div>
@@ -136,10 +141,17 @@ const stars = [1, 2, 3, 4, 5];
               <p><svg viewBox="0 0 256 256"><path d={ICONS.mapPin} /></svg><span data-gpa-card-town></span></p>
             </div>
             <div class="gpa-card-btns"><span>{t.cardCall}</span><span>{t.cardDirections}</span><span>{t.cardReview}</span></div>
+            </div>
+            <div class="gpa-card-foot">
+              <p class="gpa-note gpa-credit" hidden data-gpa-credit></p>
+              <GoogleMaps class="gpa-gmp" />
+            </div>
           </div>
-          <p class="gpa-note gpa-credit" hidden data-gpa-credit></p>
           </div>
-          <ul class="gpa-checks" data-gpa-checks></ul>
+          <div>
+            <ul class="gpa-checks" data-gpa-checks></ul>
+            <GoogleMaps class="gpa-gmp" />
+          </div>
         </div>
       </div>
     </section>
@@ -152,7 +164,10 @@ const stars = [1, 2, 3, 4, 5];
         <p class="tl-status" data-state="missing" hidden data-gpa-no-area>{t.rankNoArea}</p>
         <div class="gpa-rank" data-gpa-rank>
           <div>
-            <div class="gpa-map" data-gpa-map></div>
+            <div class="gpa-map-box">
+              <div class="gpa-map" data-gpa-map></div>
+              <div class="gpa-map-foot"><GoogleMaps class="gpa-gmp" /></div>
+            </div>
             <ul class="gpa-legend gpa-map-legend">
               <li><span class="gpa-key is-top" aria-hidden="true"></span>{fill(t.mapTop, { top: RANK_TOP })}</li>
               <li><span class="gpa-key is-near" aria-hidden="true"></span>{fill(t.mapNear, { from: RANK_TOP + 1, near: RANK_NEAR })}</li>
@@ -167,6 +182,7 @@ const stars = [1, 2, 3, 4, 5];
           <div>
             <p class="gpa-strong gpa-list-h">{t.listTitle}</p>
             <ol class="gpa-rank-list" data-gpa-rank-list></ol>
+            <GoogleMaps class="gpa-gmp" />
             <p class="gpa-note">{fill(t.listNoneNote, { depth })}</p>
           </div>
         </div>
@@ -197,12 +213,14 @@ const stars = [1, 2, 3, 4, 5];
               <figcaption>
                 <span class="gpa-strong" data-gpa-sign-name></span>
                 <span class="gpa-sign-stars" aria-hidden="true">{stars.map(() => <svg viewBox="0 0 256 256"><path d={ICONS.star} /></svg>)}</span>
+                <GoogleMaps class="gpa-gmp" />
               </figcaption>
             </figure>
           </div>
           <div class="gpa-review-side">
             <label class="gpa-label" for="gpa-review-link">{t.reviewLinkLabel}</label>
             <input class="tl-input gpa-input" id="gpa-review-link" type="text" readonly data-gpa-review-link />
+            <GoogleMaps class="gpa-gmp gpa-gmp-tight" />
             <button type="button" class="gpa-btn gpa-btn-ink" data-gpa-copy>{t.copyButton}</button>
             <a class="gpa-btn gpa-btn-line" href="#" rel="noopener" target="_blank" data-gpa-review-open>{t.reviewOpen} <span class="gpa-sr">{t.newTab}</span></a>
             <p class="gpa-note" data-gpa-qr-note>{t.reviewTest}</p>
@@ -343,7 +361,17 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .gpa-card-photos svg { width:20px; height:20px; }
   .gpa .gpa-card-photos img { display:block; width:100%; height:100%; object-fit:cover; }
   .gpa .gpa-card-photos span.has-img { background:var(--line); overflow:hidden; }
-  .gpa .gpa-credit { margin-top:8px; font-size:13px; }
+  .gpa .gpa-credit { margin:12px 0 0; font-size:13px; }
+  /* Google Maps attribution: left-aligned under the Google content it covers (clear space is in the component). */
+  .gpa .gpa-gmp { margin-left:-10px; }
+  .gpa .gpa-gmp-tight { margin-top:-12px; }
+  .gpa .gpa-gmp-picker { margin-top:-22px; justify-self:start; }
+  .gpa .gpa-card-foot { margin-top:4px; }
+  .gpa .gpa-map-box { border:2px solid var(--ink); background:var(--white); }
+  .gpa .gpa-map-box .gpa-map { border:0; }
+  .gpa .gpa-map-foot { border-top:1px solid var(--line); padding:0 0 0 12px; }
+  .gpa .gpa-map-foot .gpa-gmp { margin-left:-10px; }
+  .gpa .gpa-sign figcaption .gpa-gmp { margin:0; }
   .gpa .gpa-credit a { color:inherit; }
   .gpa .gpa-card-name { margin:16px 0 0; font-size:clamp(22px,2vw,26px); font-weight:700; line-height:1.2; }
   .gpa .gpa-card-rating { display:flex; align-items:center; gap:8px; margin-top:4px; }

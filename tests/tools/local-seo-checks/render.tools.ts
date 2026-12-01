@@ -125,3 +125,16 @@ describe("Google Profile Audit page (approved boards GPA-00 B to GPA-06 A)", () 
     expect((doc().faqs ?? []).some((f) => f._key === "f1")).toBe(false);
   });
 });
+
+describe("Google Maps attribution (Places API policies)", () => {
+  it("shows the official logo, labelled and untranslated, by every block of Google content", async () => {
+    const html = await renderTool(SLUG);
+    const marks = html.match(/<span class="gmp-attribution[^"]*" translate="no"><img src="\/tools\/google-maps-logo\.svg" width="98" height="18" alt="Google Maps"/g) ?? [];
+    // Business search, overview tiles, rating, listing card, check list, map, rank list, review sign, review link.
+    expect(marks.length).toBe(9);
+    const { readFileSync } = await import("node:fs");
+    const logo = readFileSync(new URL("../../../public/tools/google-maps-logo.svg", import.meta.url), "utf8");
+    expect(logo).toContain('viewBox="0 0 98 18"');
+    expect(logo).not.toMatch(/<script|href=/i);
+  });
+});
