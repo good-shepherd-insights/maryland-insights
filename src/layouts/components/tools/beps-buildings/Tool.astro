@@ -1,358 +1,681 @@
 ---
-// BEPS Building Map (tool folder beps-buildings), built to the owner's approved boards in page order:
-// BEP-01 Hero A (the tool's name, the county picker, the statewide total and a real county map),
-// BEP-01b What you get A, BEP-02 State A, BEP-03 County A, BEP-04 Largest A, BEP-05 Rules A and
-// BEP-06 Sources A. Every word is the toolPage's copy; every figure is MDE's covered-buildings list via
-// data.ts (build) or /tools/data/<fips>.json (after a pick). Map: Census county shapes (public/tools/geo).
-import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
-import MapLegend from "@/components/tools/shared/MapLegend.astro";
+// BEPS Help (tool folder beps-buildings, route /tools/beps-help), built to the owner's approved boards
+// BEP2-01 Hero to BEP2-07 Sources: one address field checked against MDE's estimated covered-buildings
+// list (/api/beps-search), what the listing means, the building's deadlines and limits (COMAR 26.28.03
+// Table 1), the fee if emissions stay the same, the money open to help, who can verify and what work
+// cuts emissions. Facts: research report "Maryland BEPS for businesses" (checked December 1, 2026).
+// The page prerenders a real listed building (7211 Bank Ct, Frederick) tagged "Example results";
+// the script replaces it with the visitor's building. Every word is the toolPage document's copy.
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
-import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { countyPanel, rankCounties, statewide, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
-import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
-import { bepsTotals, counties } from "@/lib/tools/data";
-import { formatDate, formatNumber } from "@/lib/tools/format";
-import { stateMap } from "@/lib/tools/geo-svg";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import sitesFile from "@/data/tools/beps-sites.json";
+import { copy, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
+import { LIMITS, MDPACE_FIPS, OWN_PACE_FIPS, PROGRAMS, siteOf, type SiteRow } from "@/lib/tools/beps-buildings/help";
+import { costOf, limitSteps, money, n, placeOf, resultOf, statusOf, streetOf, tonsText, VIEW_KEYS, VIEW_TOKENS, type ViewCopy } from "@/lib/tools/beps-buildings/view";
+import { counties } from "@/lib/tools/data";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { markParts } from "@/lib/tools/local-seo-checks/zips";
 import { fill } from "@/lib/tools/text";
 
 const { doc } = Astro.props as Props;
 
-const PLAIN = [
-  "formTitle", "formMark", "formLead", "pickLabel", "showButton", "totalLabel", "statMissing",
-  "mapAlt", "legend1", "legend2", "legend3", "legend4", "legendMissing",
-  "wygTitle", "wygMark", "wygLead", "wygMapTitle", "wygMapText", "wygCountyTitle", "wygCountyText", "wygLargeTitle", "wygLargeText", "colBuilding", "colCity", "colSqftShort",
-  "stateTitle", "stateMark", "countyLead", "largestMark", "largestNote", "colAddress", "colType", "colSqft", "noAddress", "cellMissing",
-  "rulesTitle", "rulesMark", "step2025", "step2025Text", "step2026", "step2026Text", "step2030", "step2030Text", "step2040", "step2040Text", "rulesNote",
-  "sourcesLabel",
+const PAGE = [
+  "formTitle", "formMark", "formLead", "addrLabel", "addrHint", "addrPlaceholder", "listLabel", "checkButton", "formNote", "noScript",
+  "searching", "noMatches", "searchError", "rateLimited", "pickOne", "matchCount",
+  "strip1Big", "strip1", "strip2Big", "strip2", "strip3Big", "strip3", "strip4Big", "strip4", "exampleTag",
+  "resLead", "recMatch", "recUse", "recArea", "recUbid", "recRule",
+  "otherTitle", "other1", "other1Text", "other2", "other2Text", "other3", "other3Text", "other4", "other4Text",
+  "t1Date", "t1Title", "t1Text", "t2Date", "t2Title", "t2Text", "t3Date", "t3Title", "t3Text", "t4Date", "t5Date", "t6Date", "t6Title", "t6Text",
+  "noteFuel", "noteFuelText", "noteExempt", "noteExemptText", "noteChange", "noteChangeText",
+  "costTitle", "costMark", "costLead", "useLabel", "useHint", "usePick", "areaLabel", "areaHint", "emisLabel", "emisHint", "costButton",
+  "useError", "areaError", "emisError", "outLimit", "outFee", "outFeeSub", "chartTitle", "chartSub", "costNote",
+  "moneyLead", "colHelp", "colGives", "colWho", "colStatus", "colNext",
+  "m.grant.name", "m.grant.sub", "m.grant.gives", "m.grant.who", "m.empower.name", "m.empower.sub", "m.empower.gives", "m.empower.who",
+  "m.pace.name", "m.pace.sub", "m.pace.gives", "m.pace.next", "m.meeha.name", "m.meeha.sub", "m.meeha.gives", "m.meeha.who", "m.meeha.next",
+  "m.assist.name", "m.assist.sub", "m.assist.gives", "m.assist.who", "m.assist.next", "m.federal.name", "m.federal.sub", "m.federal.gives", "m.federal.who", "m.federal.next",
+  "moneyNote", "helpTitle", "helpMark", "verifyTitle", "v1", "v2", "v3", "v4", "v5", "verifyNote", "notOwn", "notOwnText", "noVisit", "noVisitText",
+  "workTitle", "workLead", "w1", "w1Text", "w2", "w2Text", "w3", "w3Text", "w4", "w4Text", "w5", "w5Text", "w6", "w6Text", "sourcesLabel", "checked",
 ] as const;
-const TEMPLATED = {
-  totalNote: ["date"],
-  wygCountyLabel: ["county"],
-  stateLead: ["top", "unassigned"],
-  topItem: ["county", "count"],
-  countyTitleN: ["count", "county"],
-  countyMarkN: ["count"],
-  largestTitleIn: ["county"],
-  mapTip: ["county", "count"],
-  loading: ["county"],
-  error: ["county"],
-  countyFailed: ["county"],
-  countyLine: ["county", "count"],
-  countyEmpty: ["county"],
-  countyMissing: ["county"],
-  typesOther: ["count"],
-  fetched: ["date"],
-} as const;
-const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
-  tokens: { ...Object.fromEntries(PLAIN.map((k) => [k, []])), ...TEMPLATED },
-});
-for (const [title, mark] of [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["stateTitle", "stateMark"], ["rulesTitle", "rulesMark"]] as const) {
+const PAGE_TOKENS: Record<string, readonly string[]> = { ...Object.fromEntries(PAGE.map((k) => [k, []])), matchCount: ["count"] };
+const t = copy(doc, [...PAGE, ...VIEW_KEYS], { tokens: { ...PAGE_TOKENS, ...Object.fromEntries(VIEW_KEYS.map((k) => [k, VIEW_TOKENS[k] ?? []])) } });
+const v = pick(t, VIEW_KEYS) as ViewCopy;
+for (const [title, mark] of [["formTitle", "formMark"], ["costTitle", "costMark"], ["helpTitle", "helpMark"]] as const) {
   if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
 }
 
-const n = (v: number | null | undefined) => formatNumber(v) ?? t.statMissing;
-const list = counties.map((c) => ({ fips: c.fips, name: c.name, buildings: c.beps?.buildings ?? null }));
-const ranked = rankCounties(list);
-const state = statewide(list, bepsTotals);
-const updated = formatDate(bepsTotals.updated);
+// The example: a real row of the list (BEP2 boards), office, 65,000 sq ft, Frederick County.
+const EXAMPLE_UBID = "87F49HMP+H2W-9-18-10-19";
+const EXAMPLE_TONS = 40;
+const rows = sitesFile.data.rows as unknown as SiteRow[];
+const exRow = rows.find((r) => r[0] === EXAMPLE_UBID);
+if (!exRow) throw new Error(`beps-buildings: the example building ${EXAMPLE_UBID} is no longer on the list; pick another real office row.`);
+const ex = siteOf(exRow);
+const exResult = resultOf(ex, v);
+const exSteps = limitSteps(ex, exResult.check, v);
+const exCost = costOf(exResult.check.limits ?? [0, 0], ex.sqft ?? 0, EXAMPLE_TONS);
+const countyName = (fips: string | null) => counties.find((c) => c.fips === fips)?.name ?? "";
+const exCounty = countyName(ex.fips);
 
-// Covered buildings per county in four steps (boards BEP-01 and BEP-02).
-const CUTS = [100, 300, 1000];
-const STEPS = ["var(--beps-1)", "var(--rd-pale)", "var(--gold)", "var(--red)"];
-const stepOf = (v: number | null) => (v === null ? "var(--rd-off)" : STEPS[CUTS.findIndex((c) => v <= c) === -1 ? 3 : CUTS.findIndex((c) => v <= c)]);
-const key = [t.legend1, t.legend2, t.legend3, t.legend4].map((label, i) => ({ color: STEPS[i], label }));
-const anyMissing = list.some((c) => c.buildings === null);
-const mapKey = anyMissing ? [...key, { color: "var(--rd-off)", label: t.legendMissing }] : key;
-const geo = stateMap(760);
-const byFips = new Map(list.map((c) => [c.fips, c]));
-const shapes = geo.counties.map((s) => ({ ...s, buildings: byFips.get(s.fips)?.buildings ?? null, name: byFips.get(s.fips)?.name ?? s.name }));
-const topThree = ranked.filter((c) => c.buildings !== null).slice(0, 3);
-const stateLead = fill(t.stateLead, { top: topThree.map((c) => fill(t.topItem, { county: c.name, count: n(c.buildings) })).join(", "), unassigned: n(state.unassigned) });
-
-// The county panel, prerendered for Frederick County (the county the boards show) and redrawn by the script.
-const panelCopy: PanelCopy = { countyLine: t.countyLine, countyEmpty: t.countyEmpty, countyMissing: t.countyMissing, typesOther: t.typesOther, noAddress: t.noAddress };
-const first = counties.find((c) => c.fips === "021") ?? counties[0];
-const panel = countyPanel(first.name, first.beps, panelCopy);
-const maxBar = Math.max(1, ...panel.bars.map((b) => b.value));
-const countyH = panel.state === "ok" && first.beps
-  ? markParts(fill(t.countyTitleN, { count: n(first.beps.buildings), county: first.name }), fill(t.countyMarkN, { count: n(first.beps.buildings) }))
-  : { before: panel.line, mark: "", after: "" };
-const largestH = markParts(fill(t.largestTitleIn, { county: first.name }), t.largestMark);
 const formH = markParts(t.formTitle, t.formMark);
-const wygH = markParts(t.wygTitle, t.wygMark);
-const stateH = markParts(t.stateTitle, t.stateMark);
-const rulesH = markParts(t.rulesTitle, t.rulesMark);
-const steps = [["2025", t.step2025, t.step2025Text], ["2026", t.step2026, t.step2026Text], ["2030", t.step2030, t.step2030Text], ["2040", t.step2040, t.step2040Text]];
-const scriptCopy = { ...panelCopy, cellMissing: t.cellMissing, countyFailed: t.countyFailed, countyTitleN: t.countyTitleN, countyMarkN: t.countyMarkN, largestTitleIn: t.largestTitleIn, largestMark: t.largestMark };
+const costH = markParts(t.costTitle, t.costMark);
+const helpH = markParts(t.helpTitle, t.helpMark);
+const dueH = markParts(fill(v.dueTitle, { address: streetOf(ex) }), v.dueMark);
+const moneyH = markParts(fill(v.moneyTitle, { county: exCounty }), v.moneyMark);
+
+const strip = [[t.strip1Big, t.strip1], [t.strip2Big, t.strip2], [t.strip3Big, t.strip3], [t.strip4Big, t.strip4]];
+const others = [[t.other1, t.other1Text], [t.other2, t.other2Text], [t.other3, t.other3Text], [t.other4, t.other4Text]];
+const toneIcon = { ok: ICONS.checkCircle, warn: ICONS.warningCircle, no: ICONS.xCircle, info: ICONS.mapPin } as const;
+const uses = Object.entries(LIMITS).filter(([, l]) => l !== null).map(([k]) => k);
+
+const now = Date.now();
+const program = (id: string) => PROGRAMS.find((p) => p.id === id)!;
+const paceText = (fips: string | null, name: string) =>
+  fips && MDPACE_FIPS.includes(fips) ? fill(v["m.pace.in"], { county: name }) : fips && OWN_PACE_FIPS.includes(fips) ? fill(v["m.pace.own"], { county: name }) : fill(v["m.pace.none"], { county: name });
+const nextFor = (id: string, state: string) =>
+  id === "grant" ? (state === "closed" ? v["m.grant.after"] : v["m.grant.next"]) : id === "empower" ? (state === "closed" ? v["m.empower.after"] : v["m.empower.next"]) : t[`m.${id}.next` as keyof typeof t];
+const moneyRows = ["grant", "empower", "pace", "meeha", "assist", "federal"].map((id) => {
+  const s = id === "pace" ? { state: "rolling" as const, label: v["m.pace.status"] } : statusOf(program(id), now, v);
+  return {
+    id,
+    name: t[`m.${id}.name` as keyof typeof t],
+    sub: t[`m.${id}.sub` as keyof typeof t],
+    gives: t[`m.${id}.gives` as keyof typeof t],
+    who: id === "pace" ? paceText(ex.fips, exCounty) : t[`m.${id}.who` as keyof typeof t],
+    status: s,
+    next: nextFor(id, s.state),
+  };
+});
+
+const steps = [
+  { date: t.t1Date, title: t.t1Title, text: t.t1Text, hi: true },
+  { date: t.t2Date, title: t.t2Title, text: t.t2Text },
+  { date: t.t3Date, title: t.t3Title, text: t.t3Text },
+  { date: t.t4Date, title: exSteps.s4.title, text: exSteps.s4.text, key: "s4" },
+  { date: t.t5Date, title: exSteps.s5.title, text: exSteps.s5.text, key: "s5" },
+  { date: t.t6Date, title: t.t6Title, text: t.t6Text },
+];
+const verifiers = [t.v1, t.v2, t.v3, t.v4];
+const work = [[t.w1, t.w1Text], [t.w2, t.w2Text], [t.w3, t.w3Text], [t.w4, t.w4Text], [t.w5, t.w5Text], [t.w6, t.w6Text]];
+const chartAlt = fill(v.chartAlt, { list: exCost.years.map((y) => `${y.year} ${money(y.fee)}`).join(", ") });
+const countyNames = Object.fromEntries(counties.map((c) => [c.fips, c.name]));
 ---
 
-<div class="beps rd" data-beps aria-busy="false">
-  <!-- BEP-01 Hero A -->
-  <section class="rd-hero" aria-labelledby="beps-form-h">
-    <div class="hp-in beps-hero">
-      <div>
-        <h1 class="rd-h1" id="beps-form-h">{formH.before}<mark>{formH.mark}</mark>{formH.after}</h1>
-        <p class="rd-lead">{t.formLead}</p>
-        <form class="rd-form beps-form" novalidate data-beps-form aria-labelledby="beps-form-h">
-          <CountyPicker label={t.pickLabel} value={first.fips} />
-          <button type="submit" class="rd-btn">{t.showButton}</button>
-        </form>
-      </div>
-      <div>
-        <div class="beps-total">
-          <span class="rd-big beps-total-n">{n(state.total)}</span>
-          <p class="beps-total-l">{t.totalLabel}</p>
-          {updated && <p class="beps-total-d">{fill(t.totalNote, { date: updated })}</p>}
-        </div>
-        <div class="rd-map beps-map-box">
-          <svg class="zmap beps-map" viewBox={`0 0 ${geo.width} ${geo.height}`} role="img" aria-label={t.mapAlt}>
-            {shapes.map((s) => <path d={s.d} data-fips={s.fips} style={`fill:${stepOf(s.buildings)};stroke:var(--white)`} stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd"><title>{fill(t.mapTip, { county: s.name, count: n(s.buildings) })}</title></path>)}
-          </svg>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BEP-01b What you get A: the real list, statewide and for Frederick County -->
-  <section class="rd-sec rd-rule" aria-labelledby="beps-wyg-h">
+<div class="bh rd" data-bh>
+  <!-- BEP2-01 Hero -->
+  <section class="rd-hero" aria-labelledby="bh-h">
     <div class="hp-in">
-      <h2 class="rd-h2 rd-h2-s" id="beps-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
-      <p class="rd-lead">{t.wygLead}</p>
-      <div class="rd-wyg-grid">
-        <figure class="rd-fig">
-          <div class="rd-box">
-            <svg class="zmap" viewBox={`0 0 ${geo.width} ${geo.height}`} role="img" aria-label={t.mapAlt}>
-              {shapes.map((s) => <path d={s.d} style={`fill:${stepOf(s.buildings)};stroke:var(--white)`} stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd" />)}
-            </svg>
-            <MapLegend items={mapKey} />
+      <h1 class="rd-h1" id="bh-h">{formH.before}<mark>{formH.mark}</mark>{formH.after}</h1>
+      <p class="rd-lead bh-lead">{t.formLead}</p>
+      <noscript><p class="rd-note">{t.noScript}</p></noscript>
+      <form class="bh-form" novalidate role="search" aria-labelledby="bh-h" data-bh-form>
+        <div class="rd-field">
+          <label class="rd-label" for="bh-addr">{t.addrLabel}</label>
+          <p class="rd-hint" id="bh-addr-hint">{t.addrHint}</p>
+          <div class="bh-combo">
+            <svg class="bh-combo-ic" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.mapPin} /></svg>
+            <input class="tl-input bh-input" id="bh-addr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder={t.addrPlaceholder}
+              role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="bh-list" aria-describedby="bh-addr-hint bh-msg" data-bh-input />
+            <ul class="bh-list" id="bh-list" role="listbox" aria-label={t.listLabel} hidden data-bh-list></ul>
           </div>
-          <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
-        </figure>
-        <div class="rd-wyg-stack">
-          <figure class="rd-fig">
-            <div class="rd-box">
-              <span class="rd-big">{n(first.beps?.buildings)}</span>
-              <span class="rd-strong beps-wyg-l">{fill(t.wygCountyLabel, { county: first.name })}</span>
-              <ul class="rd-bars">
-                {panel.bars.slice(0, 4).map((b, i) => (
-                  <li class:list={{ "is-hi": i === 0 }}><span class="rd-bar-l"><strong>{b.label}</strong></span><span class="rd-bar"><span style={`width:${Math.max(1.5, (100 * b.value) / maxBar).toFixed(1)}%`}></span></span><span class="rd-bar-v">{b.display}</span></li>
-                ))}
-              </ul>
-            </div>
-            <figcaption><strong>{t.wygCountyTitle}</strong><span>{t.wygCountyText}</span></figcaption>
-          </figure>
-          <figure class="rd-fig">
-            <div class="rd-box">
-              <table class="rd-table">
-                <thead><tr><th scope="col">{t.colBuilding}</th><th scope="col">{t.colCity}</th><th scope="col" class="rd-num">{t.colSqftShort}</th></tr></thead>
-                <tbody>{panel.rows.slice(0, 4).map((r) => <tr><td>{r.address}</td><td>{r.place ?? ""}</td><td class="rd-num">{r.sqft ?? t.cellMissing}</td></tr>)}</tbody>
-              </table>
-            </div>
-            <figcaption><strong>{t.wygLargeTitle}</strong><span>{t.wygLargeText}</span></figcaption>
-          </figure>
+          <p class="bh-msg" id="bh-msg" aria-live="polite" data-bh-msg></p>
         </div>
-      </div>
+        <button type="submit" class="rd-btn bh-go" data-bh-go>
+          <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.buildings} /></svg>{t.checkButton}
+        </button>
+      </form>
+      <p class="rd-note bh-free">{t.formNote}</p>
+      <ol class="bh-strip">
+        {strip.map(([big, text], i) => <li class:list={{ "is-hi": i === 0 }}><strong>{big}</strong><span>{text}</span></li>)}
+      </ol>
     </div>
   </section>
 
-  <!-- BEP-02 State A -->
-  <section class="rd-sec rd-sand" aria-labelledby="beps-state-h">
+  <!-- BEP2-02 Result -->
+  <section class="rd-sec rd-rule rd-cream" aria-labelledby="bh-res-h" data-bh-result>
     <div class="hp-in">
-      <h2 class="rd-h2" id="beps-state-h">{stateH.before}<mark>{stateH.mark}</mark>{stateH.after}</h2>
-      <p class="rd-lead">{stateLead}</p>
-      <div class="beps-state-map">
-        <div class="rd-map">
-          <svg class="zmap beps-map" viewBox={`0 0 ${geo.width} ${geo.height}`} role="img" aria-label={t.mapAlt}>
-            {shapes.map((s) => <path d={s.d} data-fips={s.fips} style={`fill:${stepOf(s.buildings)};stroke:var(--white)`} stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd"><title>{fill(t.mapTip, { county: s.name, count: n(s.buildings) })}</title></path>)}
-          </svg>
+      <h2 class="rd-h2" id="bh-res-h" tabindex="-1" data-bh-res-h><mark>{exResult.head.mark}</mark>{exResult.head.rest}</h2>
+      <p class="rd-lead" data-bh-res-lead>{t.resLead}</p>
+      <p class="rd-tag" data-bh-ex>{t.exampleTag}</p>
+      <div class="bh-res" data-bh-found>
+        <div>
+          <div class="rd-box bh-rec">
+            <p class="bh-rec-k">{t.recMatch}</p>
+            <p class="bh-rec-addr" data-bh-addr>{placeOf(ex)}</p>
+            <dl class="bh-dl">
+              <div><dt>{t.recUse}</dt><dd data-bh-use>{ex.use}</dd></div>
+              <div><dt>{t.recArea}</dt><dd data-bh-area>{n(ex.sqft)} sq ft</dd></div>
+              <div><dt>{t.recUbid}</dt><dd class="bh-ubid" data-bh-ubid>{ex.ubid}</dd></div>
+            </dl>
+            <div class="bh-rule" data-bh-rule>
+              <p class="bh-rule-k"><span>{t.recRule}</span><span data-bh-rule-v>{fill(v.recListed, { sqft: n(ex.sqft) })}</span></p>
+              <div class="bh-rule-bar" aria-hidden="true"><span class="bh-rule-fill" style="width:100%" data-bh-rule-fill></span><span class="bh-rule-line" style={`left:${((exResult.sizeShare ?? 1) * 100).toFixed(1)}%`} data-bh-rule-line></span></div>
+            </div>
+          </div>
+          <p class="bh-flag" hidden data-bh-flag></p>
+          <ul class="bh-checks" data-bh-checks>
+            {exResult.checks.map((c) => (
+              <li class={`is-${c.tone}`}><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={toneIcon[c.tone]} /></svg><div><strong>{c.title}</strong><span>{c.text}</span></div></li>
+            ))}
+          </ul>
         </div>
-        <MapLegend items={mapKey} />
+        <div class="bh-map" data-bh-map>
+          <ZipMap fips={ex.fips ?? "021"} pin={ex.lat && ex.lng ? { lat: ex.lat, lng: ex.lng, name: streetOf(ex) } : null} label={fill(v.mapLabel, { county: exCounty, address: streetOf(ex) })} width={620} />
+        </div>
       </div>
-    </div>
-  </section>
-
-  <div id="beps-county" data-beps-panel>
-    <!-- BEP-03 County A -->
-    <section class="rd-sec" aria-labelledby="beps-county-h">
-      <div class="hp-in">
-        <h2 class="rd-h2" id="beps-county-h" tabindex="-1" data-beps-county-title>{countyH.before}{countyH.mark && <mark>{countyH.mark}</mark>}{countyH.after}</h2>
-        <ToolStatus messages={{ loading: t.loading, error: t.error }} />
-        <p class="rd-lead" data-beps-detail hidden={panel.state !== "ok"}>{t.countyLead}</p>
-        <ul class="rd-bars beps-types" data-beps-detail data-beps-bars hidden={panel.state !== "ok"}>
-          {panel.bars.map((b, i) => (
-            <li class:list={{ "is-hi": i === 0 }}><span class="rd-bar-l"><strong>{b.label}</strong></span><span class="rd-bar"><span style={`width:${Math.max(1.5, (100 * b.value) / maxBar).toFixed(1)}%`}></span></span><span class="rd-bar-v">{b.display}</span></li>
-          ))}
+      <p class="bh-none" hidden data-bh-none></p>
+      <div class="bh-others">
+        <h3 class="rd-h3">{t.otherTitle}</h3>
+        <ul>
+          {others.map(([title, text]) => <li><strong>{title}</strong><span>{text}</span></li>)}
         </ul>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- BEP-04 Largest A -->
-    <section class="rd-sec rd-cream" aria-labelledby="beps-large-h" data-beps-detail hidden={panel.state !== "ok"}>
-      <div class="hp-in">
-        <h2 class="rd-h2" id="beps-large-h" data-beps-large-title>{largestH.before}<mark>{largestH.mark}</mark>{largestH.after}</h2>
-        <p class="rd-lead">{t.largestNote}</p>
-        <div class="rd-table-wrap" role="region" tabindex="0" aria-labelledby="beps-large-h">
-          <table class="rd-table beps-table">
-            <thead><tr><th scope="col">{t.colAddress}</th><th scope="col">{t.colType}</th><th scope="col" class="rd-num">{t.colSqft}</th></tr></thead>
-            <tbody data-beps-rows>
-              {panel.rows.map((r) => (
-                <tr>
-                  <td class="beps-addr">{r.address}{r.place && <span class="beps-place">{r.place}</span>}</td>
-                  <td>{r.type ?? t.cellMissing}</td>
-                  <td class="rd-num">{r.sqft ?? t.cellMissing}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- BEP-05 Rules A -->
-  <section class="rd-sec" aria-labelledby="beps-rules-h">
+  <!-- BEP2-03 Due -->
+  <section class="rd-sec" aria-labelledby="bh-due-h" data-bh-due>
     <div class="hp-in">
-      <h2 class="rd-h2" id="beps-rules-h">{rulesH.before}<mark>{rulesH.mark}</mark>{rulesH.after}</h2>
-      <ol class="beps-steps">
-        {steps.map(([year, title, text], i) => (
-          <li class:list={{ "is-first": i === 0 }}><span class="rd-big">{year}</span><strong>{title}</strong><span>{text}</span></li>
+      <h2 class="rd-h2" id="bh-due-h" data-bh-due-h>{dueH.before}<mark>{dueH.mark}</mark>{dueH.after}</h2>
+      <p class="rd-lead" data-bh-due-lead>{exSteps.lead}</p>
+      <p class="rd-tag" data-bh-ex>{t.exampleTag}</p>
+      <ol class="bh-time">
+        {steps.map((s) => (
+          <li class:list={{ "is-hi": s.hi }} data-bh-step={s.key}>
+            <span class="bh-time-d">{s.date}</span>
+            <div><strong data-bh-step-t>{s.title}</strong><span data-bh-step-x>{s.text}</span></div>
+          </li>
         ))}
       </ol>
-      <p class="rd-note beps-rules-note">{t.rulesNote}</p>
+      <div class="bh-notes">
+        <div><strong>{t.noteFuel}</strong><span>{t.noteFuelText}</span></div>
+        <div><strong>{t.noteExempt}</strong><span>{t.noteExemptText}</span></div>
+        <div><strong>{t.noteChange}</strong><span>{t.noteChangeText}</span></div>
+      </div>
     </div>
   </section>
 
-  <!-- BEP-06 Sources A -->
-  <section class="rd-sec beps-src">
+  <!-- BEP2-04 Cost -->
+  <section class="rd-sec rd-sand" aria-labelledby="bh-cost-h">
     <div class="hp-in">
-      <SourceLine label={t.sourcesLabel} used={["beps"]} refs={doc.sources} fetched={t.fetched} />
+      <h2 class="rd-h2" id="bh-cost-h">{costH.before}<mark>{costH.mark}</mark>{costH.after}</h2>
+      <p class="rd-lead">{t.costLead}</p>
+      <p class="rd-tag" data-bh-ex>{t.exampleTag}</p>
+      <div class="bh-cost">
+        <form class="bh-cost-f" novalidate data-bh-cost>
+          <div class="rd-field">
+            <label class="rd-label" for="bh-use">{t.useLabel}</label>
+            <p class="rd-hint" id="bh-use-hint">{t.useHint}</p>
+            <select class="tl-input bh-select" id="bh-use" aria-describedby="bh-use-hint bh-use-err" data-bh-cost-use>
+              <option value="">{t.usePick}</option>
+              {uses.map((u) => <option value={u} selected={u === exResult.check.type}>{u}</option>)}
+            </select>
+            <p class="tl-err" id="bh-use-err" data-bh-err="use"></p>
+          </div>
+          <div class="rd-field">
+            <label class="rd-label" for="bh-area">{t.areaLabel}</label>
+            <p class="rd-hint" id="bh-area-hint">{t.areaHint}</p>
+            <input class="tl-input" id="bh-area" type="text" inputmode="numeric" autocomplete="off" value={n(ex.sqft)} aria-describedby="bh-area-hint bh-area-err" data-bh-cost-area />
+            <p class="tl-err" id="bh-area-err" data-bh-err="area"></p>
+          </div>
+          <div class="rd-field">
+            <label class="rd-label" for="bh-emis">{t.emisLabel}</label>
+            <p class="rd-hint" id="bh-emis-hint">{t.emisHint}</p>
+            <input class="tl-input" id="bh-emis" type="text" inputmode="decimal" autocomplete="off" value={String(EXAMPLE_TONS)} aria-describedby="bh-emis-hint bh-emis-err" data-bh-cost-emis />
+            <p class="tl-err" id="bh-emis-err" data-bh-err="emis"></p>
+          </div>
+          <button type="submit" class="rd-btn">{t.costButton}</button>
+        </form>
+        <div class="bh-cost-out" aria-live="polite" data-bh-cost-out>
+          <div class="bh-out3">
+            <div class="bh-out"><span class="bh-out-n" data-bh-o-limit>{fill(v.tons, { tons: tonsText(exCost.first.limit) })}</span><strong>{t.outLimit}</strong><span data-bh-o-limit-s>{fill(v.outLimitSub, { kg: String(exResult.check.limits?.[0] ?? "") })}</span></div>
+            <div class="bh-out"><span class="bh-out-n" data-bh-o-over>{fill(v.tons, { tons: tonsText(exCost.first.over) })}</span><strong data-bh-o-over-l>{v.outOver}</strong><span data-bh-o-over-s>{v.outOverSub}</span></div>
+            <div class="bh-out is-fee"><span class="bh-out-n" data-bh-o-fee>{money(exCost.first.fee)}</span><strong>{t.outFee}</strong><span>{t.outFeeSub}</span></div>
+          </div>
+          <h3 class="rd-h3 bh-chart-h">{t.chartTitle}</h3>
+          <p class="rd-note">{t.chartSub}</p>
+          <ol class="bh-chart" role="img" aria-label={chartAlt} data-bh-chart>
+            {exCost.years.map((y) => (
+              <li class:list={{ "is-2035": y.year === 2035, "is-2040": y.year === 2040 }}><span class="bh-chart-y">{y.year}</span><span class="bh-chart-b"><span style={`width:${((y.fee / exCost.max) * 100).toFixed(1)}%`}></span></span><span class="bh-chart-v">{money(y.fee)}</span></li>
+            ))}
+          </ol>
+          <p class="rd-note">{t.costNote}</p>
+        </div>
+      </div>
     </div>
   </section>
-  <ToolProps name="beps" value={{ copy: scriptCopy }} />
+
+  <!-- BEP2-05 Money -->
+  <section class="rd-sec" aria-labelledby="bh-money-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="bh-money-h" data-bh-money-h>{moneyH.before}<mark>{moneyH.mark}</mark>{moneyH.after}</h2>
+      <p class="rd-lead">{t.moneyLead}</p>
+      <div class="bh-money" role="table" aria-labelledby="bh-money-h">
+        <div class="bh-money-head" role="row"><span role="columnheader">{t.colHelp}</span><span role="columnheader">{t.colGives}</span><span role="columnheader">{t.colWho}</span><span role="columnheader">{t.colStatus}</span><span role="columnheader">{t.colNext}</span></div>
+        {moneyRows.map((r) => (
+          <div class="bh-money-row" role="row" data-bh-money={r.id}>
+            <div role="cell"><strong>{r.name}</strong><span class="bh-sub">{r.sub}</span></div>
+            <div role="cell"><span class="bh-k">{t.colGives}</span>{r.gives}</div>
+            <div role="cell"><span class="bh-k">{t.colWho}</span><span data-bh-money-who>{r.who}</span></div>
+            <div role="cell"><span class={`bh-status is-${r.status.state}`} data-bh-money-st>{r.status.label}</span></div>
+            <div role="cell"><span class="bh-k">{t.colNext}</span><span data-bh-money-next>{r.next}</span></div>
+          </div>
+        ))}
+      </div>
+      <p class="rd-note">{t.moneyNote}</p>
+    </div>
+  </section>
+
+  <!-- BEP2-06 Help -->
+  <section class="rd-sec rd-cream" aria-labelledby="bh-help-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="bh-help-h">{helpH.before}<mark>{helpH.mark}</mark>{helpH.after}</h2>
+      <div class="bh-help">
+        <div>
+          <h3 class="rd-h3">{t.verifyTitle}</h3>
+          <ul class="bh-ver">
+            {verifiers.map((x) => <li><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.checkCircle} /></svg>{x}</li>)}
+          </ul>
+          <p class="bh-ver-more">{t.v5}</p>
+          <p class="rd-note">{t.verifyNote}</p>
+          <div class="bh-rules2">
+            <div><strong>{t.notOwn}</strong><span>{t.notOwnText}</span></div>
+            <div><strong>{t.noVisit}</strong><span>{t.noVisitText}</span></div>
+          </div>
+        </div>
+        <div>
+          <h3 class="rd-h3">{t.workTitle}</h3>
+          <p class="rd-note">{t.workLead}</p>
+          <ol class="bh-work">
+            {work.map(([title, text], i) => <li><span class="bh-work-n">{i + 1}</span><div><strong>{title}</strong><span>{text}</span></div></li>)}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEP2-07 Sources -->
+  <section class="rd-sec bh-src">
+    <div class="hp-in">
+      <SourceLine label={t.sourcesLabel} used={[]} refs={doc.sources} />
+      <p class="rd-note">{t.checked} {sitesFile.source.name}, rows updated {sitesFile.data.updated}.</p>
+    </div>
+  </section>
+
+  <ToolProps name="bh" value={{ copy: { ...v, ...pick(t, ["searching", "noMatches", "searchError", "rateLimited", "pickOne", "matchCount", "useError", "areaError", "emisError"]) }, countyNames, exampleTons: EXAMPLE_TONS }} />
 </div>
 
 <style is:global>
-  .beps { --beps-1:color-mix(in srgb, var(--sand) 50%, var(--white)); }
-  .beps .beps-hero { display:grid; gap:36px; }
-  .beps .beps-form { max-width:460px; gap:14px; }
-  .beps .beps-total { border:2px solid var(--ink); background:var(--gold); padding:clamp(18px,2.4vw,28px); }
-  .beps .beps-total-n { font-size:clamp(60px,7vw,88px); }
-  .beps .beps-total-l { margin:8px 0 0; font-size:19px; font-weight:700; }
-  .beps .beps-total-d { margin:6px 0 0; font-size:15px; }
-  .beps .beps-map-box { margin-top:14px; }
-  .beps .beps-map path[data-fips] { cursor:pointer; }
-  .beps .beps-map path[data-fips]:hover { stroke:var(--ink); stroke-width:2.4; }
-  .beps .beps-wyg-l { display:block; margin:6px 0 10px; }
-  .beps .beps-state-map { margin-top:24px; max-width:900px; }
-  .beps .beps-types { margin-top:24px; }
-  .beps.rd .beps-types li { grid-template-columns:minmax(120px,250px) minmax(0,1fr) auto; }
-  .beps .beps-place { display:block; font-size:13px; color:var(--mut); }
-  .beps .beps-table td { overflow-wrap:break-word; }
-  .beps .beps-steps { list-style:none; margin:28px 0 0; padding:0; display:grid; gap:28px; }
-  .beps .beps-steps li { border-top:4px solid var(--ink); padding-top:14px; display:grid; gap:6px; align-content:start; }
-  .beps .beps-steps li.is-first { border-top-color:var(--gold); }
-  .beps .beps-steps strong { font-size:18px; font-weight:800; margin-top:4px; }
-  .beps .beps-steps span:last-child { font-size:15px; color:var(--mut); }
-  .beps.rd .beps-rules-note { margin-top:28px; }
-  .beps .beps-src { padding-block:40px 56px; }
-  @media (min-width:768px) { .beps .beps-steps { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-  @media (min-width:1024px) { .beps .beps-hero { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:48px; align-items:start; } }
+  .bh .bh-lead { max-width:780px; }
+  .bh .bh-form { display:grid; gap:14px; max-width:620px; margin-top:32px; }
+  .bh .bh-combo { position:relative; }
+  .bh .bh-combo-ic { position:absolute; left:14px; top:18px; width:20px; height:20px; color:var(--ink); pointer-events:none; }
+  .bh.rd .bh-input { width:100%; box-sizing:border-box; padding-left:44px; }
+  .bh .bh-list { position:absolute; z-index:5; left:0; right:0; top:100%; margin:0; padding:0; list-style:none; background:var(--white); border:2px solid var(--ink); border-top:0; max-height:340px; overflow-y:auto; }
+  .bh .bh-list li { padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; min-height:44px; box-sizing:border-box; }
+  .bh .bh-list li:last-child { border-bottom:0; }
+  .bh .bh-list li[aria-selected="true"], .bh .bh-list li:hover { background:var(--gold); }
+  .bh .bh-list strong { display:block; }
+  .bh .bh-list small { display:block; font-size:14px; color:var(--mut); }
+  .bh .bh-list li[aria-selected="true"] small, .bh .bh-list li:hover small { color:var(--ink); }
+  .bh .bh-msg { margin:6px 0 0; font-size:14px; min-height:1.4em; }
+  .bh .bh-go svg { width:22px; height:22px; }
+  .bh .bh-free { max-width:760px; }
+  .bh .bh-strip { list-style:none; margin:clamp(32px,5vw,56px) 0 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+  .bh .bh-strip li { border-top:4px solid var(--ink); padding-top:12px; }
+  .bh .bh-strip li.is-hi { border-top-color:var(--gold); }
+  .bh .bh-strip strong { display:block; font:800 clamp(22px,2.4vw,26px)/1.1 var(--disp); letter-spacing:-.035em; }
+  .bh .bh-strip span { display:block; margin-top:6px; font-size:15px; color:var(--mut); }
+  .bh .bh-res { display:grid; gap:28px; margin-top:24px; }
+  .bh .bh-rec { padding:clamp(18px,2.4vw,24px); }
+  .bh .bh-rec-k { margin:0; font-size:14px; font-weight:700; color:var(--mut); }
+  .bh .bh-rec-addr { margin:4px 0 0; font:800 clamp(22px,2.6vw,28px)/1.2 var(--disp); letter-spacing:-.02em; overflow-wrap:anywhere; }
+  .bh .bh-dl { margin:16px 0 0; display:grid; gap:10px; }
+  .bh .bh-dl div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:12px; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .bh .bh-dl dt { font-size:15px; color:var(--mut); }
+  .bh .bh-dl dd { margin:0; font-weight:700; text-align:right; overflow-wrap:anywhere; }
+  .bh .bh-ubid { font-variant-numeric:tabular-nums; font-size:14px; }
+  .bh .bh-rule { margin-top:18px; }
+  .bh .bh-rule-k { display:flex; justify-content:space-between; gap:12px; margin:0 0 6px; font-size:14px; font-weight:700; }
+  .bh .bh-rule-bar { position:relative; height:28px; border:2px solid var(--ink); background:var(--white); }
+  .bh .bh-rule-fill { position:absolute; left:0; top:0; bottom:0; background:var(--gold); }
+  .bh .bh-rule-line { position:absolute; top:-8px; bottom:-8px; width:3px; margin-left:-1px; background:var(--ink); }
+  .bh .bh-flag { margin:16px 0 0; padding:12px 14px; border:2px solid var(--red); background:var(--white); font-size:15px; }
+  .bh .bh-flag strong { display:block; }
+  .bh .bh-checks { list-style:none; margin:18px 0 0; padding:0; }
+  .bh .bh-checks li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .bh .bh-checks svg { width:26px; height:26px; }
+  .bh .bh-checks .is-ok svg { color:var(--ink); }
+  .bh .bh-checks .is-warn svg, .bh .bh-checks .is-no svg { color:var(--red); }
+  .bh .bh-checks strong { display:block; font-size:17px; }
+  .bh .bh-checks span { display:block; font-size:15px; color:var(--mut); margin-top:2px; }
+  .bh .bh-none { margin:20px 0 0; padding:16px; border:2px solid var(--ink); background:var(--white); max-width:760px; }
+  .bh .bh-others { margin-top:clamp(32px,4vw,48px); border-top:2px solid var(--ink); padding-top:20px; }
+  .bh .bh-others ul { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:18px; }
+  .bh .bh-others strong { display:block; }
+  .bh .bh-others span { display:block; font-size:15px; color:var(--mut); margin-top:2px; }
+  .bh .bh-time { list-style:none; margin:28px 0 0; padding:0; }
+  .bh .bh-time li { display:grid; gap:6px; padding:16px 0; border-top:2px solid var(--ink); }
+  .bh .bh-time li.is-hi { border-top:4px solid var(--gold); }
+  .bh .bh-time-d { font:800 20px/1.2 var(--disp); letter-spacing:-.02em; }
+  .bh .bh-time strong { display:block; font-size:18px; }
+  .bh .bh-time div span { display:block; font-size:15px; color:var(--mut); margin-top:2px; }
+  .bh .bh-notes { display:grid; gap:20px; margin-top:28px; }
+  .bh .bh-notes div { background:var(--cream); padding:16px; border:2px solid var(--ink); }
+  .bh .bh-notes strong { display:block; }
+  .bh .bh-notes span { display:block; font-size:15px; margin-top:4px; }
+  .bh .bh-cost { display:grid; gap:32px; margin-top:24px; }
+  .bh .bh-cost-f { display:grid; gap:16px; align-content:start; }
+  .bh .bh-select { width:100%; background:var(--white); font:inherit; padding:0 12px; }
+  .bh .bh-out3 { display:grid; gap:12px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .bh .bh-out { background:var(--white); border:2px solid var(--ink); padding:14px; display:grid; gap:4px; align-content:start; }
+  .bh .bh-out.is-fee { background:var(--gold); }
+  .bh .bh-out-n { font:800 clamp(24px,3vw,36px)/1.05 var(--disp); letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .bh .bh-out strong { font-size:15px; }
+  .bh .bh-out span:last-child { font-size:13px; color:var(--mut); }
+  .bh .bh-out.is-fee span:last-child { color:var(--ink); }
+  .bh .bh-chart-h { margin-top:28px; }
+  .bh .bh-chart { list-style:none; margin:14px 0 0; padding:0; }
+  .bh .bh-chart li { display:grid; grid-template-columns:48px minmax(0,1fr) 84px; gap:10px; align-items:center; padding:4px 0; }
+  .bh .bh-chart-y { font-weight:700; font-variant-numeric:tabular-nums; }
+  .bh .bh-chart-b { height:22px; background:var(--white); border:1px solid var(--line); }
+  .bh .bh-chart-b span { display:block; height:100%; background:var(--ink); }
+  .bh .bh-chart li.is-2035 .bh-chart-b span { background:var(--red); }
+  .bh .bh-chart li.is-2040 .bh-chart-b span { background:var(--red); }
+  .bh .bh-chart-v { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+  .bh .bh-money { margin-top:24px; border-top:2px solid var(--ink); }
+  .bh .bh-money-head { display:none; }
+  .bh .bh-money-row { display:grid; gap:8px; padding:16px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .bh .bh-money-row strong { display:block; font-size:17px; }
+  .bh .bh-sub { display:block; font-size:14px; color:var(--mut); }
+  .bh .bh-k { display:block; font-size:13px; font-weight:700; color:var(--mut); }
+  .bh .bh-status { display:inline-block; white-space:nowrap; padding:4px 10px; border:2px solid var(--ink); font-weight:700; font-size:14px; background:var(--white); }
+  .bh .bh-status.is-open, .bh .bh-status.is-rolling { background:var(--white); }
+  .bh .bh-status.is-closing { background:var(--gold); }
+  .bh .bh-status.is-closed { background:var(--ink); color:var(--white); }
+  .bh .bh-status.is-notLaunched { background:var(--sand); }
+  .bh .bh-help { display:grid; gap:36px; margin-top:24px; }
+  .bh .bh-ver { list-style:none; margin:14px 0 0; padding:0; }
+  .bh .bh-ver li { display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); font-weight:700; }
+  .bh .bh-ver svg { width:24px; height:24px; }
+  .bh .bh-ver-more { margin:12px 0 0; font-size:15px; }
+  .bh .bh-rules2 { display:grid; gap:16px; margin-top:20px; }
+  .bh .bh-rules2 div { border-top:4px solid var(--ink); padding-top:10px; }
+  .bh .bh-rules2 strong { display:block; }
+  .bh .bh-rules2 span { display:block; font-size:15px; color:var(--mut); margin-top:2px; }
+  .bh .bh-work { list-style:none; margin:14px 0 0; padding:0; }
+  .bh .bh-work li { display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .bh .bh-work-n { font:800 28px/1 var(--disp); }
+  .bh .bh-work strong { display:block; }
+  .bh .bh-work div span { display:block; font-size:15px; color:var(--mut); margin-top:2px; }
+  .bh .bh-src { padding-block:40px 56px; }
+  @media (min-width:768px) {
+    .bh .bh-strip { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .bh .bh-time li { grid-template-columns:220px minmax(0,1fr); gap:24px; }
+    .bh .bh-notes { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .bh .bh-rules2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:479px) { .bh .bh-out3 { grid-template-columns:minmax(0,1fr); } }
+  @media (min-width:1024px) {
+    .bh .bh-res { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:48px; align-items:start; }
+    .bh .bh-others ul { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .bh .bh-cost { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:48px; align-items:start; }
+    .bh .bh-help { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; }
+    .bh .bh-money-head { display:grid; grid-template-columns:1.3fr 1.6fr 1.4fr .8fr 1.5fr; gap:16px; padding:10px 0; border-bottom:2px solid var(--ink); font-size:14px; font-weight:700; }
+    .bh .bh-money-row { grid-template-columns:1.3fr 1.6fr 1.4fr .8fr 1.5fr; gap:16px; align-items:start; }
+    .bh .bh-k { display:none; }
+  }
 </style>
 
 <script>
-  import { countyPanel, type PanelCopy } from "@/lib/tools/beps-buildings/beps";
-  import { readProps, watchCountyData } from "@/lib/tools/client";
-  import { formatNumber } from "@/lib/tools/format";
+  import { readProps, setFieldError } from "@/lib/tools/client";
+  import { LIMITS, MDPACE_FIPS, OWN_PACE_FIPS, PROGRAMS, type Site } from "@/lib/tools/beps-buildings/help";
+  import { costOf, limitSteps, money, n, placeOf, resultOf, statusOf, streetOf, tonsText, type ViewCopy } from "@/lib/tools/beps-buildings/view";
+  import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+  import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
   import { fill } from "@/lib/tools/text";
 
-  type Props = { copy: PanelCopy & { cellMissing: string; countyFailed: string; countyTitleN: string; countyMarkN: string; largestTitleIn: string; largestMark: string } };
+  type Copy = ViewCopy & { searching: string; noMatches: string; searchError: string; rateLimited: string; pickOne: string; matchCount: string; useError: string; areaError: string; emisError: string };
+  type Props = { copy: Copy; countyNames: Record<string, string>; exampleTons: number };
 
-  const setMarked = (el: HTMLElement, text: string, mark: string) => {
-    const i = mark ? text.indexOf(mark) : -1;
-    if (i < 0) return void (el.textContent = text);
-    const m = document.createElement("mark");
-    m.textContent = mark;
-    el.replaceChildren(text.slice(0, i), m, text.slice(i + mark.length));
-  };
+  const root = document.querySelector<HTMLElement>("[data-bh]");
+  if (root) {
+    const { copy: c, countyNames } = readProps<Props>(root, "bh");
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const input = q<HTMLInputElement>("[data-bh-input]");
+    const list = q<HTMLUListElement>("[data-bh-list]");
+    const msg = q("[data-bh-msg]");
+    let matches: Site[] = [];
+    let active = -1;
+    let picked: Site | null = null;
+    let timer = 0;
+    let seq = 0;
+    const toneIcon = { ok: ICONS.checkCircle, warn: ICONS.warningCircle, no: ICONS.xCircle, info: ICONS.mapPin } as const;
 
-  function setup(root: HTMLElement): void {
-    if (root.dataset.bepsReady) return;
-    root.dataset.bepsReady = "1";
-    const { copy: c } = readProps<Props>(root, "beps");
-    const title = root.querySelector<HTMLElement>("[data-beps-county-title]")!;
-    const largeTitle = root.querySelector<HTMLElement>("[data-beps-large-title]")!;
-    const details = [...root.querySelectorAll<HTMLElement>("[data-beps-detail]")];
-    const bars = root.querySelector<HTMLElement>("[data-beps-bars]");
-    const body = root.querySelector<HTMLElement>("[data-beps-rows]");
-    const status = root.querySelector<HTMLElement>("[data-tool-status]");
-    const select = root.querySelector<HTMLSelectElement>("[data-tool-county] select");
+    const svg = (d: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="${d}"></path></svg>`;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 
-    watchCountyData(root, {
-      status,
-      onData: ({ county }) => {
-        const panel = countyPanel(county.name, county.beps, c);
-        if (panel.state === "ok" && county.beps) {
-          const count = formatNumber(county.beps.buildings) ?? String(county.beps.buildings);
-          setMarked(title, fill(c.countyTitleN, { count, county: county.name }), fill(c.countyMarkN, { count }));
-        } else title.textContent = panel.line;
-        setMarked(largeTitle, fill(c.largestTitleIn, { county: county.name }), c.largestMark);
-        details.forEach((d) => (d.hidden = panel.state !== "ok"));
-        const max = Math.max(1, ...panel.bars.map((b) => b.value));
-        bars?.replaceChildren(
-          ...panel.bars.map((b, i) => {
-            const li = document.createElement("li");
-            if (i === 0) li.className = "is-hi";
-            const l = Object.assign(document.createElement("span"), { className: "rd-bar-l" });
-            l.append(Object.assign(document.createElement("strong"), { textContent: b.label }));
-            const bar = Object.assign(document.createElement("span"), { className: "rd-bar" });
-            const f = document.createElement("span");
-            f.style.width = `${Math.max(1.5, (100 * b.value) / max).toFixed(1)}%`;
-            bar.append(f);
-            li.append(l, bar, Object.assign(document.createElement("span"), { className: "rd-bar-v", textContent: b.display ?? "" }));
-            return li;
-          }),
-        );
-        body?.replaceChildren(
-          ...panel.rows.map((r) => {
-            const tr = document.createElement("tr");
-            const addr = Object.assign(document.createElement("td"), { className: "beps-addr", textContent: r.address });
-            if (r.place) addr.append(Object.assign(document.createElement("span"), { className: "beps-place", textContent: r.place }));
-            tr.append(addr, Object.assign(document.createElement("td"), { textContent: r.type ?? c.cellMissing }), Object.assign(document.createElement("td"), { className: "rd-num", textContent: r.sqft ?? c.cellMissing }));
-            return tr;
-          }),
-        );
-      },
-      // The status box says what failed; drop the previous county's figures so they are not read as this one's.
-      onError: (_error, fips) => {
-        const name = Array.from(select?.options ?? []).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
-        title.textContent = fill(c.countyFailed, { county: name });
-        details.forEach((d) => (d.hidden = true));
-      },
+    function close(): void {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      active = -1;
+    }
+    function draw(): void {
+      list.replaceChildren(...matches.map((m, i) => {
+        const li = document.createElement("li");
+        li.id = `bh-opt-${i}`;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(i === active));
+        li.innerHTML = `<strong>${esc(placeOf(m))}</strong><small>${esc([m.use, m.sqft ? `${n(m.sqft)} sq ft` : ""].filter(Boolean).join(" · "))}</small>`;
+        li.addEventListener("mousedown", (e) => { e.preventDefault(); choose(i); });
+        return li;
+      }));
+      list.hidden = matches.length === 0;
+      input.setAttribute("aria-expanded", String(matches.length > 0));
+      if (active >= 0) input.setAttribute("aria-activedescendant", `bh-opt-${active}`);
+      else input.removeAttribute("aria-activedescendant");
+    }
+    function choose(i: number): void {
+      picked = matches[i] ?? null;
+      if (!picked) return;
+      input.value = placeOf(picked);
+      close();
+      msg.textContent = "";
+      show(picked);
+    }
+    async function search(text: string): Promise<void> {
+      const mine = ++seq;
+      msg.textContent = c.searching;
+      try {
+        const res = await fetch(`/api/beps-search?q=${encodeURIComponent(text)}`);
+        if (mine !== seq) return;
+        if (res.status === 429) { matches = []; draw(); msg.textContent = c.rateLimited; return; }
+        if (!res.ok) throw new Error(String(res.status));
+        const body = (await res.json()) as { matches: Site[] };
+        if (mine !== seq) return;
+        matches = body.matches;
+        active = -1;
+        draw();
+        msg.textContent = matches.length === 0 ? c.noMatches : matches.length > 1 ? fill(c.matchCount, { count: String(matches.length) }) : "";
+      } catch {
+        if (mine !== seq) return;
+        matches = [];
+        draw();
+        msg.textContent = c.searchError;
+      }
+    }
+    input.addEventListener("input", () => {
+      picked = null;
+      window.clearTimeout(timer);
+      const text = input.value.trim();
+      if (text.length < 3) { matches = []; draw(); msg.textContent = ""; return; }
+      timer = window.setTimeout(() => void search(text), 220);
+    });
+    input.addEventListener("keydown", (e) => {
+      if (list.hidden || matches.length === 0) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); active = (active + 1) % matches.length; draw(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); active = (active - 1 + matches.length) % matches.length; draw(); }
+      else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(active); }
+      else if (e.key === "Escape") close();
+    });
+    input.addEventListener("blur", () => window.setTimeout(close, 120));
+
+    q<HTMLFormElement>("[data-bh-form]").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (picked) { show(picked); return; }
+      const text = input.value.trim();
+      if (text.length < 3) { msg.textContent = c.noMatches; input.focus(); return; }
+      window.clearTimeout(timer);
+      await search(text);
+      if (matches.length === 1) choose(0);
+      else if (matches.length === 0) showNone(text);
+      else msg.textContent = c.pickOne;
     });
 
-    const pick = (fips: string) => {
-      if (!select || !Array.from(select.options).some((o) => o.value === fips)) return;
-      if (select.value !== fips) {
-        select.value = fips;
-        select.dispatchEvent(new Event("change", { bubbles: true }));
+    function clearExample(): void {
+      root!.querySelectorAll<HTMLElement>("[data-bh-ex]").forEach((el) => (el.hidden = true));
+    }
+    function heading(el: HTMLElement, mark: string, rest: string, before = ""): void {
+      const m = document.createElement("mark");
+      m.textContent = mark;
+      el.replaceChildren(document.createTextNode(before), m, document.createTextNode(rest));
+    }
+
+    function showNone(text: string): void {
+      clearExample();
+      heading(q("[data-bh-res-h]"), c.resNoneMark, c.resNoneRest);
+      q("[data-bh-res-lead]").hidden = true;
+      q("[data-bh-found]").hidden = true;
+      heading(q("[data-bh-due-h]"), c.dueMark, "", c.dueTitleGeneric.replace(c.dueMark, ""));
+      q("[data-bh-due-lead]").textContent = c.dueLeadNone;
+      for (const key of ["s4", "s5"] as const) {
+        const li = q(`[data-bh-step="${key}"]`);
+        li.querySelector("[data-bh-step-t]")!.textContent = c.t45Generic;
+        li.querySelector("[data-bh-step-x]")!.textContent = key === "s4" ? c.t4GenericText : c.t5GenericText;
       }
+      heading(q("[data-bh-money-h]"), c.moneyMark, c.moneyTitleGeneric.replace(c.moneyMark, ""));
+      q('[data-bh-money="pace"] [data-bh-money-who]').textContent = c["m.pace.any"];
+      const none = q("[data-bh-none]");
+      none.textContent = fill(c.noneText, { query: text });
+      none.hidden = false;
+      q("[data-bh-res-h]").focus();
+    }
+
+    async function show(site: Site): Promise<void> {
+      clearExample();
+      const r = resultOf(site, c);
+      const county = countyNames[site.fips ?? ""] ?? "";
+      heading(q("[data-bh-res-h]"), r.head.mark, r.head.rest);
+      q("[data-bh-res-lead]").hidden = false;
+      q("[data-bh-found]").hidden = false;
+      q("[data-bh-none]").hidden = true;
+      q("[data-bh-addr]").textContent = placeOf(site);
+      q("[data-bh-use]").textContent = site.use ?? c.recNotListed;
+      q("[data-bh-area]").textContent = site.sqft ? `${n(site.sqft)} sq ft` : c.recNotListed;
+      q("[data-bh-ubid]").textContent = site.ubid ?? c.recNotListed;
+      const rule = q("[data-bh-rule]");
+      rule.hidden = r.sizeShare === null;
+      if (r.sizeShare !== null && site.sqft) {
+        q("[data-bh-rule-v]").textContent = fill(c.recListed, { sqft: n(site.sqft) });
+        const over = site.sqft >= 35_000;
+        q("[data-bh-rule-fill]").style.width = over ? "100%" : `${((site.sqft / 35_000) * 100).toFixed(1)}%`;
+        q("[data-bh-rule-line]").style.left = over ? `${(r.sizeShare * 100).toFixed(1)}%` : "100%";
+      }
+      const flag = q("[data-bh-flag]");
+      flag.hidden = !r.flag;
+      if (r.flag) flag.innerHTML = `<strong>${esc(r.flag.title)}</strong>${esc(r.flag.text)}`;
+      q("[data-bh-checks]").innerHTML = r.checks.map((x) => `<li class="is-${x.tone}">${svg(toneIcon[x.tone])}<div><strong>${esc(x.title)}</strong><span>${esc(x.text)}</span></div></li>`).join("");
+
+      // Deadlines: specific limits when the use has one; Montgomery and excluded buildings keep the general steps.
+      const steps = limitSteps(site, r.check, c);
+      heading(q("[data-bh-due-h]"), c.dueMark, "", fill(c.dueTitle, { address: streetOf(site) }).replace(c.dueMark, ""));
+      q("[data-bh-due-lead]").textContent = steps.lead;
+      for (const key of ["s4", "s5"] as const) {
+        const li = q(`[data-bh-step="${key}"]`);
+        li.querySelector("[data-bh-step-t]")!.textContent = steps[key].title;
+        li.querySelector("[data-bh-step-x]")!.textContent = steps[key].text;
+      }
+
+      // Cost: prefill the use and floor area, keep the visitor's emissions.
+      const useSel = q<HTMLSelectElement>("[data-bh-cost-use]");
+      useSel.value = r.check.type && LIMITS[r.check.type] ? r.check.type : "";
+      if (site.sqft && !r.flag) q<HTMLInputElement>("[data-bh-cost-area]").value = n(site.sqft);
+      q<HTMLInputElement>("[data-bh-cost-emis]").value = "";
+      cost(false);
+
+      // Money for the building's county.
+      heading(q("[data-bh-money-h]"), c.moneyMark, fill(c.moneyTitle, { county }).replace(c.moneyMark, ""));
+      const paceWho = site.fips && MDPACE_FIPS.includes(site.fips) ? c["m.pace.in"] : site.fips && OWN_PACE_FIPS.includes(site.fips) ? c["m.pace.own"] : c["m.pace.none"];
+      q('[data-bh-money="pace"] [data-bh-money-who]').textContent = fill(paceWho, { county });
+
+      // The map: the building's county with its pin.
+      const box = q("[data-bh-map]");
+      box.replaceChildren();
+      if (site.fips) {
+        const [geo, state] = await Promise.all([loadGeo(site.fips), loadState()]);
+        if (geo) {
+          const pin = site.lat && site.lng ? { lat: site.lat, lng: site.lng, name: streetOf(site) } : null;
+          box.replaceChildren(zipMapFigure(geo, state, { fills: {}, pin, label: fill(c.mapLabel, { county, address: streetOf(site) }), width: 620 }));
+        }
+      }
+      q("[data-bh-res-h]").focus();
+    }
+
+    // Statuses follow the visitor's clock, so a closed program shows closed.
+    function statuses(): void {
+      for (const p of PROGRAMS) {
+        const row = root!.querySelector<HTMLElement>(`[data-bh-money="${p.id}"]`);
+        if (!row || p.id === "pace") continue;
+        const s = statusOf(p, Date.now(), c);
+        const st = row.querySelector<HTMLElement>("[data-bh-money-st]")!;
+        st.textContent = s.label;
+        st.className = `bh-status is-${s.state}`;
+        const next = row.querySelector<HTMLElement>("[data-bh-money-next]")!;
+        if (p.id === "grant") next.textContent = s.state === "closed" ? c["m.grant.after"] : c["m.grant.next"];
+        if (p.id === "empower") next.textContent = s.state === "closed" ? c["m.empower.after"] : c["m.empower.next"];
+      }
+    }
+    statuses();
+
+    // Cost section.
+    const costForm = q<HTMLFormElement>("[data-bh-cost]");
+    const number = (s: string) => {
+      const v = Number(s.replace(/[,\s]/g, ""));
+      return s.trim() !== "" && Number.isFinite(v) && v >= 0 ? v : null;
     };
-    // A county on either map picks it.
-    root.querySelectorAll<SVGPathElement>(".beps-map path[data-fips]").forEach((p) =>
-      p.addEventListener("click", () => {
-        pick(p.dataset.fips ?? "");
-        root.querySelector<HTMLElement>("#beps-county-h")?.focus();
-      }),
-    );
-    root.querySelector<HTMLFormElement>("[data-beps-form]")?.addEventListener("submit", (e) => {
+    function cost(validate: boolean): void {
+      const useSel = q<HTMLSelectElement>("[data-bh-cost-use]");
+      const areaIn = q<HTMLInputElement>("[data-bh-cost-area]");
+      const emisIn = q<HTMLInputElement>("[data-bh-cost-emis]");
+      const limits = useSel.value ? LIMITS[useSel.value] : null;
+      const area = number(areaIn.value);
+      const tons = number(emisIn.value);
+      if (validate) {
+        setFieldError(useSel, q<HTMLElement>('[data-bh-err="use"]'), limits ? "" : c.useError);
+        setFieldError(areaIn, q<HTMLElement>('[data-bh-err="area"]'), area && area > 0 ? "" : c.areaError);
+        setFieldError(emisIn, q<HTMLElement>('[data-bh-err="emis"]'), tons !== null ? "" : c.emisError);
+      }
+      const out = q("[data-bh-cost-out]");
+      // Nothing to show until the use, a floor area and the emissions are all there.
+      out.hidden = !limits || !area || area <= 0 || tons === null;
+      if (!limits || !area || area <= 0 || tons === null) return;
+      const res = costOf(limits, area, tons);
+      q("[data-bh-o-limit]").textContent = fill(c.tons, { tons: tonsText(res.first.limit) });
+      q("[data-bh-o-limit-s]").textContent = fill(c.outLimitSub, { kg: String(limits[0]) });
+      const over = res.first.over > 0;
+      q("[data-bh-o-over]").textContent = fill(c.tons, { tons: tonsText(res.first.over) });
+      q("[data-bh-o-over-l]").textContent = over ? c.outOver : c.outUnder;
+      q("[data-bh-o-over-s]").textContent = over ? c.outOverSub : c.outUnderSub;
+      q("[data-bh-o-fee]").textContent = money(res.first.fee);
+      const chart = q("[data-bh-chart]");
+      chart.setAttribute("aria-label", fill(c.chartAlt, { list: res.years.map((y) => `${y.year} ${money(y.fee)}`).join(", ") }));
+      chart.innerHTML = res.years.map((y) => `<li class="${y.year === 2035 ? "is-2035" : y.year === 2040 ? "is-2040" : ""}"><span class="bh-chart-y">${y.year}</span><span class="bh-chart-b"><span style="width:${((y.fee / res.max) * 100).toFixed(1)}%"></span></span><span class="bh-chart-v">${money(y.fee)}</span></li>`).join("");
+    }
+    costForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      root.querySelector<HTMLElement>("#beps-county-h")?.focus();
+      clearExample();
+      cost(true);
     });
   }
-
-  document.addEventListener("astro:page-load", () => {
-    document.querySelectorAll<HTMLElement>("[data-beps]").forEach(setup);
-  });
 </script>

@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-beps-help",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "BEPS Help",
+  "description": "Check if a Maryland building is covered by BEPS, see its deadlines, limits and possible fees, and find the funding open now.",
+  "tag": "Compliance",
+  "link": "/tools/beps-help"
+}

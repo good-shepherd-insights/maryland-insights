@@ -10,7 +10,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const SOURCES = ["geo", "acs", "cbp", "sales", "beps", "tax"];
+const SOURCES = ["geo", "acs", "cbp", "sales", "beps", "beps-sites", "tax"];
 const OUT = new URL("../../src/data/tools/", import.meta.url);
 
 const wanted = process.argv.slice(2);
