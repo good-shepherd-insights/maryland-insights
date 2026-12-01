@@ -1,4 +1,4 @@
-// The tool rendered against a data set in which the default county (Allegany) lists no covered
+// The tool rendered against a data set in which the default county (Frederick) lists no covered
 // buildings and another county (Calvert) has no entry at all.
 import { describe, expect, it, vi } from "vitest";
 import { copy } from "../../../src/lib/tools/content";
@@ -10,7 +10,7 @@ vi.mock("@/lib/tools/data", async (importOriginal) => {
   return {
     ...real,
     counties: real.counties.map((c) =>
-      c.fips === "001" ? { ...c, beps: { buildings: 0, types: {}, largest: [] } } : c.fips === "009" ? { ...c, beps: null } : c,
+      c.fips === "021" ? { ...c, beps: { buildings: 0, types: {}, largest: [] } } : c.fips === "009" ? { ...c, beps: null } : c,
     ),
   };
 });
@@ -21,12 +21,11 @@ describe("a county with zero buildings", () => {
     const t = copy(doc, ["countyEmpty", "legendMissing", "statMissing", "mapTip"]);
     const html = await renderTool(doc);
     const text = textOf(html);
-    expect(text).toContain(fill(t.countyEmpty, { county: "Allegany County" }));
-    expect(html).toMatch(/<div class="tl-stack" data-beps-detail hidden/);
+    expect(text).toContain(fill(t.countyEmpty, { county: "Frederick County" }));
+    expect(html).toMatch(/data-beps-detail[^>]*hidden/);
     expect(html.match(/<tbody[^>]*data-beps-rows[^>]*>([^]*?)<\/tbody>/)![1].trim()).toBe("");
-    expect(html).toMatch(/class="beps-c beps-c-none"[^>]*data-fips="009"/);
+    expect(html).toMatch(/data-fips="009" style="fill:var\(--rd-off\)/);
     expect(text).toContain(t.legendMissing);
     expect(html).toContain(fill(t.mapTip, { county: "Calvert County", count: t.statMissing }));
-    expect(html).toMatch(/style="--s:0"[^>]*data-fips="001"/);
   });
 });

@@ -27,7 +27,7 @@ import { fill } from "../../../src/lib/tools/text";
 import { fixture, renderTool, textOf } from "../harness";
 
 const doc = fixture("beps-building-map");
-const t = copy(doc, ["countyLine", "countyEmpty", "countyMissing", "typesOther", "noAddress", "unassignedLine", "statTopNote", "mapTip", "largestCaption"]);
+const t = copy(doc, ["countyLine", "countyEmpty", "countyMissing", "typesOther", "noAddress", "mapTip"]);
 const panelCopy: PanelCopy = { countyLine: t.countyLine, countyEmpty: t.countyEmpty, countyMissing: t.countyMissing, typesOther: t.typesOther, noAddress: t.noAddress };
 const realList = counties.map((c) => ({ fips: c.fips, name: c.name, buildings: c.beps?.buildings ?? null }));
 
@@ -190,19 +190,16 @@ describe("county panel", () => {
 });
 
 describe("render", () => {
-  it("renders the statewide figures, the shaded map, the ranking and the first county", async () => {
+  it("renders the tool name, the statewide total, the real county map and Frederick County's panel", async () => {
     const html = await renderTool("beps-building-map");
     const text = textOf(html);
-    const s = statewide(realList, bepsTotals);
+    expect(html).toMatch(/<h1[^>]*id="beps-form-h"[^>]*><mark>BEPS Building Map<\/mark>/);
     expect(text).toContain(formatNumber(bepsTotals.total)!);
-    expect(text).toContain(fill(t.unassignedLine, { unassigned: formatNumber(s.unassigned)!, total: formatNumber(s.total)!, inCounties: formatNumber(s.inCounties)! }));
-    expect(html.match(/<path [^>]*class="beps-c[ "]/g)).toHaveLength(24);
+    // Every county shape on the hero and state maps, each with its count in a tooltip.
+    expect(html.match(/<path [^>]*data-fips="\d{3}"/g)!.length).toBe(2 * counties.length);
     expect(html).toContain(fill(t.mapTip, { county: "Montgomery County", count: formatNumber(counties.find((c) => c.fips === "031")!.beps!.buildings)! }));
-    expect(html).toMatch(/style="--s:1"/);
-    expect(html).toContain('href="?county=031#beps-county"');
-    const first = counties[0];
-    expect(text).toContain(fill(t.countyLine, { county: first.name, count: formatNumber(first.beps!.buildings)! }));
-    expect(text).toContain(fill(t.largestCaption, { county: first.name }));
+    const fred = counties.find((c) => c.fips === "021")!;
+    expect(text).toContain(`${formatNumber(fred.beps!.buildings)} covered buildings in ${fred.name}`);
     expect(html.match(/<tbody[^>]*data-beps-rows[^>]*>([^]*?)<\/tbody>/)![1].match(/<tr[ >]/g)).toHaveLength(10);
     expect(html).toContain('aria-busy="false"');
     expect(html).toContain('data-tool-props="beps"');

@@ -30,69 +30,14 @@
       "value": "Maryland's Building Energy Performance Standards (BEPS) make owners of commercial and multifamily buildings of 35,000 square feet or more report energy use every year and, from 2030, meet performance standards. See how many buildings in each county are on the state's list, and the largest in yours."
     },
     {
-      "_key": "c04",
-      "key": "statsLabel",
-      "value": "Covered buildings in Maryland"
-    },
-    {
-      "_key": "c05",
-      "key": "statTotal",
-      "value": "covered buildings on the state's list"
-    },
-    {
-      "_key": "c06",
-      "key": "statTop",
-      "value": "the most in any one county"
-    },
-    {
-      "_key": "c07",
-      "key": "statTopNote",
-      "value": "{county}"
-    },
-    {
-      "_key": "c08",
-      "key": "statUnassigned",
-      "value": "buildings with no county"
-    },
-    {
-      "_key": "c09",
-      "key": "statUnassignedNote",
-      "value": "On the list, but with a county code that is blank, unknown or names no single county."
-    },
-    {
-      "_key": "c10",
-      "key": "statUpdated",
-      "value": "list last updated"
-    },
-    {
       "_key": "c11",
       "key": "statMissing",
       "value": "Not published"
     },
     {
-      "_key": "c12",
-      "key": "unassignedLine",
-      "value": "{unassigned} of the {total} buildings on the list carry no county we can match, so the map and the county figures add up to {inCounties}."
-    },
-    {
-      "_key": "c13",
-      "key": "mapEyebrow",
-      "value": "Statewide"
-    },
-    {
-      "_key": "c14",
-      "key": "mapTitle",
-      "value": "Where the covered buildings are"
-    },
-    {
-      "_key": "c15",
-      "key": "mapLead",
-      "value": "Each county is shaded by how many buildings MDE lists as covered there. Darker red means more buildings. Choose a county below to see its property types and largest buildings: owners can look for their address, and contractors can see which large buildings in their area have to report and meet the standards."
-    },
-    {
       "_key": "c16",
       "key": "mapAlt",
-      "value": "Map of Maryland's counties shaded from sand to red by the number of covered buildings. The ranked list gives every county's figure."
+      "value": "Map of Maryland's counties shaded by how many covered buildings each has"
     },
     {
       "_key": "c17",
@@ -100,44 +45,14 @@
       "value": "{county}: {count} covered buildings"
     },
     {
-      "_key": "c18",
-      "key": "legendTitle",
-      "value": "Covered buildings per county"
-    },
-    {
       "_key": "c19",
       "key": "legendMissing",
       "value": "No figure published"
     },
     {
-      "_key": "c20",
-      "key": "rankTitle",
-      "value": "Counties ranked by covered buildings"
-    },
-    {
-      "_key": "c21",
-      "key": "rankHint",
-      "value": "Choose a county to see its property types and largest buildings."
-    },
-    {
-      "_key": "c22",
-      "key": "countyEyebrow",
-      "value": "By county"
-    },
-    {
-      "_key": "c23",
-      "key": "countyTitle",
-      "value": "The covered buildings in one county"
-    },
-    {
       "_key": "c24",
       "key": "pickLabel",
-      "value": "County"
-    },
-    {
-      "_key": "c25",
-      "key": "pickHint",
-      "value": "Figures change as soon as you choose."
+      "value": "Pick your county"
     },
     {
       "_key": "c26",
@@ -170,24 +85,9 @@
       "value": "The state's list has no figures for {county}."
     },
     {
-      "_key": "c31",
-      "key": "typesTitle",
-      "value": "By property type"
-    },
-    {
       "_key": "c32",
       "key": "typesOther",
       "value": "{count} other property types"
-    },
-    {
-      "_key": "c33",
-      "key": "largestTitle",
-      "value": "Largest covered buildings"
-    },
-    {
-      "_key": "c34",
-      "key": "largestCaption",
-      "value": "The largest covered buildings in {county}, by estimated floor area"
     },
     {
       "_key": "c58",
@@ -220,64 +120,9 @@
       "value": "Not listed"
     },
     {
-      "_key": "c42",
-      "key": "rulesEyebrow",
-      "value": "What BEPS asks of owners"
-    },
-    {
       "_key": "c43",
       "key": "rulesTitle",
-      "value": "Who has to comply, by when, and what it costs"
-    },
-    {
-      "_key": "c44",
-      "key": "rules.size",
-      "value": "A covered building is a commercial or multifamily residential building of 35,000 square feet or more, not counting parking garage area. Single-family homes and townhomes are not covered. The building owner must comply, and that includes a condominium board, owners' association or housing cooperative."
-    },
-    {
-      "_key": "c45",
-      "key": "rules.campus",
-      "value": "Two or more buildings count together when they share an electric or gas meter, or the same heating or cooling system that is not a district energy system."
-    },
-    {
-      "_key": "c46",
-      "key": "rules.benchmark",
-      "value": "Every year since 2025, owners must benchmark: track the building's monthly energy use in ENERGY STAR Portfolio Manager, the free website from the U.S. Environmental Protection Agency (EPA), and submit the report to MDE by June 1. Electric and gas companies must give owners the energy data."
-    },
-    {
-      "_key": "c47",
-      "key": "rules.verify",
-      "value": "Some reports must be checked by a qualified third-party verifier: the one due in 2026, for 2025 energy use, and then one every five years (2031, 2036, 2041 and on)."
-    },
-    {
-      "_key": "c48",
-      "key": "rules.fee",
-      "value": "Each covered building also owes an annual reporting fee, due by June 1: $100 in 2026, adjusted for inflation each year from 2027."
-    },
-    {
-      "_key": "c49",
-      "key": "rules.standards",
-      "value": "From 2030, each building must keep its net direct emissions, the greenhouse gases produced on site (for example by a gas or oil boiler), under a limit set for its property type. The limits tighten in 2035 and drop to zero in 2040 for most property types. An owner over the limit can pay an alternative compliance fee instead: $230 per metric ton over in 2030, rising $4 a year to $270 in 2040, in 2020 dollars adjusted for inflation."
-    },
-    {
-      "_key": "c50",
-      "key": "rules.exempt",
-      "value": "Individually designated historic buildings, elementary and secondary schools, manufacturing and agricultural buildings, federally owned buildings, hospitals and demolished buildings can apply for an exemption through MDE's BEPS Portal."
-    },
-    {
-      "_key": "c51",
-      "key": "rules.listCheck",
-      "value": "The list is a starting point, not the last word. A building that meets the size rule must comply even if its owner got no notice from MDE, and an owner listed by mistake can ask to be removed through the BEPS Portal. Breaking BEPS rules can bring a civil penalty of up to $25,000 per violation, and each day it continues counts as a separate violation."
-    },
-    {
-      "_key": "c52",
-      "key": "rules.montgomery",
-      "value": "Since October 1, 2025, buildings in Montgomery County follow the county's own BEPS program instead of the statewide one. The state's list still includes them."
-    },
-    {
-      "_key": "c53",
-      "key": "rules.estimate",
-      "value": "MDE says the building information on its BEPS Portal is often an estimate based on state data, updated with what owners report in ENERGY STAR Portfolio Manager, so floor areas and property types here are estimates too."
+      "value": "What BEPS asks of owners, year by year"
     },
     {
       "_key": "c54",
@@ -293,6 +138,216 @@
       "_key": "c56",
       "key": "faqTitle",
       "value": "Questions about BEPS"
+    },
+    {
+      "_key": "b901",
+      "key": "formTitle",
+      "value": "BEPS Building Map: the buildings under Maryland's energy performance rules"
+    },
+    {
+      "_key": "b902",
+      "key": "formMark",
+      "value": "BEPS Building Map"
+    },
+    {
+      "_key": "b903",
+      "key": "formLead",
+      "value": "Commercial and apartment buildings of 35,000 square feet or more must report energy use every year and, from 2030, meet limits."
+    },
+    {
+      "_key": "b904",
+      "key": "showButton",
+      "value": "Show its covered buildings"
+    },
+    {
+      "_key": "b905",
+      "key": "totalLabel",
+      "value": "buildings on the state's list"
+    },
+    {
+      "_key": "b906",
+      "key": "totalNote",
+      "value": "List updated {date}, Maryland Department of the Environment."
+    },
+    {
+      "_key": "b907",
+      "key": "legend1",
+      "value": "100 or fewer"
+    },
+    {
+      "_key": "b908",
+      "key": "legend2",
+      "value": "101 to 300"
+    },
+    {
+      "_key": "b909",
+      "key": "legend3",
+      "value": "301 to 1,000"
+    },
+    {
+      "_key": "b910",
+      "key": "legend4",
+      "value": "More than 1,000"
+    },
+    {
+      "_key": "b911",
+      "key": "wygTitle",
+      "value": "What the BEPS Building Map shows you"
+    },
+    {
+      "_key": "b912",
+      "key": "wygMark",
+      "value": "shows you"
+    },
+    {
+      "_key": "b913",
+      "key": "wygLead",
+      "value": "Every building on the state's Building Energy Performance Standards list, by county."
+    },
+    {
+      "_key": "b914",
+      "key": "wygMapTitle",
+      "value": "Covered buildings in every county"
+    },
+    {
+      "_key": "b915",
+      "key": "wygMapText",
+      "value": "From the Maryland Department of the Environment list."
+    },
+    {
+      "_key": "b916",
+      "key": "wygCountyTitle",
+      "value": "Your county, by building type"
+    },
+    {
+      "_key": "b917",
+      "key": "wygCountyText",
+      "value": "Apartments, offices, schools and the rest."
+    },
+    {
+      "_key": "b918",
+      "key": "wygCountyLabel",
+      "value": "covered buildings in {county}"
+    },
+    {
+      "_key": "b919",
+      "key": "wygLargeTitle",
+      "value": "The largest buildings"
+    },
+    {
+      "_key": "b920",
+      "key": "wygLargeText",
+      "value": "By floor area, as the state lists it."
+    },
+    {
+      "_key": "b921",
+      "key": "colBuilding",
+      "value": "Building"
+    },
+    {
+      "_key": "b922",
+      "key": "colCity",
+      "value": "City"
+    },
+    {
+      "_key": "b923",
+      "key": "colSqftShort",
+      "value": "Sq ft"
+    },
+    {
+      "_key": "b924",
+      "key": "stateTitle",
+      "value": "Most covered buildings are around Baltimore and Washington"
+    },
+    {
+      "_key": "b925",
+      "key": "stateMark",
+      "value": "Baltimore and Washington"
+    },
+    {
+      "_key": "b926",
+      "key": "stateLead",
+      "value": "{top}. {unassigned} buildings on the list have no county we can match."
+    },
+    {
+      "_key": "b927",
+      "key": "topItem",
+      "value": "{county} {count}"
+    },
+    {
+      "_key": "b928",
+      "key": "countyTitleN",
+      "value": "{count} covered buildings in {county}"
+    },
+    {
+      "_key": "b929",
+      "key": "countyMarkN",
+      "value": "{count}"
+    },
+    {
+      "_key": "b930",
+      "key": "countyLead",
+      "value": "By property type, as MDE lists them. Types are often estimates."
+    },
+    {
+      "_key": "b931",
+      "key": "largestTitleIn",
+      "value": "The largest covered buildings in {county}"
+    },
+    {
+      "_key": "b932",
+      "key": "largestMark",
+      "value": "largest"
+    },
+    {
+      "_key": "b933",
+      "key": "rulesMark",
+      "value": "year by year"
+    },
+    {
+      "_key": "b934",
+      "key": "step2025",
+      "value": "Benchmark every year"
+    },
+    {
+      "_key": "b935",
+      "key": "step2025Text",
+      "value": "Track monthly energy use in ENERGY STAR Portfolio Manager. Report to MDE by June 1."
+    },
+    {
+      "_key": "b936",
+      "key": "step2026",
+      "value": "First verified report"
+    },
+    {
+      "_key": "b937",
+      "key": "step2026Text",
+      "value": "A third-party verifier checks the 2025 report. Then every five years. Reporting fee $100."
+    },
+    {
+      "_key": "b938",
+      "key": "step2030",
+      "value": "Emission limits start"
+    },
+    {
+      "_key": "b939",
+      "key": "step2030Text",
+      "value": "Net direct emissions must stay under a limit for the property type, or pay $230 a ton over."
+    },
+    {
+      "_key": "b940",
+      "key": "step2040",
+      "value": "Most limits reach zero"
+    },
+    {
+      "_key": "b941",
+      "key": "step2040Text",
+      "value": "Limits tighten in 2035 and reach zero in 2040 for most types."
+    },
+    {
+      "_key": "b942",
+      "key": "rulesNote",
+      "value": "Penalties reach $25,000 per violation, and each day counts. Montgomery County runs its own program since October 1, 2025."
     }
   ],
   "sources": [
