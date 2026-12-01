@@ -58,14 +58,6 @@ export default defineConfig({
   },
   redirects: {
     "/sitemap.xml": { status: 301, destination: "/sitemap-index.xml" },
-    // Free tools moved to short addresses that match their names (2026-11-30); the old addresses forward.
-    "/tools/beps-buildings": { status: 301, destination: "/tools/beps-covered-buildings" },
-    "/tools/local-seo-checks": { status: 301, destination: "/tools/google-profile-audit" },
-    "/tools/visibility-audit": { status: 301, destination: "/tools/local-seo-audit" },
-    "/tools/local-post-drafts": { status: 301, destination: "/tools/google-post-generator" },
-    "/tools/zip-demand-report": { status: 301, destination: "/tools/zip-code-housing-data" },
-    "/tools/town-page-planner": { status: 301, destination: "/tools/service-area-page-planner" },
-    "/tools/local-pr-angles": { status: 301, destination: "/tools/local-news-planner" },
   },
   integrations: [
     {
