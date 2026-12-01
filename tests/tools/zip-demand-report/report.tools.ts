@@ -220,13 +220,15 @@ describe("render", () => {
   it("renders the controls, report and notes from the CMS document", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
-    for (const k of ["formTitle", "pickLabel", "tradeLabel", "agencyLabel", "printButton", "colZip", "colHomes", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map(tradeKey)]) {
+    for (const k of ["pickLabel", "tradeLabel", "agencyLabel", "buildButton", "printButton", "wygTitle", "tableTitle", "closeTitle", "colZip", "colHomes", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map((n) => `tradeBtn${n}`)]) {
       expect(text, k).toContain(words(k));
     }
+    expect(html).toMatch(/<h1[^>]*id="zdr-form-h"[^>]*><mark>ZIP Code Housing Data<\/mark>/);
+    expect(html.match(/<svg class="zmap"/g)?.length).toBeGreaterThanOrEqual(3);
     for (const s of doc().sources ?? []) expect(html).toContain(s.url);
     expect(text).not.toMatch(/\{\w+\}/);
-    expect(html).toMatch(/<label for="zdr-trade"/);
-    expect(html).toMatch(/<label for="zdr-agency"/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-value="238220"/);
+    expect(html).toMatch(/<label[^>]*for="zdr-agency"/);
     expect(html).toMatch(/<label for="zdr-county"/);
     expect(html).toMatch(/data-zdr-root[^>]*aria-busy="false"|aria-busy="false"[^>]*data-zdr-root/);
     // One root per tool: the script sets up [data-zdr-root], which parts must not carry.
@@ -236,11 +238,10 @@ describe("render", () => {
     expect(html).toMatch(/<button type="button"[^>]*data-zdr-print-btn/);
   });
 
-  it("prerenders the first county's ZIPs from data.ts, with the sales period", async () => {
+  it("prerenders Frederick County's ZIPs from data.ts, with the sales period", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
-    const first = counties[0];
-    const v = reportView(countyPayload(first.fips), NAICS[0], reportCopy(), places, YEAR);
+    const v = reportView(countyPayload("021"), "238220", reportCopy(), places, YEAR);
     expect(text).toContain(v.title);
     for (const r of v.rows) expect(text).toContain(r.zip);
     for (const r of v.partial) expect(text).toContain(r.mostlyIn!);
@@ -249,7 +250,8 @@ describe("render", () => {
     expect(text).toContain(`Built before ${YEAR}`);
     expect(text).toContain(`share of all homes built in ${builtBefore(sources.homes.note ?? "").last} or earlier`);
     expect(text).not.toMatch(/\{\w+\}/);
-    expect((html.match(/<tr>/g) ?? []).length).toBe(1 + v.rows.length + 1 + v.partial.length);
+    const table = html.slice(html.indexOf('class="tl-table zdr-table"'));
+    expect((table.slice(0, table.indexOf("</table>")).match(/<tr>/g) ?? []).length).toBe(1 + v.rows.length + 1 + v.partial.length);
   });
 
   it("fails the build for missing copy, a trade without a name, or a stray token", async () => {
@@ -270,7 +272,7 @@ describe("render states", () => {
     const d = doc();
     const { default: Tool } = await import("../../../src/layouts/components/tools/zip-demand-report/Tool.astro");
     const html = await renderTool(d, { component: Tool });
-    const firstFirms = counties[0].firms[NAICS[0]];
+    const firstFirms = counties.find((c) => c.fips === "021")!.firms["238220"];
     expect(/data-zdr-root[^>]*data-firms-none/.test(html)).toBe(firstFirms === undefined);
     expect(html).toMatch(/<table class="tl-table zdr-table" aria-labelledby="zdr-caption"/);
     expect(html).toMatch(/<th scope="rowgroup" colspan="7"/);

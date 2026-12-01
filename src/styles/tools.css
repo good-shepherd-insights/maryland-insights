@@ -275,3 +275,4 @@
 .rd .rd-table tbody th { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); font-size:15px; vertical-align:top; }
 .rd .rd-table td { vertical-align:top; }
 .rd .rd-table-wrap .rd-table { min-width:680px; }
+.rd .rd-gold :is(.rd-h1, .rd-h2) mark { background:var(--white); }

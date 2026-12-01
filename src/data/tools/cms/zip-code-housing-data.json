@@ -30,24 +30,19 @@
       "value": "See which ZIP areas in a Maryland county have the most homes, older homes and homeowners, and the fewest firms in your trade. Use it to pick where to advertise or expand, or print it for a client."
     },
     {
-      "_key": "c04",
-      "key": "formEyebrow",
-      "value": "Build the report"
-    },
-    {
       "_key": "c05",
       "key": "formTitle",
-      "value": "Pick a county and a trade"
+      "value": "ZIP Code Housing Data: find where the demand is, ZIP by ZIP"
     },
     {
       "_key": "c06",
       "key": "pickLabel",
-      "value": "County"
+      "value": "Which county?"
     },
     {
       "_key": "c07",
       "key": "tradeLabel",
-      "value": "Trade"
+      "value": "Which trade is the report for?"
     },
     {
       "_key": "c08",
@@ -67,22 +62,17 @@
     {
       "_key": "c11",
       "key": "agencyLabel",
-      "value": "Your agency or business name (optional)"
+      "value": "Your agency or business name"
     },
     {
       "_key": "c12",
       "key": "agencyHint",
-      "value": "Printed under the report's title."
+      "value": "Optional. Printed under the report title."
     },
     {
       "_key": "c13",
       "key": "printButton",
       "value": "Print or save as PDF"
-    },
-    {
-      "_key": "c14",
-      "key": "printHint",
-      "value": "In the print dialog, choose Save as PDF as the printer to keep a file. Only the report prints."
     },
     {
       "_key": "c15",
@@ -288,6 +278,196 @@
       "_key": "c53",
       "key": "faqTitle",
       "value": "Questions about the ZIP demand report"
+    },
+    {
+      "_key": "z901",
+      "key": "formMark",
+      "value": "ZIP Code Housing Data"
+    },
+    {
+      "_key": "z902",
+      "key": "formLead",
+      "value": "Homes, older homes, homeowners, incomes, sale prices and rival firms for every ZIP Code in a Maryland county. Print it or save it as a PDF."
+    },
+    {
+      "_key": "z903",
+      "key": "tradeBtn238220",
+      "value": "Plumbing and HVAC"
+    },
+    {
+      "_key": "z904",
+      "key": "tradeBtn238160",
+      "value": "Roofing"
+    },
+    {
+      "_key": "z905",
+      "key": "tradeBtn238210",
+      "value": "Electrical"
+    },
+    {
+      "_key": "z906",
+      "key": "buildButton",
+      "value": "Build the report"
+    },
+    {
+      "_key": "z907",
+      "key": "legendLow",
+      "value": "500 or fewer older homes"
+    },
+    {
+      "_key": "z908",
+      "key": "legendMid",
+      "value": "501 to 1,500"
+    },
+    {
+      "_key": "z909",
+      "key": "legendHigh",
+      "value": "1,501 to 4,000"
+    },
+    {
+      "_key": "z910",
+      "key": "legendTop",
+      "value": "More than 4,000"
+    },
+    {
+      "_key": "z911",
+      "key": "legendOther",
+      "value": "Mostly in another county"
+    },
+    {
+      "_key": "z912",
+      "key": "mapLabel",
+      "value": "{county} ZIP Codes shaded by homes built before 1980"
+    },
+    {
+      "_key": "z913",
+      "key": "wygTitle",
+      "value": "What ZIP Code Housing Data gives you"
+    },
+    {
+      "_key": "z914",
+      "key": "wygMark",
+      "value": "gives you"
+    },
+    {
+      "_key": "z915",
+      "key": "wygLead",
+      "value": "A printable report on the homes in any Maryland county, ZIP Code by ZIP Code."
+    },
+    {
+      "_key": "z916",
+      "key": "wygMapTitle",
+      "value": "Where the older homes are"
+    },
+    {
+      "_key": "z917",
+      "key": "wygMapText",
+      "value": "Each ZIP Code shaded by homes built before 1980."
+    },
+    {
+      "_key": "z918",
+      "key": "wygStatsTitle",
+      "value": "The county at a glance"
+    },
+    {
+      "_key": "z919",
+      "key": "wygStatsText",
+      "value": "Homes, their age and who owns them."
+    },
+    {
+      "_key": "z920",
+      "key": "wygRowsTitle",
+      "value": "Every ZIP Code in one table"
+    },
+    {
+      "_key": "z921",
+      "key": "wygRowsText",
+      "value": "Homes, older homes and owner share, from the Census Bureau."
+    },
+    {
+      "_key": "z922",
+      "key": "wygHomes",
+      "value": "homes in {county}"
+    },
+    {
+      "_key": "z923",
+      "key": "wygPre",
+      "value": "built before 1980"
+    },
+    {
+      "_key": "z924",
+      "key": "colOwnersShort",
+      "value": "Owners"
+    },
+    {
+      "_key": "z925",
+      "key": "colPreShort",
+      "value": "Pre-1980"
+    },
+    {
+      "_key": "z926",
+      "key": "countyMark",
+      "value": "ZIP by ZIP"
+    },
+    {
+      "_key": "z927",
+      "key": "countyLead",
+      "value": "{count} ZIP Codes lie mostly in {county}, with {homes} homes between them."
+    },
+    {
+      "_key": "z928",
+      "key": "mapTitle",
+      "value": "Most older homes are in {first} and {second}"
+    },
+    {
+      "_key": "z929",
+      "key": "mapMark",
+      "value": "{first} and {second}"
+    },
+    {
+      "_key": "z930",
+      "key": "mapTitleOne",
+      "value": "Most older homes are in {first}"
+    },
+    {
+      "_key": "z931",
+      "key": "mapMarkOne",
+      "value": "{first}"
+    },
+    {
+      "_key": "z932",
+      "key": "mapLead",
+      "value": "Homes built before 1980 in each ZIP Code. The six with the most are labelled."
+    },
+    {
+      "_key": "z933",
+      "key": "tableTitle",
+      "value": "Every ZIP Code in the county"
+    },
+    {
+      "_key": "z934",
+      "key": "tableMark",
+      "value": "Every ZIP Code"
+    },
+    {
+      "_key": "z935",
+      "key": "tableLead",
+      "value": "Most homes first."
+    },
+    {
+      "_key": "z936",
+      "key": "closeTitle",
+      "value": "Print the report or save it as a PDF"
+    },
+    {
+      "_key": "z937",
+      "key": "closeMark",
+      "value": "save it as a PDF"
+    },
+    {
+      "_key": "z938",
+      "key": "closeLead",
+      "value": "Your agency name goes under the title. In the print window, pick Save as PDF to keep a file."
     }
   ],
   "sources": [

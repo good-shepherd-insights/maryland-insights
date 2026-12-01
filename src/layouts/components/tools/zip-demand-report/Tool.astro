@@ -1,210 +1,331 @@
 ---
-// Tool 06: ZIP demand report. An agency picks a client's county and trade and gets a printable report:
-// county figures, then every ZIP area mostly in the county by homes, with home age, ownership, income,
-// sale prices and firms in the trade. Every word is the toolPage's Sanity copy; every figure comes from
-// data.ts (build, via countyPayload) or /tools/data/<fips>.json (after a pick). Logic lives in
-// src/lib/tools/zip-demand-report/report.ts.
+// ZIP Code Housing Data (tool folder zip-demand-report), built to the owner's approved boards in page
+// order: ZHD-01 Hero A (the tool's name, the form, and the county's real ZIP Code map shaded by homes
+// built before 1980), ZHD-01b What you get A, ZHD-02 County A, ZHD-03 Map A, ZHD-04 Table A and
+// ZHD-05 Close A (print and sources). Every word is the toolPage's copy; every figure comes from
+// data.ts (build, via countyPayload) or /tools/data/<fips>.json (after a pick). Maps: Census ZIP Code
+// shapes (public/tools/geo). Logic: src/lib/tools/zip-demand-report/report.ts.
 import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
-import StatRow from "@/components/tools/shared/StatRow.astro";
+import MapLegend from "@/components/tools/shared/MapLegend.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
 import ZipRowView from "./ZipRow.astro";
-import { copy, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, docName, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { counties, industries, sources } from "@/lib/tools/data";
-import { formatDate } from "@/lib/tools/format";
+import { formatDate, formatNumber } from "@/lib/tools/format";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
+import { ownerShare, pre1980Share } from "@/lib/tools/measures";
 import { fill } from "@/lib/tools/text";
-import { AGENCY_MAX_CHARS, REPORT_KEYS, REPORT_TOKENS, builtBefore, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+import { AGENCY_MAX_CHARS, REPORT_KEYS, REPORT_TOKENS, builtBefore, byHomes, reportView, salesFrom, type Places, type ReportCopy } from "@/lib/tools/zip-demand-report/report";
+import zipNames from "@/data/tools/zip-names.json";
 
 const { doc } = Astro.props as Props;
 
 const PLAIN = [
-  "formTitle", "pickLabel", "tradeLabel", "agencyLabel", "agencyHint", "printButton", "printHint", "noScript",
+  "formTitle", "formMark", "formLead", "pickLabel", "tradeLabel", "agencyLabel", "agencyHint", "buildButton", "printButton", "noScript",
+  "legendLow", "legendMid", "legendHigh", "legendTop", "legendOther",
+  "wygTitle", "wygMark", "wygLead", "wygMapTitle", "wygMapText", "wygStatsTitle", "wygStatsText", "wygRowsTitle", "wygRowsText", "wygPre", "colOwnersShort", "colPreShort",
+  "countyMark", "mapLead", "tableTitle", "tableMark", "tableLead", "closeTitle", "closeMark", "closeLead",
   "statsLabel", "colZip", "colHomes", "colOwner", "colIncome", "colSale",
   "notesTitle", "noteHomes", "noteOwner", "noteIncome", "noteFirms", "noteZips", "notePartial",
   "sourcesLabel",
 ] as const;
-const OPTIONAL = ["pickHint", "formEyebrow"] as const;
 const naicsCodes = Object.keys(industries);
 const tradeKeys = naicsCodes.map(tradeKey);
-const t = copy(doc, [...PLAIN, ...REPORT_KEYS, ...tradeKeys, "colPre1980", "notePre1980", "prepared", "noteSales", "loading", "error", "fetched"], {
-  optional: OPTIONAL,
-  tokens: {
-    ...Object.fromEntries([...PLAIN, ...OPTIONAL, ...tradeKeys].map((k) => [k, []])),
-    ...REPORT_TOKENS,
-    colPre1980: ["year"],
-    notePre1980: ["year", "last"],
-    prepared: ["agency"],
-    noteSales: ["date"],
-    loading: ["county"],
-    error: ["county"],
-    fetched: ["date"],
-  },
+const btnKeys = naicsCodes.map((n) => `tradeBtn${n}`);
+const TEMPLATED = {
+  ...REPORT_TOKENS,
+  colPre1980: ["year"],
+  notePre1980: ["year", "last"],
+  prepared: ["agency"],
+  noteSales: ["date"],
+  loading: ["county"],
+  error: ["county"],
+  fetched: ["date"],
+  mapLabel: ["county"],
+  wygHomes: ["county"],
+  countyLead: ["count", "county", "homes"],
+  mapTitle: ["first", "second"],
+  mapMark: ["first", "second"],
+  mapTitleOne: ["first"],
+  mapMarkOne: ["first"],
+} as const;
+const t = copy(doc, [...PLAIN, ...tradeKeys, ...btnKeys, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
+  tokens: { ...Object.fromEntries([...PLAIN, ...tradeKeys, ...btnKeys].map((k) => [k, []])), ...TEMPLATED },
 }) as Record<string, string>;
+for (const [title, mark] of [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["tableTitle", "tableMark"], ["closeTitle", "closeMark"]] as const) {
+  if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
+}
 
 const reportCopy = {
   ...pick(t, REPORT_KEYS),
   trades: Object.fromEntries(naicsCodes.map((n) => [n, t[tradeKey(n)]])),
 } as ReportCopy;
 const places: Places = Object.fromEntries(counties.map((c) => [c.fips, { name: c.name, jurs: c.jurs }]));
-const first = counties[0];
-const naics = naicsCodes[0];
+const towns = (zipNames as { data: Record<string, string> }).data;
+// Prerendered for Frederick County, the county the approved boards show.
+const firstFips = "021";
+const payload = countyPayload(firstFips);
+const naics = naicsCodes.includes("238220") ? "238220" : naicsCodes[0];
 const built = builtBefore(sources.homes.note ?? "");
-const view = reportView(countyPayload(first.fips), naics, reportCopy, places, built.year);
+const view = reportView(payload, naics, reportCopy, places, built.year);
 const salesNote = fill(t.noteSales, { date: formatDate(salesFrom(sources.sales.period))! });
 const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncome, salesNote, t.noteFirms, t.noteZips, t.notePartial];
+const n = (v: number) => formatNumber(v) ?? String(v);
+
+// Older homes per ZIP Code, in four steps (boards ZHD-01 and ZHD-03).
+const CUTS = [500, 1500, 4000];
+const STEPS = ["var(--white)", "var(--rd-pale)", "var(--gold)", "var(--zdr-deep)"];
+const step = (v: number) => STEPS[CUTS.findIndex((c) => v <= c) === -1 ? 3 : CUTS.findIndex((c) => v <= c)];
+const own = payload.zips.filter((z) => !z.partial && (z.homes?.units ?? 0) > 0);
+const fills = Object.fromEntries(own.map((z) => [z.zip, step(z.homes?.pre1980 ?? 0)]));
+const topSix = [...own].sort((a, b) => (b.homes?.pre1980 ?? 0) - (a.homes?.pre1980 ?? 0)).slice(0, 6);
+const labels = Object.fromEntries(topSix.map((z) => [z.zip, n(z.homes?.pre1980 ?? 0)]));
+const stepKey = [t.legendLow, t.legendMid, t.legendHigh, t.legendTop].map((label, i) => ({ color: STEPS[i], label }));
+const mapKey = [...stepKey, { color: "var(--rd-off)", label: t.legendOther }];
+const firstTowns = [...new Set(topSix.map((z) => towns[z.zip]).filter(Boolean))];
+const mapH = firstTowns.length >= 2
+  ? markParts(fill(t.mapTitle, { first: firstTowns[0], second: firstTowns[1] }), fill(t.mapMark, { first: firstTowns[0], second: firstTowns[1] }))
+  : markParts(fill(t.mapTitleOne, { first: firstTowns[0] ?? payload.county.name }), fill(t.mapMarkOne, { first: firstTowns[0] ?? payload.county.name }));
+const homesTotal = own.reduce((s, z) => s + (z.homes?.units ?? 0), 0);
+const countyH = markParts(view.title, t.countyMark);
+const formH = markParts(t.formTitle, t.formMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+const tableH = markParts(t.tableTitle, t.tableMark);
+const closeH = markParts(t.closeTitle, t.closeMark);
+const countyPre = pre1980Share(payload.county.homes);
+const wygRows = byHomes(own).slice(0, 5);
+const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
 ---
 
-<div class="zdr" data-zdr-root aria-busy="false" data-firms-none={view.firmsNone ? "" : undefined}>
-  <section class="tl-sec zdr-controls" aria-labelledby="zdr-form-h">
-    <div class="hp-in tl-stack">
-      <div>
-        {t.formEyebrow && <p class="sp-eyebrow">{t.formEyebrow}</p>}
-        <h2 class="sp-h2 sp-h2-s" id="zdr-form-h">{t.formTitle}</h2>
-      </div>
+<div class="zdr rd" data-zdr-root aria-busy="false" data-firms-none={view.firmsNone ? "" : undefined}>
+  <!-- ZHD-01 Hero A -->
+  <section class="rd-hero zdr-noprint" aria-labelledby="zdr-form-h">
+    <div class="hp-in">
+      <h1 class="rd-h1" id="zdr-form-h">{formH.before}<mark>{formH.mark}</mark>{formH.after}</h1>
+      <p class="rd-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
-      <div class="zdr-fields">
-        <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="zdr-county" />
-        <div class="tl-pick">
-          <label for="zdr-trade">{t.tradeLabel}</label>
-          <select id="zdr-trade" name="trade" data-zdr-trade>
-            {naicsCodes.map((n) => <option value={n} selected={n === naics}>{reportCopy.trades[n]}</option>)}
-          </select>
-        </div>
-        <div class="tl-pick">
-          <label for="zdr-agency">{t.agencyLabel}</label>
-          <p class="sp-small" id="zdr-agency-hint">{t.agencyHint}</p>
-          <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength={AGENCY_MAX_CHARS} autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
+      <div class="rd-two">
+        <form class="rd-form" novalidate data-zdr-form aria-labelledby="zdr-form-h">
+          <CountyPicker label={t.pickLabel} value={firstFips} id="zdr-county" />
+          <div class="rd-field" role="group" aria-labelledby="zdr-trade-l">
+            <p class="rd-label" id="zdr-trade-l">{t.tradeLabel}</p>
+            <div class="rd-opts" data-zdr-trades>
+              {naicsCodes.map((code) => <button type="button" class="rd-opt" aria-pressed={String(code === naics)} data-value={code}>{t[`tradeBtn${code}`]}</button>)}
+            </div>
+          </div>
+          <div class="rd-field">
+            <label class="rd-label" for="zdr-agency">{t.agencyLabel}</label>
+            <p class="rd-hint" id="zdr-agency-hint">{t.agencyHint}</p>
+            <input class="tl-input" id="zdr-agency" name="agency" type="text" maxlength={AGENCY_MAX_CHARS} autocomplete="organization" aria-describedby="zdr-agency-hint" data-zdr-agency />
+          </div>
+          <button type="submit" class="rd-btn">{t.buildButton}</button>
+          <ToolStatus messages={{ loading: t.loading, error: t.error }} />
+        </form>
+        <div>
+          <div class="rd-map" data-zdr-hero-map><ZipMap fips={firstFips} fills={fills} width={620} label={fill(t.mapLabel, { county: payload.county.name })} /></div>
+          <MapLegend items={stepKey} />
         </div>
       </div>
-      <div class="zdr-print" data-zdr-print hidden>
-        <button type="button" class="hp-btn hp-btn-ink" data-zdr-print-btn>{t.printButton}</button>
-        <p class="sp-small">{t.printHint}</p>
-      </div>
-      <ToolStatus messages={{ loading: t.loading, error: t.error }} />
     </div>
   </section>
 
-  <section class="tl-sec-s hp-sand zdr-sheet" aria-labelledby="zdr-title">
+  <!-- ZHD-01b What you get A: Frederick County's real figures -->
+  <section class="rd-sec rd-rule zdr-noprint" aria-labelledby="zdr-wyg-h">
     <div class="hp-in">
-      <article class="zdr-report">
-        <header class="zdr-head hp-gold tl-results">
-          <p class="zdr-eyebrow" data-zdr="eyebrow">{view.eyebrow}</p>
-          <h2 class="sp-h2 sp-h2-s" id="zdr-title" data-zdr="title">{view.title}</h2>
-          <p class="zdr-by" data-zdr="prepared" hidden></p>
-        </header>
-        <div class="zdr-body tl-stack">
-          <StatRow items={view.stats} missing={t.missing} label={t.statsLabel} />
-          <p class="tl-status" data-state="empty" data-zdr="empty" hidden={!view.empty}>{view.empty}</p>
-          <p class="zdr-caption" id="zdr-caption" data-zdr="caption" hidden={!view.caption}>{view.caption ?? view.partialTitle}</p>
-          <div class="tl-table-wrap" role="region" aria-labelledby="zdr-caption" tabindex="0" data-zdr="wrap" hidden={!view.rows.length && !view.partial.length}>
-            <table class="tl-table zdr-table" aria-labelledby="zdr-caption">
-              <thead>
-                <tr>
-                  <th scope="col">{t.colZip}</th>
-                  <th scope="col" class="tl-num">{t.colHomes}</th>
-                  <th scope="col" class="zdr-pre">{fill(t.colPre1980, { year: built.year })}</th>
-                  <th scope="col" class="tl-num">{t.colOwner}</th>
-                  <th scope="col" class="tl-num">{t.colIncome}</th>
-                  <th scope="col" class="tl-num">{t.colSale}</th>
-                  <th scope="col" class="tl-num" data-zdr="col-firms">{view.colFirms}</th>
-                </tr>
-              </thead>
-              <tbody class="tl-results" data-zdr="rows">
-                {view.rows.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
-              </tbody>
-              <tbody class="zdr-partial tl-results" data-zdr="partial" hidden={!view.partial.length}>
-                <tr><th scope="rowgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
-                {view.partial.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
-              </tbody>
-            </table>
+      <h2 class="rd-h2 rd-h2-s" id="zdr-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="rd-lead">{t.wygLead}</p>
+      <div class="rd-wyg-grid">
+        <figure class="rd-fig">
+          <div class="rd-box">
+            <ZipMap fips={firstFips} fills={fills} width={600} label={fill(t.mapLabel, { county: payload.county.name })} />
+            <MapLegend items={stepKey} />
           </div>
-          <div class="zdr-notes">
-            <h3 class="sp-label">{t.notesTitle}</h3>
-            <ul>{notes.map((n) => <li>{n}</li>)}</ul>
-          </div>
-          <SourceLine label={t.sourcesLabel} used={["homes", "sales", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
+          <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
+        </figure>
+        <div class="rd-wyg-stack">
+          <figure class="rd-fig">
+            <div class="rd-box zdr-wyg-stats">
+              <div><span class="rd-stat-n">{n(payload.county.homes?.units ?? 0)}</span><span class="rd-stat-l">{fill(t.wygHomes, { county: payload.county.name })}</span></div>
+              <div><span class="rd-stat-n">{pct(countyPre)}</span><span class="rd-stat-l">{t.wygPre}</span></div>
+            </div>
+            <figcaption><strong>{t.wygStatsTitle}</strong><span>{t.wygStatsText}</span></figcaption>
+          </figure>
+          <figure class="rd-fig">
+            <div class="rd-box">
+              <table class="rd-table">
+                <thead><tr><th scope="col">{t.colZip}</th><th scope="col" class="rd-num">{t.colHomes}</th><th scope="col" class="rd-num">{t.colPreShort}</th><th scope="col" class="rd-num">{t.colOwnersShort}</th></tr></thead>
+                <tbody>
+                  {wygRows.map((z) => <tr><td><strong>{z.zip}</strong> {towns[z.zip] ?? ""}</td><td class="rd-num">{n(z.homes?.units ?? 0)}</td><td class="rd-num">{pct(pre1980Share(z.homes))}</td><td class="rd-num">{pct(ownerShare(z.homes))}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <figcaption><strong>{t.wygRowsTitle}</strong><span>{t.wygRowsText}</span></figcaption>
+          </figure>
         </div>
-      </article>
+      </div>
     </div>
   </section>
-  <ToolProps name="zdr" value={{ copy: reportCopy, places, year: built.year, missing: t.missing, prepared: t.prepared }} />
+
+  <!-- The report: ZHD-02 County A, ZHD-03 Map A, ZHD-04 Table A (this is what prints) -->
+  <div class="zdr-report" aria-labelledby="zdr-title">
+    <section class="rd-sec rd-sand" aria-labelledby="zdr-title">
+      <div class="hp-in">
+        <h2 class="rd-h2" id="zdr-title" tabindex="-1" data-zdr="title">{countyH.before}<mark>{countyH.mark}</mark>{countyH.after}</h2>
+        <p class="zdr-by rd-strong" data-zdr="prepared" hidden></p>
+        <p class="rd-lead" data-zdr="county-lead">{fill(t.countyLead, { count: n(own.length), county: payload.county.name, homes: n(homesTotal) })}</p>
+        <div class="rd-stats zdr-stats" aria-label={t.statsLabel} role="group">
+          {view.stats.map((s) => (
+            <div class="rd-stat" data-stat={s.key}>
+              <span class:list={["rd-stat-n", { "zdr-words": s.value === null || (s.key === "firms" && view.firmsNone) }]} data-zdr-stat={s.key}>{s.value ?? t.missing}</span>
+              <span class="rd-stat-l" data-zdr-stat-label={s.key}>{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-sec" aria-labelledby="zdr-map-h">
+      <div class="hp-in">
+        <h2 class="rd-h2" id="zdr-map-h" data-zdr="map-title">{mapH.before}<mark>{mapH.mark}</mark>{mapH.after}</h2>
+        <p class="rd-lead">{t.mapLead}</p>
+        <div class="zdr-map">
+          <div class="rd-map" data-zdr-map><ZipMap fips={firstFips} fills={fills} labels={labels} width={760} label={fill(t.mapLabel, { county: payload.county.name })} /></div>
+          <MapLegend items={mapKey} />
+        </div>
+      </div>
+    </section>
+
+    <section class="rd-sec rd-cream" aria-labelledby="zdr-caption">
+      <div class="hp-in">
+        <h2 class="rd-h2" id="zdr-caption">{tableH.before}<mark>{tableH.mark}</mark>{tableH.after}</h2>
+        <p class="rd-lead">{t.tableLead}</p>
+        <p class="tl-status" data-state="empty" data-zdr="empty" hidden={!view.empty}>{view.empty}</p>
+        <div class="tl-table-wrap rd-table-wrap" role="region" aria-labelledby="zdr-caption" tabindex="0" data-zdr="wrap" hidden={!view.rows.length && !view.partial.length}>
+          <table class="tl-table zdr-table" aria-labelledby="zdr-caption">
+            <thead>
+              <tr>
+                <th scope="col">{t.colZip}</th>
+                <th scope="col" class="tl-num">{t.colHomes}</th>
+                <th scope="col" class="zdr-pre">{fill(t.colPre1980, { year: built.year })}</th>
+                <th scope="col" class="tl-num">{t.colOwner}</th>
+                <th scope="col" class="tl-num">{t.colIncome}</th>
+                <th scope="col" class="tl-num">{t.colSale}</th>
+                <th scope="col" class="tl-num" data-zdr="col-firms">{view.colFirms}</th>
+              </tr>
+            </thead>
+            <tbody class="tl-results" data-zdr="rows">
+              {view.rows.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
+            </tbody>
+            <tbody class="zdr-partial tl-results" data-zdr="partial" hidden={!view.partial.length}>
+              <tr><th scope="rowgroup" colspan="7" class="zdr-group" data-zdr="partial-title">{view.partialTitle}</th></tr>
+              {view.partial.map((r) => <ZipRowView row={r} missing={t.missing} firmsNone={t.firmsNone} />)}
+            </tbody>
+          </table>
+        </div>
+        <div class="zdr-notes">
+          <h3 class="rd-h3">{t.notesTitle}</h3>
+          <ul>{notes.map((note) => <li>{note}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZHD-05 Close A -->
+    <section class="rd-sec rd-gold zdr-noprint" aria-labelledby="zdr-close-h">
+      <div class="hp-in zdr-close">
+        <div>
+          <h2 class="rd-h2 rd-h2-s" id="zdr-close-h">{closeH.before}<mark>{closeH.mark}</mark>{closeH.after}</h2>
+          <p class="rd-lead zdr-close-lead">{t.closeLead}</p>
+          <div class="zdr-print" data-zdr-print hidden><button type="button" class="rd-btn" data-zdr-print-btn>{t.printButton}</button></div>
+        </div>
+        <div class="zdr-sheet" aria-hidden="true">
+          <p class="zdr-sheet-t" data-zdr="sheet-title">{view.title}</p>
+          <p class="zdr-sheet-by" data-zdr="sheet-by"></p>
+          <ul>{view.stats.slice(0, 4).map((s) => <li><span data-zdr-sheet={s.key}>{s.value ?? t.missing}</span> {s.label}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+    <section class="rd-sec zdr-src">
+      <div class="hp-in">
+        <SourceLine label={t.sourcesLabel} used={["homes", "sales", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
+      </div>
+    </section>
+  </div>
+  <ToolProps name="zdr" value={{ copy: reportCopy, places, year: built.year, missing: t.missing, prepared: t.prepared, towns, map: { mapLabel: t.mapLabel, mapTitle: t.mapTitle, mapMark: t.mapMark, mapTitleOne: t.mapTitleOne, mapMarkOne: t.mapMarkOne, countyLead: t.countyLead, countyMark: t.countyMark } }} />
 </div>
 
 <style is:global>
-  /* Global so the ZipRow component's cells are styled too; every selector is under .zdr (this tool only). */
-  .zdr .zdr-fields { display:grid; gap:24px; }
-  .zdr .zdr-print { display:grid; gap:10px; justify-items:start; }
-  .zdr .zdr-report { background:var(--white); border:2px solid var(--ink); }
-  .zdr .zdr-head { padding:24px 16px; border-bottom:2px solid var(--ink); display:grid; gap:8px; }
-  .zdr .zdr-eyebrow { font-weight:700; font-size:16px; }
-  .zdr .zdr-by { font-weight:600; }
-  .zdr .zdr-body { padding:24px 16px 8px; }
-  .tl .zdr .tl-stats dd.tl-v { font-size:clamp(26px,7vw,48px); }
-  .tl .zdr .tl-stats dd.tl-v.tl-none { font-size:18px; line-height:clamp(26px,7vw,48px); }
+  .zdr { --zdr-deep:color-mix(in srgb, var(--gold) 70%, var(--ink)); }
+  .zdr .zdr-wyg-stats { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .zdr .zdr-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .zdr .zdr-words { font:700 19px/1.3 Inter,sans-serif; letter-spacing:0; color:var(--mut); }
+  .zdr .zdr-map { margin-top:24px; max-width:820px; }
   .zdr .zdr-table { min-width:760px; }
-  .zdr .zdr-caption { font-weight:600; }
-  .zdr .zdr-fields > * { align-content:start; }
-  .tl .zdr .zdr-table th.zdr-pre { text-align:right; }
-  .tl .zdr[data-firms-none] [data-stat="firms"] dd.tl-v { font:600 18px/clamp(26px,7vw,48px) Inter,sans-serif; letter-spacing:0; color:var(--mut); }
-  .zdr[data-zdr-stale] .zdr-report { opacity:.45; }
   .zdr .zdr-table th[scope="row"] { font-weight:700; }
   .zdr :is(.zdr-zip, .zdr-sub) { display:block; }
   .zdr .zdr-sub { font-size:14px; font-weight:400; color:var(--mut); }
   .zdr .zdr-pre { min-width:150px; }
   .zdr .zdr-pct { display:block; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
   .zdr .zdr-pre .tl-bar-t { display:block; height:8px; margin-top:6px; }
+  .tl .zdr .zdr-table th.zdr-pre { text-align:right; }
   .zdr .zdr-table th.zdr-group { padding-top:28px; font:800 20px/1.2 var(--disp); color:var(--ink); }
-  .zdr .zdr-notes { display:grid; gap:10px; }
-  .zdr .zdr-notes ul { display:grid; gap:8px; list-style:disc; padding-left:1.2em; font-size:15px; color:var(--mut); max-width:900px; }
-  @media (min-width:768px) {
-    /* tools.css drops the divider on even items (two-column phones); five columns need one between every item. */
-    .tl .zdr .tl-stats > div + div { border-left:1px solid var(--line); padding-left:20px; }
-    .zdr .zdr-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .zdr .zdr-head { padding:32px 40px; }
-    .zdr .zdr-body { padding:28px 40px 12px; }
-  }
-  @media (min-width:1100px) { .tl .zdr .tl-stats { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+  .zdr .zdr-notes ul { display:grid; gap:8px; list-style:disc; padding-left:1.2em; font-size:15px; color:var(--mut); max-width:900px; margin:0; }
+  .zdr .zdr-close { display:grid; gap:28px; }
+  .zdr .zdr-close-lead { color:var(--ink); }
+  .zdr .zdr-print { margin-top:22px; max-width:360px; }
+  .zdr .zdr-sheet { border:2px solid var(--ink); background:var(--white); padding:18px; max-width:320px; }
+  .zdr .zdr-sheet-t { margin:0; font:800 20px/1.2 var(--disp); }
+  .zdr .zdr-sheet-by { margin:4px 0 0; font-size:13px; color:var(--mut); }
+  .zdr .zdr-sheet-by:empty { display:none; }
+  .zdr .zdr-sheet ul { list-style:none; margin:12px 0 0; padding:0; font-size:14px; }
+  .zdr .zdr-sheet li { padding:6px 0; border-top:1px solid var(--line); }
+  .zdr .zdr-sheet li span { font-weight:800; }
+  .zdr .zdr-src { padding-block:40px 56px; }
+  .zdr[data-zdr-stale] .zdr-report { opacity:.45; }
+  .zdr .tl-pick label { font-weight:700; }
+  .zdr .tl-pick select { border:2px solid var(--ink); }
+  @media (min-width:768px) { .zdr.rd .zdr-stats { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+  @media (min-width:1024px) { .zdr .zdr-close { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:center; } }
 
   /* Print: only the report, as one document. :has() limits the hiding to pages that carry this tool. */
   @media print {
     body:has([data-zdr-root]) > :not(main) { display:none !important; }
     .tl:has([data-zdr-root]) > :not([data-zdr-root]) { display:none !important; }
-    .zdr .zdr-controls { display:none !important; }
-    .zdr .zdr-sheet { background:var(--white); padding:0; }
-    .zdr .zdr-sheet .hp-in { padding:0; max-width:none; }
-    .zdr .zdr-report { border:0; }
-    .zdr :is(.zdr-head, .zdr-pre .tl-bar-t) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
-    .zdr .zdr-head { padding:12px 14px; }
-    .tl .zdr .zdr-head .sp-h2 { font-size:28px; }
-    .zdr .zdr-body { padding:12px 0 0; gap:14px; }
+    .zdr .zdr-noprint { display:none !important; }
+    .zdr .rd-sec { padding-block:12px; background:var(--white); }
+    .zdr .hp-in { padding:0; max-width:none; }
+    .zdr :is(.zdr-pre .tl-bar-t, .rd-h2 mark, .zmap) { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    .zdr .rd-h2 { font-size:28px; }
+    .zdr .rd-stat-n { font-size:24px; }
+    .zdr .zdr-map { max-width:520px; break-inside:avoid; }
     .tl .zdr .tl-table-wrap { overflow:visible; }
     .zdr .zdr-table { min-width:0; font-size:11.5px; }
     .zdr .zdr-table :is(th,td) { padding:5px 6px 5px 0; }
-    .tl .zdr .zdr-table :is(thead th, .zdr-sub) { font-size:10px; }
-    .tl .zdr .zdr-table tr:has(th.zdr-group) { break-after:avoid; }
-    .tl .zdr .zdr-table th.zdr-group { font-size:13px; padding-top:12px; }
-    .tl .zdr .tl-stats dt { font-size:11px; }
-    .tl .zdr .tl-stats > div { padding:10px 8px; }
-    .tl .zdr .tl-stats > div:first-child { padding-left:0; }
     .zdr .zdr-table tr { break-inside:avoid; }
-    .tl .zdr .tl-stats { grid-template-columns:repeat(5,minmax(0,1fr)); }
-    .tl .zdr .tl-stats dd.tl-v { font-size:24px; }
     .zdr :is(.zdr-notes ul, .tl-src) { font-size:10.5px; }
     .zdr .tl-src a::after { content:" (" attr(href) ")"; overflow-wrap:anywhere; text-decoration:none; }
-    .tl .zdr .tl-src a { min-height:0; display:inline; }
-    .zdr .zdr-caption { font-size:12px; }
     .zdr :is(.zdr-notes, .tl-src) { break-inside:avoid; }
   }
 </style>
 
 <script>
-  import { cell, readProps, setStat, setStatLabel, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { cell, readProps, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { formatNumber } from "@/lib/tools/format";
+  import { loadGeo, zipMapSvg } from "@/lib/tools/map-dom";
   import { fill } from "@/lib/tools/text";
   import { reportView, type Places, type ReportCopy, type ZipRow } from "@/lib/tools/zip-demand-report/report";
 
-  type Props = { copy: ReportCopy; places: Places; year: string; missing: string; prepared: string };
+  type MapCopy = { mapLabel: string; mapTitle: string; mapMark: string; mapTitleOne: string; mapMarkOne: string; countyLead: string; countyMark: string };
+  type Props = { copy: ReportCopy; places: Places; year: string; missing: string; prepared: string; towns: Record<string, string>; map: MapCopy };
+  const CUTS = [500, 1500, 4000];
+  const STEPS = ["var(--white)", "var(--rd-pale)", "var(--gold)", "var(--zdr-deep)"];
+  const step = (v: number) => {
+    const i = CUTS.findIndex((c) => v <= c);
+    return STEPS[i === -1 ? 3 : i];
+  };
 
   function sub(text: string): HTMLSpanElement {
     const s = document.createElement("span");
@@ -243,31 +364,63 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     return tr;
   }
 
+  const setMarked = (el: HTMLElement, text: string, mark: string) => {
+    const i = mark ? text.indexOf(mark) : -1;
+    if (i < 0) return void (el.textContent = text);
+    const m = document.createElement("mark");
+    m.textContent = mark;
+    el.replaceChildren(text.slice(0, i), m, text.slice(i + mark.length));
+  };
+
   function setup(root: HTMLElement): void {
     if (root.dataset.zdrReady) return;
     root.dataset.zdrReady = "1";
     const p = readProps<Props>(root, "zdr");
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-zdr="${name}"]`)!;
-    const trade = root.querySelector<HTMLSelectElement>("[data-zdr-trade]")!;
     const agency = root.querySelector<HTMLInputElement>("[data-zdr-agency]")!;
     const status = root.querySelector<HTMLElement>("[data-tool-status]");
+    const n = (v: number) => formatNumber(v) ?? String(v);
     let data: CountyPayload | null = null;
+    let trade = root.querySelector<HTMLButtonElement>('[data-zdr-trades] [aria-pressed="true"]')?.dataset.value ?? Object.keys(p.copy.trades)[0];
+    let mapTurn = 0;
 
+    const tradeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-zdr-trades] button")];
+    const pickTrade = (value: string) => {
+      trade = value;
+      tradeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
+    };
     const asked = new URL(location.href).searchParams.get("trade");
-    if (asked && Object.hasOwn(p.copy.trades, asked)) trade.value = asked;
+    if (asked && Object.hasOwn(p.copy.trades, asked)) pickTrade(asked);
+    tradeButtons.forEach((b) =>
+      b.addEventListener("click", () => {
+        pickTrade(b.dataset.value ?? trade);
+        const url = new URL(location.href);
+        url.searchParams.set("trade", trade);
+        history.replaceState(history.state, "", url);
+        paint();
+      }),
+    );
 
     function paint(): void {
       if (!data) return;
-      const v = reportView(data, trade.value, p.copy, p.places, p.year);
-      part("eyebrow").textContent = v.eyebrow;
-      part("title").textContent = v.title;
+      const d = data;
+      const v = reportView(d, trade, p.copy, p.places, p.year);
+      setMarked(part("title"), v.title, p.map.countyMark);
+      part("sheet-title").textContent = v.title;
+      const own = d.zips.filter((z) => !z.partial && (z.homes?.units ?? 0) > 0);
+      part("county-lead").textContent = fill(p.map.countyLead, { count: n(own.length), county: d.county.name, homes: n(own.reduce((s, z) => s + (z.homes?.units ?? 0), 0)) });
       for (const s of v.stats) {
-        setStat(root, s.key, s.value);
-        setStatLabel(root, s.key, s.label);
+        const el = root.querySelector<HTMLElement>(`[data-zdr-stat="${s.key}"]`);
+        if (el) {
+          el.textContent = s.value ?? p.missing;
+          el.classList.toggle("zdr-words", s.value === null || (s.key === "firms" && v.firmsNone));
+        }
+        const label = root.querySelector<HTMLElement>(`[data-zdr-stat-label="${s.key}"]`);
+        if (label) label.textContent = s.label;
+        const sheet = root.querySelector<HTMLElement>(`[data-zdr-sheet="${s.key}"]`);
+        if (sheet) sheet.textContent = s.value ?? p.missing;
       }
       part("col-firms").textContent = v.colFirms;
-      part("caption").textContent = v.caption ?? v.partialTitle;
-      part("caption").hidden = v.caption === null;
       root.toggleAttribute("data-firms-none", v.firmsNone);
       part("empty").textContent = v.empty ?? "";
       part("empty").hidden = v.empty === null;
@@ -277,19 +430,30 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
       partial.hidden = v.partial.length === 0;
       part("partial-title").textContent = v.partialTitle;
       partial.replaceChildren(partial.firstElementChild!, ...v.partial.map((r) => row(r, p)));
+
+      // The maps and the map's headline: older homes per ZIP Code, the six with the most labelled.
+      const fills = Object.fromEntries(own.map((z) => [z.zip, step(z.homes?.pre1980 ?? 0)]));
+      const top = [...own].sort((a, b) => (b.homes?.pre1980 ?? 0) - (a.homes?.pre1980 ?? 0)).slice(0, 6);
+      const labels = Object.fromEntries(top.map((z) => [z.zip, n(z.homes?.pre1980 ?? 0)]));
+      const towns = [...new Set(top.map((z) => p.towns[z.zip]).filter(Boolean))];
+      const head = part("map-title");
+      if (towns.length >= 2) setMarked(head, fill(p.map.mapTitle, { first: towns[0], second: towns[1] }), fill(p.map.mapMark, { first: towns[0], second: towns[1] }));
+      else setMarked(head, fill(p.map.mapTitleOne, { first: towns[0] ?? d.county.name }), fill(p.map.mapMarkOne, { first: towns[0] ?? d.county.name }));
+      const label = fill(p.map.mapLabel, { county: d.county.name });
+      const turn = ++mapTurn;
+      void loadGeo(d.county.fips).then((geo) => {
+        if (!geo || turn !== mapTurn) return;
+        root.querySelector("[data-zdr-hero-map]")?.replaceChildren(zipMapSvg(geo, { fills, label, width: 620 }));
+        root.querySelector("[data-zdr-map]")?.replaceChildren(zipMapSvg(geo, { fills, labels, label, width: 760 }));
+      });
     }
 
-    trade.addEventListener("change", () => {
-      const url = new URL(location.href);
-      url.searchParams.set("trade", trade.value);
-      history.replaceState(history.state, "", url);
-      paint();
-    });
     const showAgency = () => {
       const name = agency.value.replace(/\s+/g, " ").trim();
       const by = part("prepared");
       by.textContent = name ? fill(p.prepared, { agency: name }) : "";
       by.hidden = !name;
+      part("sheet-by").textContent = by.textContent;
     };
     agency.addEventListener("input", showAgency);
     // A browser may restore the field on reload without an input event.
@@ -297,8 +461,12 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
     const print = root.querySelector<HTMLElement>("[data-zdr-print]")!;
     print.hidden = false;
     root.querySelector("[data-zdr-print-btn]")!.addEventListener("click", () => window.print());
+    root.querySelector<HTMLFormElement>("[data-zdr-form]")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      root.querySelector<HTMLElement>("#zdr-title")?.focus();
+    });
 
-    watchCountyData(root, {
+    const watch = watchCountyData(root, {
       status,
       onData: (d) => {
         data = d;
@@ -312,6 +480,7 @@ const notes = [t.noteHomes, fill(t.notePre1980, built), t.noteOwner, t.noteIncom
         root.dataset.zdrStale = "";
       },
     });
+    watch.retry();
   }
 
   document.addEventListener("astro:page-load", () => {
