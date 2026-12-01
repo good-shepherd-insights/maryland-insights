@@ -60,7 +60,6 @@ export default defineConfig({
     "/sitemap.xml": { status: 301, destination: "/sitemap-index.xml" },
     // Free tools moved to short addresses that match their names (2026-11-30); the old addresses forward.
     "/tools/beps-buildings": { status: 301, destination: "/tools/beps-covered-buildings" },
-    "/tools/beps-help": { status: 301, destination: "/tools/beps-covered-buildings" },
     "/tools/local-seo-checks": { status: 301, destination: "/tools/google-profile-audit" },
     "/tools/visibility-audit": { status: 301, destination: "/tools/local-seo-audit" },
     "/tools/local-post-drafts": { status: 301, destination: "/tools/google-post-generator" },
