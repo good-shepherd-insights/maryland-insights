@@ -1,7 +1,7 @@
 {
   "_id": "toolPage-local-news-planner",
   "_type": "toolPage",
-  "title": "Get Your Maryland Business in Local News",
+  "title": "Local News Planner",
   "slug": {
     "_type": "slug",
     "current": "local-news-planner"
@@ -12,12 +12,12 @@
     {
       "_key": "c1",
       "key": "heroTitle",
-      "value": "See who in your county shares news like yours"
+      "value": "Local News Planner: see who in your county shares news like yours"
     },
     {
       "_key": "c2",
       "key": "heroMark",
-      "value": "shares news like yours"
+      "value": "Local News Planner"
     },
     {
       "_key": "c3",

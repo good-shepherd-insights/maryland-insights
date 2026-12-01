@@ -1,7 +1,7 @@
 {
   "_id": "toolPage-service-area-page-planner",
   "_type": "toolPage",
-  "title": "Maryland Service Area Page Planner",
+  "title": "Service Area Page Planner",
   "slug": {
     "_type": "slug",
     "current": "service-area-page-planner"

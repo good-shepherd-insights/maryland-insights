@@ -1,7 +1,7 @@
 {
   "_id": "toolPage-beps-covered-buildings",
   "_type": "toolPage",
-  "title": "Maryland BEPS Covered Buildings List and Compliance Check",
+  "title": "BEPS Covered Building Check",
   "slug": {
     "_type": "slug",
     "current": "beps-covered-buildings"

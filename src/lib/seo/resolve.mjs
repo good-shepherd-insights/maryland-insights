@@ -153,6 +153,9 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
       if (published > today) { skip("the post's publish date is in the future"); continue; }
       const byline = filled(doc.author?.name) ? doc.author.name.trim() : undefined;
       items.push({ ...item, headline: values.title, image: item.image || values.image, author: byline && byline !== site.seo.organization.name.trim() ? byline : undefined });
+    } else if (item._type === "schemaWebApplication") {
+      if (!values.title) { skip("needs the page's title"); continue; }
+      items.push({ ...item, name: values.title });
     } else if (item._type === "schemaFaq") {
       const faqs = findFaqs(doc, faqDocs).map((f) => ({ question: toText(f.question).trim(), answer: toText(f.answer).trim() })).filter((f) => f.question && f.answer);
       if (faqs.length) items.push({ ...item, faqs });

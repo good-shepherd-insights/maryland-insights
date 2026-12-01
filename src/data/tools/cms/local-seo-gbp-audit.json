@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-local-seo-gbp-audit",
   "_type": "toolPage",
-  "title": "Maryland Local SEO Audit and Google Business Profile Audit",
+  "title": "Local SEO / GBP Audit",
   "slug": {
     "_type": "slug",
     "current": "local-seo-gbp-audit"
   },
   "tool": "local-seo-checks",
-  "description": "Free local SEO and Google Business Profile audit for Maryland businesses: Maps position and town pages in each ZIP Code, homes, rival firms, review QR.",
+  "description": "Free local SEO and Google Business Profile audit for Maryland businesses: Maps rank and local pages by ZIP Code, profile checks, rival firms, review QR.",
   "copy": [
     {
       "_key": "c000",

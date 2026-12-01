@@ -140,7 +140,7 @@ describe("page", () => {
   it("the tool has its own hero: headline with the mark, seven event tiles, the county select and the Maryland map", async () => {
     expect(await heroFor(doc())).not.toBeNull();
     const html = await renderComponent(Hero, { doc: doc() });
-    expect(html).toMatch(/<h1 class="lpa-h1">See who in your county <mark>shares news like yours<\/mark><\/h1>/);
+    expect(html).toMatch(/<h1 class="lpa-h1"><mark>Local News Planner:<\/mark> see who in your county shares news like yours<\/h1>/);
     expect(html.match(/name="lpa-hero-event"/g)).toHaveLength(7);
     expect(html.match(/<option value="[^"]+"/g)).toHaveLength(24);
     expect(html.match(/<path d="M[^"]+" data-county=/g)).toHaveLength(24);
