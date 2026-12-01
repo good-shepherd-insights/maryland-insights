@@ -30,64 +30,29 @@
       "value": "A town page is a page on your website about your work in one town, so people searching there find you. This tool ranks the ZIP areas you serve and gives each page its own local fact."
     },
     {
-      "_key": "c04",
-      "key": "formEyebrow",
-      "value": "Plan your pages"
-    },
-    {
       "_key": "c05",
       "key": "formTitle",
-      "value": "Pick an area, a trade and what matters"
+      "value": "Service Area Page Planner: see which town pages to build first"
     },
     {
       "_key": "c06",
       "key": "formLead",
-      "value": "Start with a county, or list the ZIP Codes you serve. Add your website and we will mark the ZIP areas that already have a page, so you only build the ones that are missing."
+      "value": "A town page is a page on your site about your work in one place. We rank every ZIP Code in your county so you know where to start."
     },
     {
       "_key": "c07",
       "key": "noScript",
-      "value": "The plan below is for the first county in the list. Turn on JavaScript to plan another county, your own ZIP Codes, or check your website."
+      "value": "The plan below is for Frederick County. Turn on JavaScript to plan another county or check your website."
     },
     {
       "_key": "c08",
       "key": "countyLabel",
-      "value": "County"
-    },
-    {
-      "_key": "c09",
-      "key": "countyHint",
-      "value": "Plans the ZIP areas whose land is mostly in this county. Listing ZIP Codes below plans those instead."
-    },
-    {
-      "_key": "c10",
-      "key": "zipsLabel",
-      "value": "Or list your ZIP Codes"
-    },
-    {
-      "_key": "c11",
-      "key": "zipsHint",
-      "value": "Optional. Up to {max} Maryland ZIP Codes, separated by commas or spaces."
-    },
-    {
-      "_key": "c12",
-      "key": "errZipsInvalid",
-      "value": "Enter five-digit ZIP Codes, separated by commas or spaces."
-    },
-    {
-      "_key": "c13",
-      "key": "errZipsTooMany",
-      "value": "List no more than {max} ZIP Codes."
-    },
-    {
-      "_key": "c14",
-      "key": "errZipsUnknown",
-      "value": "We have no figures for these ZIP Codes: {zips}. Check them, or remove them to plan the rest."
+      "value": "Which county do you work in?"
     },
     {
       "_key": "c15",
       "key": "tradeLabel",
-      "value": "Your trade"
+      "value": "What work do you do?"
     },
     {
       "_key": "c16",
@@ -122,7 +87,7 @@
     {
       "_key": "c22",
       "key": "rankByLabel",
-      "value": "Rank ZIP areas by"
+      "value": "Put first the ZIP Codes with the most"
     },
     {
       "_key": "c23",
@@ -142,12 +107,12 @@
     {
       "_key": "c26",
       "key": "siteLabel",
-      "value": "Your website (optional)"
+      "value": "Your website"
     },
     {
       "_key": "c27",
       "key": "siteHint",
-      "value": "We read your site's sitemap to see which ZIP areas already have a page. Nothing is stored."
+      "value": "Optional. We mark the ZIP Codes that already have a page."
     },
     {
       "_key": "c28",
@@ -158,26 +123,6 @@
       "_key": "c29",
       "key": "runLabel",
       "value": "Plan my pages"
-    },
-    {
-      "_key": "c30",
-      "key": "planEyebrow",
-      "value": "Your page plan"
-    },
-    {
-      "_key": "c31",
-      "key": "planTitle",
-      "value": "Which pages to build now, next and later"
-    },
-    {
-      "_key": "c32",
-      "key": "planFor",
-      "value": "{area}: {trade} pages, ranked by {measure}"
-    },
-    {
-      "_key": "c33",
-      "key": "listArea",
-      "value": "ZIP Codes {zips}"
     },
     {
       "_key": "c34",
@@ -210,21 +155,6 @@
       "value": "Later"
     },
     {
-      "_key": "c40",
-      "key": "tierNowNote",
-      "value": "The top third of these ZIP areas, with the most of the homes you ranked by. Build these pages first."
-    },
-    {
-      "_key": "c41",
-      "key": "tierNextNote",
-      "value": "The middle third. Build these after your first pages are live."
-    },
-    {
-      "_key": "c42",
-      "key": "tierLaterNote",
-      "value": "The last third, with the fewest of the homes you ranked by. Build these once the others are live."
-    },
-    {
       "_key": "c43",
       "key": "tierCount",
       "value": "{count} ZIP areas"
@@ -233,11 +163,6 @@
       "_key": "c75",
       "key": "tierCountOne",
       "value": "1 ZIP area"
-    },
-    {
-      "_key": "c44",
-      "key": "tierEmpty",
-      "value": "No ZIP areas in this group."
     },
     {
       "_key": "c45",
@@ -322,7 +247,7 @@
     {
       "_key": "c58",
       "key": "titlePattern",
-      "value": "{trade} in {county}, MD {zip}"
+      "value": "{trade} in {town}, MD {zip}"
     },
     {
       "_key": "c59",
@@ -380,29 +305,9 @@
       "value": "Too many website checks from your connection. Try again in a few minutes."
     },
     {
-      "_key": "c66",
-      "key": "siteSummary",
-      "value": "{found} of {total} planned ZIP areas already have a page on {site}."
-    },
-    {
-      "_key": "c83",
-      "key": "siteSummaryOne",
-      "value": "1 of {total} planned ZIP areas already has a page on {site}."
-    },
-    {
       "_key": "c67",
       "key": "siteTruncated",
       "value": "Your sitemap is large, so we read only part of it. Some pages may be missing from these results."
-    },
-    {
-      "_key": "c68",
-      "key": "siteFound",
-      "value": "Already on your site:"
-    },
-    {
-      "_key": "c69",
-      "key": "siteMissing",
-      "value": "No page for this ZIP area on your site yet."
     },
     {
       "_key": "c70",
@@ -428,6 +333,181 @@
       "_key": "c74",
       "key": "faqTitle",
       "value": "Questions about town pages and the planner"
+    },
+    {
+      "_key": "s901",
+      "key": "formMark",
+      "value": "Service Area Page Planner"
+    },
+    {
+      "_key": "s902",
+      "key": "tradeBtn238220",
+      "value": "Plumbing and HVAC"
+    },
+    {
+      "_key": "s903",
+      "key": "tradeBtn238160",
+      "value": "Roofing"
+    },
+    {
+      "_key": "s904",
+      "key": "tradeBtn238210",
+      "value": "Electrical"
+    },
+    {
+      "_key": "s905",
+      "key": "rankBtnPre1980",
+      "value": "older homes"
+    },
+    {
+      "_key": "s906",
+      "key": "rankBtnUnits",
+      "value": "homes"
+    },
+    {
+      "_key": "s907",
+      "key": "rankBtnOwner",
+      "value": "homeowners"
+    },
+    {
+      "_key": "s908",
+      "key": "mapLabel",
+      "value": "{county} ZIP Codes shaded by build order"
+    },
+    {
+      "_key": "s909",
+      "key": "legendNone",
+      "value": "No homes on record"
+    },
+    {
+      "_key": "s910",
+      "key": "legendCount",
+      "value": "{label}: {count}"
+    },
+    {
+      "_key": "s911",
+      "key": "wygTitle",
+      "value": "What the Service Area Page Planner gives you"
+    },
+    {
+      "_key": "s912",
+      "key": "wygMark",
+      "value": "gives you"
+    },
+    {
+      "_key": "s913",
+      "key": "wygLead",
+      "value": "A build order for your town pages, and a title and local fact for each one."
+    },
+    {
+      "_key": "s914",
+      "key": "wygMapTitle",
+      "value": "Which town pages to build first"
+    },
+    {
+      "_key": "s915",
+      "key": "wygMapText",
+      "value": "ZIP Codes with the most older homes come first."
+    },
+    {
+      "_key": "s916",
+      "key": "wygTiersTitle",
+      "value": "Now, next and later"
+    },
+    {
+      "_key": "s917",
+      "key": "wygTiersText",
+      "value": "Towns grouped so you can build a few at a time."
+    },
+    {
+      "_key": "s918",
+      "key": "wygPageTitle",
+      "value": "A head start on every page"
+    },
+    {
+      "_key": "s919",
+      "key": "wygPageText",
+      "value": "A title and a Census fact only that town has."
+    },
+    {
+      "_key": "s920",
+      "key": "wygTitleLabel",
+      "value": "Page title"
+    },
+    {
+      "_key": "s921",
+      "key": "wygFactLabel",
+      "value": "Local fact to lead with"
+    },
+    {
+      "_key": "s922",
+      "key": "planTitleN",
+      "value": "Build these {count} pages now"
+    },
+    {
+      "_key": "s923",
+      "key": "planMarkN",
+      "value": "{count} pages"
+    },
+    {
+      "_key": "s924",
+      "key": "planTitleOne",
+      "value": "Build this page now"
+    },
+    {
+      "_key": "s925",
+      "key": "planMarkOne",
+      "value": "this page"
+    },
+    {
+      "_key": "s926",
+      "key": "planLead",
+      "value": "{total} ZIP Codes in {area}, split into thirds by {measure}."
+    },
+    {
+      "_key": "s927",
+      "key": "planListTitle",
+      "value": "Build now, most {measure} first"
+    },
+    {
+      "_key": "s928",
+      "key": "pagesTitle",
+      "value": "A title and a local fact for each page"
+    },
+    {
+      "_key": "s929",
+      "key": "pagesMark",
+      "value": "a local fact"
+    },
+    {
+      "_key": "s930",
+      "key": "pagesLead",
+      "value": "Your first pages, with whether your site already has one."
+    },
+    {
+      "_key": "s931",
+      "key": "pageOnSite",
+      "value": "On your site"
+    },
+    {
+      "_key": "s932",
+      "key": "pageNoSite",
+      "value": "No page yet"
+    },
+    {
+      "_key": "s933",
+      "key": "adviceMark",
+      "value": "different"
+    },
+    {
+      "_key": "s934",
+      "key": "adviceBarsTitle",
+      "value": "Share of homes built before 1980, your Build now pages"
+    },
+    {
+      "_key": "s935",
+      "key": "adviceCounty",
+      "value": "{county} as a whole: {share}."
     }
   ],
   "sources": [

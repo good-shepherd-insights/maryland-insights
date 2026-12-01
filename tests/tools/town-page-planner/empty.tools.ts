@@ -20,14 +20,13 @@ vi.mock("@/lib/tools/county", async (importOriginal) => {
 describe("a county with no estimates", () => {
   it("shows the empty state, an empty note in each tier and the left-out ZIPs", async () => {
     const doc = fixture("service-area-page-planner");
-    const t = copy(doc, ["planEmpty", "tierEmpty", "excludedMissing"]);
+    const t = copy(doc, ["planEmpty", "excludedMissing"]);
     const html = await renderTool(doc);
     const text = textOf(html);
     expect(html).toMatch(/data-state="empty"[^>]*>|data-state="empty"/);
     expect(text).toContain(t.planEmpty);
-    expect(html.match(/class="pp-empty tl-none"/g)?.length).toBe(3);
     expect(html).not.toContain('class="pp-card"');
-    const own = countyPayload(counties[0].fips).zips.filter((z) => !z.partial).map((z) => z.zip);
+    const own = countyPayload("021").zips.filter((z) => !z.partial).map((z) => z.zip);
     expect(text).toContain(fill(t.excludedMissing, { count: own.length, zips: own.join(", ") }));
   });
 });

@@ -229,7 +229,7 @@ export const VIEW_TEMPLATES = {
   factOwnerShare: ["share", "countyShare", "county"],
   factSaleMedian: ["median", "sales", "since"],
   factHomes: ["homes"],
-  titlePattern: ["trade", "zip", "county"],
+  titlePattern: ["trade", "zip", "county", "town"],
   excludedMissing: ["count", "zips"],
   excludedMissingOne: ["zips"],
   excludedNoHomes: ["count", "zips"],
@@ -240,8 +240,12 @@ export const VIEW_TEMPLATES = {
   tierCountOne: [],
 } as const;
 export type ViewCopy = Record<keyof typeof VIEW_TEMPLATES | "factNone", string>;
-/** Figures the view needs beside the copy: the trade's words for titles, the measure's words, and when the sales records start. */
-export type ViewContext = { trade: string; measure: string; since: string };
+/**
+ * Figures the view needs beside the copy: the trade's words for titles, the measure's words, when the
+ * sales records start, and each ZIP Code's postal town (GeoNames, src/data/tools/zip-names.json) for
+ * page titles; a ZIP Code with no town name uses its county's.
+ */
+export type ViewContext = { trade: string; measure: string; since: string; towns?: Readonly<Record<string, string>> };
 
 export type CardView = { zip: string; rank: string; label: string; metric: string; note: string | null; fact: string; factMissing: boolean; title: string };
 export type TierView = { tier: Tier; count: string; cards: CardView[] };
@@ -289,7 +293,7 @@ export function cardView(z: Ranked, by: RankBy, ctx: ViewContext, c: ViewCopy): 
     note,
     fact: fact ?? c.factNone,
     factMissing: fact === null,
-    title: fill(c.titlePattern, { trade, zip: z.zip, county: z.county.name }),
+    title: fill(c.titlePattern, { trade, zip: z.zip, county: z.county.name, town: ctx.towns?.[z.zip] ?? z.county.name }),
   };
 }
 
