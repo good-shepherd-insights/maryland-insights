@@ -220,14 +220,17 @@ describe("render", () => {
   it("renders the controls, report and notes from the CMS document", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
-    for (const k of ["pickLabel", "tradeLabel", "agencyLabel", "buildButton", "printButton", "wygTitle", "tableTitle", "closeTitle", "colZip", "colHomes", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map((n) => `tradeBtn${n}`)]) {
+    for (const k of ["pickLabel", "tradeLabel", "agencyLabel", "buildButton", "printButton", "wygTitle", "tableTitle", "closeTitle", "colZip", "colHomes", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map((n) => `trade${n}`)]) {
       expect(text, k).toContain(words(k));
     }
     expect(html).toMatch(/<h1[^>]*id="zdr-form-h"[^>]*><mark>ZIP Code Housing Data:<\/mark>/);
     expect(html.match(/<svg class="zmap"/g)?.length).toBeGreaterThanOrEqual(3);
     for (const s of doc().sources ?? []) expect(html).toContain(s.url);
     expect(text).not.toMatch(/\{\w+\}/);
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-value="238220"/);
+    // Every trade the firm data covers is one option of a dropdown, plumbing and HVAC selected.
+    expect(html).toMatch(/<label for="zdr-trade"/);
+    expect(html.match(/<select id="zdr-trade"[\s\S]*?<\/select>/)?.[0].match(/<option /g)?.length).toBe(NAICS.length);
+    expect(html).toMatch(/<option value="238220" selected/);
     expect(html).toMatch(/<label[^>]*for="zdr-agency"/);
     expect(html).toMatch(/<label for="zdr-county"/);
     expect(html).toMatch(/data-zdr-root[^>]*aria-busy="false"|aria-busy="false"[^>]*data-zdr-root/);

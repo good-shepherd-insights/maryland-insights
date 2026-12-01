@@ -1,3 +1,4 @@
+import { industries } from "../../../src/lib/tools/data";
 import { describe, expect, it } from "vitest";
 import { copy } from "../../../src/lib/tools/content";
 import { countyPayload } from "../../../src/lib/tools/county";
@@ -31,10 +32,12 @@ describe("Service Area Page Planner render (boards SAP-01 to SAP-05, A)", () => 
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
-  it("draws real Census ZIP Code maps and offers the choices as pressed buttons", async () => {
+  it("draws real Census ZIP Code maps, offers every trade in a dropdown and the ranking as pressed buttons", async () => {
     const html = await renderTool("service-area-page-planner");
     expect(html.match(/<svg class="zmap"/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-value="238220"/);
+    expect(html).toMatch(/<label for="pp-trade"/);
+    expect(html.match(/<select id="pp-trade"[\s\S]*?<\/select>/)?.[0].match(/<option /g)?.length).toBe(Object.keys(industries).length);
+    expect(html).toMatch(/<option value="238220" selected/);
     expect(html).toMatch(/aria-pressed="true"[^>]*data-value="pre1980"/);
     expect(html).toMatch(/<label[^>]*for="pp-site"/);
     expect(html).toMatch(/id="pp-plan-status"[^>]*role="status"|role="status"[^>]*id="pp-plan-status"/);

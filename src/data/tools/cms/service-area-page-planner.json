@@ -57,7 +57,7 @@
     {
       "_key": "c16",
       "key": "trade238220",
-      "value": "Plumbing and HVAC (heating, ventilation and air conditioning)"
+      "value": "Plumbing and HVAC"
     },
     {
       "_key": "c17",
@@ -83,6 +83,216 @@
       "_key": "c21",
       "key": "titleTrade238210",
       "value": "Electrician Services"
+    },
+    {
+      "_key": "ttrade236118",
+      "key": "trade236118",
+      "value": "Home remodeling"
+    },
+    {
+      "_key": "ttrade238320",
+      "key": "trade238320",
+      "value": "Painting"
+    },
+    {
+      "_key": "ttrade561730",
+      "key": "trade561730",
+      "value": "Landscaping and lawn care"
+    },
+    {
+      "_key": "ttrade561720",
+      "key": "trade561720",
+      "value": "Cleaning services"
+    },
+    {
+      "_key": "ttrade561710",
+      "key": "trade561710",
+      "value": "Pest control"
+    },
+    {
+      "_key": "ttrade561622",
+      "key": "trade561622",
+      "value": "Locksmith"
+    },
+    {
+      "_key": "ttrade484210",
+      "key": "trade484210",
+      "value": "Moving"
+    },
+    {
+      "_key": "ttrade621210",
+      "key": "trade621210",
+      "value": "Dentist"
+    },
+    {
+      "_key": "ttrade621310",
+      "key": "trade621310",
+      "value": "Chiropractor"
+    },
+    {
+      "_key": "ttrade541110",
+      "key": "trade541110",
+      "value": "Lawyer"
+    },
+    {
+      "_key": "ttrade5412",
+      "key": "trade5412",
+      "value": "Accounting and tax preparation"
+    },
+    {
+      "_key": "ttrade524210",
+      "key": "trade524210",
+      "value": "Insurance agency"
+    },
+    {
+      "_key": "ttrade531210",
+      "key": "trade531210",
+      "value": "Real estate"
+    },
+    {
+      "_key": "ttrade541940",
+      "key": "trade541940",
+      "value": "Veterinarian"
+    },
+    {
+      "_key": "ttrade722511",
+      "key": "trade722511",
+      "value": "Restaurant"
+    },
+    {
+      "_key": "ttrade812112",
+      "key": "trade812112",
+      "value": "Hair and beauty salon"
+    },
+    {
+      "_key": "ttrade812111",
+      "key": "trade812111",
+      "value": "Barber"
+    },
+    {
+      "_key": "ttrade811111",
+      "key": "trade811111",
+      "value": "Auto repair"
+    },
+    {
+      "_key": "ttrade311811",
+      "key": "trade311811",
+      "value": "Bakery"
+    },
+    {
+      "_key": "ttrade453110",
+      "key": "trade453110",
+      "value": "Florist"
+    },
+    {
+      "_key": "ttrade713940",
+      "key": "trade713940",
+      "value": "Gym and fitness"
+    },
+    {
+      "_key": "ttitleTrade236118",
+      "key": "titleTrade236118",
+      "value": "Home Remodeling Services"
+    },
+    {
+      "_key": "ttitleTrade238320",
+      "key": "titleTrade238320",
+      "value": "Painting Services"
+    },
+    {
+      "_key": "ttitleTrade561730",
+      "key": "titleTrade561730",
+      "value": "Landscaping Services"
+    },
+    {
+      "_key": "ttitleTrade561720",
+      "key": "titleTrade561720",
+      "value": "Cleaning Services"
+    },
+    {
+      "_key": "ttitleTrade561710",
+      "key": "titleTrade561710",
+      "value": "Pest Control Services"
+    },
+    {
+      "_key": "ttitleTrade561622",
+      "key": "titleTrade561622",
+      "value": "Locksmith Services"
+    },
+    {
+      "_key": "ttitleTrade484210",
+      "key": "titleTrade484210",
+      "value": "Moving Services"
+    },
+    {
+      "_key": "ttitleTrade621210",
+      "key": "titleTrade621210",
+      "value": "Dental Care"
+    },
+    {
+      "_key": "ttitleTrade621310",
+      "key": "titleTrade621310",
+      "value": "Chiropractic Care"
+    },
+    {
+      "_key": "ttitleTrade541110",
+      "key": "titleTrade541110",
+      "value": "Legal Services"
+    },
+    {
+      "_key": "ttitleTrade5412",
+      "key": "titleTrade5412",
+      "value": "Accounting and Tax Services"
+    },
+    {
+      "_key": "ttitleTrade524210",
+      "key": "titleTrade524210",
+      "value": "Insurance Services"
+    },
+    {
+      "_key": "ttitleTrade531210",
+      "key": "titleTrade531210",
+      "value": "Real Estate Services"
+    },
+    {
+      "_key": "ttitleTrade541940",
+      "key": "titleTrade541940",
+      "value": "Veterinary Care"
+    },
+    {
+      "_key": "ttitleTrade722511",
+      "key": "titleTrade722511",
+      "value": "Restaurant"
+    },
+    {
+      "_key": "ttitleTrade812112",
+      "key": "titleTrade812112",
+      "value": "Hair and Beauty Salon"
+    },
+    {
+      "_key": "ttitleTrade812111",
+      "key": "titleTrade812111",
+      "value": "Barber Shop"
+    },
+    {
+      "_key": "ttitleTrade811111",
+      "key": "titleTrade811111",
+      "value": "Auto Repair"
+    },
+    {
+      "_key": "ttitleTrade311811",
+      "key": "titleTrade311811",
+      "value": "Bakery"
+    },
+    {
+      "_key": "ttitleTrade453110",
+      "key": "titleTrade453110",
+      "value": "Florist"
+    },
+    {
+      "_key": "ttitleTrade713940",
+      "key": "titleTrade713940",
+      "value": "Fitness Training"
     },
     {
       "_key": "c22",
@@ -338,21 +548,6 @@
       "_key": "s901",
       "key": "formMark",
       "value": "Service Area Page Planner:"
-    },
-    {
-      "_key": "s902",
-      "key": "tradeBtn238220",
-      "value": "Plumbing and HVAC"
-    },
-    {
-      "_key": "s903",
-      "key": "tradeBtn238160",
-      "value": "Roofing"
-    },
-    {
-      "_key": "s904",
-      "key": "tradeBtn238210",
-      "value": "Electrical"
     },
     {
       "_key": "s905",
