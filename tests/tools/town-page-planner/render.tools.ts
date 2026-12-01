@@ -15,7 +15,7 @@ describe("Service Area Page Planner render (boards SAP-01 to SAP-05, A)", () => 
   it("names the tool in the h1 and prerenders Frederick County's plan, every word from the copy", async () => {
     const html = await renderTool("service-area-page-planner");
     const text = textOf(html);
-    expect(html).toMatch(/<h1[^>]*id="pp-form-h"[^>]*><mark>Service Area Page Planner<\/mark>/);
+    expect(html).toMatch(/<h1[^>]*id="pp-form-h"[^>]*><mark>Service Area Page Planner:<\/mark>/);
     const payload = countyPayload("021");
     const plan = rankZips(countyInputs(payload), "pre1980");
     const now = plan.ranked.filter((z) => z.tier === "now");

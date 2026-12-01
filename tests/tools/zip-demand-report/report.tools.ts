@@ -223,7 +223,7 @@ describe("render", () => {
     for (const k of ["pickLabel", "tradeLabel", "agencyLabel", "buildButton", "printButton", "wygTitle", "tableTitle", "closeTitle", "colZip", "colHomes", "colOwner", "colIncome", "colSale", "notesTitle", "noteFirms", "noteZips", "sourcesLabel", ...NAICS.map((n) => `tradeBtn${n}`)]) {
       expect(text, k).toContain(words(k));
     }
-    expect(html).toMatch(/<h1[^>]*id="zdr-form-h"[^>]*><mark>ZIP Code Housing Data<\/mark>/);
+    expect(html).toMatch(/<h1[^>]*id="zdr-form-h"[^>]*><mark>ZIP Code Housing Data:<\/mark>/);
     expect(html.match(/<svg class="zmap"/g)?.length).toBeGreaterThanOrEqual(3);
     for (const s of doc().sources ?? []) expect(html).toContain(s.url);
     expect(text).not.toMatch(/\{\w+\}/);

@@ -11,7 +11,7 @@ describe("Local SEO Audit page (boards LSA-01 to LSA-05, A)", () => {
   it("names the tool in the h1 and renders every approved section from the document's copy", async () => {
     const html = await renderTool("local-seo-audit");
     const text = textOf(html);
-    expect(html).toMatch(/<h1[^>]*id="va-form-h"[^>]*>Local SEO Audit|<h1[^>]*id="va-form-h"[^>]*><mark>Local SEO Audit<\/mark>/);
+    expect(html).toMatch(/<h1[^>]*id="va-form-h"[^>]*>Local SEO Audit|<h1[^>]*id="va-form-h"[^>]*><mark>Local SEO Audit:<\/mark>/);
     for (const k of ["listingLabel", "siteLabel", "tradeLabel", "zipsLabel", "runLabel", "tableTitle", "marketTitle", "ctaTitle", "ctaLabel", "sourcesLabel", "colZip", "colFirms", "exampleTag"] as const) expect(text, k).toContain(t[k]);
     expect(text).toContain(t.wygTitle);
     expect(html).toContain(`placeholder="${t.listingPlaceholder}"`);

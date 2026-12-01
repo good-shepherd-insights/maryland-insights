@@ -126,7 +126,7 @@ describe("render", () => {
     const text = textOf(html);
     const d = doc();
     const words = (k: string) => d.copy.find((c) => c.key === k)!.value;
-    expect(html).toMatch(/<h1[^>]*id="ard-h"[^>]*><mark>Annual Report Deadlines<\/mark>/);
+    expect(html).toMatch(/<h1[^>]*id="ard-h"[^>]*><mark>Annual Report Deadlines:<\/mark>/);
     for (const k of ["ev2Date", "ev2", "ev6", "wygTitle", "extTitle", "extStep1", "missedTitle", "ladder4Text", "lookupTitle", "status2", "lookupButton", "extensionButton", "standingButton"]) expect(text).toContain(words(k));
     expect(html).toContain(`href="${words("lookupHref")}"`);
     expect(html).toContain(`href="${words("extensionHref")}"`);

@@ -191,7 +191,7 @@ describe("page", () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
     const t = Object.fromEntries(doc.copy.map((c) => [c.key, c.value]));
-    expect(html).toMatch(/<h1[^>]*id="mbe-calc-h"[^>]*><mark>MBE Goal Calculator<\/mark>/);
+    expect(html).toMatch(/<h1[^>]*id="mbe-calc-h"[^>]*><mark>MBE Goal Calculator:<\/mark>/);
     for (const k of ["bidLabel", "goalLabel", "goalHint", "calcButton", "resultLabel", "resultEmpty", "wygTitle", "subTitle", "subAdd", "rulesTitle", "step1", "step2Text", "dirTitle", "dirStep1", "dirNotice", "dirLink", "sourcesLabel"]) {
       expect(text, k).toContain(t[k]);
     }

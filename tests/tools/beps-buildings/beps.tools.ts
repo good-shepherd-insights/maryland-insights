@@ -193,7 +193,7 @@ describe("render", () => {
   it("renders the tool name, the statewide total, the real county map and Frederick County's panel", async () => {
     const html = await renderTool("beps-building-map");
     const text = textOf(html);
-    expect(html).toMatch(/<h1[^>]*id="beps-form-h"[^>]*><mark>BEPS Building Map<\/mark>/);
+    expect(html).toMatch(/<h1[^>]*id="beps-form-h"[^>]*><mark>BEPS Building Map:<\/mark>/);
     expect(text).toContain(formatNumber(bepsTotals.total)!);
     // Every county shape on the hero and state maps, each with its count in a tooltip.
     expect(html.match(/<path [^>]*data-fips="\d{3}"/g)!.length).toBe(2 * counties.length);
