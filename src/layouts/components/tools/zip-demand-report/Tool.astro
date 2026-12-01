@@ -314,7 +314,7 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
 <script>
   import { cell, readProps, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
-  import { loadGeo, zipMapSvg } from "@/lib/tools/map-dom";
+  import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
   import { fill } from "@/lib/tools/text";
   import { reportView, type Places, type ReportCopy, type ZipRow } from "@/lib/tools/zip-demand-report/report";
 
@@ -441,10 +441,10 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
       else setMarked(head, fill(p.map.mapTitleOne, { first: towns[0] ?? d.county.name }), fill(p.map.mapMarkOne, { first: towns[0] ?? d.county.name }));
       const label = fill(p.map.mapLabel, { county: d.county.name });
       const turn = ++mapTurn;
-      void loadGeo(d.county.fips).then((geo) => {
+      void Promise.all([loadGeo(d.county.fips), loadState()]).then(([geo, state]) => {
         if (!geo || turn !== mapTurn) return;
-        root.querySelector("[data-zdr-hero-map]")?.replaceChildren(zipMapSvg(geo, { fills, label, width: 620 }));
-        root.querySelector("[data-zdr-map]")?.replaceChildren(zipMapSvg(geo, { fills, labels, label, width: 760 }));
+        root.querySelector("[data-zdr-hero-map]")?.replaceChildren(zipMapFigure(geo, state, { fills, label, width: 620 }));
+        root.querySelector("[data-zdr-map]")?.replaceChildren(zipMapFigure(geo, state, { fills, labels, label, width: 760 }));
       });
     }
 

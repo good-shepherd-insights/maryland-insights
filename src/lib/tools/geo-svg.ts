@@ -51,3 +51,8 @@ export function stateMap(width = 760): { width: number; height: number; counties
   const f = frameFor(all.flatMap((g) => g.county.rings), width);
   return { width, height: f.height, counties: all.map((g) => ({ fips: g.county.fips, name: g.county.name, d: pathOf(g.county.rings, f) })) };
 }
+
+/** Maryland's thinned county outlines for the locator (public/tools/geo/state.json, state-outline.py). */
+export function readStateOutline(): import("./map-labels").StateOutline {
+  return JSON.parse(fs.readFileSync(path.join(GEO_DIR, "state.json"), "utf8"));
+}

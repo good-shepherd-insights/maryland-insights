@@ -1,23 +1,31 @@
 /**
- * Browser side of the tools' real maps: a county's Census ZIP Code shapes (public/tools/geo/<fips>.json,
- * read with readGeo) drawn as an SVG, each ZIP Code filled with a CSS colour and, if given, a small tag
- * at its centre. The same picture as the build-time ZipMap component, so a map redrawn in the browser
- * matches the one the page was built with.
+ * Browser side of the tools' real maps: the same titled map as the build-time ZipMap component
+ * (src/layouts/components/tools/shared/ZipMap.astro): a county's Census ZIP Code shapes
+ * (public/tools/geo/<fips>.json), the place's name with a small Maryland locator
+ * (public/tools/geo/state.json), each ZIP Code filled with a CSS colour, postal town names, optional
+ * tags and an optional labelled pin. Labels are placed by src/lib/tools/map-labels.ts.
  */
 import { frameFor, geoPath, pathOf, readGeo, type GeoFile } from "./local-seo-checks/zips";
+import { STATE_PATH, locator, placeLabels, placeTitle, titleCase, type MapLabel, type PinIn, type StateOutline, type TagIn } from "./map-labels";
 
 const SVGNS = "http://www.w3.org/2000/svg";
+const PIN = "M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z";
 
 export type ZipMapDraw = {
   fills: Readonly<Record<string, string>>;
+  /** Short tags by ZIP Code; the town is added after each ("#3 Jefferson"). */
   labels?: Readonly<Record<string, string>>;
+  /** Tags with their own words, in place of `labels`. */
+  tags?: TagIn[];
+  pin?: PinIn | null;
   label: string;
+  title?: string;
   width?: number;
-  /** Colour of ZIP Codes not in `fills`. */
   off?: string;
 };
 
 const geoCache = new Map<string, Promise<GeoFile | null>>();
+let stateCache: Promise<StateOutline | null> | null = null;
 
 /** A county's map file, fetched once per page. */
 export function loadGeo(fips: string): Promise<GeoFile | null> {
@@ -32,55 +40,93 @@ export function loadGeo(fips: string): Promise<GeoFile | null> {
   return p;
 }
 
-/** The SVG for a county's ZIP Codes (those mostly in it), as the build-time ZipMap draws it. */
-export function zipMapSvg(geo: GeoFile, { fills, labels = {}, label, width = 700, off = "var(--zmap-off, var(--sand))" }: ZipMapDraw): SVGSVGElement {
-  const shapes = geo.zips;
-  const frame = frameFor([...shapes.flatMap((z) => z.rings), ...geo.county.rings], width);
-  const svg = document.createElementNS(SVGNS, "svg");
-  svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
-  svg.setAttribute("class", "zmap");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", label);
-  const tags: SVGGElement[] = [];
-  for (const z of shapes) {
-    const fill = fills[z.zip];
-    const path = document.createElementNS(SVGNS, "path");
-    path.setAttribute("d", pathOf(z.rings, frame));
-    path.setAttribute("fill-rule", "evenodd");
-    path.setAttribute("stroke-width", "1.2");
-    path.setAttribute("stroke-linejoin", "round");
-    path.setAttribute("style", `fill:${fill ?? off};stroke:${fill ? "var(--ink)" : "var(--white)"}`);
-    svg.append(path);
-    const text = labels[z.zip];
-    if (text && z.center?.length === 2) {
-      const x = frame.x(z.center[1]);
-      const y = frame.y(z.center[0]);
-      const w = 10 + 8.2 * text.length;
-      const g = document.createElementNS(SVGNS, "g");
-      const rect = document.createElementNS(SVGNS, "rect");
-      rect.setAttribute("x", (x - w / 2).toFixed(1));
-      rect.setAttribute("y", (y - 12).toFixed(1));
-      rect.setAttribute("width", w.toFixed(1));
-      rect.setAttribute("height", "24");
-      rect.setAttribute("stroke-width", "1.5");
-      rect.setAttribute("style", "fill:var(--white);stroke:var(--ink)");
-      const t = document.createElementNS(SVGNS, "text");
-      t.setAttribute("x", x.toFixed(1));
-      t.setAttribute("y", (y + 5).toFixed(1));
-      t.setAttribute("text-anchor", "middle");
-      t.setAttribute("font-size", "13");
-      t.setAttribute("font-weight", "700");
-      t.setAttribute("style", "fill:var(--ink)");
-      t.textContent = text;
-      g.append(rect, t);
-      tags.push(g);
-    }
+/** Maryland's county outlines for the locator, fetched once per page. */
+export function loadState(): Promise<StateOutline | null> {
+  stateCache ??= fetch(STATE_PATH)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((b) => (b && Array.isArray(b.counties) ? (b as StateOutline) : null))
+    .catch(() => null);
+  return stateCache;
+}
+
+const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string> = {}) => {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  return el;
+};
+
+/** The labels layer, as MapLabels.astro renders it. */
+export function labelLayer(labels: readonly MapLabel[]): HTMLDivElement {
+  const layer = document.createElement("div");
+  layer.className = "zl-layer";
+  layer.setAttribute("aria-hidden", "true");
+  for (const l of labels) {
+    const span = document.createElement("span");
+    span.className = ["zl", `zl-${l.kind}`, l.tone ?? "", l.wide ? "is-w" : "", l.narrow ? "is-n" : "", l.shortNarrow ? "is-sn" : "", l.shortWide ? "is-sw" : ""].filter(Boolean).join(" ");
+    span.style.left = `${l.x.toFixed(2)}%`;
+    span.style.top = `${l.y.toFixed(2)}%`;
+    span.style.setProperty("--nx", `${l.nx.toFixed(2)}%`);
+    span.style.setProperty("--ny", `${l.ny.toFixed(2)}%`);
+    span.append(Object.assign(document.createElement("b"), { textContent: l.text }));
+    if (l.short) span.append(Object.assign(document.createElement("i"), { textContent: l.short }));
+    layer.append(span);
   }
-  const county = document.createElementNS(SVGNS, "path");
-  county.setAttribute("d", pathOf(geo.county.rings, frame));
-  county.setAttribute("stroke-width", "2.4");
-  county.setAttribute("stroke-dasharray", "7 5");
-  county.setAttribute("style", "fill:none;stroke:var(--ink)");
-  svg.append(county, ...tags);
-  return svg;
+  return layer;
+}
+
+/** The title row: the place's name and the Maryland locator with the county marked. */
+export function mapHead(title: string, state: StateOutline | null, fips: string, pinName: string | null = null): HTMLElement {
+  const head = document.createElement("figcaption");
+  head.className = "zmap-head";
+  const name = Object.assign(document.createElement("span"), { className: "zmap-name" });
+  name.append(Object.assign(document.createElement("span"), { className: "zmap-title", textContent: title }));
+  if (pinName) {
+    // The pin's key, so a phone map with no room for the name on the map still says whose pin it is.
+    const key = Object.assign(document.createElement("span"), { className: "zmap-pin" });
+    const icon = svg("svg", { viewBox: "0 0 256 256", "aria-hidden": "true" });
+    icon.append(svg("path", { d: PIN }));
+    key.append(icon, pinName);
+    name.append(key);
+  }
+  head.append(name);
+  if (state) {
+    const loc = locator(state, fips);
+    const s = svg("svg", { class: "zmap-loc", viewBox: `0 0 ${loc.width} ${loc.height}`, "aria-hidden": "true" });
+    for (const c of loc.counties) s.append(svg("path", { d: c.d, ...(c.on ? { class: "is-on" } : {}) }));
+    head.append(s);
+  }
+  return head;
+}
+
+/** The whole titled map for a county, as the build-time ZipMap draws it. */
+export function zipMapFigure(geo: GeoFile, state: StateOutline | null, { fills, labels = {}, tags, pin = null, label, title, width = 700, off = "var(--zmap-off, var(--sand))" }: ZipMapDraw): HTMLElement {
+  const frame = frameFor([...geo.zips.flatMap((z) => z.rings), ...geo.county.rings], width);
+  const map = svg("svg", { viewBox: `0 0 ${frame.width} ${frame.height}`, class: "zmap", role: "img", "aria-label": label });
+  for (const z of geo.zips) {
+    const fill = fills[z.zip];
+    map.append(svg("path", { d: pathOf(z.rings, frame), "fill-rule": "evenodd", "stroke-width": "1.2", "stroke-linejoin": "round", style: `fill:${fill ?? off};stroke:${fill ? "var(--ink)" : "var(--white)"}` }));
+  }
+  map.append(svg("path", { d: pathOf(geo.county.rings, frame), "stroke-width": "2.4", "stroke-dasharray": "7 5", style: "fill:none;stroke:var(--ink)" }));
+  if (pin) {
+    const g = svg("g", { transform: `translate(${(frame.x(pin.lng) - 15).toFixed(1)},${(frame.y(pin.lat) - 30).toFixed(1)}) scale(0.117)` });
+    g.append(svg("path", { d: PIN, "stroke-width": "14", style: "fill:var(--red);stroke:var(--white)" }));
+    map.append(g);
+  }
+  const townOf = (zip: string) => {
+    const n = geo.zips.find((z) => z.zip === zip)?.name;
+    return n ? titleCase(n) : "";
+  };
+  const allTags = tags ?? Object.entries(labels).map(([zip, text]) => ({ zip, text: [text, townOf(zip)].filter(Boolean).join(" "), short: text }));
+  const box = document.createElement("div");
+  box.className = "zmap-box";
+  box.append(map, labelLayer(placeLabels(geo, frame, { tags: allTags, pin })));
+  const fig = document.createElement("figure");
+  fig.className = "zmap-fig";
+  fig.append(mapHead(title ?? placeTitle(geo.county.name), state, geo.county.fips, pin?.name ?? null), box);
+  return fig;
+}
+
+/** @deprecated The bare SVG, kept for callers that draw their own frame; use zipMapFigure. */
+export function zipMapSvg(geo: GeoFile, opts: ZipMapDraw): SVGSVGElement {
+  return zipMapFigure(geo, null, opts).querySelector("svg.zmap") as SVGSVGElement;
 }

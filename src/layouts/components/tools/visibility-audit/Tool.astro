@@ -277,7 +277,9 @@ const n = (v: number) => formatNumber(v) ?? String(v);
   import { getJson, loadCounty, readProps, setFieldError, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
   import { bindListingPicker } from "@/lib/tools/listing";
-  import { countyZips, frameFor, geoPath, pathOf, pickNearZips, readGeo, shortUrl, type GeoFile } from "@/lib/tools/local-seo-checks/zips";
+  import { countyZips, geoPath, pickNearZips, readGeo, shortUrl, type GeoFile } from "@/lib/tools/local-seo-checks/zips";
+  import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
+  import { titleCase, type StateOutline } from "@/lib/tools/map-labels";
   import { normalizePhrase, rankBand, scanPath, type ScanError, type ScanResult } from "@/lib/tools/scan-query";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
@@ -301,6 +303,11 @@ const n = (v: number) => formatNumber(v) ?? String(v);
   const TRADE_OF_TYPE: Record<string, string> = {
     plumber: "238220", hvac_contractor: "238220", heating_contractor: "238220", air_conditioning_contractor: "238220",
     roofing_contractor: "238160", electrician: "238210", electrical_contractor: "238210",
+    general_contractor: "236118", painter: "238320", landscaper: "561730", locksmith: "561622", moving_company: "484210",
+    dentist: "621210", dental_clinic: "621210", chiropractor: "621310", lawyer: "541110", accounting: "5412",
+    insurance_agency: "524210", real_estate_agency: "531210", veterinary_care: "541940", restaurant: "722511",
+    hair_salon: "812112", beauty_salon: "812112", hair_care: "812112", barber_shop: "812111", car_repair: "811111",
+    bakery: "311811", florist: "453110", gym: "713940", fitness_center: "713940",
   };
   const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -453,8 +460,12 @@ const n = (v: number) => formatNumber(v) ?? String(v);
     let scan: Side<ScanResult> = { state: "skipped" };
     let pages: Side<SitePagesResult> = { state: "skipped" };
     let geo: GeoFile | null = null;
+    let mapState: StateOutline | null = null;
     const loading = () => [market, scan, pages].some((side) => side.state === "loading");
-    const townOf = (zip: string) => geo?.zips.find((z) => z.zip === zip)?.name ?? "";
+    const townOf = (zip: string) => {
+      const n = geo?.zips.find((z) => z.zip === zip)?.name;
+      return n ? titleCase(n) : "";
+    };
 
     /** Where the business shows up in one ZIP Code; "off" until Google has answered for it. */
     function stateOf(zip: string): State {
@@ -497,64 +508,30 @@ const n = (v: number) => formatNumber(v) ?? String(v);
     function drawMap(): void {
       const box = $<HTMLElement>("[data-va-map]")!;
       const outside = $<HTMLElement>("[data-va-outside]")!;
-      if (!geo) {
+      const g = geo;
+      if (!g) {
         box.replaceChildren();
         outside.textContent = "";
         return;
       }
-      const shapes = geo.zips.filter((z) => z.county === geo!.county.fips || zips.includes(z.zip));
-      const frame = frameFor([...shapes.flatMap((z) => z.rings), ...geo.county.rings], 860);
-      const svg = document.createElementNS(SVGNS, "svg");
-      svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
-      svg.setAttribute("class", "va-map-svg");
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", c.gapsMapLabel);
-      const tags: SVGGElement[] = [];
-      for (const z of shapes) {
-        const mine = zips.includes(z.zip);
-        const path = document.createElementNS(SVGNS, "path");
-        path.setAttribute("d", pathOf(z.rings, frame));
-        path.setAttribute("fill-rule", "evenodd");
-        path.setAttribute("stroke-width", "1.2");
-        path.setAttribute("stroke-linejoin", "round");
-        path.setAttribute("style", `fill:${mine ? COLORS[stateOf(z.zip)] : "var(--rd-off)"};stroke:${mine ? "var(--ink)" : "var(--white)"}`);
-        svg.append(path);
-        if (mine && z.center?.length === 2 && scan.state === "done") {
-          const point = rankByZip(scan.data.rank.points).get(z.zip);
-          const text = point && rankBand(point) !== "failed" ? (point.rank !== null ? fill(c.rankAt, { rank: nn(point.rank) }) : c.rankNone) : "";
-          if (!text) continue;
-          const x = frame.x(z.center[1]);
-          const y = frame.y(z.center[0]);
-          const w = 10 + 8.2 * text.length;
-          const g = document.createElementNS(SVGNS, "g");
-          const rect = document.createElementNS(SVGNS, "rect");
-          rect.setAttribute("x", (x - w / 2).toFixed(1));
-          rect.setAttribute("y", (y - 12).toFixed(1));
-          rect.setAttribute("width", w.toFixed(1));
-          rect.setAttribute("height", "24");
-          rect.setAttribute("stroke-width", "1.5");
-          rect.setAttribute("style", "fill:var(--white);stroke:var(--ink)");
-          const label = document.createElementNS(SVGNS, "text");
-          label.setAttribute("x", x.toFixed(1));
-          label.setAttribute("y", (y + 5).toFixed(1));
-          label.setAttribute("text-anchor", "middle");
-          label.setAttribute("font-size", "13");
-          label.setAttribute("font-weight", "700");
-          label.setAttribute("style", "fill:var(--ink)");
-          label.textContent = text;
-          g.append(rect, label);
-          tags.push(g);
-        }
-      }
-      const county = document.createElementNS(SVGNS, "path");
-      county.setAttribute("d", pathOf(geo.county.rings, frame));
-      county.setAttribute("stroke-width", "2.4");
-      county.setAttribute("stroke-dasharray", "7 5");
-      county.setAttribute("style", "fill:none;stroke:var(--ink)");
-      svg.append(county, ...tags);
-      box.replaceChildren(svg);
-      const off = zips.filter((z) => !shapes.some((s) => s.zip === z));
-      outside.textContent = off.length ? fill(c.gapsOutside, { list: off.join(", "), county: countyNames[geo.county.fips] ?? geo.county.name }) : "";
+      const fills = Object.fromEntries(zips.map((z) => [z, COLORS[stateOf(z)]]));
+      // Each searched ZIP Code's Maps position with its town ("#3 Jefferson"); the business's pin, named.
+      const ranks = scan.state === "done" ? rankByZip(scan.data.rank.points) : null;
+      const tags = ranks
+        ? zips.flatMap((zip) => {
+            const point = ranks.get(zip);
+            if (!point || rankBand(point) === "failed") return [];
+            const town = townOf(zip);
+            if (point.rank === null) return [{ zip, text: town ? fill(c.tagNone, { town }) : c.rankNone, short: town || c.rankNone }];
+            const short = fill(c.rankAt, { rank: nn(point.rank) });
+            return [{ zip, text: town ? `${short} ${town}` : short, short }];
+          })
+        : [];
+      const loc = scan.state === "done" ? scan.data.place.location : null;
+      const pin = loc ? { lat: loc.lat, lng: loc.lng, name: business } : null;
+      box.replaceChildren(zipMapFigure(g, mapState, { fills, tags, pin, label: c.gapsMapLabel, width: 860 }));
+      const off = zips.filter((z) => !g.zips.some((s) => s.zip === z));
+      outside.textContent = off.length ? fill(c.gapsOutside, { list: off.join(", "), county: countyNames[g.county.fips] ?? g.county.name }) : "";
     }
 
     function td(text: string, num = false): HTMLTableCellElement {
@@ -712,14 +689,12 @@ const n = (v: number) => formatNumber(v) ?? String(v);
       geo = null;
       const main = fips[0];
       if (main)
-        fetch(geoPath(main))
-          .then((r) => (r.ok ? r.json() : null))
-          .then((body) => {
-            if (!current()) return;
-            geo = readGeo(body);
-            draw();
-          })
-          .catch(() => {});
+        void Promise.all([loadGeo(main), loadState()]).then(([g, st]) => {
+          if (!current()) return;
+          geo = g;
+          mapState = st;
+          draw();
+        });
 
       market = { state: "loading" };
       setStatus(marketStatus, "loading", nameValues);

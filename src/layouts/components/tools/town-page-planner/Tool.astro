@@ -300,7 +300,7 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
 <script>
   import { getJson, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
-  import { loadGeo, zipMapSvg } from "@/lib/tools/map-dom";
+  import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
   import { pre1980Share } from "@/lib/tools/measures";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
@@ -368,10 +368,10 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
 
     function drawMaps(fips: string, fills: Record<string, string>, labels: Record<string, string>, label: string): void {
       const turn = ++mapTurn;
-      void loadGeo(fips).then((geo) => {
+      void Promise.all([loadGeo(fips), loadState()]).then(([geo, state]) => {
         if (!geo || turn !== mapTurn) return;
-        $<HTMLElement>("[data-pp-hero-map]")?.replaceChildren(zipMapSvg(geo, { fills, label, width: 620 }));
-        $<HTMLElement>("[data-pp-plan-map]")?.replaceChildren(zipMapSvg(geo, { fills, labels, label, width: 700 }));
+        $<HTMLElement>("[data-pp-hero-map]")?.replaceChildren(zipMapFigure(geo, state, { fills, label, width: 620 }));
+        $<HTMLElement>("[data-pp-plan-map]")?.replaceChildren(zipMapFigure(geo, state, { fills, labels, label, width: 700 }));
       });
     }
 

@@ -64,6 +64,7 @@ export const TEMPLATES = {
   marketLoading: ["county"],
   marketError: ["county"],
   rankAt: ["rank"],
+  tagNone: ["town"],
   fetched: ["date"],
 } as const;
 

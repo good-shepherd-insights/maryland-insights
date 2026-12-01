@@ -1,34 +1,67 @@
 ---
-// A county's real ZIP Code shapes (Census, public/tools/geo) as an SVG, filled per ZIP Code.
-// `fills` maps a ZIP Code to a CSS colour; others are drawn in the "not shown" tone. `labels` puts a
-// small tag at a ZIP Code's centre. Rendered at build time.
-import { readCountyGeo, zipMap } from "@/lib/tools/geo-svg";
-type Props = { fips: string; fills?: Record<string, string>; labels?: Record<string, string>; width?: number; label: string; class?: string };
-const { fips, fills = {}, labels = {}, width = 700, label, class: extra } = Astro.props as Props;
+// A county's real ZIP Code shapes (Census, public/tools/geo) as a titled map: the place's name
+// ("Frederick County, Maryland") with a small Maryland locator beside it, each ZIP Code filled per
+// `fills` (a CSS colour; others in the "not shown" tone), postal town names at their ZIP Code centres,
+// optional tags on chosen ZIP Codes ("#3 Jefferson") and an optional labelled pin. Labels are HTML over
+// the map so they stay readable when it shrinks; on a phone fewer town names show rather than overlap
+// (src/lib/tools/map-labels.ts). Rendered at build time; src/lib/tools/map-dom.ts draws the same map
+// in the browser.
+import MapLabels from "./MapLabels.astro";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { frameFor } from "@/lib/tools/local-seo-checks/zips";
+import { readCountyGeo, readStateOutline, zipMap } from "@/lib/tools/geo-svg";
+import { locator, placeLabels, placeTitle, titleCase, type PinIn, type TagIn } from "@/lib/tools/map-labels";
+type Props = {
+  fips: string;
+  fills?: Record<string, string>;
+  /** Short tags by ZIP Code ("#3", "5,046"); the ZIP Code's town is added after each ("#3 Jefferson"). */
+  labels?: Record<string, string>;
+  /** Tags with their own words, in place of `labels`. */
+  tags?: TagIn[];
+  pin?: PinIn | null;
+  width?: number;
+  label: string;
+  /** The map's title; defaults to the county's name and Maryland. */
+  title?: string;
+  towns?: boolean;
+  class?: string;
+};
+const { fips, fills = {}, labels = {}, tags: givenTags, pin = null, width = 700, label, title, towns = true, class: extra } = Astro.props as Props;
 const geo = readCountyGeo(fips);
 const map = geo ? zipMap(geo, width) : null;
+const frame = geo ? frameFor([...geo.zips.flatMap((z) => z.rings), ...geo.county.rings], width) : null;
+const townOfZip = (zip: string) => {
+  const n = geo?.zips.find((z) => z.zip === zip)?.name;
+  return n ? titleCase(n) : "";
+};
+const tags: TagIn[] = givenTags ?? Object.entries(labels).map(([zip, text]) => ({ zip, text: [text, townOfZip(zip)].filter(Boolean).join(" "), short: text }));
+const marks = geo && frame ? placeLabels(geo as never, frame, { tags, pin, towns }) : [];
+const loc = geo ? locator(readStateOutline(), fips) : null;
+const pinAt = pin && frame ? { x: frame.x(pin.lng), y: frame.y(pin.lat) } : null;
 ---
 
-{map && (
-  <svg class:list={["zmap", extra]} viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={label}>
-    {map.zips.map((z) => (
-      <path d={z.d} style={`fill:${fills[z.zip] ?? "var(--zmap-off, var(--sand))"};stroke:${fills[z.zip] ? "var(--ink)" : "var(--white)"}`} stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" />
-    ))}
-    <path d={map.county} style="fill:none;stroke:var(--ink)" stroke-width="2.4" stroke-dasharray="7 5" />
-    {map.zips.filter((z) => labels[z.zip]).map((z) => {
-      const text = labels[z.zip];
-      const w = 10 + 8.2 * text.length;
-      return (
-        <g>
-          <rect x={(z.x - w / 2).toFixed(1)} y={(z.y - 12).toFixed(1)} width={w.toFixed(1)} height="24" style="fill:var(--white);stroke:var(--ink)" stroke-width="1.5" />
-          <text x={z.x.toFixed(1)} y={(z.y + 5).toFixed(1)} text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--ink)">{text}</text>
-        </g>
-      );
-    })}
-  </svg>
+{map && geo && (
+  <figure class:list={["zmap-fig", extra]}>
+    <figcaption class="zmap-head">
+      <span class="zmap-name">
+        <span class="zmap-title">{title ?? placeTitle(geo.county.name)}</span>
+        {pin && <span class="zmap-pin"><svg viewBox="0 0 256 256" aria-hidden="true"><path d={ICONS.mapPin} /></svg>{pin.name}</span>}
+      </span>
+      {loc && (
+        <svg class="zmap-loc" viewBox={`0 0 ${loc.width} ${loc.height}`} aria-hidden="true">
+          {loc.counties.map((c) => <path d={c.d} class:list={{ "is-on": c.on }} />)}
+        </svg>
+      )}
+    </figcaption>
+    <div class="zmap-box">
+      <svg class="zmap" viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={label}>
+        {map.zips.map((z) => (
+          <path d={z.d} style={`fill:${fills[z.zip] ?? "var(--zmap-off, var(--sand))"};stroke:${fills[z.zip] ? "var(--ink)" : "var(--white)"}`} stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" />
+        ))}
+        <path d={map.county} style="fill:none;stroke:var(--ink)" stroke-width="2.4" stroke-dasharray="7 5" />
+        {pinAt && <g transform={`translate(${(pinAt.x - 15).toFixed(1)},${(pinAt.y - 30).toFixed(1)}) scale(0.117)`}><path d={ICONS.mapPin} style="fill:var(--red);stroke:var(--white)" stroke-width="14" /></g>}
+      </svg>
+      <MapLabels labels={marks} />
+    </div>
+  </figure>
 )}
-
-<style is:global>
-  .zmap { display:block; width:100%; height:auto; }
-  .zmap text { font-family:Inter, Arial, sans-serif; }
-</style>

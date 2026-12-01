@@ -648,6 +648,11 @@
       "_key": "v900",
       "key": "statFirmsUnpublished",
       "value": "Fewer than 3"
+    },
+    {
+      "_key": "v901",
+      "key": "tagNone",
+      "value": "{town}: not in top 20"
     }
   ],
   "sources": [

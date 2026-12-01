@@ -49,6 +49,8 @@ export const PLAIN_KEYS = [
 
 /** Keys with {tokens}, and the only tokens each may use. */
 export const TEMPLATES = {
+  exTagNone: ["town"],
+  mapPlace: ["county"],
   businessPicked: ["name"],
   phraseRequired: ["min", "max"],
   phraseHintTrade: ["trade"],

@@ -13,6 +13,8 @@ import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ZipMap from "@/components/tools/shared/ZipMap.astro";
 import MapLegend from "@/components/tools/shared/MapLegend.astro";
 import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
+import { titleCase } from "@/lib/tools/map-labels";
+import zipNames from "@/data/tools/zip-names.json";
 import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { COPY_KEYS, COPY_TOKENS, MARKS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
@@ -34,7 +36,8 @@ const wygH = markParts(t.wygTitle, t.wygMark);
 const EX_RANKS: Record<string, number | null> = { "21703": 2, "21714": 5, "21716": 1, "21717": 12, "21718": null, "21755": 3, "21758": 8, "21769": 15 };
 const bandColor = (r: number | null) => (r === null ? "var(--gpa-none)" : r <= RANK_TOP ? "var(--gold)" : r <= RANK_NEAR ? "var(--gpa-near)" : "var(--white)");
 const exFills = Object.fromEntries(Object.entries(EX_RANKS).map(([z, r]) => [z, bandColor(r)]));
-const exLabels = Object.fromEntries(Object.entries(EX_RANKS).map(([z, r]) => [z, r === null ? "None" : `#${r}`]));
+const exTown = (zip: string) => titleCase((zipNames as { data: Record<string, string> }).data[zip] ?? "");
+const exTags = Object.entries(EX_RANKS).map(([zip, r]) => (r === null ? { zip, text: fill(t.exTagNone, { town: exTown(zip) }), short: exTown(zip) } : { zip, text: `#${r} ${exTown(zip)}`, short: `#${r}` }));
 const bandKey = [
   { color: "var(--gold)", label: t.bandTop },
   { color: "var(--gpa-near)", label: t.bandNear },
@@ -113,7 +116,7 @@ const stars = [1, 2, 3, 4, 5];
     <div class="gpa-hero-side" data-gpa-hero-side>
       <div class="gpa-ex-panel">
         <p class="gpa-ex-tag">{t.exampleTag}</p>
-        <div class="gpa-ex-map"><ZipMap fips="021" fills={exFills} labels={exLabels} width={520} label={t.heroMapLabel} /></div>
+        <div class="gpa-ex-map"><ZipMap fips="021" fills={exFills} tags={exTags} width={520} label={t.heroMapLabel} /></div>
         <MapLegend items={bandKey} />
       </div>
     </div>
@@ -129,7 +132,7 @@ const stars = [1, 2, 3, 4, 5];
       <div class="gpa-wyg-grid">
         <figure class="gpa-wyg-item gpa-wyg-big">
           <div class="gpa-wyg-box">
-            <ZipMap fips="021" fills={exFills} labels={exLabels} width={600} label={t.heroMapLabel} />
+            <ZipMap fips="021" fills={exFills} tags={exTags} width={600} label={t.heroMapLabel} />
             <MapLegend items={bandKey} />
           </div>
           <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
@@ -492,6 +495,7 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .gpa-rank[hidden] { display:none; }
   .gpa .gpa-map { border:2px solid var(--ink); background:var(--white); }
   .gpa .gpa-map svg { display:block; width:100%; height:auto; }
+  .gpa .gpa-map .zmap-head { padding:10px 12px 0; }
   .gpa .gpa-map .z { stroke:var(--ink); stroke-width:1.5; fill-rule:evenodd; }
   .gpa .gpa-map .z.is-top { fill:var(--gold); }
   .gpa .gpa-map .z.is-near { fill:var(--gpa-near); }
@@ -610,6 +614,8 @@ const stars = [1, 2, 3, 4, 5];
   import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
   import { auditCounts, checkView, errorReason, rankCounts, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
   import { BAND_CLASS, NEAR_COUNT, bestFirst, countyZips, frameFor, geoPath, hoursSummary, joinNames, markParts, pathOf, pickNearZips, readGeo, shortUrl, suggestTownUrl, type GeoFile, type GeoZip } from "@/lib/tools/local-seo-checks/zips";
+  import { labelLayer, loadState, mapHead } from "@/lib/tools/map-dom";
+  import { placeLabels, type StateOutline } from "@/lib/tools/map-labels";
   import { phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
   import { normalizePhrase, rankBand, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
   import { sitePagesPath, siteHost, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
@@ -1045,6 +1051,11 @@ const stars = [1, 2, 3, 4, 5];
 
     /* the map */
     const mapBox = q<HTMLElement>("[data-gpa-map]");
+    let mapState: StateOutline | null = null;
+    void loadState().then((st) => {
+      mapState = st;
+      if (lastScan) drawMap();
+    });
     let mapWidth = 0;
     const drawMap = () => {
       const r = lastScan;
@@ -1124,8 +1135,16 @@ const stars = [1, 2, 3, 4, 5];
           }
         }
         svg.append(pin);
+        const ps = compact ? 26 : 34;
+        boxes.push({ x: x - ps / 2, y: y - ps, w: ps, h: ps });
       }
-      mapBox.replaceChildren(svg);
+      // Town names over the map (kept clear of the rank tags and the pin), under a title naming the
+      // county, with a Maryland locator beside it (src/lib/tools/map-dom.ts).
+      const box = el("div", "zmap-box");
+      box.append(svg, labelLayer(placeLabels(geo, f, { avoid: boxes })));
+      const fig = el("figure", "zmap-fig");
+      fig.append(mapHead(fill(t.mapPlace, { county: countyName(geo) }), mapState, geo.county.fips, r.place.location ? lastName : null), box);
+      mapBox.replaceChildren(fig);
     };
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     window.addEventListener("resize", () => {

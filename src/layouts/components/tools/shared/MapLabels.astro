@@ -1,0 +1,54 @@
+---
+// The words over a tool map (placed by src/lib/tools/map-labels.ts): town names, tags and the pin's
+// name, as HTML in percent of the map. Styles are global so the browser-drawn maps share them.
+import type { MapLabel } from "@/lib/tools/map-labels";
+type Props = { labels: MapLabel[] };
+const { labels } = Astro.props as Props;
+---
+
+<div class="zl-layer" aria-hidden="true">
+  {labels.map((l) => (
+    <span class:list={["zl", `zl-${l.kind}`, l.tone, { "is-w": l.wide, "is-n": l.narrow, "is-sn": l.shortNarrow, "is-sw": l.shortWide }]} style={`left:${l.x.toFixed(2)}%;top:${l.y.toFixed(2)}%;--nx:${l.nx.toFixed(2)}%;--ny:${l.ny.toFixed(2)}%`}>
+      <b>{l.text}</b>{l.short && <i>{l.short}</i>}
+    </span>
+  ))}
+</div>
+
+<style is:global>
+  .zmap-fig { margin:0; container-type:inline-size; }
+  .zmap-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 8px; }
+  .zmap-name { display:grid; gap:4px; min-width:0; }
+  .zmap-pin { display:flex; align-items:center; gap:6px; font:700 14px/1.3 Inter, Arial, sans-serif; }
+  .zmap-fig .zmap-pin svg { width:16px; height:16px; flex:none; }
+  .zmap-fig .zmap-pin svg path { fill:var(--red); }
+  .zmap-title { font:800 17px/1.25 var(--disp, Inter, sans-serif); letter-spacing:-.01em; }
+  .zmap-fig .zmap-head .zmap-loc { width:132px; height:auto; flex:none; display:block; }
+  .zmap-fig .zmap-loc path { fill:var(--line); stroke:var(--white); stroke-width:.5; }
+  .zmap-fig .zmap-loc path.is-on { fill:var(--gold); stroke:var(--ink); stroke-width:1.2; }
+  .zmap-box { position:relative; }
+  .zmap-box > svg { display:block; width:100%; height:auto; }
+  .zl-layer { position:absolute; inset:0; pointer-events:none; }
+  .zl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font:600 13px/1.2 Inter, Arial, sans-serif; color:var(--ink); }
+  .zl i { display:none; font-style:normal; }
+  .zl-town { text-shadow:0 0 2px var(--white), 0 0 2px var(--white), 0 0 3px var(--white); }
+  .zl-tag { background:var(--white); border:1.5px solid var(--ink); padding:1px 6px; }
+  .zl-tag b { font-weight:800; }
+  .zl-pin { background:var(--ink); color:var(--white); padding:2px 7px; font-weight:800; }
+  @container (max-width:479px) {
+    .zl { font-size:12px; left:var(--nx) !important; top:var(--ny) !important; }
+    .zl:not(.is-n) { display:none; }
+    .zl.is-sn b { display:none; }
+    .zl.is-sn i { display:inline; font-weight:800; }
+    .zmap-fig .zmap-head .zmap-loc { width:84px; }
+    .zmap-name { display:grid; gap:4px; min-width:0; }
+  .zmap-pin { display:flex; align-items:center; gap:6px; font:700 14px/1.3 Inter, Arial, sans-serif; }
+  .zmap-fig .zmap-pin svg { width:16px; height:16px; flex:none; }
+  .zmap-fig .zmap-pin svg path { fill:var(--red); }
+  .zmap-title { font-size:15px; }
+  }
+  @container (min-width:480px) {
+    .zl:not(.is-w) { display:none; }
+    .zl.is-sw b { display:none; }
+    .zl.is-sw i { display:inline; font-weight:800; }
+  }
+</style>
