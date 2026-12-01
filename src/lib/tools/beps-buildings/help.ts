@@ -1,5 +1,5 @@
 /**
- * Logic for BEPS Help (the beps-buildings tool): matching an address against MDE's estimated list of
+ * Logic for the BEPS Covered Building Check (the beps-buildings tool): matching an address against MDE's estimated list of
  * covered buildings, what that listing means under the rules, the building's emissions limits, the
  * alternative compliance fee, and each funding program's status on a given date.
  *

@@ -1,4 +1,4 @@
-// BEPS Help: address matching, what a listing means, limits, the fee, program status by date, and the render.
+// BEPS Covered Building Check: address matching, what a listing means, limits, the fee, program status by date, and the render.
 import { describe, expect, it } from "vitest";
 import sitesFile from "../../../src/data/tools/beps-sites.json";
 import { olcCenter } from "../../../scripts/tool-data/sources/beps-sites.mjs";
@@ -9,7 +9,7 @@ import { copy, pick } from "../../../src/lib/tools/content";
 import { fixture, renderTool, textOf } from "../harness";
 
 const rows = sitesFile.data.rows as unknown as SiteRow[];
-const doc = fixture("beps-help");
+const doc = fixture("beps-covered-buildings");
 const v = pick(copy(doc, [...VIEW_KEYS]), VIEW_KEYS) as ViewCopy;
 const find = (f: (r: SiteRow) => boolean) => siteOf(rows.find(f)!);
 
@@ -143,7 +143,7 @@ describe("the page", () => {
   it("names the tool in the h1 and shows the example building, its limits and its fees", async () => {
     const html = await renderTool(doc);
     const text = textOf(html);
-    expect(html).toMatch(/<h1[^>]*><mark>BEPS Help:<\/mark> is your Maryland building covered/);
+    expect(html).toMatch(/<h1[^>]*><mark>BEPS Covered Building Check:<\/mark> is your Maryland building covered/);
     expect(text).toContain("7211 Bank Ct, Frederick 21703");
     expect(text).toContain("87F49HMP+H2W-9-18-10-19");
     expect(text).toContain("Stay under 0.22 kg CO2e per sq ft");
@@ -152,6 +152,8 @@ describe("the page", () => {
     expect(text).toContain("$8,212");
     expect(text).toContain("$10,800");
     expect(text).toContain("Frederick County takes part through the Maryland Clean Energy Center.");
+    expect(text).toContain("List of Buildings search in MDE's BEPS portal");
+    expect(text).not.toContain("BEPS Help");
   });
   it("drops the old map's wrong claims", async () => {
     const text = textOf(await renderTool(doc));

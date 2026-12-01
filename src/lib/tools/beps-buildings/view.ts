@@ -1,5 +1,5 @@
 /**
- * Words and numbers BEPS Help shows, shared by the build (Tool.astro) and the browser script so the
+ * Words and numbers the BEPS Covered Building Check shows, shared by the build (Tool.astro) and the browser script so the
  * prerendered example and a visitor's result read the same. Every word is the toolPage's copy.
  */
 import { formatNumber } from "../format";

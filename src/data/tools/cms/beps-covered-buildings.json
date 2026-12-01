@@ -1,33 +1,33 @@
 {
-  "_id": "toolPage-beps-help",
+  "_id": "toolPage-beps-covered-buildings",
   "_type": "toolPage",
-  "title": "BEPS Help: Is Your Maryland Building Covered?",
+  "title": "Maryland BEPS Covered Buildings List and Compliance Check",
   "slug": {
     "_type": "slug",
-    "current": "beps-help"
+    "current": "beps-covered-buildings"
   },
   "tool": "beps-buildings",
-  "description": "Check a Maryland building against the state's BEPS list, see its deadlines and 2030 to 2040 emissions limits, estimate the fee, and find the grants, rebates and financing open now.",
+  "description": "Check if your Maryland building is on the BEPS covered buildings list, see its deadlines and 2030 limits, estimate the fee, and find funding.",
   "copy": [
     {
       "_key": "c000",
       "key": "heroTitle",
-      "value": "BEPS Help: is your Maryland building covered, and what's due?"
+      "value": "BEPS Covered Building Check: is your Maryland building covered, and what's due?"
     },
     {
       "_key": "c001",
       "key": "heroLead",
-      "value": "Check a building against the state's estimated BEPS list, see its deadlines and emissions limits, the fee if it misses them, and the money open to help."
+      "value": "Check a Maryland building against the BEPS covered buildings list, see its deadlines and emissions limits, the fee if it misses them, and the money open to help."
     },
     {
       "_key": "c002",
       "key": "formTitle",
-      "value": "BEPS Help: is your Maryland building covered, and what's due?"
+      "value": "BEPS Covered Building Check: is your Maryland building covered, and what's due?"
     },
     {
       "_key": "c003",
       "key": "formMark",
-      "value": "BEPS Help:"
+      "value": "BEPS Covered Building Check:"
     },
     {
       "_key": "c004",
@@ -202,7 +202,7 @@
     {
       "_key": "c038",
       "key": "noneText",
-      "value": "No building on the state's list matches “{query}”. The list is an estimate, so a missing building can still be covered. The rules apply if it is 35,000 sq ft or more and a covered use: check MDE's BEPS portal and ask MDE to add it."
+      "value": "No building on the state's list matches “{query}”. The list is an estimate, so a missing building can still be covered. The rules apply if it is 35,000 sq ft or more and a covered use: search the List of Buildings in MDE's BEPS portal, and ask MDE to add it if it's missing."
     },
     {
       "_key": "c039",
@@ -352,7 +352,7 @@
     {
       "_key": "c068",
       "key": "chkConfirmText",
-      "value": "The state's list is an estimate. Owners confirm coverage in MDE's BEPS portal using the Building ID above."
+      "value": "The state's list is an estimate. Owners confirm coverage in the List of Buildings search in MDE's BEPS portal, using the Building ID above."
     },
     {
       "_key": "c069",
@@ -402,7 +402,7 @@
     {
       "_key": "c078",
       "key": "other3Text",
-      "value": "The rules still apply if the building is 35,000 sq ft or more and a covered use. Check the portal and ask MDE to add it."
+      "value": "The rules still apply if the building is 35,000 sq ft or more and a covered use. Search the List of Buildings in MDE's BEPS portal and ask MDE to add it."
     },
     {
       "_key": "c079",
@@ -1172,6 +1172,11 @@
       "url": "https://opendata.maryland.gov/d/b6vg-xryq"
     },
     {
+      "_key": "s16",
+      "label": "MDE BEPS Portal: List of Buildings (search by address or Building ID, no login)",
+      "url": "https://mdbeps.mde.state.md.us/"
+    },
+    {
       "_key": "s4",
       "label": "MDE: Clean Buildings and BEPS",
       "url": "https://mde.maryland.gov/programs/air/ClimateChange/Pages/BEPS.aspx"
@@ -1249,7 +1254,7 @@
       "_key": "fq2",
       "_type": "faqItem",
       "question": "Is the state's list the official list?",
-      "answer": "No. MDE's public list is an estimate built from property records, and some figures on it are wrong. Owners confirm coverage in MDE's BEPS portal using the building's Unique Building ID (UBID). A building missing from the list is still covered if it meets the rules."
+      "answer": "No. MDE's public list is an estimate built from property records, and some figures on it are wrong. Owners confirm coverage in the List of Buildings search in MDE's BEPS portal, using the building's Unique Building ID (UBID). A building missing from the list is still covered if it meets the rules."
     },
     {
       "_key": "fq3",
