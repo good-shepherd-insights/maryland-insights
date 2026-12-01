@@ -327,7 +327,7 @@ const stars = [1, 2, 3, 4, 5];
 <style is:global>
   /* Global so script-built rows are styled too; every selector is under .gpa (this tool only). Colours
      are the site's .hp tokens; the map's tints are mixed from them. */
-  .gpa { --gpa-near:color-mix(in srgb, var(--gold) 30%, var(--white)); --gpa-none:color-mix(in srgb, var(--red) 50%, var(--white)); --gpa-off:color-mix(in srgb, var(--sand) 70%, var(--line)); --gpa-off-line:color-mix(in srgb, var(--line) 60%, var(--mut)); }
+  .gpa { --zmap-off:color-mix(in srgb, var(--sand) 70%, var(--line)); --gpa-near:color-mix(in srgb, var(--gold) 30%, var(--white)); --gpa-none:color-mix(in srgb, var(--red) 50%, var(--white)); --gpa-off:color-mix(in srgb, var(--sand) 70%, var(--line)); --gpa-off-line:color-mix(in srgb, var(--line) 60%, var(--mut)); }
   .gpa .gpa-sec { padding-block:clamp(36px,6vw,72px); }
   .gpa .gpa-sec-s { padding-block:0 56px; }
   /* The form is the page's hero (board GPA-00 B): it clears the fixed header (76px phone, 100px desktop), then 56px or 112px. */

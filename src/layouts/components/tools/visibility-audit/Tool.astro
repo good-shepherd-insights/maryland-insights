@@ -1,24 +1,30 @@
 ---
-// Tool 07: visibility audit. The visitor picks their Google listing (/api/business-lookup), gives
-// their website, trade and up to 12 ZIPs served. Their side: listing checks and map rank from
-// /api/tool-scan, and area pages on their site from /api/tool-sitepages. Their market: homes,
-// pre-1980 homes, owner-occupied homes and firms of the trade in those ZIPs, from
-// /tools/data/<fips>.json. Every word is the toolPage's Sanity copy (keys in
-// src/lib/tools/visibility-audit/copy.ts); every figure comes from data or a live answer.
-import BarList from "@/components/tools/shared/BarList.astro";
+// Local SEO Audit (tool folder visibility-audit), built to the owner's approved boards in page order:
+// LSA-01 Hero A (the tool's name, the Local SEO page's business lookup, then the website, trade and
+// nearest ZIP Codes filled in from the Google profile), LSA-01b What you get A, LSA-02 Gaps A (a real
+// map: Census ZIP Code shapes from public/tools/geo/<county>.json), LSA-03 ZIP table A, LSA-04 Market A
+// and LSA-05 Close A. Live parts: /api/tool-scan (Maps position per ZIP Code, Google Places: shown
+// with the Google Maps logo, never cached), /api/tool-sitepages (pages on the visitor's site, read from
+// its sitemap) and /tools/data/<fips>.json (Census homes, County Business Patterns firms). Every word is
+// toolPage copy (keys in src/lib/tools/visibility-audit/copy.ts).
+import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
 import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
-import ScrollTable from "@/components/tools/shared/ScrollTable.astro";
+import MapLegend from "@/components/tools/shared/MapLegend.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
-import StatRow from "@/components/tools/shared/StatRow.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { copy, copyLink, type ToolProps as Props } from "@/lib/tools/content";
-import { DEFAULT_TRADE, counties, industries, zips } from "@/lib/tools/data";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import { copy, copyLink, docName, type ToolProps as Props } from "@/lib/tools/content";
+import { DEFAULT_TRADE, counties, industries, zipByCode, zips } from "@/lib/tools/data";
+import { formatNumber } from "@/lib/tools/format";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
 import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
 import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
 import { fill } from "@/lib/tools/text";
 import { MAX_ZIPS, zipIndex } from "@/lib/tools/visibility-audit/audit";
-import { COPY_KEYS, COPY_TOKENS, OPTIONAL_KEYS, scriptCopy, tradeCopyKeys, tradeKey, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
+import { COPY_KEYS, COPY_TOKENS, scriptCopy, tradeCopyKeys, tradeKey, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
+import zipNames from "@/data/tools/zip-names.json";
 
 const { doc } = Astro.props as Props;
 
@@ -26,175 +32,229 @@ const { doc } = Astro.props as Props;
 const trades = Object.keys(industries);
 const tradeKeys = tradeCopyKeys(trades);
 const t = copy(doc, [...COPY_KEYS, ...tradeKeys], {
-  optional: OPTIONAL_KEYS,
   tokens: { ...COPY_TOKENS, ...Object.fromEntries(tradeKeys.map((k) => [k, []])) },
 }) as VisibilityCopy;
-
-// The call to action is optional; a link that is neither on this site nor https fails the build.
-const ctaHref = t.ctaTitle && t.ctaLabel ? copyLink(doc, "ctaHref", { allowPath: true, optional: true }) : undefined;
-const cta = t.ctaTitle && t.ctaLabel && ctaHref ? { title: t.ctaTitle, label: t.ctaLabel, href: ctaHref } : null;
+for (const [title, mark] of [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["tableTitle", "tableMark"], ["marketTitle", "marketMark"], ["ctaTitle", "ctaMark"]] as const) {
+  if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
+}
+const ctaHref = copyLink(doc, "ctaHref", { allowPath: true });
+const formH = markParts(t.formTitle, t.formMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+const tableH = markParts(t.tableTitle, t.tableMark);
+const marketH = markParts(t.marketTitle, t.marketMark);
+const ctaH = markParts(t.ctaTitle, t.ctaMark);
 
 const tradeOptions = trades.map((naics) => ({ naics, label: t[tradeKey(naics)] })).sort((a, b) => a.label.localeCompare(b.label));
-// Words and settings for the script. Templates stay templates; the script fills them.
-const props = { copy: scriptCopy(t), index: zipIndex(zips), names: Object.fromEntries(counties.map((c) => [c.fips, c.name])), max: MAX_ZIPS, cols: {} as Record<string, string> };
+const names = (zipNames as { data: Record<string, string> }).data ?? (zipNames as unknown as Record<string, string>);
+const props = { copy: scriptCopy(t), index: zipIndex(zips), countyNames: Object.fromEntries(counties.map((c) => [c.fips, c.name])), max: MAX_ZIPS };
 
-const stat = (key: string, label: string) => ({ key, label, value: null });
-const youStats = [stat("checks", t.rowChecks), stat("rank", t.rowRank), stat("reviews", t.rowReviews), stat("pages", t.rowPages)];
-const marketStats = [
-  stat("homes", t.statHomes),
-  stat("pre1980", t.statPre1980),
-  stat("owner", t.statOwner),
-  stat("firms", fill(t.statFirms, { trade: t[tradeKey(DEFAULT_TRADE)] })),
-];
-const cols = [
-  { key: "zip", label: t.colZip, num: false },
-  { key: "rank", label: t.colRank, num: false },
-  { key: "page", label: t.colPage, num: false },
-  { key: "homes", label: t.colHomes, num: true },
-  { key: "pre1980", label: t.colPre1980, num: true },
-  { key: "owner", label: t.colOwner, num: true },
-  { key: "firms", label: t.colFirms, num: true },
-];
-props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
+// The explainer (boards LSA-01 Hero A and LSA-01b What you get A): real Frederick County ZIP Code
+// shapes and Census home counts, with an example business's Maps positions and pages, tagged
+// "Example results" on the page.
+const EX_ZIPS = ["21701", "21702", "21703", "21704", "21769", "21771", "21793", "21788"];
+const EX_RANK: Record<string, number | null> = { "21701": 2, "21702": 4, "21703": 9, "21704": 14, "21769": null, "21771": null, "21793": 6, "21788": null };
+const EX_PAGE: Record<string, boolean> = { "21701": true, "21702": true, "21703": false, "21704": false, "21769": true, "21771": false, "21793": false, "21788": false };
+type State = "both" | "maps" | "page" | "none";
+const exState = (z: string): State => (EX_RANK[z] !== null ? (EX_PAGE[z] ? "both" : "maps") : EX_PAGE[z] ? "page" : "none");
+const COLORS: Record<State, string> = { both: "var(--gold)", maps: "var(--rd-pale)", page: "var(--white)", none: "var(--rd-none)" };
+const LABELS: Record<State, string> = { both: t.legendBoth, maps: t.legendMaps, page: t.legendPage, none: t.legendNone };
+const stateKey = (["both", "maps", "page", "none"] as State[]).map((s) => ({ color: COLORS[s], label: LABELS[s] }));
+const exFills = Object.fromEntries(EX_ZIPS.map((z) => [z, COLORS[exState(z)]]));
+const homesOf = (z: string) => zipByCode(z)?.homes?.units ?? 0;
+const townOf = (z: string) => names[z] ?? "";
+const exMissing = EX_ZIPS.filter((z) => exState(z) === "none").sort((a, b) => homesOf(b) - homesOf(a));
+const exMissHomes = exMissing.reduce((s, z) => s + homesOf(z), 0);
+const exMissMax = Math.max(...exMissing.map(homesOf), 1);
+const exRows = [...EX_ZIPS].sort((a, b) => homesOf(b) - homesOf(a)).slice(0, 5);
+const n = (v: number) => formatNumber(v) ?? String(v);
 ---
 
-<div class="va" data-va>
-  <section class="tl-sec" aria-labelledby="va-form-h">
-    <div class="hp-in tl-stack">
-      <div>
-        <p class="sp-eyebrow">{t.formEyebrow}</p>
-        <h2 class="sp-h2" id="va-form-h">{t.formTitle}</h2>
-      </div>
-      <p class="tl-lead">{t.formLead}</p>
+<div class="va rd" data-va>
+  <!-- LSA-01 Hero A -->
+  <section class="rd-hero" aria-labelledby="va-form-h">
+    <div class="hp-in">
+      <h1 class="rd-h1" id="va-form-h" data-va-title>{formH.before}<mark>{formH.mark}</mark>{formH.after}</h1>
+      <p class="rd-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+      <div class="rd-two" data-va-hero-grid>
+        <form class="rd-form" novalidate data-va-form aria-labelledby="va-form-h">
+          <div>
+            <ListingPicker
+              id="va-listing"
+              label={t.listingLabel}
+              listLabel={t.listingListLabel}
+              change={t.listingChange}
+              placeholder={t.listingPlaceholder}
+              copy={{
+                searching: t.listingSearching,
+                none: t.listingNone,
+                error: t.listingError,
+                picked: t.listingPicked,
+                unavailable: t.listingUnavailable,
+                rateLimited: t.listingRateLimited,
+                detailsError: t.listingDetailsError,
+              }}
+            />
+            <GoogleMaps class="rd-gmp" />
+            <p class="rd-note rd-strong" hidden data-va-not-listed>{t.notListed}</p>
+            <p class="rd-note" data-va-after-hint>{t.formAfterHint}</p>
+          </div>
 
-      <form class="tl-form" novalidate data-va-form aria-labelledby="va-form-h">
-        <ListingPicker
-          id="va-listing"
-          label={t.listingLabel}
-          hint={t.listingHint}
-          listLabel={t.listingListLabel}
-          change={t.listingChange}
-          copy={{
-            searching: t.listingSearching,
-            none: t.listingNone,
-            error: t.listingError,
-            picked: t.listingPicked,
-            unavailable: t.listingUnavailable,
-            rateLimited: t.listingRateLimited,
-            detailsError: t.listingDetailsError,
-          }}
-        />
+          <div class="rd-after" hidden data-va-after>
+            <div class="rd-field">
+              <label class="rd-label" for="va-site">{t.siteLabel}</label>
+              <p class="rd-hint" id="va-site-hint">{t.siteHint}</p>
+              <input class="tl-input" id="va-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="va-site-hint va-site-err" data-va-site />
+              <p class="tl-err" id="va-site-err" data-va-site-err></p>
+            </div>
+            <div class="rd-field">
+              <label class="rd-label" for="va-trade">{t.tradeLabel}</label>
+              <select class="tl-input" id="va-trade" name="trade" data-va-trade>
+                {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === DEFAULT_TRADE}>{o.label}</option>)}
+              </select>
+            </div>
+            <div class="rd-field">
+              <label class="rd-label" for="va-zips">{t.zipsLabel}</label>
+              <p class="rd-hint" id="va-zips-hint" data-va-zips-hint></p>
+              <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="va-zips-hint va-zips-err" data-va-zips />
+              <p class="tl-err" id="va-zips-err" data-va-zips-err></p>
+            </div>
+            <button type="submit" class="rd-btn" data-va-run>{t.runLabel}</button>
+            <button type="button" class="rd-link" data-va-not-yours>{t.notYours}</button>
+            <ToolStatus id="va-run-status" class="tl-status-show" messages={{ loading: t.auditLoading }} />
+            <p class="tl-vh" role="status" aria-live="polite" data-va-done></p>
+          </div>
+        </form>
 
-        <div class="tl-field">
-          <label class="tl-label" for="va-site">{t.siteLabel}</label>
-          <p class="tl-note" id="va-site-hint">{t.siteHint}</p>
-          <input class="tl-input" id="va-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="va-site-hint va-site-err" data-va-site />
-          <p class="tl-err" id="va-site-err" data-va-site-err></p>
+        <div class="rd-panel" data-va-hero-side>
+          <p class="rd-tag">{t.exampleTag}</p>
+          <div class="rd-map"><ZipMap fips="021" fills={exFills} width={600} label={t.heroMapLabel} /></div>
+          <MapLegend items={stateKey} />
         </div>
-
-        <div class="tl-field">
-          <label class="tl-label" for="va-trade">{t.tradeLabel}</label>
-          <select class="tl-input" id="va-trade" name="trade" data-va-trade>
-            {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === DEFAULT_TRADE}>{o.label}</option>)}
-          </select>
-        </div>
-
-        <div class="tl-field">
-          <label class="tl-label" for="va-zips">{t.zipsLabel}</label>
-          <p class="tl-note" id="va-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
-          <input class="tl-input" id="va-zips" name="zips" type="text" inputmode="numeric" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="va-zips-hint va-zips-err" data-va-zips />
-          <p class="tl-err" id="va-zips-err" data-va-zips-err></p>
-        </div>
-
-        <div class="hp-btns"><button type="submit" class="hp-btn hp-btn-ink" data-va-run>{t.runLabel}</button></div>
-        <ToolStatus id="va-run-status" class="tl-status-show" messages={{ loading: t.auditLoading }} />
-        <p class="tl-vh" role="status" aria-live="polite" data-va-done></p>
-      </form>
+      </div>
     </div>
   </section>
 
-  <div class="tl-results" hidden aria-busy="false" data-va-results>
-    <section class="tl-sec hp-sand" aria-labelledby="va-you-h" data-va-you>
-      <div class="hp-in tl-stack">
-        <div>
-          <p class="sp-eyebrow">{t.youEyebrow}</p>
-          <h2 class="sp-h2" id="va-you-h" tabindex="-1">{t.youTitle}</h2>
+  <!-- LSA-01b What you get A -->
+  <section class="rd-sec rd-rule" aria-labelledby="va-wyg-h">
+    <div class="hp-in">
+      <h2 class="rd-h2 rd-h2-s" id="va-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="rd-lead">{t.wygLead}</p>
+      <p class="rd-tag">{t.exampleTag}</p>
+      <div class="rd-wyg-grid">
+        <figure class="rd-fig">
+          <div class="rd-box">
+            <ZipMap fips="021" fills={exFills} width={600} label={t.heroMapLabel} />
+            <MapLegend items={stateKey} />
+          </div>
+          <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
+        </figure>
+        <div class="rd-wyg-stack">
+          <figure class="rd-fig">
+            <div class="rd-box">
+              <span class="rd-big">{n(exMissHomes)}</span>
+              <span class="rd-strong va-miss-l">{t.wygMissLabel}</span>
+              <ul class="rd-bars">
+                {exMissing.map((z, i) => (
+                  <li class:list={{ "is-hi": true }}>
+                    <span class="rd-bar-l"><strong>{z}</strong></span>
+                    <span class="rd-bar"><span style={`width:${Math.max(1.5, (100 * homesOf(z)) / exMissMax).toFixed(1)}%`}></span></span>
+                    <span class="rd-bar-v">{n(homesOf(z))}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <figcaption><strong>{t.wygMissTitle}</strong><span>{t.wygMissText}</span></figcaption>
+          </figure>
+          <figure class="rd-fig">
+            <div class="rd-box">
+              <table class="rd-table">
+                <thead><tr><th scope="col">{t.colZip}</th><th scope="col" class="rd-num">{t.colMapsShort}</th><th scope="col" class="rd-num">{t.colPageShort}</th><th scope="col" class="rd-num">{t.colHomes}</th></tr></thead>
+                <tbody>
+                  {exRows.map((z) => (
+                    <tr><td><strong>{z}</strong> {townOf(z)}</td><td class="rd-num">{EX_RANK[z] === null ? t.rankNone : fill(t.rankAt, { rank: EX_RANK[z] })}</td><td class="rd-num">{EX_PAGE[z] ? t.yes : t.no}</td><td class="rd-num">{n(homesOf(z))}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <figcaption><strong>{t.wygRowsTitle}</strong><span>{t.wygRowsText}</span></figcaption>
+          </figure>
         </div>
-        <ToolStatus live={false} messages={{ loading: t.scanLoading, error: t.scanError, empty: t.noListing }} id="va-scan-status" />
+      </div>
+    </div>
+  </section>
+
+  <div hidden aria-busy="false" data-va-results>
+    <!-- LSA-02 Gaps A -->
+    <section class="rd-sec rd-sand" aria-labelledby="va-gaps-h">
+      <div class="hp-in">
+        <h2 class="rd-h2" id="va-gaps-h" tabindex="-1" data-va-gaps-title></h2>
+        <p class="rd-lead">{t.gapsLead}</p>
+        <ToolStatus live={false} messages={{ loading: t.scanLoading, error: t.scanError }} id="va-scan-status" />
         <ToolStatus live={false} messages={{ loading: t.siteLoading, error: t.siteError, empty: t.noSite }} id="va-site-status" />
-        <StatRow items={youStats} missing={t.youMissing} label={t.youLabel} />
-        <div class="tl-stack" hidden data-va-checks-wrap>
-          <h3 class="sp-label">{t.checksTitle}</h3>
-          <ul class="va-checks" data-va-checks></ul>
+        <div class="va-gaps-map" data-va-map-wrap>
+          <div class="rd-map" data-va-map></div>
+          <p class="rd-note" data-va-outside></p>
+          <ul class="mkey" data-va-legend></ul>
+          <GoogleMaps class="rd-gmp" />
         </div>
       </div>
     </section>
 
-    <section class="tl-sec" aria-labelledby="va-market-h" data-va-market>
-      <div class="hp-in tl-stack">
-        <div>
-          <p class="sp-eyebrow">{t.marketEyebrow}</p>
-          <h2 class="sp-h2" id="va-market-h">{t.marketTitle}</h2>
-        </div>
-        <ToolStatus live={false} messages={{ loading: t.marketLoading, error: t.marketError }} id="va-market-status" />
-        <StatRow items={marketStats} missing={t.statMissing} label={t.statsLabel} />
-        <p class="tl-note" hidden data-va-partial></p>
-        <p class="tl-note" hidden data-va-firms-partial></p>
-        <p class="tl-line" data-va-county-line></p>
-        <div class="tl-stack">
-          <h3 class="sp-label" id="va-bars-h">{t.barsTitle}</h3>
-          <BarList items={[]} missing={t.statMissing} label={t.barsTitle} id="va-bars" />
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-sec hp-sand" aria-labelledby="va-table-h">
-      <div class="hp-in tl-stack">
-        <h2 class="sp-h2 sp-h2-s" id="va-table-h">{t.tableTitle}</h2>
-        <ScrollTable labelledby="va-cap">
-          <table class="tl-table tl-table-stack">
-            <caption id="va-cap" data-va-cap></caption>
+    <!-- LSA-03 ZIP table A -->
+    <section class="rd-sec" aria-labelledby="va-table-h">
+      <div class="hp-in">
+        <h2 class="rd-h2" id="va-table-h">{tableH.before}<mark>{tableH.mark}</mark>{tableH.after}</h2>
+        <p class="rd-lead">{t.tableLead}</p>
+        <div class="rd-table-wrap" role="region" tabindex="0" aria-labelledby="va-table-h">
+          <table class="rd-table">
             <thead>
-              <tr>{cols.map((c) => <th scope="col" class:list={{ "tl-num": c.num }}>{c.label}</th>)}</tr>
+              <tr>
+                <th scope="col">{t.colZip}</th>
+                <th scope="col" class="rd-num">{t.colRank}</th>
+                <th scope="col">{t.colPage}</th>
+                <th scope="col" class="rd-num">{t.colHomes}</th>
+                <th scope="col" class="rd-num">{t.colPre1980}</th>
+                <th scope="col" class="rd-num">{t.colOwner}</th>
+                <th scope="col" class="rd-num" data-va-col-firms>{t.colFirms}</th>
+              </tr>
             </thead>
             <tbody data-va-rows></tbody>
           </table>
-        </ScrollTable>
+        </div>
+        <GoogleMaps class="rd-gmp" />
       </div>
     </section>
 
-    <section class="tl-sec" aria-labelledby="va-places-h" hidden data-va-places>
-      <div class="hp-in tl-stack">
-        <h2 class="sp-h2 sp-h2-s" id="va-places-h">{t.placesTitle}</h2>
-        <p class="tl-note" data-va-places-lead></p>
-        <p class="tl-note" hidden data-va-truncated>{t.sitemapTruncated}</p>
-        <div class="tl-two">
-          <div class="tl-stack">
-            <h3 class="sp-label">{t.placesFound}</h3>
-            <ul class="va-places" data-va-found></ul>
-          </div>
-          <div class="tl-stack">
-            <h3 class="sp-label">{t.placesMissing}</h3>
-            <ul class="va-places va-missing" data-va-missing></ul>
-          </div>
+    <!-- LSA-04 Market A -->
+    <section class="rd-sec rd-cream" aria-labelledby="va-market-h">
+      <div class="hp-in">
+        <h2 class="rd-h2" id="va-market-h">{marketH.before}<mark>{marketH.mark}</mark>{marketH.after}</h2>
+        <ToolStatus live={false} messages={{ loading: t.marketLoading, error: t.marketError }} id="va-market-status" />
+        <div class="rd-stats">
+          <div class="rd-stat"><span class="rd-stat-n" data-va-stat="homes"></span><span class="rd-stat-l">{t.statHomes}</span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-va-stat="pre1980"></span><span class="rd-stat-l">{t.statPre1980}</span><span class="rd-stat-note" data-va-note="pre1980"></span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-va-stat="owner"></span><span class="rd-stat-l">{t.statOwner}</span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-va-stat="firms"></span><span class="rd-stat-l" data-va-firms-label></span><span class="rd-stat-note">{t.statFirmsNote}</span></div>
         </div>
+        <p class="rd-note" hidden data-va-partial></p>
+        <p class="rd-note" hidden data-va-firms-partial></p>
+        <h3 class="rd-h3">{t.barsTitle}</h3>
+        <ul class="rd-bars" data-va-bars></ul>
       </div>
     </section>
-
-    {cta && (
-      <section class="tl-sec hp-ink" aria-labelledby="va-cta-h">
-        <div class="hp-in tl-stack">
-          <h2 class="sp-h2" id="va-cta-h">{cta.title}</h2>
-          <div class="hp-btns"><a class="hp-btn hp-btn-gold" href={cta.href}>{cta.label}</a></div>
-        </div>
-      </section>
-    )}
   </div>
 
-  <section class="tl-sec-s">
-    <div class="hp-in tl-stack">
-      <p class="tl-note">{t.liveNote}</p>
+  <!-- LSA-05 Close A -->
+  <section class="rd-ink rd-cta" aria-labelledby="va-cta-h">
+    <div class="hp-in">
+      <h2 class="rd-h2 rd-h2-s" id="va-cta-h">{ctaH.before}<mark>{ctaH.mark}</mark>{ctaH.after}</h2>
+      <p class="rd-lead">{t.ctaLine}</p>
+      <a class="rd-btn rd-btn-gold" href={ctaHref}>{t.ctaLabel}</a>
+    </div>
+  </section>
+  <section class="rd-sec va-src">
+    <div class="hp-in">
       <SourceLine label={t.sourcesLabel} used={["homes", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
     </div>
   </section>
@@ -202,42 +262,34 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
 </div>
 
 <style is:global>
-  /* Global so script-built lists are styled too; every selector is under .va (this tool only). */
-  .va :is(.va-checks, .va-places) { display:grid; border-top:2px solid var(--ink); }
-  .va :is(.va-checks, .va-places) li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; padding:12px 0; border-bottom:1px solid var(--line); }
-  .va .va-check-name { font-weight:600; }
-  .tl .va :is(.va-places, .tl-table) a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; }
+  .va .va-miss-l { display:block; margin:6px 0 10px; }
+  .va .va-gaps-map { margin-top:28px; }
+  .va .va-map-svg { display:block; width:100%; height:auto; }
+  .va .va-map-svg text { font-family:Inter, Arial, sans-serif; }
+  .va .va-src { padding-block:40px 56px; }
+  .va .va-src .tl-src, .va .va-src p { border-top:2px solid var(--ink); padding-top:16px; }
+  .va .rd-table .va-town { display:block; font-size:13px; font-weight:400; color:var(--mut); }
+  @media (min-width:1024px) {
+    .va .va-gaps-map { max-width:720px; }
+  }
 </style>
 
 <script>
-  import { cell, getJson, loadCounty, readProps, renderBars, setFieldError, setStat, setStatLabel, setStatNote, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
-  import { formatNumber, formatPercent } from "@/lib/tools/format";
+  import { getJson, loadCounty, readProps, setFieldError, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
+  import { formatNumber } from "@/lib/tools/format";
   import { bindListingPicker } from "@/lib/tools/listing";
-  import { normalizePhrase, rankBand, scanPath, type Check, type ScanError, type ScanResult } from "@/lib/tools/scan-query";
+  import { countyZips, frameFor, geoPath, pathOf, pickNearZips, readGeo, shortUrl, type GeoFile } from "@/lib/tools/local-seo-checks/zips";
+  import { normalizePhrase, rankBand, scanPath, type ScanError, type ScanResult } from "@/lib/tools/scan-query";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
-  import {
-    checkZips,
-    countiesFor,
-    countyContext,
-    isPlatformHost,
-    marketRows,
-    marketTotals,
-    pagesOf,
-    rankByZip,
-    shortUrl,
-    unpublishedFirms,
-    visibilityOf,
-    type MarketRow,
-    type ZipIndex,
-  } from "@/lib/tools/visibility-audit/audit";
+  import { checkZips, countiesFor, isPlatformHost, marketRows, pagesOf, rankByZip, unpublishedFirms, type MarketRow, type ZipIndex } from "@/lib/tools/visibility-audit/audit";
   import { phraseKey, tradeKey, type ScriptCopy } from "@/lib/tools/visibility-audit/copy";
 
-  type Props = { copy: ScriptCopy; index: ZipIndex; names: Record<string, string>; max: number; cols: Record<string, string> };
+  type Props = { copy: ScriptCopy; index: ZipIndex; countyNames: Record<string, string>; max: number };
   type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };
   type ErrorKey = keyof ScriptCopy;
+  type State = "both" | "maps" | "page" | "none" | "off";
 
-  // Each route error code to the copy that explains it; anything else gets the part's generic error.
   const SCAN_ERROR_KEY: Partial<Record<ScanError | FetchCode, ErrorKey>> = {
     "rate-limited": "scanRateLimited",
     "not-configured": "scanNotConfigured",
@@ -245,237 +297,403 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
     "bad-request": "scanBadRequest",
   };
   const SITE_ERROR_KEY: Partial<Record<FetchCode, ErrorKey>> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+  const COLORS: Record<State, string> = { both: "var(--gold)", maps: "var(--rd-pale)", page: "var(--white)", none: "var(--rd-none)", off: "var(--rd-off)" };
+  /** Google's place type for a listing, to the trade whose firms and search phrase fit it. */
+  const TRADE_OF_TYPE: Record<string, string> = {
+    plumber: "238220", hvac_contractor: "238220", heating_contractor: "238220", air_conditioning_contractor: "238220",
+    roofing_contractor: "238160", electrician: "238210", electrical_contractor: "238210",
+  };
+  const SVGNS = "http://www.w3.org/2000/svg";
 
   function setup(root: HTMLElement): void {
     if (root.dataset.vaReady) return;
     root.dataset.vaReady = "1";
-    const { copy: c, index, names, max, cols } = readProps<Props>(root, "va");
+    const { copy: c, index, countyNames, max } = readProps<Props>(root, "va");
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
 
-    const form = $<HTMLFormElement>("[data-va-form]");
-    const siteInput = $<HTMLInputElement>("[data-va-site]");
+    const form = $<HTMLFormElement>("[data-va-form]")!;
+    const siteInput = $<HTMLInputElement>("[data-va-site]")!;
     const siteErr = $<HTMLElement>("[data-va-site-err]");
-    const tradeSelect = $<HTMLSelectElement>("[data-va-trade]");
-    const zipsInput = $<HTMLInputElement>("[data-va-zips]");
+    const tradeSelect = $<HTMLSelectElement>("[data-va-trade]")!;
+    const zipsInput = $<HTMLInputElement>("[data-va-zips]")!;
+    const zipsHint = $<HTMLElement>("[data-va-zips-hint]")!;
     const zipsErr = $<HTMLElement>("[data-va-zips-err]");
-    const results = $<HTMLElement>("[data-va-results]");
-    const runButton = $<HTMLButtonElement>("[data-va-run]");
+    const results = $<HTMLElement>("[data-va-results]")!;
+    const runButton = $<HTMLButtonElement>("[data-va-run]")!;
     const runStatus = $<HTMLElement>("#va-run-status");
     const done = $<HTMLElement>("[data-va-done]");
     const scanStatus = $<HTMLElement>("#va-scan-status");
     const siteStatus = $<HTMLElement>("#va-site-status");
     const marketStatus = $<HTMLElement>("#va-market-status");
-    const listingEl = $<HTMLElement>("[data-tool-listing]");
-    const listingInput = $<HTMLInputElement>("[data-listing-input]");
-    if (!form || !siteInput || !tradeSelect || !zipsInput || !results || !runButton || !listingEl || !listingInput) return;
-    const siteField: HTMLInputElement = siteInput;
+    const listingEl = $<HTMLElement>("[data-tool-listing]")!;
+    const listingInput = listingEl.querySelector<HTMLInputElement>("[data-listing-input]")!;
+    const listBox = listingEl.querySelector<HTMLElement>("[data-listing-list]");
+    const after = $<HTMLElement>("[data-va-after]")!;
+    const afterHint = $<HTMLElement>("[data-va-after-hint]")!;
+    const heroGrid = $<HTMLElement>("[data-va-hero-grid]")!;
+    const heroSide = $<HTMLElement>("[data-va-hero-side]")!;
+    const title = $<HTMLElement>("[data-va-title]")!;
+    const notListed = $<HTMLElement>("[data-va-not-listed]")!;
+    const nn = (v: number) => formatNumber(v) ?? String(v);
+    const pct = (a: number | null, b: number | null) => (a === null || !b ? null : Math.round((100 * a) / b));
+
+    /** A heading with its gold highlight on `mark` (words of `text`). */
+    const setMarked = (el: HTMLElement, text: string, mark: string) => {
+      const i = mark ? text.indexOf(mark) : -1;
+      if (i < 0) return void (el.textContent = text);
+      const m = document.createElement("mark");
+      m.textContent = mark;
+      el.replaceChildren(text.slice(0, i), m, text.slice(i + mark.length));
+    };
+    const titleText = title.textContent ?? "";
+    const titleMark = title.querySelector("mark")?.textContent ?? "";
 
     /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
+    const pickedBox = listingEl.querySelector<HTMLElement>("[data-listing-picked]");
+    const pickedName = listingEl.querySelector<HTMLElement>("[data-listing-picked-name]");
+    const pickedAddr = Object.assign(document.createElement("span"), { className: "rd-picked-addr" });
+    if (pickedBox) {
+      const svg = document.createElementNS(SVGNS, "svg");
+      svg.setAttribute("viewBox", "0 0 256 256");
+      svg.setAttribute("aria-hidden", "true");
+      const p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("d", "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z");
+      p.setAttribute("fill", "currentColor");
+      svg.append(p);
+      pickedBox.prepend(svg);
+    }
 
-    // The site field is filled from the listing only when the visitor left it empty, or it still holds
-    // what an earlier pick filled in; a platform page (Facebook, Linktree...) is not their own site.
+    let notListedTimer: ReturnType<typeof setTimeout> | undefined;
+    listingInput.addEventListener("input", () => {
+      clearTimeout(notListedTimer);
+      notListed.hidden = true;
+      notListedTimer = setTimeout(() => {
+        const noMatch = !listBox || listBox.hidden || listBox.children.length === 0;
+        notListed.hidden = !(noMatch && after.hidden && listingInput.value.trim().length >= 3);
+      }, 5000);
+    });
+
     let autoFilled: string | null = null;
+    let areaTurn = 0;
     const picker = bindListingPicker(listingEl, {
-      onDetails: (details) => {
-        const host = siteHost(details?.website);
-        const current = siteField.value.trim();
-        const mayReplace = current === "" || (autoFilled !== null && current === autoFilled);
-        if (!mayReplace) return;
-        if (host && !isPlatformHost(host)) {
-          siteField.value = host;
-          autoFilled = host;
-        } else if (autoFilled !== null) {
-          siteField.value = "";
-          autoFilled = null;
+      onPick: (choice) => {
+        clearTimeout(notListedTimer);
+        notListed.hidden = true;
+        setMarked(title, fill(c.formTitlePicked, { business: choice.name }), choice.name);
+        after.hidden = false;
+        afterHint.hidden = true;
+        heroSide.hidden = true;
+        heroGrid.classList.add("is-picked");
+        runButton.textContent = fill(c.runPicked, { business: choice.name });
+        pickedAddr.textContent = choice.detail;
+        if (pickedName) {
+          pickedName.textContent = choice.name;
+          pickedName.append(pickedAddr);
         }
       },
+      onDetails: (details) => {
+        if (details?.address) pickedAddr.textContent = details.address;
+        // The website: filled from the listing unless the visitor typed their own; a platform page
+        // (Facebook, Linktree...) is not their own site.
+        const host = siteHost(details?.website);
+        const current = siteInput.value.trim();
+        if (current === "" || (autoFilled !== null && current === autoFilled)) {
+          if (host && !isPlatformHost(host)) {
+            siteInput.value = host;
+            autoFilled = host;
+          } else if (autoFilled !== null) {
+            siteInput.value = "";
+            autoFilled = null;
+          }
+        }
+        // The trade, from Google's place type when it is one the firm data covers.
+        const naics = details?.primaryType ? TRADE_OF_TYPE[details.primaryType] : undefined;
+        if (naics && [...tradeSelect.options].some((o) => o.value === naics)) tradeSelect.value = naics;
+        // The ZIP Codes nearest the listing, from its county's Census ZIP Code areas.
+        const turn = ++areaTurn;
+        const fips = details?.countyFips;
+        if (!fips || zipsInput.value.trim()) return;
+        fetch(geoPath(fips))
+          .then((r) => (r.ok ? r.json() : null))
+          .then((body) => {
+            if (turn !== areaTurn) return;
+            const geo = readGeo(body);
+            if (!geo) return;
+            const near = pickNearZips(countyZips(geo), { zip: details?.zip ?? null, location: details?.location ?? null });
+            if (!near.length || zipsInput.value.trim()) return;
+            zipsInput.value = near.join(", ");
+            zipsHint.textContent = fill(c.zipsAutoHint, { count: nn(near.length), max: nn(max) });
+          })
+          .catch(() => {});
+      },
+      onClear: () => {
+        areaTurn++;
+        setMarked(title, titleText, titleMark);
+        after.hidden = true;
+        afterHint.hidden = false;
+        heroSide.hidden = false;
+        heroGrid.classList.remove("is-picked");
+        runButton.textContent = c.runLabel;
+        zipsInput.value = "";
+        zipsHint.textContent = "";
+        if (autoFilled !== null && siteInput.value.trim() === autoFilled) siteInput.value = "";
+        autoFilled = null;
+      },
+    });
+    $<HTMLButtonElement>("[data-va-not-yours]")?.addEventListener("click", () => {
+      picker.clear();
+      picker.focus();
     });
 
     /* ---------- the audit ---------- */
-
     let run = 0;
     let zips: string[] = [];
     let naics = tradeSelect.value;
-    let site: string | null = null;
+    let business = "";
     let market: Side<{ rows: MarketRow[]; payloads: CountyPayload[] }> = { state: "skipped" };
     let scan: Side<ScanResult> = { state: "skipped" };
     let pages: Side<SitePagesResult> = { state: "skipped" };
-
-    const n = (v: number | null | undefined) => formatNumber(v);
-    const nn = (v: number) => formatNumber(v) ?? String(v);
-    const you = $<HTMLElement>("[data-va-you]");
-    const marketEl = $<HTMLElement>("[data-va-market]");
+    let geo: GeoFile | null = null;
     const loading = () => [market, scan, pages].some((side) => side.state === "loading");
+    const townOf = (zip: string) => geo?.zips.find((z) => z.zip === zip)?.name ?? "";
 
-    function drawYou(): void {
-      if (!you) return;
-      const v = scan.state === "done" ? visibilityOf(scan.data) : null;
-      setStat(you, "checks", v ? fill(c.rowChecksValue, { passed: nn(v.checksPassed), total: nn(v.checksTotal) }) : null);
-      setStat(you, "rank", v ? (v.avgRank !== null ? fill(c.rowRankValue, { rank: formatNumber(v.avgRank, 1) ?? "" }) : fill(c.rowRankNone, { depth: nn(v.depth) })) : null);
-      setStatNote(you, "rank", v && v.checked > 0 ? fill(c.rowRankNote, { found: nn(v.found), checked: nn(v.checked) }) : null);
-      setStat(you, "reviews", v ? fill(c.rowReviewsValue, { count: nn(v.reviews) }) : null);
-      setStatNote(you, "reviews", v && v.rating !== null ? fill(c.rowReviewsRating, { rating: formatNumber(v.rating, 1) ?? "" }) : null);
-      const p = pages.state === "done" ? pagesOf(pages.data) : null;
-      setStat(you, "pages", p ? fill(c.rowPagesValue, { found: nn(p.zipsFound), total: nn(p.zips) }) : null);
-
-      const wrap = $<HTMLElement>("[data-va-checks-wrap]");
-      const ul = $<HTMLElement>("[data-va-checks]");
-      if (wrap) wrap.hidden = scan.state !== "done";
-      if (ul && scan.state === "done") ul.replaceChildren(...scan.data.checks.filter((check) => c[`check.${check.id}` as ErrorKey]).map(checkItem));
+    /** Where the business shows up in one ZIP Code; "off" until Google has answered for it. */
+    function stateOf(zip: string): State {
+      if (scan.state !== "done") return "off";
+      const point = rankByZip(scan.data.rank.points).get(zip);
+      if (!point || rankBand(point) === "failed") return "off";
+      const onMaps = rankBand(point) !== "none";
+      const page = pages.state === "done" ? (pagesOf(pages.data).byZip.get(zip)?.length ?? 0) > 0 : false;
+      return onMaps ? (page ? "both" : "maps") : page ? "page" : "none";
     }
 
-    function checkItem(check: Check): HTMLLIElement {
-      const li = document.createElement("li");
-      const name = document.createElement("span");
-      name.className = "va-check-name";
-      name.textContent = c[`check.${check.id}` as ErrorKey];
-      const state = document.createElement("span");
-      state.className = "tl-state";
-      state.dataset.state = check.state;
-      state.textContent = check.state === "pass" ? c.checkPass : check.state === "fail" ? c.checkFail : c.checkSignin;
-      li.append(name, state);
-      return li;
+    function drawGaps(): void {
+      const head = $<HTMLElement>("[data-va-gaps-title]")!;
+      const states = zips.map(stateOf);
+      const checked = states.filter((s) => s !== "off").length;
+      const missing = states.filter((s) => s === "none").length;
+      const total = nn(zips.length);
+      if (scan.state !== "done") head.textContent = business;
+      else if (missing > 0) setMarked(head, fill(c.gapsTitle, { missing: nn(missing), total }), fill(c.gapsMark, { missing: nn(missing), total }));
+      else setMarked(head, fill(c.gapsTitleNone, { total }), fill(c.gapsMarkNone, { total }));
+      const counts: Record<State, number> = { both: 0, maps: 0, page: 0, none: 0, off: 0 };
+      states.forEach((s) => counts[s]++);
+      const legend = $<HTMLElement>("[data-va-legend]")!;
+      const labels: Record<State, string> = { both: c.legendBoth, maps: c.legendMaps, page: c.legendPage, none: c.legendNone, off: c.legendOff };
+      legend.replaceChildren(
+        ...(["both", "maps", "page", "none", "off"] as State[])
+          .filter((s) => s !== "off" || counts.off > 0 || checked < zips.length)
+          .map((s) => {
+            const li = document.createElement("li");
+            const sw = Object.assign(document.createElement("span"), { className: "mkey-sw" });
+            sw.style.background = COLORS[s];
+            sw.setAttribute("aria-hidden", "true");
+            li.append(sw, s === "off" ? labels.off : fill(c.legendCount, { label: labels[s], count: nn(counts[s]) }));
+            return li;
+          }),
+      );
+      drawMap();
+    }
+
+    function drawMap(): void {
+      const box = $<HTMLElement>("[data-va-map]")!;
+      const outside = $<HTMLElement>("[data-va-outside]")!;
+      if (!geo) {
+        box.replaceChildren();
+        outside.textContent = "";
+        return;
+      }
+      const shapes = geo.zips.filter((z) => z.county === geo!.county.fips || zips.includes(z.zip));
+      const frame = frameFor([...shapes.flatMap((z) => z.rings), ...geo.county.rings], 860);
+      const svg = document.createElementNS(SVGNS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${frame.width} ${frame.height}`);
+      svg.setAttribute("class", "va-map-svg");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", c.gapsMapLabel);
+      const tags: SVGGElement[] = [];
+      for (const z of shapes) {
+        const mine = zips.includes(z.zip);
+        const path = document.createElementNS(SVGNS, "path");
+        path.setAttribute("d", pathOf(z.rings, frame));
+        path.setAttribute("fill-rule", "evenodd");
+        path.setAttribute("stroke-width", "1.2");
+        path.setAttribute("stroke-linejoin", "round");
+        path.setAttribute("style", `fill:${mine ? COLORS[stateOf(z.zip)] : "var(--rd-off)"};stroke:${mine ? "var(--ink)" : "var(--white)"}`);
+        svg.append(path);
+        if (mine && z.center?.length === 2 && scan.state === "done") {
+          const point = rankByZip(scan.data.rank.points).get(z.zip);
+          const text = point && rankBand(point) !== "failed" ? (point.rank !== null ? fill(c.rankAt, { rank: nn(point.rank) }) : c.rankNone) : "";
+          if (!text) continue;
+          const x = frame.x(z.center[1]);
+          const y = frame.y(z.center[0]);
+          const w = 10 + 8.2 * text.length;
+          const g = document.createElementNS(SVGNS, "g");
+          const rect = document.createElementNS(SVGNS, "rect");
+          rect.setAttribute("x", (x - w / 2).toFixed(1));
+          rect.setAttribute("y", (y - 12).toFixed(1));
+          rect.setAttribute("width", w.toFixed(1));
+          rect.setAttribute("height", "24");
+          rect.setAttribute("stroke-width", "1.5");
+          rect.setAttribute("style", "fill:var(--white);stroke:var(--ink)");
+          const label = document.createElementNS(SVGNS, "text");
+          label.setAttribute("x", x.toFixed(1));
+          label.setAttribute("y", (y + 5).toFixed(1));
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "13");
+          label.setAttribute("font-weight", "700");
+          label.setAttribute("style", "fill:var(--ink)");
+          label.textContent = text;
+          g.append(rect, label);
+          tags.push(g);
+        }
+      }
+      const county = document.createElementNS(SVGNS, "path");
+      county.setAttribute("d", pathOf(geo.county.rings, frame));
+      county.setAttribute("stroke-width", "2.4");
+      county.setAttribute("stroke-dasharray", "7 5");
+      county.setAttribute("style", "fill:none;stroke:var(--ink)");
+      svg.append(county, ...tags);
+      box.replaceChildren(svg);
+      const off = zips.filter((z) => !shapes.some((s) => s.zip === z));
+      outside.textContent = off.length ? fill(c.gapsOutside, { list: off.join(", "), county: countyNames[geo.county.fips] ?? geo.county.name }) : "";
+    }
+
+    function td(text: string, num = false): HTMLTableCellElement {
+      const el = document.createElement("td");
+      if (num) el.className = "rd-num";
+      el.textContent = text;
+      return el;
+    }
+
+    function drawTable(): void {
+      const body = $<HTMLElement>("[data-va-rows]")!;
+      const ranks = scan.state === "done" ? rankByZip(scan.data.rank.points) : null;
+      const byZip = pages.state === "done" ? pagesOf(pages.data).byZip : null;
+      const homes = new Map<string, CountyPayload["zips"][number]>();
+      if (market.state === "done") for (const p of market.data.payloads) for (const z of p.zips) if (!homes.has(z.zip) || !z.partial) homes.set(z.zip, z);
+      const rows = market.state === "done" ? market.data.rows : zips.map((zip) => ({ zip, county: "", homes: null, pre1980: null, owner: null, firms: null }) as MarketRow);
+      const marketText = (v: string | null) => (market.state === "loading" ? c.cellLoading : market.state === "error" ? c.cellFailed : (v ?? c.cellMissing));
+      body.replaceChildren(
+        ...[...rows]
+          .sort((a, b) => (b.homes ?? -1) - (a.homes ?? -1))
+          .map((r) => {
+            const tr = document.createElement("tr");
+            const th = document.createElement("th");
+            th.scope = "row";
+            th.append(Object.assign(document.createElement("strong"), { textContent: r.zip }));
+            const town = townOf(r.zip);
+            if (town) th.append(Object.assign(document.createElement("span"), { className: "va-town", textContent: town }));
+            let rank: string;
+            if (!ranks) rank = scan.state === "loading" ? c.cellLoading : c.rankFailed;
+            else {
+              const point = ranks.get(r.zip);
+              const band = point ? rankBand(point) : "failed";
+              rank = band === "failed" ? c.rankFailed : band === "none" ? c.rankNone : fill(c.rankAt, { rank: nn(point!.rank as number) });
+            }
+            const page = document.createElement("td");
+            const href = byZip ? webUrl(byZip.get(r.zip)?.[0] ?? "") : null;
+            if (href) {
+              const a = document.createElement("a");
+              a.href = href;
+              a.rel = "nofollow noopener noreferrer";
+              a.textContent = shortUrl(href);
+              page.append(a);
+            } else page.textContent = byZip ? c.pageNone : pages.state === "loading" ? c.cellLoading : pages.state === "error" ? c.pageFailed : c.pageNone;
+            const z = homes.get(r.zip)?.homes;
+            const share = (a: number | null | undefined, b: number | null | undefined) => {
+              const v = pct(a ?? null, b ?? null);
+              return v === null ? null : `${v}%`;
+            };
+            tr.append(
+              th,
+              td(rank, true),
+              page,
+              td(marketText(r.homes === null ? null : nn(r.homes)), true),
+              td(marketText(share(z?.pre1980, z?.builtTotal)), true),
+              td(marketText(share(z?.owner, z?.occupied)), true),
+              td(market.state === "done" ? (r.firms === null ? c.firmsNone : nn(r.firms)) : marketText(null), true),
+            );
+            return tr;
+          }),
+      );
     }
 
     function drawMarket(): void {
-      if (!marketEl) return;
-      const rows = market.state === "done" ? market.data.rows : [];
-      const totals = market.state === "done" ? marketTotals(rows) : null;
-      setStat(marketEl, "homes", totals ? n(totals.homes.total) : null);
-      setStat(marketEl, "pre1980", totals ? n(totals.pre1980.total) : null);
-      setStat(marketEl, "owner", totals ? n(totals.owner.total) : null);
-      setStat(marketEl, "firms", totals ? n(totals.firms.total) : null);
-      setStatLabel(marketEl, "firms", fill(c.statFirms, { trade: c[tradeKey(naics)] }));
-      const share = totals ? formatPercent(totals.ownerShare) : null;
-      setStatNote(marketEl, "owner", share ? fill(c.statOwnerNote, { share }) : null);
-      const missing = totals ? Math.max(totals.homes.missing, totals.pre1980.missing, totals.owner.missing) : 0;
+      const set = (key: string, text: string) => {
+        const el = $<HTMLElement>(`[data-va-stat="${key}"]`);
+        if (el) el.textContent = text;
+      };
+      const firmsLabel = $<HTMLElement>("[data-va-firms-label]");
+      if (firmsLabel) firmsLabel.textContent = fill(c.statFirms, { trade: c[tradeKey(naics) as ErrorKey] });
+      const pre = $<HTMLElement>('[data-va-note="pre1980"]');
+      if (market.state !== "done") {
+        for (const k of ["homes", "pre1980", "owner", "firms"]) set(k, market.state === "loading" ? "…" : c.statMissing);
+        if (pre) pre.textContent = "";
+        $<HTMLElement>("[data-va-bars]")?.replaceChildren();
+        return;
+      }
+      const byZip = new Map<string, CountyPayload["zips"][number]>();
+      for (const p of market.data.payloads) for (const z of p.zips) if (!byZip.has(z.zip) || !z.partial) byZip.set(z.zip, z);
+      const hs = zips.map((z) => byZip.get(z)?.homes ?? null);
+      const sum = (pick: (h: NonNullable<(typeof hs)[number]>) => number | null) => {
+        const known = hs.filter((h): h is NonNullable<typeof h> => h !== null).map(pick).filter((v): v is number => typeof v === "number");
+        return known.length ? known.reduce((a, b) => a + b, 0) : null;
+      };
+      const units = sum((h) => h.units);
+      const pre1980 = sum((h) => h.pre1980);
+      const built = sum((h) => h.builtTotal);
+      const owner = sum((h) => h.owner);
+      const occupied = sum((h) => h.occupied);
+      const firms = market.data.rows.map((r) => r.firms).filter((v): v is number => v !== null);
+      set("homes", units === null ? c.statMissing : nn(units));
+      const preShare = pct(pre1980, built);
+      set("pre1980", preShare === null ? c.statMissing : `${preShare}%`);
+      if (pre) pre.textContent = pre1980 === null ? "" : fill(c.statPre1980Note, { count: nn(pre1980) });
+      const ownShare = pct(owner, occupied);
+      set("owner", ownShare === null ? c.statMissing : `${ownShare}%`);
+      set("firms", firms.length ? nn(firms.reduce((a, b) => a + b, 0)) : c.statFirmsUnpublished);
+      const missing = hs.filter((h) => h === null || h.units === null).length;
       const partial = $<HTMLElement>("[data-va-partial]");
       if (partial) {
         partial.hidden = missing === 0;
         partial.textContent = missing ? fill(c.sumPartial, { count: nn(missing) }) : "";
       }
-      // CBP publishes a ZIP's count only at 3 or more firms: a missing count is 0 to 2, so the total is a floor.
-      const unpublished = totals ? unpublishedFirms(rows) : 0;
+      const unpublished = unpublishedFirms(market.data.rows);
       const firmsNote = $<HTMLElement>("[data-va-firms-partial]");
       if (firmsNote) {
         firmsNote.hidden = unpublished === 0;
         firmsNote.textContent = unpublished ? fill(c.firmsPartial, { count: nn(unpublished) }) : "";
       }
-      renderBars(
-        $<HTMLElement>("#va-bars"),
-        rows.map((r) => ({ label: r.zip, value: r.pre1980, display: n(r.pre1980) })),
-      );
-      const line = $<HTMLElement>("[data-va-county-line]");
-      if (line) {
-        const ctx = market.state === "done" && market.data.payloads[0] ? countyContext(market.data.payloads[0], naics) : null;
-        const trade = c[tradeKey(naics)];
-        line.textContent = !ctx
-          ? ""
-          : ctx.firms !== null && ctx.homesPerFirm !== null
-            ? fill(c.countyLine, { firms: n(ctx.firms) ?? "", trade, county: ctx.name, homes: n(ctx.homes) ?? "", perFirm: n(ctx.homesPerFirm) ?? "" })
-            : fill(c.countyLineNoFirms, { trade, county: ctx.name });
-      }
-    }
-
-    /** A cell under column `col`: stacked on phones, it shows that column's name. */
-    const colCell = (col: string, text: string, { num = false, none = false } = {}) => cell(text, { label: cols[col] ?? "", num, none });
-
-    /** A cell's words for one side of the audit: its value once done, else what that side is doing. */
-    const sideText = (side: Side<unknown>, skipped: string, failed: string) => (side.state === "loading" ? c.cellLoading : side.state === "error" ? failed : skipped);
-
-    function drawTable(): void {
-      const cap = $<HTMLElement>("[data-va-cap]");
-      if (cap) cap.textContent = fill(c.tableCaption, { trade: c[tradeKey(naics)] });
-      const body = $<HTMLElement>("[data-va-rows]");
-      if (!body) return;
-      const ranks = scan.state === "done" ? rankByZip(scan.data.rank.points) : null;
-      const byZip = pages.state === "done" ? pagesOf(pages.data).byZip : null;
-      const rows = market.state === "done" ? market.data.rows : zips.map((zip) => ({ zip, county: "", homes: null, pre1980: null, owner: null, firms: null }) as MarketRow);
-      const figure = (col: string, v: number | null) =>
-        market.state !== "done"
-          ? colCell(col, sideText(market, c.cellMissing, c.cellFailed), { num: true, none: true })
-          : v === null
-            ? colCell(col, col === "firms" ? c.firmsNone : c.cellMissing, { num: true, none: true })
-            : colCell(col, n(v) ?? "", { num: true });
-      body.replaceChildren(
-        ...rows.map((r) => {
-          const tr = document.createElement("tr");
-          const th = cell(r.zip, { tag: "th" });
-          let rank: HTMLTableCellElement;
-          if (!ranks) rank = colCell("rank", sideText(scan, c.rankSkipped, c.rankFailed), { none: true });
-          else {
-            const point = ranks.get(r.zip);
-            const band = point ? rankBand(point) : "failed";
-            rank =
-              band === "failed"
-                ? colCell("rank", c.rankFailed, { none: true })
-                : band === "none"
-                  ? colCell("rank", c.rankNone, { none: true })
-                  : colCell("rank", fill(c.rankAt, { rank: nn(point!.rank as number) }));
-          }
-          let page: HTMLTableCellElement;
-          const href = byZip ? webUrl(byZip.get(r.zip)?.[0] ?? "") : null;
-          if (href) {
-            page = colCell("page", "");
-            const a = document.createElement("a");
-            a.href = href;
-            a.rel = "nofollow noopener noreferrer";
-            a.textContent = shortUrl(href);
-            page.append(a);
-          } else page = colCell("page", byZip ? c.pageNone : sideText(pages, c.pageSkipped, c.pageFailed), { none: true });
-          tr.append(th, rank, page, figure("homes", r.homes), figure("pre1980", r.pre1980), figure("owner", r.owner), figure("firms", r.firms));
-          return tr;
+      const bars = market.data.rows.filter((r) => r.pre1980 !== null).sort((a, b) => (b.pre1980 as number) - (a.pre1980 as number));
+      const top = bars[0]?.pre1980 ?? 1;
+      $<HTMLElement>("[data-va-bars]")?.replaceChildren(
+        ...bars.map((r, i) => {
+          const li = document.createElement("li");
+          if (i === 0) li.className = "is-hi";
+          const l = Object.assign(document.createElement("span"), { className: "rd-bar-l" });
+          l.append(Object.assign(document.createElement("strong"), { textContent: r.zip }));
+          const town = townOf(r.zip);
+          if (town) l.append(Object.assign(document.createElement("small"), { textContent: town }));
+          const bar = Object.assign(document.createElement("span"), { className: "rd-bar" });
+          const fillEl = document.createElement("span");
+          fillEl.style.width = `${Math.max(1.5, (100 * (r.pre1980 as number)) / (top || 1)).toFixed(1)}%`;
+          bar.append(fillEl);
+          li.append(l, bar, Object.assign(document.createElement("span"), { className: "rd-bar-v", textContent: nn(r.pre1980 as number) }));
+          return li;
         }),
       );
     }
 
-    function drawPlaces(): void {
-      const section = $<HTMLElement>("[data-va-places]");
-      if (!section) return;
-      section.hidden = pages.state !== "done";
-      if (pages.state !== "done") return;
-      const data = pages.data;
-      const lead = $<HTMLElement>("[data-va-places-lead]");
-      if (lead) lead.textContent = fill(c.placesLead, { site: data.site, pages: nn(data.pages), sitemaps: nn(data.sitemaps.length) });
-      const trunc = $<HTMLElement>("[data-va-truncated]");
-      if (trunc) trunc.hidden = !data.truncated;
-      const found = data.places.filter((p) => p.pages.length > 0);
-      const missing = data.places.filter((p) => p.pages.length === 0);
-      $<HTMLElement>("[data-va-found]")?.replaceChildren(
-        ...(found.length
-          ? found.map((p) => {
-              const li = document.createElement("li");
-              const name = document.createElement("span");
-              name.textContent = p.name;
-              li.append(name);
-              const href = webUrl(p.pages[0] ?? "");
-              if (href) {
-                const a = document.createElement("a");
-                a.href = href;
-                a.rel = "nofollow noopener noreferrer";
-                a.textContent = shortUrl(href);
-                li.append(a);
-              }
-              return li;
-            })
-          : [Object.assign(document.createElement("li"), { textContent: c.placesEmpty, className: "tl-none" })]),
-      );
-      $<HTMLElement>("[data-va-missing]")?.replaceChildren(...missing.map((p) => Object.assign(document.createElement("li"), { textContent: p.name })));
-    }
-
     let wasLoading = false;
     const draw = () => {
-      drawYou();
-      drawMarket();
+      drawGaps();
       drawTable();
-      drawPlaces();
-      // One live region speaks for the whole run: loading at the start, finished at the end.
+      drawMarket();
       const busy = loading();
       results.setAttribute("aria-busy", String(busy));
-      runButton.setAttribute("aria-busy", String(busy));
       if (busy) runButton.setAttribute("aria-disabled", "true");
       else runButton.removeAttribute("aria-disabled");
-      runButton.textContent = busy ? c.runBusy : c.runLabel;
+      runButton.textContent = busy ? c.runBusy : fill(c.runPicked, { business });
       if (wasLoading && !busy) {
         setStatus(runStatus, "idle");
         if (done) done.textContent = c.auditDone;
@@ -483,13 +701,26 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
       wasLoading = busy;
     };
 
-    function start(): void {
+    function start(site: string | null): void {
       const mine = ++run;
       const current = () => mine === run;
       const fips = countiesFor(zips, index);
-      const nameValues = { county: names[fips[0]] ?? fips[0] ?? "" };
+      const nameValues = { county: countyNames[fips[0]] ?? fips[0] ?? "" };
       if (done) done.textContent = "";
       setStatus(runStatus, "loading");
+
+      // The map shows the county holding most of the chosen ZIP Codes.
+      geo = null;
+      const main = fips[0];
+      if (main)
+        fetch(geoPath(main))
+          .then((r) => (r.ok ? r.json() : null))
+          .then((body) => {
+            if (!current()) return;
+            geo = readGeo(body);
+            draw();
+          })
+          .catch(() => {});
 
       market = { state: "loading" };
       setStatus(marketStatus, "loading", nameValues);
@@ -508,7 +739,7 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
         },
       );
 
-      const phrase = normalizePhrase(c[phraseKey(naics)]);
+      const phrase = normalizePhrase(c[phraseKey(naics) as ErrorKey]);
       const place = picker.choice;
       if (place && phrase) {
         scan = { state: "loading" };
@@ -524,27 +755,22 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
           }
           draw();
         });
-      } else if (place) {
-        // The trade's search phrase is unusable (copy too short or long): a set-up fault, not Google's.
+      } else {
         scan = { state: "error" };
         setStatus(scanStatus, "error", {}, c.scanBadRequest);
-      } else {
-        scan = { state: "skipped" };
-        setStatus(scanStatus, "empty");
       }
 
       if (site) {
-        const host = site;
         pages = { state: "loading" };
-        setStatus(siteStatus, "loading", { site: host });
-        getJson(sitePagesPath({ site: host, zips, county: null })).then((r) => {
+        setStatus(siteStatus, "loading", { site });
+        getJson(sitePagesPath({ site, zips, county: null })).then((r) => {
           if (!current()) return;
           if (r.ok) {
             pages = { state: "done", data: r.body as unknown as SitePagesResult };
             setStatus(siteStatus, "idle");
           } else {
             pages = { state: "error" };
-            setStatus(siteStatus, "error", { site: host }, c[SITE_ERROR_KEY[r.code] ?? "siteError"]);
+            setStatus(siteStatus, "error", { site }, c[SITE_ERROR_KEY[r.code] ?? "siteError"]);
           }
           draw();
         });
@@ -558,6 +784,9 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (loading()) return;
+      const listingMsg = picker.choice ? "" : c.errListing;
+      picker.setError(listingMsg);
+      if (listingMsg) return picker.focus();
       const checked = checkZips(zipsInput.value, index);
       const zipMsg = checked.ok
         ? ""
@@ -571,23 +800,18 @@ props.cols = Object.fromEntries(cols.map((c) => [c.key, c.label]));
       const rawSite = siteInput.value.trim();
       const host = rawSite ? siteHost(rawSite) : null;
       const siteMsg = rawSite && !host ? c.errSite : "";
-      // Text typed in the listing field but nothing picked: say so rather than skip the listing quietly.
-      const listingMsg = listingInput.value.trim() && !picker.choice ? c.errListing : "";
-      picker.setError(listingMsg);
       setFieldError(siteInput, siteErr, siteMsg);
       setFieldError(zipsInput, zipsErr, zipMsg);
-      // Focus the first problem in page order: listing, website, ZIPs.
-      if (listingMsg) return picker.focus();
       if (siteMsg) return siteInput.focus();
       if (!checked.ok) return zipsInput.focus();
 
       zips = checked.zips;
       zipsInput.value = zips.join(", ");
       naics = tradeSelect.value;
-      site = host;
+      business = picker.choice?.name ?? "";
       results.hidden = false;
-      start();
-      $<HTMLElement>("#va-you-h")?.focus();
+      start(host);
+      $<HTMLElement>("#va-gaps-h")?.focus();
     });
   }
 

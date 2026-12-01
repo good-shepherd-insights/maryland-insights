@@ -7,5 +7,5 @@ const map = stateMap(width);
 ---
 
 <svg class:list={["zmap", extra]} viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={label}>
-  {map.counties.map((c) => <path d={c.d} style={`fill:${fills[c.fips] ?? "var(--zmap-off, #ECE8E1)"};stroke:var(--white)`} stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd"><title>{c.name}</title></path>)}
+  {map.counties.map((c) => <path d={c.d} style={`fill:${fills[c.fips] ?? "var(--zmap-off, var(--sand))"};stroke:var(--white)`} stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd"><title>{c.name}</title></path>)}
 </svg>

@@ -12,7 +12,7 @@ const map = geo ? zipMap(geo, width) : null;
 {map && (
   <svg class:list={["zmap", extra]} viewBox={`0 0 ${map.width} ${map.height}`} role="img" aria-label={label}>
     {map.zips.map((z) => (
-      <path d={z.d} style={`fill:${fills[z.zip] ?? "var(--zmap-off, #ECE8E1)"};stroke:${fills[z.zip] ? "var(--ink)" : "var(--white)"}`} stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" />
+      <path d={z.d} style={`fill:${fills[z.zip] ?? "var(--zmap-off, var(--sand))"};stroke:${fills[z.zip] ? "var(--ink)" : "var(--white)"}`} stroke-width="1.2" stroke-linejoin="round" fill-rule="evenodd" />
     ))}
     <path d={map.county} style="fill:none;stroke:var(--ink)" stroke-width="2.4" stroke-dasharray="7 5" />
     {map.zips.filter((z) => labels[z.zip]).map((z) => {
