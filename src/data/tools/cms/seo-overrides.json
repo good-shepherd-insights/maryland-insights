@@ -1,59 +1,59 @@
 {
-  "_note": "Per-page SEO overrides (pageSeo documents) for the tool pages. Load each `document` into Sanity as-is with the tool pages (README load step 2). The page's own title is the tool's name; these set the search title the tool's main search phrase leads with, used exactly as written (no ' | Maryland Insights' added), each at most 60 characters.",
-  "documents": [
-    {
-      "_id": "seo-toolPage-local-seo-gbp-audit",
-      "_type": "pageSeo",
-      "page": {
-        "_type": "reference",
-        "_ref": "toolPage-local-seo-gbp-audit"
-      },
-      "title": "Maryland Local SEO & Google Business Profile Audit"
-    },
-    {
-      "_id": "seo-toolPage-service-area-page-planner",
-      "_type": "pageSeo",
-      "page": {
-        "_type": "reference",
-        "_ref": "toolPage-service-area-page-planner"
-      },
-      "title": "Service Area Page Planner for Maryland Businesses"
-    },
-    {
-      "_id": "seo-toolPage-google-post-generator",
-      "_type": "pageSeo",
-      "page": {
-        "_type": "reference",
-        "_ref": "toolPage-google-post-generator"
-      },
-      "title": "Google Post Generator: Maryland Business Profile Posts"
-    },
-    {
-      "_id": "seo-toolPage-beps-covered-buildings",
-      "_type": "pageSeo",
-      "page": {
-        "_type": "reference",
-        "_ref": "toolPage-beps-covered-buildings"
-      },
-      "title": "Maryland BEPS Covered Buildings List Check"
-    },
-    {
-      "_id": "seo-toolPage-annual-report-deadlines",
-      "_type": "pageSeo",
-      "page": {
-        "_type": "reference",
-        "_ref": "toolPage-annual-report-deadlines"
-      },
-      "title": "Maryland Annual Report Due Date and Fees | Maryland Insights"
-    },
-    {
-      "_id": "seo-toolPage-local-news-planner",
-      "_type": "pageSeo",
-      "page": {
-        "_type": "reference",
-        "_ref": "toolPage-local-news-planner"
-      },
-      "title": "Get Your Maryland Business in Local News | Maryland Insights"
-    }
-  ]
+ "_note": "Per-page SEO overrides (pageSeo documents) for the tool pages. Load each `document` into Sanity as-is with the tool pages (README load step 2). The page's own title is the tool's name; these set the search title the tool's main search phrase leads with, used exactly as written (no ' | Maryland Insights' added), each at most 60 characters.",
+ "documents": [
+  {
+   "_id": "seo-toolPage-local-seo-gbp-audit",
+   "_type": "pageSeo",
+   "page": {
+    "_type": "reference",
+    "_ref": "toolPage-local-seo-gbp-audit"
+   },
+   "title": "Maryland Local SEO & Google Business Profile Audit"
+  },
+  {
+   "_id": "seo-toolPage-service-area-page-planner",
+   "_type": "pageSeo",
+   "page": {
+    "_type": "reference",
+    "_ref": "toolPage-service-area-page-planner"
+   },
+   "title": "Service Area Page Planner for Maryland Businesses"
+  },
+  {
+   "_id": "seo-toolPage-google-post-generator",
+   "_type": "pageSeo",
+   "page": {
+    "_type": "reference",
+    "_ref": "toolPage-google-post-generator"
+   },
+   "title": "Google Post Generator: Maryland Business Profile Posts"
+  },
+  {
+   "_id": "seo-toolPage-beps-covered-buildings",
+   "_type": "pageSeo",
+   "page": {
+    "_type": "reference",
+    "_ref": "toolPage-beps-covered-buildings"
+   },
+   "title": "Maryland BEPS Covered Buildings List Check"
+  },
+  {
+   "_id": "seo-toolPage-annual-report-deadlines",
+   "_type": "pageSeo",
+   "page": {
+    "_type": "reference",
+    "_ref": "toolPage-annual-report-deadlines"
+   },
+   "title": "Maryland Annual Report Due Date and Fees"
+  },
+  {
+   "_id": "seo-toolPage-local-news-planner",
+   "_type": "pageSeo",
+   "page": {
+    "_type": "reference",
+    "_ref": "toolPage-local-news-planner"
+   },
+   "title": "Get Your Maryland Business in Local News"
+  }
+ ]
 }

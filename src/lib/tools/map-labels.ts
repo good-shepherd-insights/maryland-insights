@@ -57,7 +57,9 @@ const MODES = [
   { key: "narrow", width: 330, char: 6.9, h: 20 },
 ] as const;
 
-const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** Labels keep this much clear space between them (frame units), so two never sit touching. */
+const LABEL_GAP = 4;
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.w + LABEL_GAP && b.x < a.x + a.w + LABEL_GAP && a.y < b.y + b.h + LABEL_GAP && b.y < a.y + a.h + LABEL_GAP;
 
 /** Area of a flat [lng, lat, ...] ring in the frame's units (shoelace). */
 function ringArea(r: readonly number[], f: Frame): number {
