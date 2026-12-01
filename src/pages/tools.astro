@@ -64,11 +64,12 @@ const labelFor = (t: any) => {
         {tools.map((t: any) => (
           <div class="pg-tool">
             <h3>{t.title}</h3><p>{t.description}</p>
+            {/* The picture of the tool links to it too (kept out of the tab order: the button below is the named link). */}
+            {SHOTS[hostOf(t)] && <a class="pg-shot pg-shot-link" href={t.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><p>{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></a>}
+            {onSiteShot(t) && <a class="pg-shot pg-shot-link" href={t.link} tabindex="-1" aria-hidden="true"><p>{onSiteShot(t)!.label}</p><img src={onSiteShot(t)!.src} alt="" width="1200" height="630" loading="lazy" /></a>}
             {t.link && (isOnSite(t)
               ? <a class="hp-btn hp-btn-ink" href={t.link}>{labelFor(t)}</a>
               : <a class="hp-btn hp-btn-ink" href={t.link} target="_blank" rel="noopener noreferrer">{labelFor(t)}</a>)}
-            {SHOTS[hostOf(t)] && <div class="pg-shot"><p aria-hidden="true">{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></div>}
-            {onSiteShot(t) && <div class="pg-shot"><p aria-hidden="true">{onSiteShot(t)!.label}</p><img src={onSiteShot(t)!.src} alt="" width="1200" height="630" loading="lazy" /></div>}
           </div>
         ))}
       </div>
