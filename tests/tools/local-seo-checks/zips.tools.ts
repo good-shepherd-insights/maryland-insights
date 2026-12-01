@@ -95,6 +95,7 @@ describe("result lists and words", () => {
     expect(suggestTownUrl([], "New Market")).toBeNull();
     expect(shortUrl("https://www.jlandgroup.com/locations/frederick-md/")).toBe("jlandgroup.com/locations/frederick-md");
     expect(markParts("Start with your business name", "your business name")).toEqual({ before: "Start with ", mark: "your business name", after: "" });
+    expect(markParts("Who can help, and with what", "Who can help")).toEqual({ before: "", mark: "Who can help,", after: " and with what" });
   });
 
   it("projects a county into the map's width and keeps its proportions", () => {

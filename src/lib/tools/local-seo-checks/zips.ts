@@ -155,5 +155,9 @@ export function suggestTownUrl(found: ReadonlyArray<{ name: string; url: string 
 /** A title split around its highlighted words; the whole title in `before` when the words are not in it. */
 export function markParts(title: string, mark: string): { before: string; mark: string; after: string } {
   const at = mark ? title.indexOf(mark) : -1;
-  return at < 0 ? { before: title, mark: "", after: "" } : { before: title.slice(0, at), mark, after: title.slice(at + mark.length) };
+  if (at < 0) return { before: title, mark: "", after: "" };
+  // Punctuation straight after the highlight joins it, so it never sits detached after the box ("help ,").
+  const rest = title.slice(at + mark.length);
+  const punct = /^[,.:;!?)]+/.exec(rest)?.[0] ?? "";
+  return { before: title.slice(0, at), mark: mark + punct, after: rest.slice(punct.length) };
 }
