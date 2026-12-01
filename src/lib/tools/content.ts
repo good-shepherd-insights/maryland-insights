@@ -168,6 +168,14 @@ export function pick(t: Partial<Record<string, string>>, keys: readonly string[]
 
 /** Published toolPage documents, by the same rules every other page type uses. */
 async function toolRows(): Promise<Array<{ _id: string; _type: string; slug: { current: string } }>> {
+  // LOCAL PREVIEW ONLY (uncommitted): list the branch's tool pages instead of Sanity's.
+  if (process.env.TOOLS_LOCAL_FIXTURES === "1") {
+    const fs = await import("node:fs");
+    const dir = "src/data/tools/cms";
+    return fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".card.json"))
+      .map((f) => JSON.parse(fs.readFileSync(`${dir}/${f}`, "utf8"))).filter((d) => d._type === "toolPage")
+      .map((d) => ({ _id: d._id, _type: d._type, slug: d.slug }));
+  }
   const rows: any[] = await sanityClient.fetch(PAGE_LIST_QUERY);
   const { routes } = pickPages(rows);
   return rows.filter((r) => r._type === "toolPage" && routes.has(r._id));
@@ -190,7 +198,10 @@ export const TOOL_PAGE_QUERY = `*[_type == "toolPage" && _id == $id][0]{_id, _ty
 
 /** One tool page by document id (from getToolPagePaths), validated: one query per page. */
 export async function getToolPageById(id: string): Promise<ToolPage> {
-  const doc = await sanityClient.fetch(TOOL_PAGE_QUERY, { id });
+  // LOCAL PREVIEW ONLY (uncommitted): read the branch's JSON instead of Sanity.
+  const doc = process.env.TOOLS_LOCAL_FIXTURES === "1"
+    ? JSON.parse((await import("node:fs")).readFileSync(`src/data/tools/cms/${id.replace(/^toolPage-/, "")}.json`, "utf8"))
+    : await sanityClient.fetch(TOOL_PAGE_QUERY, { id });
   if (!doc) throw new Error(`No toolPage document has the id "${id}".`);
   return assertToolPage(doc);
 }

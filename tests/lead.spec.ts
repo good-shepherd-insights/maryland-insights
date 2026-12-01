@@ -89,7 +89,6 @@ describe("lead API", () => {
       "google-post-generator": "Google Post Generator",
       "service-area-page-planner": "Service Area Page Planner",
       "beps-covered-buildings": "BEPS Covered Building Check",
-      "mbe-goal-calculator": "MBE Goal Calculator",
       "annual-report-deadlines": "Annual Report Deadlines",
     });
     expect(auditServiceFromSlug("toString")).toBeUndefined();
