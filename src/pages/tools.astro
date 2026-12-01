@@ -5,6 +5,7 @@ import Questions from "@/components/pages/Questions.astro";
 import Base from "@/layouts/Base.astro";
 import { getSiteSettings, getToolsPage } from "@/lib/sanity/queries";
 import { markdownify } from "@/lib/utils/textConverter";
+import { ARCHIVED } from "@/lib/seo/pages.mjs";
 import "@/styles/home.css";
 import "@/styles/service.css";
 import "@/styles/pages.css";
@@ -13,7 +14,8 @@ const page = await getToolsPage();
 const settingsUi = (await getSiteSettings())?.ui ?? {};
 const header = page?.header ?? {};
 const grid = page?.grid ?? {};
-const tools = (grid.tools ?? []).filter((t: any) => t?.title);
+// Archived tools never show, even if the CMS grid still lists them (docs/ARCHIVE.md).
+const tools = (grid.tools ?? []).filter((t: any) => t?.title && !ARCHIVED.has(String(t.link ?? "").toLowerCase()));
 // What Maryland Business Online offers, from its own menus.
 const isDirectory = (t: any) => /^https:\/\/marylandbusiness\.online/.test(t?.link ?? "");
 const CATEGORIES = ["Active Life", "Automotive", "Beauty & Spas", "Education & Childcare", "Event Services", "Fitness", "Food & Drink", "Health & Medical", "Home Services", "Hotels & Travel", "Moving & Storage", "Nightlife", "Pets", "Professional Services", "Real Estate", "Restaurant", "Shopping"];

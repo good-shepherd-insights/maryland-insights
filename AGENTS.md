@@ -69,3 +69,7 @@ This is a directory website for Maryland businesses, built using the Minted Dire
 
 Read `docs/LOOKUPS.md` before adding or changing any lookup (business search, reading a website, logos, Maps rank, AI-answer checks). The rule: every provider is used for what it does best; overlap is not a reason to drop one, and staying in free tiers is not the goal. Lead-form lookups must be accurate first. API keys live in `.env` locally and in Vercel; never print, log or commit them.
 
+## Archived pages
+
+Some pages and tools are archived: kept in `archive/` for a later rebuild but never built, routed, listed or indexed. Read `docs/ARCHIVE.md` before touching anything in `archive/` or the `ARCHIVED` list in `src/lib/seo/pages.mjs`.
+
