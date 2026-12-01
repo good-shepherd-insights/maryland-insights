@@ -890,16 +890,6 @@
       "value": "Google Places API, read live when you run the audit."
     },
     {
-      "_key": "g171",
-      "key": "srcListing",
-      "value": "Posts and review replies:"
-    },
-    {
-      "_key": "g172",
-      "key": "srcListingText",
-      "value": "your public Google Maps listing, read through Olostep when you run the audit."
-    },
-    {
       "_key": "g173",
       "key": "srcHomes",
       "value": "Homes per ZIP Code:"
@@ -955,11 +945,6 @@
       "_key": "s4",
       "label": "Google Business Profile Help: Manage customer reviews",
       "url": "https://support.google.com/business/answer/3474050"
-    },
-    {
-      "_key": "s5",
-      "label": "Google Business Profile Help: Create and manage posts",
-      "url": "https://support.google.com/business/answer/7342169"
     },
     {
       "_key": "s6",
@@ -1030,12 +1015,6 @@
       "answer": "The link opens Google’s review box for your profile. A QR (quick response) code is the same link as a square pattern that a phone camera can open. Text the link after a job, add it to receipts and thank-you emails, or print the code for your counter. Google prohibits offering discounts or free goods in exchange for reviews."
     },
     {
-      "_key": "f1",
-      "_type": "faqItem",
-      "question": "How does the audit check my posts and replies to reviews?",
-      "answer": "Google’s Places API (the public data feed the rest of this audit reads) leaves them out, so the audit reads your public Google Maps listing for them through Olostep, a web data service. If that read does not come back complete, those two rows are left out rather than guessed. Your service area comes from the Places API: it says whether your listing hides its address and shows the areas you serve."
-    },
-    {
       "_key": "f2",
       "_type": "faqItem",
       "question": "Why is my position different when I search on my phone?",
@@ -1051,7 +1030,7 @@
       "_key": "f4",
       "_type": "faqItem",
       "question": "Do you store my business or my search?",
-      "answer": "No. The audit reads Google’s public listing when you run it and shows the answer on this page. Nothing you type is saved. To check posts and replies, it sends your listing’s public Google Maps address to Olostep, which reads that page and sends it back."
+      "answer": "No. The audit reads Google’s public listing when you run it and shows the answer on this page. Nothing you type is saved."
     }
   ]
 }

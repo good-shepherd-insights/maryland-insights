@@ -206,7 +206,6 @@ const stars = [1, 2, 3, 4, 5];
       <p class="gpa-sources">
         <strong class="gpa-ink">{t.sourcesLabel}</strong>
         <span><strong>{t.srcProfile}</strong> <span data-gpa-src-date>{t.srcProfileTextLater}</span></span>
-        <span hidden data-gpa-src-listing><strong>{t.srcListing}</strong> {t.srcListingText}</span>
         <span><strong>{t.srcHomes}</strong> <a href={homesSource.urls[0]} rel="noopener">{fill(t.srcHomesText, { name: homesSource.name })}</a></span>
         <span><strong>{t.srcPages}</strong> {t.srcPagesText}</span>
         <span><strong>{t.srcMap}</strong> {t.srcMapText}</span>
@@ -713,7 +712,6 @@ const stars = [1, 2, 3, 4, 5];
           return li;
         }),
       );
-      q<HTMLElement>("[data-gpa-src-listing]").hidden = !r.checks.some((c) => c.id === "posts" || c.id === "replies");
     };
 
     /* the map */

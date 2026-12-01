@@ -41,7 +41,7 @@ export const PLAIN_KEYS = [
   // review (GPA-05 A)
   "reviewTitle", "reviewMark", "reviewLead", "signTitle", "reviewLinkLabel", "copyButton", "reviewOpen", "newTab", "reviewTest", "copyDone", "copyFailed", "qrTooLong", "reviewMissing",
   // sources (GPA-06 A)
-  "sourcesLabel", "srcProfile", "srcListing", "srcListingText", "srcHomes", "srcPages", "srcPagesText", "srcMap", "srcMapText",
+  "sourcesLabel", "srcProfile", "srcHomes", "srcPages", "srcPagesText", "srcMap", "srcMapText",
 ] as const;
 
 /** Keys with {tokens}, and the only tokens each may use. */

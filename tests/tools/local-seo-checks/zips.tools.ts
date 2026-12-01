@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { homeArea, nearestZip } from "../../../src/lib/tools/home-area";
-import { listingChecks, parseListing, readListing } from "../../../src/lib/tools/maps-listing";
 import { BAND_CLASS, bestFirst, countyZips, frameFor, hoursSummary, joinNames, markParts, pathOf, pickNearZips, readGeo, shortUrl, suggestTownUrl, type GeoFile } from "../../../src/lib/tools/local-seo-checks/zips";
 import { rankBand } from "../../../src/lib/tools/scan-query";
 import { matchTowns } from "../../../src/lib/tools/sitepages";
@@ -110,46 +109,6 @@ describe("result lists and words", () => {
   });
 });
 
-describe("posts and replies from the Maps listing (Olostep)", () => {
-  const answer = (page: object | string) => ({ result: { json_content: typeof page === "string" ? page : JSON.stringify(page) } });
-
-  it("reads posts and owner replies from a full read", () => {
-    const read = parseListing(answer({ reviewsCount: 3, reviews: [{ responseFromOwnerText: "Thanks!" }, { responseFromOwnerText: null }, { responseFromOwnerText: " " }], ownerUpdates: [{ publishedAtDate: "2026-11-20T10:00:00Z" }, { date: "2026-10-01" }] }));
-    expect(read).toEqual({ posts: { count: 2, latest: "2026-11-20T10:00:00.000Z" }, replies: { replied: 1, read: 3 } });
-    const checks = listingChecks(read, Date.parse("2026-12-01T00:00:00Z"));
-    expect(checks).toEqual([
-      { id: "posts", state: "pass", latest: "2026-11-20T10:00:00.000Z", count: 2 },
-      { id: "replies", state: "fail", replied: 1, read: 3 },
-    ]);
-    expect(listingChecks(read, Date.parse("2027-02-01T00:00:00Z"))[0].state).toBe("fail");
-  });
-
-  it("does not trust a read whose reviews did not load (what Olostep returned for a real listing with 52 reviews)", () => {
-    expect(parseListing(answer({ reviewsCount: 52, reviews: [], ownerUpdates: [] }))).toBeNull();
-    expect(listingChecks(null)).toEqual([]);
-    expect(parseListing({ result: { json_content: "not json" } })).toBeNull();
-    expect(parseListing({ error: "x" })).toBeNull();
-    expect(parseListing(answer({ reviewsCount: 0, reviews: [] }))).toBeNull();
-  });
-
-  it("leaves out replies when there are no reviews to reply to", () => {
-    expect(listingChecks(parseListing(answer({ reviewsCount: 0, reviews: [], ownerUpdates: [] })))).toEqual([{ id: "posts", state: "fail", latest: null, count: 0 }]);
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
-  it("makes no request without a key, and answers null when Olostep fails", async () => {
-    const calls: string[] = [];
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.stubGlobal("fetch", async (url: string) => {
-      calls.push(url);
-      return new Response("{}", { status: 500 });
-    });
-    expect(await readListing("ChIJ_no_key_test", undefined)).toBeNull();
-    expect(calls).toEqual([]);
-    expect(await readListing("ChIJ_fail_test_1", "k")).toBeNull();
-    expect(calls).toEqual(["https://api.olostep.com/v1/scrapes"]);
-  });
-});
 
 describe("town pages by postal town", () => {
   it("groups the ZIP Codes asked about by postal town", () => {

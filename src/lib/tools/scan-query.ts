@@ -107,10 +107,9 @@ export function scanPath(query: ScanQuery, base = "/api/tool-scan"): string {
 /** Audit checks read from the public listing through Google's Places API. */
 export const DATA_CHECKS = ["status", "category", "hours", "photos", "website", "reviews", "reviewLink", "serviceArea"] as const;
 /**
- * Checks the Places API cannot answer: posts and replies to reviews are public on the Maps listing,
- * and are read from it through Olostep's Google Maps reader (src/lib/tools/maps-listing.ts). When that
- * read fails or comes back without the listing's reviews, these checks are left out of the scan; the
- * scan never asks the visitor to check something by hand.
+ * Checks the Places API cannot answer (posts and replies to reviews). No data source is wired for
+ * them, so the scan never returns them; the view keeps their copy for when one is. The scan never
+ * asks the visitor to check something by hand.
  */
 export const LISTING_CHECKS = ["posts", "replies"] as const;
 /** @deprecated The old name of LISTING_CHECKS, kept for tools that list every check's copy key. */

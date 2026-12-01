@@ -120,9 +120,8 @@ describe("Google Profile Audit page (approved boards GPA-00 B to GPA-06 A)", () 
     expect(src).toMatch(/target="_blank"[^>]*>\{t\.reviewOpen\} <span class="gpa-sr">\{t\.newTab\}<\/span>/);
   });
 
-  it("explains in the FAQ how posts and replies are read, and who reads them", () => {
-    const faqs = doc().faqs ?? [];
-    expect(faqs.find((f) => f._key === "f1")?.answer).toMatch(/Olostep/);
-    expect(faqs.find((f) => f._key === "f4")?.answer).toMatch(/Olostep/);
+  it("names no posts-and-replies data source anywhere on the page", () => {
+    expect(JSON.stringify(doc())).not.toMatch(/Olostep/);
+    expect((doc().faqs ?? []).some((f) => f._key === "f1")).toBe(false);
   });
 });

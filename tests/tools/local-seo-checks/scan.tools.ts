@@ -52,8 +52,6 @@ beforeEach(() => {
   searchStatus = () => 200;
   details = { status: 200, body: howardPlace };
   vi.stubEnv("GOOGLE_PLACES_API_KEY", "test-key");
-  // No Olostep read in these tests (the real .env may hold a key): posts and replies are left out.
-  vi.stubEnv("OLOSTEP_API_KEY", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("fetch", async (url: string, init: RequestInit = {}) => {
     const headers = Object.fromEntries(Object.entries((init.headers ?? {}) as Record<string, string>));
@@ -258,14 +256,6 @@ describe("audit", () => {
     expect(check({ regularOpeningHours: { weekdayDescriptions: ["Monday: 7:00 AM – 5:00 PM", 42, ""] } }, "hours")).toEqual({ id: "hours", state: "pass", days: ["Monday: 7:00 AM – 5:00 PM"] });
   });
 
-  it("adds posts and replies only from a trusted listing read", () => {
-    const now = Date.parse("2026-12-01T12:00:00Z");
-    const read = { posts: { count: 3, latest: "2026-11-20T00:00:00.000Z" }, replies: { replied: 4, read: 5 } };
-    const checks = auditOf(howardPlace, read, now);
-    expect(checks.find((c) => c.id === "posts")).toEqual({ id: "posts", state: "pass", latest: "2026-11-20T00:00:00.000Z", count: 3 });
-    expect(checks.find((c) => c.id === "replies")).toEqual({ id: "replies", state: "fail", replied: 4, read: 5 });
-    expect(auditOf(howardPlace, null, now).some((c) => c.id === "posts" || c.id === "replies")).toBe(false);
-  });
 
   it("names the closed status", () => {
     expect(check({ businessStatus: "CLOSED_TEMPORARILY" }, "status").detail).toBe("temporary");
