@@ -17,7 +17,6 @@ export const AUDIT_SERVICES: Readonly<Record<string, string>> = Object.freeze({
   "local-news-planner": "Local News Planner",
   "google-post-generator": "Google Post Generator",
   "service-area-page-planner": "Service Area Page Planner",
-  "zip-code-housing-data": "ZIP Code Housing Data",
   "beps-covered-buildings": "BEPS Covered Building Check",
   "mbe-goal-calculator": "MBE Goal Calculator",
   "annual-report-deadlines": "Annual Report Deadlines",

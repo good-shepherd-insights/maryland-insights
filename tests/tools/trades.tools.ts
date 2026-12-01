@@ -14,11 +14,9 @@ describe("trades offered by the tools", () => {
 
   it("gives every trade its words in each tool that offers it", () => {
     const planner = keysOf("service-area-page-planner");
-    const housing = keysOf("zip-code-housing-data");
     const audit = keysOf("local-seo-gbp-audit");
     for (const code of codes) {
       expect(planner.has(`trade${code}`) && planner.has(`titleTrade${code}`), `planner ${code}`).toBe(true);
-      expect(housing.has(`trade${code}`), `housing ${code}`).toBe(true);
       expect(audit.has(`va.trade${code}`) && audit.has(`va.phrase${code}`), `audit ${code}`).toBe(true);
     }
   });
