@@ -68,7 +68,7 @@ const exZip = zipByCode(EX_ZIP);
 const exCounty = countyByFips("021");
 if (!exZip || !exCounty) throw new Error("local-post-drafts: the example ZIP Code 21788 or Frederick County is missing from data.ts.");
 const exTown = names[EX_ZIP] ?? null;
-const ex = composeDrafts({ zip: EX_ZIP, town: exTown, county: exCounty.name, place: exZip, area: exCounty, family: "home", label: "Roofing Contractor" }, templates);
+const ex = composeDrafts({ zip: EX_ZIP, town: exTown, county: exCounty.name, place: exZip, area: exCounty, family: "home", label: "Roofing Contractor", primaryType: "roofing_contractor", website: "https://example.com" }, templates);
 const tabs: [string, string, string] = [t.tabOverview, t.tabUpdates, t.tabReviews];
 const exPhoto = fill(t.photoSpot, { town: exTown ?? EX_ZIP });
 const exEnds = fill(t.endsLine, { date: "[end date]" });
@@ -610,7 +610,7 @@ const props = {
       }
       if (my !== turn) return;
       const town = zip ? (names[zip] ?? null) : null;
-      drafts = composeDrafts({ zip: zip ?? "", town, county: (area as { name: string }).name, place, area, family, label: d?.category ?? null }, templates);
+      drafts = composeDrafts({ zip: zip ?? "", town, county: (area as { name: string }).name, place, area, family, label: d?.category ?? null, primaryType: d?.primaryType ?? null, website: d?.website ?? null }, templates);
       if (zip && figureText && !drafts.update.figure) figureText = fill(c.noFigure, { zip });
       figures.textContent = figureText;
 

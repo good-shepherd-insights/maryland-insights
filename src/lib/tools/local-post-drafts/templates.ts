@@ -1,7 +1,10 @@
 /**
  * Reads the Google Post Generator's draft templates from the toolPage copy. Server only (uses copy()).
  * Editors add, remove or reword templates in Sanity; the code never fixes how many there are:
- *   update<n>Title, update<n>, update<n>For   one Update (headline and text), for "home" or "all" trades
+ *   update<n>Title, update<n>, update<n>For   one Update (headline and text), for one family or "all" trades
+ *   promise<Trade|Family>, headline<Trade|Family>   the trade's own lines (promiseRoofing, headlineHome;
+ *                                                  trade ids in ../local-seo-checks/trades)
+ *   nextCall, nextBook, nextOrder, nextLearn, nextOffer, nextEventCall   the step that matches each button
  *   offer<n>, offer<n>For                     one Offer text
  *   event<n>, event<n>For                     one Event text
  *   plainUpdateTitle, plainUpdate, plainOffer, plainEvent   used when the ZIP Code has no figure
@@ -10,7 +13,7 @@
  */
 import { copy, docName, type ToolPage } from "../content";
 import { tokensOf } from "../text";
-import { COMPOSE_TOKENS, type ComposeTemplates } from "./compose";
+import { AUDIENCES, COMPOSE_TOKENS, type Audience, type ComposeTemplates } from "./compose";
 
 const FIGURE_TOKENS = ["pre1980Share", "countyPre1980Share", "ownerShare", "homes", "income"];
 
@@ -22,10 +25,27 @@ function numbers(doc: ToolPage, pattern: RegExp): number[] {
     .sort((a, b) => a - b);
 }
 
-function audience(doc: ToolPage, key: string, value: string): "home" | "all" {
-  const v = value.trim();
-  if (v !== "home" && v !== "all") throw new Error(`${docName(doc)}: copy "${key}" must be "home" or "all", not "${value}".`);
+function audience(doc: ToolPage, key: string, value: string): Audience {
+  const v = value.trim() as Audience;
+  if (!AUDIENCES.includes(v)) throw new Error(`${docName(doc)}: copy "${key}" must be one of ${AUDIENCES.map((a) => `"${a}"`).join(", ")}, not "${value}".`);
   return v;
+}
+
+const FAMILIES = ["home", "book", "order", "local"];
+const NEXT = ["call", "book", "order", "learn", "offer", "eventCall"] as const;
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const uncap = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** Lines keyed "<prefix><Id>" (promiseRoofing): every family needs one; trades may add their own. No tokens allowed. */
+function lines(doc: ToolPage, prefix: string): Record<string, string> {
+  const re = new RegExp(`^${prefix}([A-Z]\\w*)$`);
+  const keys = doc.copy.map((c) => c.key).filter((k) => re.test(k));
+  const t = copy(doc, keys, { tokens: Object.fromEntries(keys.map((k) => [k, []])) });
+  const out = Object.fromEntries(keys.map((k) => [uncap(k.slice(prefix.length)), t[k]]));
+  const missing = FAMILIES.filter((f) => !out[f]);
+  if (missing.length) throw new Error(`${docName(doc)}: copy needs ${missing.map((f) => `"${prefix}${cap(f)}"`).join(", ")}.`);
+  return out;
 }
 
 function needsFigure(doc: ToolPage, name: string, texts: string[]): void {
@@ -67,10 +87,16 @@ export function templatesOf(doc: ToolPage): ComposeTemplates {
   const stray = doc.copy.map((c) => c.key).filter((k) => /^(update|offer|event)\d/.test(k) && !known.has(k));
   if (stray.length) throw new Error(`${docName(doc)}: copy keys ${stray.join(", ")} do not belong to any template.`);
 
+  const nk = NEXT.map((n) => `next${cap(n)}`);
+  const n = copy(doc, nk, { tokens: Object.fromEntries(nk.map((k) => [k, []])) });
+
   return {
     updates,
     offers,
     events,
+    promise: lines(doc, "promise"),
+    headline: lines(doc, "headline"),
+    next: Object.fromEntries(NEXT.map((x) => [x, n[`next${cap(x)}`]])) as ComposeTemplates["next"],
     plain: { updateTitle: p.plainUpdateTitle, update: p.plainUpdate, offer: p.plainOffer, event: p.plainEvent },
     fillDeal: p.fillDeal,
     fillPlace: p.fillPlace,

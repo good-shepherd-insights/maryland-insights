@@ -83,7 +83,8 @@ describe("drafts", () => {
     expect(d.update.figure && d.offer.figure && d.event.figure).toBe(true);
     expect(d.update.text.split("\n")[0]).toBe(d.update.title);
     expect(d.update.body).toContain(f.pre1980Share!);
-    expect(d.update.body).toContain("a roofing contractor");
+    expect(d.update.body).toContain(words("promiseRoofing"));
+    expect(d.update.body).toContain(words("nextCall"));
     expect(d.offer.body).toContain(words("fillDeal"));
     expect(d.event.body).toContain(words("fillPlace"));
     for (const x of [d.update.text, d.offer.body, d.event.body]) expect(x).not.toMatch(TOKEN);
@@ -94,18 +95,48 @@ describe("drafts", () => {
     const f = figuresOf(zipByCode("21755")!, frederick);
     expect(Number.parseInt(f.pre1980Share!, 10)).toBeLessThanOrEqual(Number.parseInt(f.countyPre1980Share!, 10));
     const jefferson = composeDrafts({ ...input("21755", "home"), town: "Jefferson" }, tt);
-    expect(jefferson.update.text).not.toContain(f.countyPre1980Share!);
-    expect(jefferson.update.title).not.toMatch(/getting older/);
+    // Jefferson's share is not above the county's, so no draft leads with it.
+    for (const x of [jefferson.update.text, jefferson.offer.body, jefferson.event.body]) expect(x).not.toContain(f.pre1980Share!);
+    expect(jefferson.update.title).toBe("Roof checks and repairs in Jefferson");
     const thurmont = composeDrafts(input("21788", "home"), tt);
-    expect(thurmont.update.title).toBe("Thurmont homes are getting older");
+    expect(thurmont.update.title).toBe("Many Thurmont homes were built before 1980");
   });
 
-  it("does not speak to homeowners about their homes for a salon or bakery", () => {
+  it("does not speak to homeowners about their homes for a salon or bakery, and uses the trade's own line", () => {
     for (const fam of ["book", "order", "local"] as const) {
       const d = composeDrafts(input("21788", fam, "Hair salon"), t());
-      expect(d.update.text).not.toMatch(/built before 1980|homeowners/);
-      expect(d.offer.body).not.toMatch(/homeowners/);
-      expect(d.update.body).toContain(figuresOf(zipByCode("21788")!, frederick).homes!);
+      for (const x of [d.update.text, d.offer.body, d.event.body]) expect(x).not.toMatch(/built before 1980|homeowners|\d+ homes/);
+    }
+    const salon = composeDrafts({ ...input("21788", "book", "Hair salon"), primaryType: "hair_salon" }, t());
+    expect(salon.update.title).toBe("Hair appointments in Thurmont");
+    expect(salon.update.body).toBe(`${words("promiseSalon")} ${words("nextBook")}`);
+    const bakery = composeDrafts({ ...input("21788", "order", "Bakery"), primaryType: "bakery" }, t());
+    expect(bakery.update.body).toContain(words("nextOrder"));
+  });
+
+  it("ends each post with the step its button takes", () => {
+    const d = composeDrafts(input("21788", "home"), t());
+    expect(d.offer.body.endsWith(words("nextOffer"))).toBe(true);
+    expect(d.event.body.endsWith(words("nextEventCall"))).toBe(true);
+    const site = composeDrafts({ ...input("21788", "home"), website: "https://example.com" }, t());
+    expect(site.event.body.endsWith(words("nextLearn"))).toBe(true);
+  });
+
+  it("falls back to the family's line for a trade with none of its own", () => {
+    const d = composeDrafts({ ...input("21788", "local", "Lighting Contractor"), primaryType: null }, t());
+    expect(d.update.body).toContain(words("promiseLocal"));
+    expect(d.update.title).toBe(`${words("headlineLocal")} in Thurmont`);
+  });
+
+  it("reads like a person, not a report: no em dashes, phone numbers, survey citations or 'ZIP Code area'", () => {
+    const tt = t();
+    for (const fam of ["home", "book", "order", "local"] as const) {
+      for (const zip of ["21755", "21788", "21701"]) {
+        const d = composeDrafts(input(zip, fam), tt);
+        for (const x of [d.update.text, d.offer.body, d.event.body]) {
+          expect(x).not.toMatch(/\u2014|according to|ZIP Code area|\(\d{3}\)|\d{3}-\d{4}|!!/);
+        }
+      }
     }
   });
 
@@ -124,7 +155,7 @@ describe("drafts", () => {
         for (const fam of ["home", "book", "order", "local"] as const) {
           const d = composeDrafts({ zip: z.zip, town: null, county: p.county.name, place: z, area: p.county, family: fam, label: null }, tt);
           for (const x of [d.update.text, d.offer.body, d.event.body]) expect(x, `${z.zip} ${fam}`).not.toMatch(TOKEN);
-          if ((z.homes?.units ?? 0) >= MIN_HOMES && fam === "local") expect(d.update.figure, z.zip).toBe(true);
+          if ((z.homes?.units ?? 0) >= MIN_HOMES && fam === "home") expect(d.update.figure, z.zip).toBe(true);
         }
       }
     }
@@ -161,10 +192,12 @@ describe("copy and email", () => {
 describe("build validation", () => {
   it("fails for a template token the code does not supply, or a numbered template with no figure", () => {
     expect(() => templatesOf(withCopy({ update1: "Hi {nope} {homes}" }))).toThrow(/nope/);
-    expect(() => templatesOf(withCopy({ offer2: "For {town}: {deal}." }))).toThrow(/figure token/);
+    expect(() => templatesOf(withCopy({ offer1: "For {town}: {deal}." }))).toThrow(/figure token/);
   });
   it("fails for a bad audience or a stray template key", () => {
-    expect(() => templatesOf(withCopy({ event1For: "everyone" }))).toThrow(/"home" or "all"/);
+    expect(() => templatesOf(withCopy({ event1For: "everyone" }))).toThrow(/must be one of/);
+    expect(() => templatesOf(withCopy({ promiseLocal: null }))).toThrow(/promiseLocal/);
+    expect(() => templatesOf(withCopy({ headlineHome: "Hi {town}" }))).toThrow(/town/);
     expect(() => templatesOf(withCopy({ offer9Fro: "home" }))).toThrow(/do not belong/);
   });
 });

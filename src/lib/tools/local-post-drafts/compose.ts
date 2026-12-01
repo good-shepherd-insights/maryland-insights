@@ -59,12 +59,26 @@ export function tradePhrase(label: string | null | undefined, fallback: string):
   return `${/^[aeiou]/.test(words) ? "an" : "a"} ${words}`;
 }
 
+/** Who a template is for: one family, or every trade. */
+export type Audience = Family | "all";
+export const AUDIENCES: readonly Audience[] = ["home", "book", "order", "local", "all"];
+
 /** The templates, from copy. Each list is tried in order; the first whose figures all exist is used. */
 export type ComposeTemplates = {
-  /** Updates: a headline and a body, for "home" only or for "all" trades. */
-  updates: Array<{ title: string; body: string; for: "home" | "all" }>;
-  offers: Array<{ body: string; for: "home" | "all" }>;
-  events: Array<{ body: string; for: "home" | "all" }>;
+  /** Updates: a headline and a body, for one family or for "all" trades. */
+  updates: Array<{ title: string; body: string; for: Audience }>;
+  offers: Array<{ body: string; for: Audience }>;
+  events: Array<{ body: string; for: Audience }>;
+  /**
+   * Trade lines, keyed by trade id (../local-seo-checks/trades) with a family fallback:
+   * promise = what the business does for the customer, in one plain sentence;
+   * headline = a short title ("Roof checks and repairs").
+   * next = the step that matches the post's button (call, book, order, learn), "offer" for offers and
+   * "eventCall" for an Event whose button is Call now.
+   */
+  promise: Record<string, string>;
+  headline: Record<string, string>;
+  next: Record<Button | "offer" | "eventCall", string>;
   /** Used when no figure is available for the ZIP Code. */
   plain: { updateTitle: string; update: string; offer: string; event: string };
   /** Fill-ins the owner replaces: "[what the deal is]", "[place]". */
@@ -84,6 +98,10 @@ export type ComposeInput = {
   family: Family;
   /** Google's type label ("Roofing Contractor"). */
   label: string | null;
+  /** Google's type code ("roofing_contractor"), for the trade's own lines. */
+  primaryType?: string | null;
+  /** The listing's website: an Event suggests Learn more only when there is one. */
+  website?: string | null;
 };
 
 export type Drafts = {
@@ -95,7 +113,15 @@ export type Drafts = {
 /** Every token value the templates may use. */
 export function valuesFor(input: ComposeInput, t: ComposeTemplates): Record<string, string | null> {
   const figures: Figures = figuresOf(input.place, input.area);
+  const trade = tradeOf(input.primaryType, input.label);
+  const line = (m: Record<string, string>) => (trade && m[trade]) || m[input.family];
   return {
+    promise: line(t.promise),
+    headline: line(t.headline),
+    nextStep: t.next[updateButton(input.family)],
+    nextOffer: t.next.offer,
+    // An Event's Call now is for questions, not for booking a visit.
+    nextEvent: eventButton(input.website) === "call" ? t.next.eventCall : t.next[eventButton(input.website)],
     town: input.town?.trim() || fill(t.townFallback, { zip: input.zip }),
     zip: input.zip,
     county: input.county,
@@ -107,20 +133,20 @@ export function valuesFor(input: ComposeInput, t: ComposeTemplates): Record<stri
 }
 
 /** Tokens the templates may use. */
-export const COMPOSE_TOKENS = ["town", "zip", "county", "aTrade", "deal", "place", "pre1980Share", "countyPre1980Share", "ownerShare", "homes", "income"] as const;
+export const COMPOSE_TOKENS = ["town", "zip", "county", "aTrade", "deal", "place", "promise", "headline", "nextStep", "nextOffer", "nextEvent", "pre1980Share", "countyPre1980Share", "ownerShare", "homes", "income"] as const;
 const FIGURES = ["pre1980Share", "countyPre1980Share", "ownerShare", "homes", "income"];
 
 const pctOf = (s: string | null | undefined) => (s ? Number.parseInt(s, 10) : Number.NaN);
 /**
- * True when every token the texts use has a value. A text that sets the ZIP Code's older-homes share
- * against the county's is used only when the ZIP Code's share is higher: "getting older" next to a
- * smaller share than the county's would turn the draft's premise false.
+ * True when every token the texts use has a value. A text that states the ZIP Code's older-homes share
+ * is used only when that share is higher than the county's: a share at or below the county's is not
+ * news about the town, and leading a post with it would be a weak or misleading angle.
  */
 const ready = (texts: string[], v: Record<string, string | null>) =>
   texts.every((x) => tokensOf(x).every((k) => typeof v[k] === "string")) &&
-  (!texts.some((x) => tokensOf(x).includes("countyPre1980Share")) || pctOf(v.pre1980Share) > pctOf(v.countyPre1980Share));
+  (!texts.some((x) => tokensOf(x).includes("pre1980Share")) || pctOf(v.pre1980Share) > pctOf(v.countyPre1980Share));
 const fillAll = (x: string, v: Record<string, string | null>) => fill(x, Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string")));
-const fits = (f: "home" | "all", family: Family) => f === "all" || family === "home";
+const fits = (f: Audience, family: Family) => f === "all" || f === family;
 const hasFigure = (texts: string[]) => texts.some((x) => tokensOf(x).some((k) => FIGURES.includes(k)));
 
 /** The three drafts for one business. */

@@ -725,124 +725,394 @@
       "value": "Sources."
     },
     {
-      "_key": "g146",
+      "_key": "pt000",
       "key": "update1Title",
-      "value": "{town} homes are getting older"
+      "value": "Many {town} homes were built before 1980"
     },
     {
-      "_key": "g147",
+      "_key": "pt001",
       "key": "update1For",
       "value": "home"
     },
     {
-      "_key": "g148",
+      "_key": "pt002",
       "key": "update1",
-      "value": "{pre1980Share} of the homes in the {zip} ZIP Code area were built before 1980, against {countyPre1980Share} across {county}, according to the Census Bureau. Homes that age often still have original parts that wear out. We are {aTrade} serving {town}, and we will tell you plainly what yours needs."
+      "value": "{pre1980Share} of homes in {town} went up before 1980, more than the {countyPre1980Share} across {county}. {promise} {nextStep}"
     },
     {
-      "_key": "g149",
+      "_key": "pt003",
       "key": "update2Title",
-      "value": "Older homes in {town}"
+      "value": "{headline} in {town}"
     },
     {
-      "_key": "g150",
+      "_key": "pt004",
       "key": "update2For",
       "value": "home"
     },
     {
-      "_key": "g151",
+      "_key": "pt005",
       "key": "update2",
-      "value": "{pre1980Share} of the homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau. Homes that age often still have original parts that wear out. We are {aTrade} serving {town}, and we will tell you plainly what yours needs."
+      "value": "{town} has about {homes} homes, and we work on houses like these. {promise} {nextStep}"
     },
     {
-      "_key": "g152",
-      "key": "update3Title",
-      "value": "For {town} homeowners"
-    },
-    {
-      "_key": "g153",
-      "key": "update3For",
-      "value": "home"
-    },
-    {
-      "_key": "g154",
-      "key": "update3",
-      "value": "{ownerShare} of the occupied homes in the {zip} ZIP Code area are lived in by their owners, according to the Census Bureau. If that is you, you make the call on repairs, so here is our promise: a clear written estimate before any work starts. We are {aTrade} serving {town}."
-    },
-    {
-      "_key": "g155",
-      "key": "update4Title",
-      "value": "Your neighbors in {town}"
-    },
-    {
-      "_key": "g156",
-      "key": "update4For",
-      "value": "all"
-    },
-    {
-      "_key": "g157",
-      "key": "update4",
-      "value": "There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and we are proud to serve the people who live in them. We are {aTrade} in {town}. Tell us what you need."
-    },
-    {
-      "_key": "g158",
+      "_key": "pt006",
       "key": "offer1For",
       "value": "home"
     },
     {
-      "_key": "g159",
+      "_key": "pt007",
       "key": "offer1",
-      "value": "For {town} homeowners: {deal}. {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau, so small problems are common here. Ask for this offer when you book."
+      "value": "{deal} for homes in {town}, where {pre1980Share} of houses were built before 1980. {promise} {nextOffer}"
     },
     {
-      "_key": "g160",
-      "key": "offer2For",
-      "value": "all"
-    },
-    {
-      "_key": "g161",
-      "key": "offer2",
-      "value": "For our neighbors in {town}: {deal}. There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and this offer is for every one of them. Ask for it when you get in touch."
-    },
-    {
-      "_key": "g162",
+      "_key": "pt008",
       "key": "event1For",
       "value": "home"
     },
     {
-      "_key": "g163",
+      "_key": "pt009",
       "key": "event1",
-      "value": "Come meet our crew at {place}. We will answer questions for {town} homeowners. {pre1980Share} of homes in the {zip} ZIP Code area were built before 1980, according to the Census Bureau."
+      "value": "Come meet our team at {place}. {pre1980Share} of {town} homes were built before 1980, so bring your questions about older houses. {nextEvent}"
     },
     {
-      "_key": "g164",
-      "key": "event2For",
-      "value": "all"
-    },
-    {
-      "_key": "g165",
-      "key": "event2",
-      "value": "Join us at {place}. There are about {homes} homes in the {zip} ZIP Code area, according to the Census Bureau, and everyone in {town} is welcome."
-    },
-    {
-      "_key": "g166",
+      "_key": "pt010",
       "key": "plainUpdateTitle",
-      "value": "News from {aTrade} in {town}"
+      "value": "{headline} in {town}"
     },
     {
-      "_key": "g167",
+      "_key": "pt011",
       "key": "plainUpdate",
-      "value": "We are {aTrade} serving {town} and the rest of {county}. Tell us what you need."
+      "value": "{promise} {nextStep}"
     },
     {
-      "_key": "g168",
+      "_key": "pt012",
       "key": "plainOffer",
-      "value": "For customers in {town}: {deal}. Ask for this offer when you get in touch."
+      "value": "{deal} for customers in {town}. {promise} {nextOffer}"
     },
     {
-      "_key": "g169",
+      "_key": "pt013",
       "key": "plainEvent",
-      "value": "Join us at {place}. Everyone in {town} is welcome."
+      "value": "Come meet us at {place}. {promise} Everyone in {town} is welcome. {nextEvent}"
+    },
+    {
+      "_key": "pt014",
+      "key": "nextCall",
+      "value": "Tap Call now and we will set up a time."
+    },
+    {
+      "_key": "pt015",
+      "key": "nextBook",
+      "value": "Tap Book to pick a time that suits you."
+    },
+    {
+      "_key": "pt016",
+      "key": "nextOrder",
+      "value": "Tap Order online to order ahead."
+    },
+    {
+      "_key": "pt017",
+      "key": "nextLearn",
+      "value": "Tap Learn more for the details."
+    },
+    {
+      "_key": "pt018",
+      "key": "nextOffer",
+      "value": "Mention this post when you get in touch."
+    },
+    {
+      "_key": "pt900",
+      "key": "nextEventCall",
+      "value": "Tap Call now with any questions."
+    },
+    {
+      "_key": "pt019",
+      "key": "promiseHome",
+      "value": "[What you do and what customers get, in one sentence.]"
+    },
+    {
+      "_key": "pt020",
+      "key": "promiseBook",
+      "value": "[What you offer at an appointment, in one sentence.]"
+    },
+    {
+      "_key": "pt021",
+      "key": "promiseOrder",
+      "value": "[What you make and what to try first, in one sentence.]"
+    },
+    {
+      "_key": "pt022",
+      "key": "promiseLocal",
+      "value": "[What you do and what customers get, in one sentence.]"
+    },
+    {
+      "_key": "pt023",
+      "key": "promiseRoofing",
+      "value": "We check shingles, flashing and vents, and send you photos of what we find."
+    },
+    {
+      "_key": "pt024",
+      "key": "promisePlumbing",
+      "value": "We find the leak or clog, give you the price first, and clean up after."
+    },
+    {
+      "_key": "pt025",
+      "key": "promiseElectrical",
+      "value": "We check panels, outlets and wiring, and explain the fix before we start."
+    },
+    {
+      "_key": "pt026",
+      "key": "promiseHvac",
+      "value": "We tune up heating and cooling systems before the season turns, so they are ready when you need them."
+    },
+    {
+      "_key": "pt027",
+      "key": "promiseLandscaping",
+      "value": "We handle mowing, planting and seasonal cleanups, and leave your yard tidy."
+    },
+    {
+      "_key": "pt028",
+      "key": "promiseContractor",
+      "value": "We plan kitchens, baths and basements with you and put the estimate in writing first."
+    },
+    {
+      "_key": "pt029",
+      "key": "promisePainting",
+      "value": "We prep, patch and paint inside and out, and cover your floors and furniture."
+    },
+    {
+      "_key": "pt030",
+      "key": "promiseCleaning",
+      "value": "We bring our own supplies and work from a checklist you can see."
+    },
+    {
+      "_key": "pt031",
+      "key": "promisePest",
+      "value": "We find where pests get in, treat it, and show you how to keep them out."
+    },
+    {
+      "_key": "pt032",
+      "key": "promiseLocksmith",
+      "value": "We rekey and replace locks, and get you back inside without damage."
+    },
+    {
+      "_key": "pt033",
+      "key": "promiseMoving",
+      "value": "We wrap, load and move your things, and give you the price up front."
+    },
+    {
+      "_key": "pt034",
+      "key": "promiseDentist",
+      "value": "We offer cleanings, checkups and visits for tooth pain."
+    },
+    {
+      "_key": "pt035",
+      "key": "promiseSalon",
+      "value": "We do cuts, color and styling, and talk through the look before we start."
+    },
+    {
+      "_key": "pt036",
+      "key": "promiseBarber",
+      "value": "We do cuts, fades and beard trims."
+    },
+    {
+      "_key": "pt037",
+      "key": "promiseChiropractor",
+      "value": "We look at what is causing your back or neck pain and explain a plan before treatment."
+    },
+    {
+      "_key": "pt038",
+      "key": "promiseVet",
+      "value": "We care for dogs and cats with checkups, vaccines and sick visits."
+    },
+    {
+      "_key": "pt039",
+      "key": "promiseGym",
+      "value": "We have classes and coaching for every level, including people just starting out."
+    },
+    {
+      "_key": "pt040",
+      "key": "promiseLawyer",
+      "value": "We explain your options in plain language at the first meeting."
+    },
+    {
+      "_key": "pt041",
+      "key": "promiseAccounting",
+      "value": "We prepare taxes and keep the books, so you know where you stand."
+    },
+    {
+      "_key": "pt042",
+      "key": "promiseInsurance",
+      "value": "We compare coverage for your home, car and business and explain the differences."
+    },
+    {
+      "_key": "pt043",
+      "key": "promiseRealEstate",
+      "value": "We help you price, list and sell, or find the right home to buy."
+    },
+    {
+      "_key": "pt044",
+      "key": "promiseRestaurant",
+      "value": "Our kitchen makes [dish] fresh every day."
+    },
+    {
+      "_key": "pt045",
+      "key": "promiseBakery",
+      "value": "We bake [item] fresh every morning."
+    },
+    {
+      "_key": "pt046",
+      "key": "promiseFlorist",
+      "value": "We make arrangements for birthdays, weddings and sympathy."
+    },
+    {
+      "_key": "pt047",
+      "key": "promiseAuto",
+      "value": "We fix brakes, check engines and change oil, and call you before any extra work."
+    },
+    {
+      "_key": "pt048",
+      "key": "headlineHome",
+      "value": "Home services"
+    },
+    {
+      "_key": "pt049",
+      "key": "headlineBook",
+      "value": "Now booking"
+    },
+    {
+      "_key": "pt050",
+      "key": "headlineOrder",
+      "value": "Fresh this week"
+    },
+    {
+      "_key": "pt051",
+      "key": "headlineLocal",
+      "value": "Open for business"
+    },
+    {
+      "_key": "pt052",
+      "key": "headlineRoofing",
+      "value": "Roof checks and repairs"
+    },
+    {
+      "_key": "pt053",
+      "key": "headlinePlumbing",
+      "value": "Plumbing repairs"
+    },
+    {
+      "_key": "pt054",
+      "key": "headlineElectrical",
+      "value": "Electrical work"
+    },
+    {
+      "_key": "pt055",
+      "key": "headlineHvac",
+      "value": "Heating and cooling service"
+    },
+    {
+      "_key": "pt056",
+      "key": "headlineLandscaping",
+      "value": "Lawn and garden care"
+    },
+    {
+      "_key": "pt057",
+      "key": "headlineContractor",
+      "value": "Home remodeling"
+    },
+    {
+      "_key": "pt058",
+      "key": "headlinePainting",
+      "value": "House painting"
+    },
+    {
+      "_key": "pt059",
+      "key": "headlineCleaning",
+      "value": "House cleaning"
+    },
+    {
+      "_key": "pt060",
+      "key": "headlinePest",
+      "value": "Pest control"
+    },
+    {
+      "_key": "pt061",
+      "key": "headlineLocksmith",
+      "value": "Locks and lockouts"
+    },
+    {
+      "_key": "pt062",
+      "key": "headlineMoving",
+      "value": "Local moves"
+    },
+    {
+      "_key": "pt063",
+      "key": "headlineDentist",
+      "value": "Dental visits"
+    },
+    {
+      "_key": "pt064",
+      "key": "headlineSalon",
+      "value": "Hair appointments"
+    },
+    {
+      "_key": "pt065",
+      "key": "headlineBarber",
+      "value": "Haircuts"
+    },
+    {
+      "_key": "pt066",
+      "key": "headlineChiropractor",
+      "value": "Back and neck care"
+    },
+    {
+      "_key": "pt067",
+      "key": "headlineVet",
+      "value": "Pet care"
+    },
+    {
+      "_key": "pt068",
+      "key": "headlineGym",
+      "value": "Classes and coaching"
+    },
+    {
+      "_key": "pt069",
+      "key": "headlineLawyer",
+      "value": "Legal help"
+    },
+    {
+      "_key": "pt070",
+      "key": "headlineAccounting",
+      "value": "Tax and bookkeeping help"
+    },
+    {
+      "_key": "pt071",
+      "key": "headlineInsurance",
+      "value": "Insurance quotes"
+    },
+    {
+      "_key": "pt072",
+      "key": "headlineRealEstate",
+      "value": "Buying and selling homes"
+    },
+    {
+      "_key": "pt073",
+      "key": "headlineRestaurant",
+      "value": "Fresh from our kitchen"
+    },
+    {
+      "_key": "pt074",
+      "key": "headlineBakery",
+      "value": "Fresh baking"
+    },
+    {
+      "_key": "pt075",
+      "key": "headlineFlorist",
+      "value": "Flowers for every occasion"
+    },
+    {
+      "_key": "pt076",
+      "key": "headlineAuto",
+      "value": "Car repairs"
     },
     {
       "_key": "g170",
