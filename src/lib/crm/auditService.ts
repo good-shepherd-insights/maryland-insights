@@ -13,8 +13,7 @@ export const AUDIT_SERVICES: Readonly<Record<string, string>> = Object.freeze({
   "analytics-reporting": "Analytics and Reporting",
   "ai-powered-content": "AI-Powered Content",
   // Free tools (the names on /tools), keyed by each tool's address.
-  "google-profile-audit": "Google Profile Audit",
-  "local-seo-audit": "Local SEO Audit",
+  "local-seo-gbp-audit": "Local SEO / GBP Audit",
   "local-news-planner": "Local News Planner",
   "google-post-generator": "Google Post Generator",
   "service-area-page-planner": "Service Area Page Planner",

@@ -1,11 +1,15 @@
 ---
-// Google Profile Audit (tool folder local-seo-checks), built to the owner's approved boards, in page
-// order: GPA-00 Form B (the listing, the phrase, and the ZIP Codes near the listing filled in from its
-// Google profile), GPA-01 Overview A, GPA-02 Checklist A, GPA-03 Rank A (a real map: Census ZIP Code
-// shapes from public/tools/geo/<county>.json), GPA-04 Town pages A, GPA-05 Review A and GPA-06 Sources A.
-// One scan (/api/tool-scan) gives the profile checks, review link and Maps rank; the town pages come from
-// /api/tool-sitepages for the website on the Google profile. Every word is toolPage copy; logic in
-// src/lib/tools/local-seo-checks/. Icons: Phosphor Icons (fill), MIT License (icons.ts).
+// Local SEO / GBP Audit (tool folder local-seo-checks): the Google Profile Audit with the Local SEO
+// Audit folded in, built to the owner's approved merged boards GPAM-01 to GPAM-12. One business lookup
+// (website, trade, keyword and nearest ZIP Codes fill in from the Google listing), then: overview, the
+// profile checklist, one map shaded by where the business shows up (on Maps and on its site), the ZIP
+// table in fix-first order, the market (homes and rival firms), town pages, review link and QR, email,
+// the next step, sources and FAQs. Live parts: /api/tool-scan (Google Places: profile checks, review
+// link, Maps position per ZIP Code; shown with the Google Maps logo, never cached), /api/tool-sitepages
+// (the site's pages, from its sitemap) and /tools/data/<fips>.json (Census homes, County Business
+// Patterns firms). Every word is toolPage copy; the Local SEO Audit's words keep their keys under "va.".
+// Logic in src/lib/tools/local-seo-checks/ and src/lib/tools/visibility-audit/. Icons: Phosphor Icons
+// (fill), MIT License (icons.ts).
 import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
 import { toolEmailWords } from "@/lib/tools/email-copy";
 import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
@@ -14,58 +18,87 @@ import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ZipMap from "@/components/tools/shared/ZipMap.astro";
 import MapLegend from "@/components/tools/shared/MapLegend.astro";
-import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
 import { titleCase } from "@/lib/tools/map-labels";
 import zipNames from "@/data/tools/zip-names.json";
-import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
+import { copy, copyLink, docName, type ToolProps as Props } from "@/lib/tools/content";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { COPY_KEYS, COPY_TOKENS, MARKS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
 import { markParts } from "@/lib/tools/local-seo-checks/zips";
+import { fixFirst, gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
 import { RANK_NEAR, RANK_TOP, SCAN_LIMITS } from "@/lib/tools/scan-query";
+import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
 import { sources } from "@/lib/tools/sources";
-import { counties } from "@/lib/tools/data";
+import { DEFAULT_TRADE, counties, industries, zipByCode, zips } from "@/lib/tools/data";
+import { formatNumber } from "@/lib/tools/format";
 import { fill } from "@/lib/tools/text";
+import { zipIndex } from "@/lib/tools/visibility-audit/audit";
+import { COPY_KEYS as VA_KEYS, COPY_TOKENS as VA_TOKENS, scriptCopy, tradeCopyKeys, tradeKey, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
 
 const { doc } = Astro.props as Props;
 const t = copy(doc, COPY_KEYS, { tokens: COPY_TOKENS }) as ScanCopy;
 for (const [title, mark] of MARKS) {
   if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
 }
+// The Local SEO Audit's words, every key kept under "va." (trades, legend, table, market, call to action).
+const trades = Object.keys(industries);
+const vaKeys = [...VA_KEYS, ...tradeCopyKeys(trades)];
+const vaRaw = copy(doc, vaKeys.map((k) => `va.${k}`), { tokens: Object.fromEntries(vaKeys.map((k) => [`va.${k}`, VA_TOKENS[k] ?? []])) }) as Record<string, string>;
+const v = Object.fromEntries(vaKeys.map((k) => [k, vaRaw[`va.${k}`]])) as VisibilityCopy;
+for (const [title, mark] of [["marketTitle", "marketMark"], ["ctaTitle", "ctaMark"]] as const) {
+  if (!v[title].includes(v[mark])) throw new Error(`${docName(doc)}: copy "va.${mark}" ("${v[mark]}") must be words of "va.${title}" ("${v[title]}").`);
+}
+const ctaHref = copyLink(doc, "va.ctaHref", { allowPath: true });
 const form = markParts(t.formTitle, t.formMark);
 const wygH = markParts(t.wygTitle, t.wygMark);
-// The explainer's example (boards GPA-00 Hero A and GPA-00b What you get A): real Frederick County ZIP
-// Code shapes with example Maps positions, tagged "Example results" on the page.
-const EX_RANKS: Record<string, number | null> = { "21703": 2, "21714": 5, "21716": 1, "21717": 12, "21718": null, "21755": 3, "21758": 8, "21769": 15 };
-const bandColor = (r: number | null) => (r === null ? "var(--gpa-none)" : r <= RANK_TOP ? "var(--gold)" : r <= RANK_NEAR ? "var(--gpa-near)" : "var(--white)");
-const exFills = Object.fromEntries(Object.entries(EX_RANKS).map(([z, r]) => [z, bandColor(r)]));
+const tableH = markParts(t.tableTitle, t.tableMark);
+const marketH = markParts(v.marketTitle, v.marketMark);
+const ctaH = markParts(v.ctaTitle, v.ctaMark);
+const tradeOptions = trades.map((naics) => ({ naics, label: v[tradeKey(naics)] })).sort((a, b) => a.label.localeCompare(b.label));
+
+// The explainer's example (boards GPAM-01 and GPAM-02): real Frederick County ZIP Code shapes and
+// Census homes, with an example business's Maps positions and pages, tagged "Example results".
+const EX: Record<string, [number | null, boolean]> = {
+  "21703": [2, true], "21714": [null, true], "21716": [null, false], "21717": [null, false],
+  "21718": [null, false], "21755": [1, false], "21758": [3, false], "21769": [15, true],
+};
+const GAP_COLOR: Record<Gap, string> = { both: "var(--gold)", maps: "var(--gpa-near)", page: "var(--white)", none: "var(--gpa-none)", off: "var(--gpa-off)" };
+const GAP_LABEL: Record<Gap, string> = { both: v.legendBoth, maps: v.legendMaps, page: v.legendPage, none: v.legendNone, off: v.legendOff };
+const exGap = (zip: string): Gap => gapOf({ zip, ok: true, rank: EX[zip][0] } as never, EX[zip][1] ? 1 : 0);
+const exFills = Object.fromEntries(Object.keys(EX).map((z) => [z, GAP_COLOR[exGap(z)]]));
 const exTown = (zip: string) => titleCase((zipNames as { data: Record<string, string> }).data[zip] ?? "");
-const exTags = Object.entries(EX_RANKS).map(([zip, r]) => (r === null ? { zip, text: fill(t.exTagNone, { town: exTown(zip) }), short: exTown(zip) } : { zip, text: `#${r} ${exTown(zip)}`, short: `#${r}` }));
-const bandKey = [
-  { color: "var(--gold)", label: t.bandTop },
-  { color: "var(--gpa-near)", label: t.bandNear },
-  { color: "var(--white)", label: t.bandDeep },
-  { color: "var(--gpa-none)", label: t.bandNone },
-];
-const wygChecks = [t.wygCheck1, t.wygCheck2, t.wygCheck3, t.wygCheck4, t.wygCheck5, t.wygCheck6, t.wygCheck7, t.wygCheck8];
-const exQr = encodeQr(new URL(Astro.url.pathname, Astro.site ?? "https://marylandinsights.com").href);
-const exQrPath = exQr ? qrPath(exQr) : null;
+const exTags = Object.entries(EX).map(([zip, [r]]) => (r === null ? { zip, text: fill(v.tagNone, { town: exTown(zip) }), short: exTown(zip) } : { zip, text: `#${r} ${exTown(zip)}`, short: `#${r}` }));
+const exCounts = gapCounts(Object.keys(EX).map(exGap));
+const gapKey = (["both", "maps", "page", "none"] as Gap[]).map((g) => ({ color: GAP_COLOR[g], label: fill(v.legendCount, { label: GAP_LABEL[g], count: exCounts[g] }) }));
+const homesOf = (z: string) => zipByCode(z)?.homes?.units ?? 0;
+const n = (x: number) => formatNumber(x) ?? String(x);
+const exRows = fixFirst(Object.keys(EX).map((zip) => ({ zip, homes: homesOf(zip) })), exGap).slice(0, 4);
+const wygChecks = [t.wygCheck1, t.wygCheck2, t.wygCheck3, t.wygCheck4, t.wygCheck5, t.wygCheck6];
 const checksH = markParts(t.checksTitle, t.checksMark);
 const reviewH = markParts(t.reviewTitle, t.reviewMark);
 const depth = SCAN_LIMITS.depth;
 const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: SCAN_LIMITS.maxZips, depth, top: RANK_TOP, near: RANK_NEAR };
 const homesSource = sources.homes;
+const firmsSource = sources.firms;
 const stars = [1, 2, 3, 4, 5];
 const em = toolEmailWords(doc);
+const props = {
+  copy: t,
+  va: scriptCopy(v),
+  limits,
+  icons: { checkCircle: ICONS.checkCircle, warningCircle: ICONS.warningCircle, star: ICONS.star, camera: ICONS.camera, mapPin: ICONS.mapPin },
+  index: zipIndex(zips),
+  countyNames: Object.fromEntries(counties.map((c) => [c.fips, c.name])),
+};
 ---
 
-<div class="gpa" data-gpa aria-busy="false">
-  <!-- GPA-00 Form B -->
-  <!-- GPA-00 Hero A: the tool's name, what it does, the form; an example map beside it until a business is picked -->
+<div class="gpa rd" data-gpa aria-busy="false">
+  <!-- GPAM-01 Hero: the tool's name, what it does, the business lookup; an example map beside it until a business is picked -->
   <section class="gpa-sec gpa-hero" aria-labelledby="gpa-form-h">
     <div class="hp-in gpa-hero-grid" data-gpa-hero-grid>
     <div class="gpa-hero-main">
       <h1 class="gpa-h2 gpa-h1 gpa-h1-big" id="gpa-form-h" data-gpa-form-title>{form.before}<mark>{form.mark}</mark>{form.after}</h1>
-      <p class="gpa-lead">{t.formLead}</p>
+      <p class="gpa-lead" data-gpa-form-lead>{t.formLead}</p>
+      <p class="gpa-lead" hidden data-gpa-picked-lead>{t.formPickedLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
       <form class="gpa-form" novalidate data-gpa-form aria-labelledby="gpa-form-h">
@@ -81,7 +114,21 @@ const em = toolEmailWords(doc);
           <GoogleMaps class="gpa-gmp gpa-gmp-picker" />
           <p class="gpa-not-listed" hidden data-gpa-not-listed>{t.notListed}</p>
           <p class="gpa-note gpa-after-hint" data-gpa-after-hint>{t.formAfterHint}</p>
+          <!-- GPAM-01b After the pick: website, trade and keyword filled in from the listing, all editable -->
           <div class="gpa-after" hidden data-gpa-after>
+          <div class="tl-field">
+            <label class="gpa-label" for="gpa-site">{v.siteLabel}</label>
+            <p class="gpa-phrase-hint" id="gpa-site-hint">{v.siteHint}</p>
+            <input class="tl-input gpa-input" id="gpa-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="gpa-site-hint gpa-site-err" data-gpa-site />
+            <p class="tl-err" id="gpa-site-err" data-gpa-site-err></p>
+          </div>
+          <div class="tl-field">
+            <label class="gpa-label" for="gpa-trade">{v.tradeLabel}</label>
+            <p class="gpa-phrase-hint" id="gpa-trade-hint">{t.tradeHint}</p>
+            <select class="tl-input gpa-input" id="gpa-trade" name="trade" aria-describedby="gpa-trade-hint" data-gpa-trade>
+              {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === DEFAULT_TRADE}>{o.label}</option>)}
+            </select>
+          </div>
           <div class="tl-field gpa-phrase-field">
             <p class="gpa-label gpa-phrase-q" id="gpa-phrase-q">{t.phraseLabel}</p>
             <p class="gpa-phrase-hint" id="gpa-phrase-hint" data-gpa-phrase-hint>{t.phraseHint}</p>
@@ -120,13 +167,13 @@ const em = toolEmailWords(doc);
       <div class="gpa-ex-panel">
         <p class="gpa-ex-tag">{t.exampleTag}</p>
         <div class="gpa-ex-map"><ZipMap fips="021" fills={exFills} tags={exTags} width={520} label={t.heroMapLabel} /></div>
-        <MapLegend items={bandKey} />
+        <MapLegend items={gapKey} />
       </div>
     </div>
     </div>
   </section>
 
-  <!-- GPA-00b What you get A -->
+  <!-- GPAM-02 What you get -->
   <section class="gpa-sec gpa-wyg" aria-labelledby="gpa-wyg-h" data-gpa-wyg>
     <div class="hp-in">
       <h2 class="gpa-h2 gpa-h1" id="gpa-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
@@ -136,7 +183,7 @@ const em = toolEmailWords(doc);
         <figure class="gpa-wyg-item gpa-wyg-big">
           <div class="gpa-wyg-box">
             <ZipMap fips="021" fills={exFills} tags={exTags} width={600} label={t.heroMapLabel} />
-            <MapLegend items={bandKey} />
+            <MapLegend items={gapKey} />
           </div>
           <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
         </figure>
@@ -150,15 +197,17 @@ const em = toolEmailWords(doc);
             <figcaption><strong>{t.wygChecksTitle}</strong><span>{t.wygChecksText}</span></figcaption>
           </figure>
           <figure class="gpa-wyg-item">
-            <div class="gpa-wyg-box gpa-wyg-rating">
-              <div>
-                <span class="gpa-wyg-n">5.0</span>
-                <span class="gpa-stars gpa-wyg-stars" aria-hidden="true">{stars.map(() => <svg viewBox="0 0 256 256"><path d={ICONS.star} /></svg>)}</span>
-                <span class="gpa-strong">{t.wygReviews}</span>
-              </div>
-              {exQrPath && exQr && <svg class="gpa-wyg-qr" viewBox={`0 0 ${exQr.size + 8} ${exQr.size + 8}`} aria-hidden="true"><rect width="100%" height="100%" style="fill:var(--white)" /><path d={exQrPath} style="fill:var(--ink)" /></svg>}
+            <div class="gpa-wyg-box">
+              <table class="rd-table">
+                <thead><tr><th scope="col">{v.colZip}</th><th scope="col">{v.colMapsShort}</th><th scope="col">{v.colPageShort}</th><th scope="col" class="rd-num">{v.colHomes}</th></tr></thead>
+                <tbody>
+                  {exRows.map((r) => (
+                    <tr><td><strong>{r.zip}</strong> <span class="gpa-tbl-town">{exTown(r.zip)}</span></td><td>{EX[r.zip][0] === null ? v.rankNone : fill(v.rankAt, { rank: EX[r.zip][0] as number })}</td><td>{EX[r.zip][1] ? v.yes : v.no}</td><td class="rd-num">{n(r.homes ?? 0)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <figcaption><strong>{t.wygRatingTitle}</strong><span>{t.wygRatingText}</span></figcaption>
+            <figcaption><strong>{t.wygRowsTitle}</strong><span>{t.wygRowsText}</span></figcaption>
           </figure>
         </div>
       </div>
@@ -166,23 +215,23 @@ const em = toolEmailWords(doc);
   </section>
 
   <div class="gpa-results tl-results" hidden data-gpa-results>
-    <!-- GPA-01 Overview A -->
+    <!-- GPAM-03 Overview -->
     <section class="gpa-sec gpa-sand" aria-labelledby="gpa-over-h">
       <div class="hp-in">
         <h2 class="gpa-h2" id="gpa-over-h" tabindex="-1" data-gpa-over-title></h2>
-        <p class="gpa-lead" data-gpa-over-lead></p>
+        <p class="gpa-lead">{t.overGapLead}</p>
         <p class="gpa-note" hidden data-gpa-over-failed></p>
-        <div data-gpa-over-rank>
-          <p class="gpa-small-h">{t.overTilesLabel}</p>
-          <ol class="gpa-tiles" data-gpa-tiles></ol>
-          <ul class="gpa-legend gpa-legend-tiles">
-            <li><span class="gpa-key is-top" aria-hidden="true"></span>{fill(t.legendTop, { top: RANK_TOP })}</li>
-            <li><span class="gpa-key" aria-hidden="true"></span>{fill(t.legendMid, { from: RANK_TOP + 1, depth })}</li>
-            <li><span class="gpa-key is-none" aria-hidden="true"></span>{fill(t.legendNone, { depth })}</li>
-          </ul>
-          <GoogleMaps class="gpa-gmp" />
-        </div>
-        <div class="gpa-stats">
+        <div class="gpa-ostats">
+          <div class="gpa-stat gpa-stat-lead">
+            <p class="gpa-stat-n" data-gpa-stat="miss"></p>
+            <p class="gpa-strong">{t.statMissLabel}</p>
+            <p class="gpa-note" data-gpa-stat-sub="miss"></p>
+          </div>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-stat="top"></p>
+            <p class="gpa-strong">{fill(t.statTopLabel, { top: RANK_TOP })}</p>
+            <GoogleMaps class="gpa-gmp" />
+          </div>
           <div class="gpa-stat">
             <div class="gpa-rating">
               <span class="gpa-rating-n" data-gpa-rating></span>
@@ -194,18 +243,23 @@ const em = toolEmailWords(doc);
             <GoogleMaps class="gpa-gmp" />
           </div>
           <div class="gpa-stat">
-            <p class="gpa-stat-line"><span class="gpa-stat-n" data-gpa-checks-n></span> <span class="gpa-strong">{t.checksStatLabel}</span></p>
+            <p class="gpa-stat-n" data-gpa-checks-n></p>
+            <p class="gpa-strong">{t.checksStatLabel}</p>
             <div class="gpa-bar" data-gpa-checks-bar aria-hidden="true"></div>
           </div>
-          <div class="gpa-stat" data-gpa-towns-stat>
-            <p class="gpa-stat-line"><span class="gpa-stat-n" data-gpa-towns-n></span> <span class="gpa-strong" data-gpa-towns-label>{t.townsStatLabel}</span></p>
-            <p class="gpa-note" data-gpa-towns-text></p>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-stat="pages"></p>
+            <p class="gpa-strong">{t.statPagesLabel}</p>
+          </div>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-stat="homes"></p>
+            <p class="gpa-strong" data-gpa-homes-label></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- GPA-02 Checklist A -->
+    <!-- GPAM-04 Profile checklist (unchanged) -->
     <section class="gpa-sec" aria-labelledby="gpa-checks-h">
       <div class="hp-in">
         <h2 class="gpa-h2" id="gpa-checks-h">{checksH.before}<mark>{checksH.mark}</mark>{checksH.after}</h2>
@@ -239,40 +293,68 @@ const em = toolEmailWords(doc);
       </div>
     </section>
 
-    <!-- GPA-03 Rank A -->
+    <!-- GPAM-05 The one map: shaded by where you show up, each ZIP Code's Maps position and town on it -->
     <section class="gpa-sec" aria-labelledby="gpa-rank-h">
       <div class="hp-in">
         <h2 class="gpa-h2" id="gpa-rank-h" data-gpa-rank-title></h2>
         <p class="gpa-lead">{t.rankLead}</p>
+        <ToolStatus live={false} messages={{ loading: v.siteLoading, error: v.siteError, empty: v.noSite }} id="gpa-site-status" />
         <p class="tl-status" data-state="missing" hidden data-gpa-no-area>{t.rankNoArea}</p>
-        <div class="gpa-rank" data-gpa-rank>
-          <div>
-            <div class="gpa-map-box">
-              <div class="gpa-map" data-gpa-map></div>
-              <div class="gpa-map-foot"><GoogleMaps class="gpa-gmp" /></div>
-            </div>
-            <ul class="gpa-legend gpa-map-legend">
-              <li><span class="gpa-key is-top" aria-hidden="true"></span>{fill(t.mapTop, { top: RANK_TOP })}</li>
-              <li><span class="gpa-key is-near" aria-hidden="true"></span>{fill(t.mapNear, { from: RANK_TOP + 1, near: RANK_NEAR })}</li>
-              <li><span class="gpa-key is-deep" aria-hidden="true"></span>{fill(t.mapDeep, { from: RANK_NEAR + 1, depth })}</li>
-              <li><span class="gpa-key is-none-fill" aria-hidden="true"></span>{fill(t.mapNone, { depth })}</li>
-              <li hidden data-gpa-legend-failed><span class="gpa-key is-failed" aria-hidden="true"></span>{t.mapFailed}</li>
-              <li><span class="gpa-key is-off" aria-hidden="true"></span>{t.mapOff}</li>
-              <li><span class="gpa-key-line" aria-hidden="true"></span><span data-gpa-legend-county></span></li>
-              <li><svg class="gpa-key-pin" viewBox="0 0 256 256" aria-hidden="true"><path d={ICONS.mapPin} /></svg><span data-gpa-legend-pin></span></li>
-            </ul>
-          </div>
-          <div>
-            <p class="gpa-strong gpa-list-h">{t.listTitle}</p>
-            <ol class="gpa-rank-list" data-gpa-rank-list></ol>
-            <GoogleMaps class="gpa-gmp" />
-            <p class="gpa-note">{fill(t.listNoneNote, { depth })}</p>
-          </div>
+        <div class="gpa-map-box gpa-gap-map" data-gpa-rank>
+          <div class="gpa-map" data-gpa-map></div>
+          <p class="gpa-note" data-gpa-outside></p>
+          <ul class="mkey" data-gpa-legend></ul>
+          <div class="gpa-map-foot"><GoogleMaps class="gpa-gmp" /></div>
         </div>
       </div>
     </section>
 
-    <!-- GPA-04 Town pages A -->
+    <!-- GPAM-06 Every ZIP Code, what to fix first -->
+    <section class="gpa-sec" aria-labelledby="gpa-table-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-table-h">{tableH.before}<mark>{tableH.mark}</mark>{tableH.after}</h2>
+        <p class="gpa-lead">{t.tableLead}</p>
+        <div class="rd-table-wrap" role="region" tabindex="0" aria-labelledby="gpa-table-h">
+          <table class="rd-table">
+            <thead>
+              <tr>
+                <th scope="col">{v.colZip}</th>
+                <th scope="col"><span class="gpa-sr">{v.legendBoth}</span></th>
+                <th scope="col" class="rd-num">{v.colRank}</th>
+                <th scope="col">{v.colPage}</th>
+                <th scope="col" class="rd-num">{v.colHomes}</th>
+                <th scope="col" class="rd-num">{v.colPre1980}</th>
+                <th scope="col" class="rd-num">{v.colOwner}</th>
+                <th scope="col" class="rd-num" data-gpa-col-firms>{v.colFirms}</th>
+              </tr>
+            </thead>
+            <tbody data-gpa-rows></tbody>
+          </table>
+        </div>
+        <p class="gpa-note">{t.firmsNote}</p>
+        <GoogleMaps class="gpa-gmp" />
+      </div>
+    </section>
+
+    <!-- GPAM-07 Market: the homes and rival firms in your ZIP Codes -->
+    <section class="gpa-sec gpa-cream" aria-labelledby="gpa-market-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-market-h">{marketH.before}<mark>{marketH.mark}</mark>{marketH.after}</h2>
+        <ToolStatus live={false} messages={{ loading: v.marketLoading, error: v.marketError }} id="gpa-market-status" />
+        <div class="rd-stats">
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="homes"></span><span class="rd-stat-l">{v.statHomes}</span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="pre1980"></span><span class="rd-stat-l">{v.statPre1980}</span><span class="rd-stat-note" data-gpa-mnote="pre1980"></span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="owner"></span><span class="rd-stat-l">{v.statOwner}</span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="firms"></span><span class="rd-stat-l" data-gpa-firms-label></span><span class="rd-stat-note">{v.statFirmsNote}</span></div>
+        </div>
+        <p class="gpa-note" hidden data-gpa-partial></p>
+        <p class="gpa-note" hidden data-gpa-firms-partial></p>
+        <h3 class="rd-h3">{v.barsTitle}</h3>
+        <ul class="rd-bars" data-gpa-bars></ul>
+      </div>
+    </section>
+
+    <!-- GPAM-08 Town pages -->
     <section class="gpa-sec" aria-labelledby="gpa-towns-h" data-gpa-towns-sec>
       <div class="hp-in">
         <h2 class="gpa-h2" id="gpa-towns-h" data-gpa-towns-title></h2>
@@ -282,7 +364,7 @@ const em = toolEmailWords(doc);
       </div>
     </section>
 
-    <!-- GPA-05 Review A -->
+    <!-- GPAM-09 Review link and QR code (unchanged) -->
     <section class="gpa-sec gpa-sand" aria-labelledby="gpa-review-h">
       <div class="hp-in">
         <h2 class="gpa-h2" id="gpa-review-h">{reviewH.before}<mark>{reviewH.mark}</mark>{reviewH.after}</h2>
@@ -313,24 +395,32 @@ const em = toolEmailWords(doc);
       </div>
     </section>
 
-    <!-- Email me this audit: inside the results, so it shows once an audit has run. -->
-    <ToolEmail tool="google-profile-audit" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} sand={false} />
+    <!-- GPAM-10 Email me this audit: inside the results, so it shows once an audit has run. -->
+    <ToolEmail tool="local-seo-gbp-audit" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} sand={false} />
   </div>
 
-  <!-- GPA-06 Sources A -->
-  <section class="gpa-sec gpa-sec-s" aria-label={t.sourcesLabel}>
+  <!-- GPAM-11 The next step, then the sources -->
+  <section class="rd-ink rd-cta gpa-cta" aria-labelledby="gpa-cta-h">
+    <div class="hp-in">
+      <h2 class="gpa-h2" id="gpa-cta-h">{ctaH.before}<mark>{ctaH.mark}</mark>{ctaH.after}</h2>
+      <p class="gpa-lead">{v.ctaLine}</p>
+      <a class="gpa-btn gpa-btn-gold" href={ctaHref}>{v.ctaLabel}</a>
+    </div>
+  </section>
+  <section class="gpa-sec gpa-sec-s gpa-src" aria-label={t.sourcesLabel}>
     <div class="hp-in">
       <p class="gpa-sources">
         <strong class="gpa-ink">{t.sourcesLabel}</strong>
         <span><strong>{t.srcProfile}</strong> <span data-gpa-src-date>{t.srcProfileTextLater}</span></span>
-        <span><strong>{t.srcHomes}</strong> <a href={homesSource.urls[0]} rel="noopener">{fill(t.srcHomesText, { name: homesSource.name })}</a></span>
         <span><strong>{t.srcPages}</strong> {t.srcPagesText}</span>
+        <span><strong>{t.srcHomes}</strong> <a href={homesSource.urls[0]} rel="noopener">{fill(t.srcHomesText, { name: homesSource.name })}</a></span>
+        <span><strong>{t.srcFirms}</strong> <a href={firmsSource.urls[0]} rel="noopener">{fill(t.srcFirmsText, { name: firmsSource.name })}</a></span>
         <span><strong>{t.srcMap}</strong> {t.srcMapText}</span>
       </p>
     </div>
   </section>
 
-  <ToolProps name="gpa" value={{ copy: t, limits, icons: { checkCircle: ICONS.checkCircle, warningCircle: ICONS.warningCircle, star: ICONS.star, camera: ICONS.camera, mapPin: ICONS.mapPin } }} />
+  <ToolProps name="gpa" value={props} />
 </div>
 
 <style is:global>
@@ -611,25 +701,64 @@ const em = toolEmailWords(doc);
     .gpa .gpa-rank { grid-template-columns:minmax(0,760fr) minmax(0,420fr); }
     .gpa .gpa-review { grid-template-columns:minmax(0,1fr) 420px; }
   }
+  /* Merged sections (boards GPAM-03, -05, -06, -07, -11). */
+  .gpa .gpa-cream { background:var(--cream); }
+  .gpa .gpa-ostats { margin-top:32px; display:grid; grid-template-columns:minmax(0,1fr); gap:24px 32px; }
+  .gpa .gpa-ostats .gpa-stat { border-top:2px solid var(--ink); padding-top:14px; }
+  .gpa .gpa-ostats .gpa-stat-n { margin:0; }
+  .gpa .gpa-ostats .gpa-strong { margin:6px 0 0; }
+  .gpa .gpa-stat-lead .gpa-stat-n { font-size:clamp(40px,5vw,56px); }
+  .gpa .gpa-gap-map { margin-top:24px; }
+  .gpa .gpa-gap-map .mkey { margin-top:14px; }
+  .gpa .gpa-tbl-town { display:block; font-size:13px; font-weight:400; color:var(--mut); }
+  .gpa .gpa-tbl-sw { display:inline-block; vertical-align:middle; }
+  .gpa .gpa-cta { padding-block:clamp(40px,6vw,72px); }
+  .gpa .gpa-cta .gpa-lead { color:var(--sand); }
+  .gpa .gpa-btn-gold { display:inline-flex; margin-top:24px; padding:0 28px; background:var(--gold); color:var(--ink); border:2px solid var(--gold); }
+  .gpa .gpa-src { padding-top:40px; }
+  @media (min-width:720px) {
+    .gpa .gpa-ostats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
 </style>
+
 
 <script>
   import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
-  import { copyText, getJson, latestOnly, readProps, setFieldError, setStatus } from "@/lib/tools/client";
+  import { copyText, getJson, latestOnly, loadCounty, readProps, setFieldError, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
   import { bindListingPicker, type ListingDetails } from "@/lib/tools/listing";
   import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
   import { auditCounts, checkView, errorReason, rankCounts, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
-  import { BAND_CLASS, NEAR_COUNT, bestFirst, countyZips, frameFor, geoPath, hoursSummary, joinNames, markParts, pathOf, pickNearZips, readGeo, shortUrl, suggestTownUrl, type GeoFile, type GeoZip } from "@/lib/tools/local-seo-checks/zips";
-  import { labelLayer, loadState, mapHead } from "@/lib/tools/map-dom";
-  import { placeLabels, type StateOutline } from "@/lib/tools/map-labels";
+  import { NEAR_COUNT, countyZips, geoPath, hoursSummary, joinNames, markParts, pickNearZips, readGeo, shortUrl, suggestTownUrl, type GeoFile, type GeoZip } from "@/lib/tools/local-seo-checks/zips";
+  import { loadState, zipMapFigure } from "@/lib/tools/map-dom";
+  import { titleCase, type StateOutline } from "@/lib/tools/map-labels";
+  import { fixFirst, gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
+  import { countiesFor, isPlatformHost, marketRows, pagesOf, rankByZip, unpublishedFirms, type MarketRow, type ZipIndex } from "@/lib/tools/visibility-audit/audit";
+  import { tradeKey, type ScriptCopy as VaCopy } from "@/lib/tools/visibility-audit/copy";
   import { phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
   import { normalizePhrase, rankBand, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
-  import { sitePagesPath, siteHost, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
+  import { sitePagesPath, siteHost, webUrl, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
 
   type Icons = Record<"checkCircle" | "warningCircle" | "star" | "camera" | "mapPin", string>;
-  type Props = { copy: ScanCopy; limits: { min: number; max: number; zips: number; depth: number; top: number; near: number }; icons: Icons };
+  type Props = {
+    copy: ScanCopy;
+    va: VaCopy;
+    limits: { min: number; max: number; zips: number; depth: number; top: number; near: number };
+    icons: Icons;
+    index: ZipIndex;
+    countyNames: Record<string, string>;
+  };
+  /** Google's place type for a listing, to the trade whose firm count and words fit it (County Business Patterns, NAICS). */
+  const TRADE_OF_TYPE: Record<string, string> = {
+    plumber: "238220", hvac_contractor: "238220", heating_contractor: "238220", air_conditioning_contractor: "238220",
+    roofing_contractor: "238160", electrician: "238210", electrical_contractor: "238210",
+    general_contractor: "236118", painter: "238320", landscaper: "561730", locksmith: "561622", moving_company: "484210",
+    dentist: "621210", dental_clinic: "621210", chiropractor: "621310", lawyer: "541110", accounting: "5412",
+    insurance_agency: "524210", real_estate_agency: "531210", veterinary_care: "541940", restaurant: "722511",
+    hair_salon: "812112", beauty_salon: "812112", hair_care: "812112", barber_shop: "812111", car_repair: "811111",
+    bakery: "311811", florist: "453110", gym: "713940", fitness_center: "713940",
+  };
   const SVG = "http://www.w3.org/2000/svg";
 
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -674,7 +803,7 @@ const em = toolEmailWords(doc);
   function start(root: HTMLElement) {
     if (root.dataset.gpaReady) return;
     root.dataset.gpaReady = "1";
-    const { copy: t, limits, icons } = readProps<Props>(root, "gpa");
+    const { copy: t, va, limits, icons, index, countyNames } = readProps<Props>(root, "gpa");
     const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
     const form = q<HTMLFormElement>("[data-gpa-form]");
     const phrase = q<HTMLInputElement>("[data-gpa-phrase]");
@@ -711,10 +840,10 @@ const em = toolEmailWords(doc);
       } else {
         zipsTitle.textContent = picked.size === 1 ? t.zipsTitleOne : fill(t.zipsTitle, { count: picked.size });
         zipsNote.textContent = area.byLocation
-          ? fill(t.zipsNoteArea, { county: countyName(geo) })
+          ? fill(t.zipsNoteArea, { county: countyName(geo), max: limits.zips })
           : words
-            ? fill(t.zipsNote, { county: countyName(geo), phrase: words })
-            : fill(t.zipsNoteNoPhrase, { county: countyName(geo) });
+            ? fill(t.zipsNote, { county: countyName(geo), phrase: words, max: limits.zips })
+            : fill(t.zipsNoteNoPhrase, { county: countyName(geo), max: limits.zips });
       }
       for (const b of zipGrid.querySelectorAll<HTMLButtonElement>("button[data-zip]")) b.setAttribute("aria-pressed", String(all || picked.has(b.dataset.zip as string)));
       zipsMode.hidden = offered.length <= area.near.length || (area.chosen && all);
@@ -840,6 +969,29 @@ const em = toolEmailWords(doc);
     const listInput = listingWrap.querySelector<HTMLInputElement>("[data-listing-input]")!;
     const listBox = listingWrap.querySelector<HTMLElement>("[data-listing-list]")!;
     let chosenName = "";
+    const formLead = q<HTMLElement>("[data-gpa-form-lead]");
+    const pickedLead = q<HTMLElement>("[data-gpa-picked-lead]");
+    const siteInput = q<HTMLInputElement>("[data-gpa-site]");
+    const siteErr = q<HTMLElement>("[data-gpa-site-err]");
+    const tradeSelect = q<HTMLSelectElement>("[data-gpa-trade]");
+    // The website and trade fill in from the listing unless the visitor changed them; a platform page
+    // (Facebook, Linktree...) is not their own site.
+    let autoSite: string | null = null;
+    const fillSiteAndTrade = (d: ListingDetails | null) => {
+      const host = siteHost(d?.website ?? null);
+      const now = siteInput.value.trim();
+      if (now === "" || (autoSite !== null && now === autoSite)) {
+        if (host && !isPlatformHost(host)) {
+          siteInput.value = host;
+          autoSite = host;
+        } else if (autoSite !== null) {
+          siteInput.value = "";
+          autoSite = null;
+        }
+      }
+      const naics = d?.primaryType ? TRADE_OF_TYPE[d.primaryType] : undefined;
+      if (naics && [...tradeSelect.options].some((o) => o.value === naics)) tradeSelect.value = naics;
+    };
     const setFormTitle = (name: string | null) => {
       if (!name) return setMarked(formTitle, t.formTitle, t.formMark);
       const title = fill(t.formTitlePicked, { business: name });
@@ -864,6 +1016,8 @@ const em = toolEmailWords(doc);
         heroGrid.classList.add("is-picked");
         heroSide.hidden = true;
         afterHint.hidden = true;
+        formLead.hidden = true;
+        pickedLead.hidden = false;
         after.hidden = false;
         actions.hidden = false;
         run.textContent = fill(t.runButtonPicked, { business: choice.name });
@@ -877,6 +1031,7 @@ const em = toolEmailWords(doc);
       onDetails: (d) => {
         if (d?.address) pickedAddr.textContent = d.address;
         showPicks(d);
+        fillSiteAndTrade(d);
         void fillArea(d);
       },
       onClear: () => {
@@ -885,6 +1040,11 @@ const em = toolEmailWords(doc);
         heroGrid.classList.remove("is-picked");
         heroSide.hidden = false;
         afterHint.hidden = false;
+        formLead.hidden = false;
+        pickedLead.hidden = true;
+        if (autoSite !== null && siteInput.value.trim() === autoSite) siteInput.value = "";
+        autoSite = null;
+        setFieldError(siteInput, siteErr, "");
         after.hidden = true;
         actions.hidden = true;
         run.textContent = t.runButton;
@@ -903,12 +1063,29 @@ const em = toolEmailWords(doc);
     });
 
     /* ---------- results ---------- */
+    type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };
+    const COLORS: Record<Gap, string> = { both: "var(--gold)", maps: "var(--gpa-near)", page: "var(--white)", none: "var(--gpa-none)", off: "var(--gpa-off)" };
+    const GAP_LABEL: Record<Gap, string> = { both: va.legendBoth, maps: va.legendMaps, page: va.legendPage, none: va.legendNone, off: va.legendOff };
+    const SITE_ERROR_KEY: Partial<Record<FetchCode, keyof VaCopy>> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+    const siteStatus = q<HTMLElement>("#gpa-site-status");
+    const marketStatus = q<HTMLElement>("#gpa-market-status");
+
     let lastScan: ScanResult | null = null;
     let lastGeo: GeoFile | null = null;
     let lastName = "";
-    // Email me this audit: the overview, checks, Maps positions, town pages and review link on screen.
+    let scanSide: Side<ScanResult> = { state: "skipped" };
+    let pages: Side<SitePagesResult> = { state: "skipped" };
+    let pagesByZip = new Map<string, string[]>();
+    let market: Side<{ rows: MarketRow[]; payloads: CountyPayload[] }> = { state: "skipped" };
+    let auditZips: string[] = [];
+    let auditSite: string | null = null;
+    let naics = tradeSelect.value;
+    let runTurn = 0;
+    const loading = () => [scanSide, pages, market].some((side) => side.state === "loading");
+
+    // Email me this audit: the overview, checks, map heading, ZIP table, town pages and review link on screen.
     wireToolEmail({
-      tool: "google-profile-audit",
+      tool: "local-seo-gbp-audit",
       name: () => lastName,
       body: () => {
         const review = q<HTMLInputElement>("[data-gpa-review-link]")?.value ?? "";
@@ -916,58 +1093,69 @@ const em = toolEmailWords(doc);
         const page = window.location.origin + window.location.pathname;
         return summaryOf([
           q<HTMLElement>("[data-gpa-over-title]"), q<HTMLElement>("#gpa-checks-h"), q<HTMLElement>("[data-gpa-checks]"),
-          q<HTMLElement>("#gpa-rank-h"), q<HTMLElement>("[data-gpa-rank-list]"), q<HTMLElement>("[data-gpa-towns-sec]"),
+          q<HTMLElement>("#gpa-rank-h"), q<HTMLElement>('section[aria-labelledby="gpa-table-h"]'), q<HTMLElement>("[data-gpa-towns-sec]"),
         ], review ? `${label}\n${review}\n\n${page}` : page);
       },
     });
 
-    const townOf = (zip: string) => lastGeo?.zips.find((z) => z.zip === zip)?.name ?? "";
+    const townOf = (zip: string) => {
+      const name = lastGeo?.zips.find((z) => z.zip === zip)?.name;
+      return name ? titleCase(name) : "";
+    };
+    const tradeLabel = () => va[tradeKey(naics) as keyof VaCopy] ?? "";
+    // "Roofing" to "roofing", "Plumbing and HVAC" to "plumbing and HVAC" (an acronym stays as written).
+    const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+    const pct = (a: number | null, b: number | null) => (a === null || !b ? null : Math.round((100 * a) / b));
+    const gap = (zip: string): Gap => (scanSide.state === "done" ? gapOf(rankByZip(scanSide.data.rank.points).get(zip), pagesByZip.get(zip)?.length ?? 0) : "off");
+    const homesByZip = () => {
+      const out = new Map<string, CountyPayload["zips"][number]>();
+      if (market.state === "done") for (const p of market.data.payloads) for (const z of p.zips) if (!out.has(z.zip) || !z.partial) out.set(z.zip, z);
+      return out;
+    };
     const starsInto = (wrap: Element, rating: number | null) => {
       const on = rating === null ? 0 : Math.round(rating);
       wrap.querySelectorAll("svg").forEach((s, i) => s.classList.toggle("is-off", i >= on));
     };
+    const statText = (key: string, text: string) => {
+      const node = q<HTMLElement>(`[data-gpa-stat="${key}"]`);
+      if (node) node.textContent = text;
+    };
 
-    const renderOverview = (r: ScanResult, name: string) => {
-      const pts = r.rank.points;
+    /* GPAM-03 overview: the gaps first, then Maps top 3, rating, checks, pages and homes */
+    const renderOverview = () => {
       const title = q<HTMLElement>("[data-gpa-over-title]");
-      const tilesWrap = q<HTMLElement>("[data-gpa-over-rank]");
-      const failed = q<HTMLElement>("[data-gpa-over-failed]");
-      if (pts.length === 0) {
-        title.textContent = fill(t.overTitleNoRank, { name });
-        q<HTMLElement>("[data-gpa-over-lead]").textContent = "";
-        tilesWrap.hidden = true;
-        failed.hidden = true;
+      const total = nn(auditZips.length);
+      const counts = gapCounts(auditZips.map(gap));
+      if (scanSide.state !== "done") title.textContent = lastName;
+      else if (counts.none > 0) {
+        const mark = fill(t.overGapMark, { missing: nn(counts.none), total });
+        setMarked(title, `${fill(t.overGapTitle, { name: lastName })} ${mark}`, mark);
       } else {
-        const c = rankCounts(pts, limits.top);
-        const lead = fill(t.overTitle, { name, top: limits.top });
-        const mark = c.checked === 1 ? fill(t.overMarkOne, { found: nn(c.top3) }) : fill(t.overMark, { found: nn(c.top3), checked: nn(c.checked) });
-        setMarked(title, `${lead} ${mark}`, mark);
-        const county = r.rank.countyName ?? (lastGeo ? countyName(lastGeo) : "");
-        q<HTMLElement>("[data-gpa-over-lead]").textContent =
-          r.rank.area === "zips"
-            ? pts.length === 1
-              ? fill(t.overLeadOne, { phrase: r.rank.phrase })
-              : fill(t.overLead, { phrase: r.rank.phrase, count: nn(pts.length) })
-            : fill(t.overLeadCounty, { phrase: r.rank.phrase, count: nn(pts.length), county });
-        failed.hidden = c.failed === 0;
-        failed.textContent = c.failed ? fill(t.overFailed, { failed: nn(c.failed) }) : "";
-        tilesWrap.hidden = false;
-        q<HTMLElement>("[data-gpa-tiles]").replaceChildren(
-          ...bestFirst(pts).map((p) => {
-            const band = rankBand(p);
-            const li = el("li", `gpa-tile ${BAND_CLASS[band]}`);
-            const top = el("div");
-            top.append(el("span", "gpa-tile-zip", p.zip), el("span", "gpa-tile-town", townOf(p.zip)));
-            const bottom = el("div");
-            if (band === "failed") bottom.append(el("span", "gpa-tile-n", t.tileFailed));
-            else if (band === "none") bottom.append(el("span", "gpa-tile-n", t.tileNone), el("span", "gpa-tile-sub", fill(t.tileNoneNote, { depth: limits.depth })));
-            else bottom.append(el("span", "gpa-tile-n", nn(p.rank as number)));
-            li.append(top, bottom);
-            return li;
-          }),
-        );
+        const mark = fill(t.overGapNoneMark, { total });
+        setMarked(title, `${fill(t.overGapNoneTitle, { name: lastName })} ${mark}`, mark);
       }
-      // Rating, reviews and checks.
+      const homes = homesByZip();
+      statText("miss", scanSide.state === "done" ? fill(t.statMiss, { missing: nn(counts.none), total }) : t.statLoading);
+      const missHomes = auditZips.filter((z) => gap(z) === "none").reduce((sum, z) => sum + (homes.get(z)?.homes?.units ?? 0), 0);
+      q<HTMLElement>('[data-gpa-stat-sub="miss"]').textContent = market.state === "done" && counts.none > 0 ? fill(t.statMissHomes, { count: nn(missHomes) }) : "";
+      const failed = q<HTMLElement>("[data-gpa-over-failed]");
+      if (scanSide.state === "done") {
+        const rc = rankCounts(scanSide.data.rank.points, limits.top);
+        statText("top", fill(t.statTop, { found: nn(rc.top3), checked: nn(rc.checked) }));
+        failed.hidden = rc.failed === 0;
+        failed.textContent = rc.failed ? fill(t.overFailed, { failed: nn(rc.failed) }) : "";
+      } else {
+        statText("top", t.statLoading);
+        failed.hidden = true;
+      }
+      const withPage = auditZips.filter((z) => (pagesByZip.get(z)?.length ?? 0) > 0).length;
+      statText("pages", pages.state === "done" ? fill(t.statPages, { found: nn(withPage), total }) : pages.state === "loading" ? t.statLoading : t.statPagesNone);
+      const units = auditZips.map((z) => homes.get(z)?.homes?.units).filter((x): x is number => typeof x === "number");
+      statText("homes", market.state === "done" ? (units.length ? nn(units.reduce((a, b) => a + b, 0)) : va.statMissing) : t.statLoading);
+      q<HTMLElement>("[data-gpa-homes-label]").textContent = fill(t.statHomesAll, { total });
+    };
+    /** Rating, reviews and checks: from the scan alone. */
+    const renderProfileStats = (r: ScanResult) => {
       const reviews = r.checks.find((c) => c.id === "reviews");
       const count = reviews?.id === "reviews" ? reviews.count : 0;
       const rating = reviews?.id === "reviews" ? reviews.rating : null;
@@ -1070,7 +1258,7 @@ const em = toolEmailWords(doc);
       );
     };
 
-    /* the map */
+    /* GPAM-05 the one map: each ZIP Code shaded by where you show up, its Maps position and town on it */
     const mapBox = q<HTMLElement>("[data-gpa-map]");
     let mapState: StateOutline | null = null;
     void loadState().then((st) => {
@@ -1079,93 +1267,47 @@ const em = toolEmailWords(doc);
     });
     let mapWidth = 0;
     const drawMap = () => {
-      const r = lastScan;
       const geo = lastGeo;
-      if (!r || !geo || r.rank.points.length === 0) {
+      const legend = q<HTMLElement>("[data-gpa-legend]");
+      const outside = q<HTMLElement>("[data-gpa-outside]");
+      if (!geo || scanSide.state !== "done" || scanSide.data.rank.points.length === 0) {
         mapBox.replaceChildren();
-        mapBox.hidden = true;
+        legend.replaceChildren();
+        outside.textContent = "";
         return;
       }
-      mapBox.hidden = false;
+      const r = scanSide.data;
       const width = Math.max(280, Math.round(mapBox.clientWidth || 760));
       mapWidth = width;
-      const compact = width < 560;
-      const f = frameFor(geo.county.rings, width, compact ? 10 : 16);
-      const svg = svgEl("svg", { viewBox: `0 0 ${f.width} ${f.height}`, role: "img", "aria-label": fill(t.mapLabel, { county: countyName(geo), name: lastName }) });
-      const byZip = new Map(r.rank.points.map((p) => [p.zip, p]));
-      const shapes = svgEl("g");
-      const searched: SVGPathElement[] = [];
-      for (const z of geo.zips) {
-        const p = byZip.get(z.zip);
-        const path = svgEl("path", { d: pathOf(z.rings, f), class: `z ${p ? BAND_CLASS[rankBand(p)] : "is-off"}` });
-        if (p) searched.push(path);
-        else shapes.append(path);
-      }
-      // Searched ZIP Codes on top, so their outlines are not covered by a neighbour's.
-      shapes.append(...searched);
-      svg.append(shapes, svgEl("path", { d: pathOf(geo.county.rings, f), class: "county" }));
-      // Rank tags at each searched ZIP Code's center; their boxes are kept so the pin's name avoids them.
-      const boxes: Array<{ x: number; y: number; w: number; h: number }> = [];
-      const w = compact ? 34 : 52;
-      const h = compact ? 28 : 40;
-      for (const p of r.rank.points) {
-        const z = geo.zips.find((g) => g.zip === p.zip);
-        if (!z?.center) continue;
-        const band = rankBand(p);
-        const cx = f.x(z.center[1]);
-        const cy = f.y(z.center[0]);
-        const top = compact ? -19 : -24;
-        boxes.push({ x: cx - w / 2, y: cy + top, w, h });
-        const g = svgEl("g", { class: "tag", transform: `translate(${cx.toFixed(1)},${cy.toFixed(1)})` });
-        g.append(svgEl("rect", { x: -w / 2, y: top, width: w, height: h }));
-        const num = svgEl("text", { x: 0, y: compact ? 1 : 0, class: `n ${band === "none" ? "is-none" : band === "failed" ? "is-failed" : ""}` });
-        num.textContent = band === "failed" ? "?" : band === "none" ? "–" : String(p.rank);
-        if (compact) num.setAttribute("style", "font-size:17px");
-        g.append(num);
-        if (!compact) {
-          const zc = svgEl("text", { x: 0, y: 12, class: "zc" });
-          zc.textContent = p.zip;
-          g.append(zc);
-        }
-        svg.append(g);
-      }
+      const ranks = rankByZip(r.rank.points);
+      const tags = auditZips.flatMap((zip) => {
+        const point = ranks.get(zip);
+        if (!point || rankBand(point) === "failed") return [];
+        const town = townOf(zip);
+        if (point.rank === null) return [{ zip, text: town ? fill(va.tagNone, { town }) : va.rankNone, short: town || va.rankNone }];
+        const short = fill(va.rankAt, { rank: nn(point.rank) });
+        return [{ zip, text: town ? `${short} ${town}` : short, short }];
+      });
+      const fills = Object.fromEntries(auditZips.map((z) => [z, COLORS[gap(z)]]));
       const loc = r.place.location;
-      if (loc) {
-        const x = f.x(loc.lng);
-        const y = f.y(loc.lat);
-        const size = compact ? 26 : 34;
-        const pin = svgEl("g", { class: "pin", transform: `translate(${(x - size / 2).toFixed(1)},${(y - size).toFixed(1)}) scale(${(size / 256).toFixed(4)})` });
-        pin.append(svgEl("path", { d: icons.mapPin }));
-        if (!compact) {
-          // The name goes beside the pin where it covers no rank tag and stays on the map.
-          const lw = lastName.length * 7.4 + 6;
-          const lh = 18;
-          // Beside the pin first, then a little above or below it on either side, then under or over it.
-          const spots = [0, -26, 26, -52, 52].flatMap((dy) => [
-            { x: x + size / 2 + 4, y: y - size / 2 - lh / 2 + dy },
-            { x: x - size / 2 - 4 - lw, y: y - size / 2 - lh / 2 + dy },
-          ]);
-          spots.push({ x: x - lw / 2, y: y + 4 }, { x: x - lw / 2, y: y - size - lh - 2 });
-          const clear = (b: { x: number; y: number }) =>
-            b.x >= 2 && b.x + lw <= f.width - 2 && b.y >= 2 && b.y + lh <= f.height - 2 && boxes.every((o) => b.x + lw < o.x || o.x + o.w < b.x || b.y + lh < o.y || o.y + o.h < b.y);
-          const spot = spots.find(clear);
-          if (spot) {
-            const label = svgEl("text", { x: spot.x.toFixed(1), y: (spot.y + 13).toFixed(1), class: "pin-name" });
-            label.textContent = lastName;
-            svg.append(label);
-          }
-        }
-        svg.append(pin);
-        const ps = compact ? 26 : 34;
-        boxes.push({ x: x - ps / 2, y: y - ps, w: ps, h: ps });
-      }
-      // Town names over the map (kept clear of the rank tags and the pin), under a title naming the
-      // county, with a Maryland locator beside it (src/lib/tools/map-dom.ts).
-      const box = el("div", "zmap-box");
-      box.append(svg, labelLayer(placeLabels(geo, f, { avoid: boxes })));
-      const fig = el("figure", "zmap-fig");
-      fig.append(mapHead(fill(t.mapPlace, { county: countyName(geo) }), mapState, geo.county.fips, r.place.location ? lastName : null), box);
-      mapBox.replaceChildren(fig);
+      const pin = loc ? { lat: loc.lat, lng: loc.lng, name: lastName } : null;
+      const county = countyNames[geo.county.fips] ?? geo.county.name;
+      mapBox.replaceChildren(zipMapFigure(geo, mapState, { fills, tags, pin, width, title: fill(t.mapPlace, { county: countyName(geo) }), label: fill(t.mapLabel, { county, name: lastName }) }));
+      const off = auditZips.filter((z) => !geo.zips.some((s) => s.zip === z));
+      outside.textContent = off.length ? fill(va.gapsOutside, { list: off.join(", "), county }) : "";
+      const counts = gapCounts(auditZips.map(gap));
+      legend.replaceChildren(
+        ...(["both", "maps", "page", "none", "off"] as Gap[])
+          .filter((g) => g !== "off" || counts.off > 0)
+          .map((g) => {
+            const li = el("li");
+            const sw = el("span", "mkey-sw");
+            sw.style.background = COLORS[g];
+            sw.setAttribute("aria-hidden", "true");
+            li.append(sw, fill(va.legendCount, { label: GAP_LABEL[g], count: nn(counts[g]) }));
+            return li;
+          }),
+      );
     };
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     window.addEventListener("resize", () => {
@@ -1174,31 +1316,136 @@ const em = toolEmailWords(doc);
         if (lastScan && Math.abs((mapBox.clientWidth || 0) - mapWidth) > 40) drawMap();
       }, 150);
     });
-
-    const renderRank = (r: ScanResult) => {
+    const renderMapHead = (r: ScanResult) => {
       const none = r.rank.area === null || r.rank.points.length === 0;
-      setMarked(q<HTMLElement>("[data-gpa-rank-title]"), `${t.rankTitle} ${fill(t.rankMark, { phrase: r.rank.phrase })}`, fill(t.rankMark, { phrase: r.rank.phrase }));
+      setMarked(q<HTMLElement>("[data-gpa-rank-title]"), `${t.mapTitle} ${t.mapMark} ${fill(t.mapFor, { phrase: r.rank.phrase })}`, t.mapMark);
       q<HTMLElement>("[data-gpa-no-area]").hidden = !none;
       q<HTMLElement>("[data-gpa-rank]").hidden = none;
-      if (none) return;
-      q<HTMLElement>("[data-gpa-legend-county]").textContent = lastGeo ? fill(t.mapCounty, { county: countyName(lastGeo) }) : "";
-      q<HTMLElement>("[data-gpa-legend-pin]").textContent = lastName;
-      q<HTMLElement>("[data-gpa-legend-pin]").parentElement!.hidden = !r.place.location;
-      q<HTMLElement>("[data-gpa-legend-failed]").hidden = !r.rank.points.some((p) => !p.ok);
-      q<HTMLElement>("[data-gpa-rank-list]").replaceChildren(
-        ...bestFirst(r.rank.points).map((p) => {
-          const band = rankBand(p);
-          const li = el("li", BAND_CLASS[band]);
-          li.append(el("span", "gpa-rank-n", band === "failed" ? t.listFailed : band === "none" ? "–" : nn(p.rank as number)));
-          const where = el("span");
-          const town = townOf(p.zip);
-          if (town) where.append(el("strong", "", town), " ");
-          where.append(el("span", "gpa-rank-zip", p.zip));
-          li.append(where, el("span", "gpa-rank-homes", p.households !== null ? fill(t.listHomes, { count: nn(p.households) }) : t.listHomesNone));
+    };
+
+    /* GPAM-06 every ZIP Code, in fix-first order */
+    const td = (text: string, num = false) => {
+      const cell = el("td", num ? "rd-num" : "");
+      cell.textContent = text;
+      return cell;
+    };
+    const drawTable = () => {
+      const body = q<HTMLElement>("[data-gpa-rows]");
+      q<HTMLElement>("[data-gpa-col-firms]").textContent = fill(t.colFirmsTrade, { trade: tradeLabel() });
+      const ranks = scanSide.state === "done" ? rankByZip(scanSide.data.rank.points) : null;
+      const homes = homesByZip();
+      const rows: MarketRow[] = market.state === "done" ? market.data.rows : auditZips.map((zip) => ({ zip, county: "", homes: null, pre1980: null, owner: null, firms: null }) as MarketRow);
+      const marketText = (x: string | null) => (market.state === "loading" ? va.cellLoading : market.state === "error" ? va.cellFailed : (x ?? va.cellMissing));
+      const share = (a: number | null | undefined, b: number | null | undefined) => {
+        const p = pct(a ?? null, b ?? null);
+        return p === null ? null : `${p}%`;
+      };
+      body.replaceChildren(
+        ...fixFirst(rows, gap).map((row) => {
+          const tr = el("tr");
+          const th = el("th");
+          th.scope = "row";
+          th.append(el("strong", "", row.zip));
+          const town = townOf(row.zip);
+          if (town) th.append(el("span", "gpa-tbl-town", town));
+          const g = gap(row.zip);
+          const swCell = el("td");
+          const sw = el("span", "mkey-sw gpa-tbl-sw");
+          sw.style.background = COLORS[g];
+          swCell.append(sw, el("span", "gpa-sr", GAP_LABEL[g]));
+          let rank: string;
+          if (!ranks) rank = scanSide.state === "loading" ? va.cellLoading : va.rankFailed;
+          else {
+            const point = ranks.get(row.zip);
+            const band = point ? rankBand(point) : "failed";
+            rank = band === "failed" ? va.rankFailed : band === "none" ? va.rankNone : fill(va.rankAt, { rank: nn(point!.rank as number) });
+          }
+          const page = el("td");
+          const href = webUrl(pagesByZip.get(row.zip)?.[0] ?? "");
+          if (href) {
+            const a = el("a", "", va.yes);
+            a.href = href;
+            a.rel = "nofollow noopener noreferrer";
+            a.title = shortUrl(href);
+            page.append(a);
+          } else page.textContent = pages.state === "done" || pages.state === "skipped" ? va.pageNone : pages.state === "loading" ? va.cellLoading : va.pageFailed;
+          const z = homes.get(row.zip)?.homes;
+          tr.append(
+            th,
+            swCell,
+            td(rank, true),
+            page,
+            td(marketText(row.homes === null ? null : nn(row.homes)), true),
+            td(marketText(share(z?.pre1980, z?.builtTotal)), true),
+            td(marketText(share(z?.owner, z?.occupied)), true),
+            td(market.state === "done" ? (row.firms === null ? va.firmsNone : nn(row.firms)) : marketText(null), true),
+          );
+          return tr;
+        }),
+      );
+    };
+
+    /* GPAM-07 the homes and rival firms in your ZIP Codes */
+    const drawMarket = () => {
+      const set = (key: string, text: string) => {
+        const node = q<HTMLElement>(`[data-gpa-mstat="${key}"]`);
+        if (node) node.textContent = text;
+      };
+      q<HTMLElement>("[data-gpa-firms-label]").textContent = fill(va.statFirms, { trade: lowerFirst(tradeLabel()) });
+      const preNote = q<HTMLElement>('[data-gpa-mnote="pre1980"]');
+      const partial = q<HTMLElement>("[data-gpa-partial]");
+      const firmsNote = q<HTMLElement>("[data-gpa-firms-partial]");
+      const bars = q<HTMLElement>("[data-gpa-bars]");
+      if (market.state !== "done") {
+        for (const k of ["homes", "pre1980", "owner", "firms"]) set(k, market.state === "loading" ? t.statLoading : va.statMissing);
+        preNote.textContent = "";
+        partial.hidden = true;
+        firmsNote.hidden = true;
+        bars.replaceChildren();
+        return;
+      }
+      const byZip = homesByZip();
+      const hs = auditZips.map((z) => byZip.get(z)?.homes ?? null);
+      const sum = (take: (h: NonNullable<(typeof hs)[number]>) => number | null) => {
+        const known = hs.filter((h): h is NonNullable<typeof h> => h !== null).map(take).filter((x): x is number => typeof x === "number");
+        return known.length ? known.reduce((a, b) => a + b, 0) : null;
+      };
+      const units = sum((h) => h.units);
+      const pre1980 = sum((h) => h.pre1980);
+      const built = sum((h) => h.builtTotal);
+      const owner = sum((h) => h.owner);
+      const occupied = sum((h) => h.occupied);
+      const firms = market.data.rows.map((r) => r.firms).filter((x): x is number => x !== null);
+      set("homes", units === null ? va.statMissing : nn(units));
+      const preShare = pct(pre1980, built);
+      set("pre1980", preShare === null ? va.statMissing : `${preShare}%`);
+      preNote.textContent = pre1980 === null ? "" : fill(va.statPre1980Note, { count: nn(pre1980) });
+      const ownShare = pct(owner, occupied);
+      set("owner", ownShare === null ? va.statMissing : `${ownShare}%`);
+      set("firms", firms.length ? nn(firms.reduce((a, b) => a + b, 0)) : va.statFirmsUnpublished);
+      const missing = hs.filter((h) => h === null || h.units === null).length;
+      partial.hidden = missing === 0;
+      partial.textContent = missing ? fill(va.sumPartial, { count: nn(missing) }) : "";
+      const unpublished = unpublishedFirms(market.data.rows);
+      firmsNote.hidden = unpublished === 0;
+      firmsNote.textContent = unpublished ? fill(va.firmsPartial, { count: nn(unpublished) }) : "";
+      const rowsWithPre = market.data.rows.filter((r) => r.pre1980 !== null).sort((a, b) => (b.pre1980 as number) - (a.pre1980 as number));
+      const top = rowsWithPre[0]?.pre1980 ?? 1;
+      bars.replaceChildren(
+        ...rowsWithPre.map((r, i) => {
+          const li = el("li", i === 0 ? "is-hi" : "");
+          const label = el("span", "rd-bar-l");
+          label.append(el("strong", "", r.zip));
+          const town = townOf(r.zip);
+          if (town) label.append(el("small", "", town));
+          const bar = el("span", "rd-bar");
+          const fillEl = el("span");
+          fillEl.style.width = `${Math.max(1.5, (100 * (r.pre1980 as number)) / (top || 1)).toFixed(1)}%`;
+          bar.append(fillEl);
+          li.append(label, bar, el("span", "rd-bar-v", nn(r.pre1980 as number)));
           return li;
         }),
       );
-      requestAnimationFrame(drawMap);
     };
 
     const renderReview = (r: ScanResult, name: string) => {
@@ -1226,32 +1473,22 @@ const em = toolEmailWords(doc);
       note.textContent = t.reviewTest;
     };
 
-    /* town pages (GPA-04 A), from the website on the Google listing */
+    /* GPAM-08 town pages, from the website in the form (filled in from the Google listing) */
     const townsSec = q<HTMLElement>("[data-gpa-towns-sec]");
     const townsMsg = q<HTMLElement>("[data-gpa-towns-msg]");
     const townsList = q<HTMLElement>("[data-gpa-towns]");
     const townsTitle = q<HTMLElement>("[data-gpa-towns-title]");
-    const townsStatN = q<HTMLElement>("[data-gpa-towns-n]");
-    const townsStatLabel = q<HTMLElement>("[data-gpa-towns-label]");
-    const townsStatText = q<HTMLElement>("[data-gpa-towns-text]");
-    const sitePages = latestOnly(async (path: string) => {
-      const r = await getJson(path);
-      if (!r.ok) throw r.code;
-      return r.body as unknown as SitePagesResult;
-    });
     const townsLead = q<HTMLElement>("[data-gpa-towns-lead]");
-    const townsStat = q<HTMLElement>("[data-gpa-towns-stat]");
     /** A state with no towns to list (loading, no website, unreadable site): its words as the heading. */
-    const townsState = (heading: string, stat: string) => {
+    const townsState = (heading: string) => {
+      townsSec.hidden = false;
       townsTitle.textContent = heading;
       townsLead.hidden = true;
       townsMsg.textContent = "";
       townsList.replaceChildren();
-      townsStatN.textContent = "";
-      townsStatLabel.textContent = stat;
-      townsStatText.textContent = "";
     };
     const renderTowns = (towns: TownMatch[]) => {
+      townsSec.hidden = false;
       const found = towns.filter((x) => x.pages.length > 0);
       const missing = towns.filter((x) => x.pages.length === 0);
       const total = towns.length;
@@ -1259,15 +1496,11 @@ const em = toolEmailWords(doc);
       const mark = total === 1 ? t.townsMarkOne : t.townsMark;
       setMarked(townsTitle, `${title} ${mark}`, mark);
       townsLead.hidden = false;
-      townsMsg.textContent = "";
-      townsStatN.textContent = fill(t.townsStat, { found: nn(found.length), total: nn(total) });
-      townsStatLabel.textContent = total === 1 ? t.townsStatLabelOne : t.townsStatLabel;
       const and = t.listAnd;
-      const parts = [
+      townsMsg.textContent = [
         found.length ? fill(found.length === 1 ? t.townsHaveOne : t.townsHave, { list: joinNames(found.map((x) => x.name), and) }) : "",
         missing.length ? fill(missing.length === 1 ? t.townsMissingOne : t.townsMissing, { list: joinNames(missing.map((x) => x.name), and) }) : "",
-      ].filter(Boolean);
-      townsStatText.textContent = parts.join(" ");
+      ].filter(Boolean).join(" ");
       const examples = found.map((x) => ({ name: x.name, url: x.pages[0] }));
       townsList.replaceChildren(
         ...towns.map((town) => {
@@ -1290,46 +1523,18 @@ const em = toolEmailWords(doc);
         }),
       );
     };
-    const hideTowns = () => {
-      townsSec.hidden = true;
-      townsStat.hidden = true;
-    };
-    const loadTowns = (r: ScanResult) => {
-      townsSec.hidden = false;
-      townsStat.hidden = false;
-      const host = r.place.website ? siteHost(r.place.website) : null;
-      if (!host) return townsState(t.townsNoSite, t.townsStatNoSite);
-      const zips = r.rank.area === "zips" ? r.rank.points.map((p) => p.zip) : null;
-      const county = r.rank.area !== "zips" ? r.rank.county : null;
-      if (!zips?.length && !county) return hideTowns();
-      townsState(fill(t.townsLoading, { site: host }), t.townsStatLoading);
-      sitePages(sitePagesPath({ site: host, zips, county })).then(
-        (res) => {
-          if (!res) return;
-          if (!res.towns || res.towns.length === 0) return hideTowns();
-          renderTowns(res.towns);
-        },
-        (code: unknown) => townsState(code === "not-found" ? fill(t.townsNoSitemap, { site: host }) : fill(t.townsFailed, { site: host }), t.townsStatUnread),
-      );
-    };
-
-    const render = async (r: ScanResult) => {
-      const name = r.place.name ?? picker.choice?.name ?? t.nameMissing;
-      lastScan = r;
-      lastName = name;
-      const counties = r.rank.points.map((p) => p.county);
-      const fips = r.rank.county ?? counties.sort((a, b) => counties.filter((c) => c === b).length - counties.filter((c) => c === a).length)[0] ?? area?.geo.county.fips ?? null;
-      lastGeo = fips ? await loadGeo(fips) : null;
-      renderOverview(r, name);
-      renderChecklist(r, name);
-      renderReview(r, name);
-      q<HTMLElement>("[data-gpa-src-date]").textContent = fill(t.srcProfileText, { date: formatDate(new Date()) ?? "" });
-      results.hidden = false;
-      renderRank(r);
-      loadTowns(r);
-      const title = q<HTMLElement>("[data-gpa-over-title]");
-      title.focus({ preventScroll: true });
-      title.scrollIntoView({ behavior: "smooth", block: "start" });
+    let pagesError: unknown = null;
+    const drawTowns = () => {
+      if (!auditSite) return townsState(t.townsNoSite);
+      if (pages.state === "loading") return townsState(fill(t.townsLoading, { site: auditSite }));
+      if (pages.state === "error") return townsState(pagesError === "not-found" ? fill(t.townsNoSitemap, { site: auditSite }) : fill(t.townsFailed, { site: auditSite }));
+      if (pages.state !== "done") return;
+      const towns = pages.data.towns ?? [];
+      if (towns.length === 0) {
+        townsSec.hidden = true;
+        return;
+      }
+      renderTowns(towns);
     };
 
     q<HTMLButtonElement>("[data-gpa-copy]").addEventListener("click", async () => {
@@ -1340,14 +1545,9 @@ const em = toolEmailWords(doc);
       note.textContent = done ? t.copyDone : t.copyFailed;
     });
 
-    /* ---------- the scan ---------- */
-    const scan = latestOnly(async (path: string): Promise<ScanResult> => {
-      const r = await getJson(path);
-      if (!r.ok) throw r.code;
-      return r.body as unknown as ScanResult;
-    });
-
+    /* ---------- the audit: the scan, the site's pages and the market, side by side ---------- */
     let running = false;
+    let wasBusy = false;
     const setRunning = (on: boolean) => {
       running = on;
       root.setAttribute("aria-busy", String(on));
@@ -1355,6 +1555,111 @@ const em = toolEmailWords(doc);
       if (on) run.setAttribute("aria-disabled", "true");
       else run.removeAttribute("aria-disabled");
       run.textContent = on ? t.runBusy : chosenName ? fill(t.runButtonPicked, { business: chosenName }) : t.runButton;
+    };
+    const draw = () => {
+      renderOverview();
+      drawMap();
+      drawTable();
+      drawMarket();
+      drawTowns();
+      const busy = loading();
+      results.setAttribute("aria-busy", String(busy));
+      if (wasBusy && !busy) setRunning(false);
+      wasBusy = busy;
+    };
+
+    const scanOnce = latestOnly(async (path: string): Promise<ScanResult> => {
+      const r = await getJson(path);
+      if (!r.ok) throw r.code;
+      return r.body as unknown as ScanResult;
+    });
+
+    const runAudit = (path: string, words: string, county: string | null) => {
+      const mine = ++runTurn;
+      const current = () => mine === runTurn;
+      const fips = countiesFor(auditZips, index);
+      const main = county ?? fips[0] ?? null;
+      const nameValues = { county: main ? (countyNames[main] ?? main) : "" };
+      setStatus(status, "loading", { phrase: words });
+      setRunning(true);
+      wasBusy = true;
+
+      // The map's county: the one holding most of the chosen ZIP Codes.
+      lastGeo = null;
+      if (main) void loadGeo(main).then((g) => {
+        if (!current()) return;
+        lastGeo = g;
+        draw();
+      });
+
+      scanSide = { state: "loading" };
+      scanOnce(path).then(
+        (result) => {
+          if (!result || !current()) return;
+          setStatus(status, "idle");
+          scanSide = { state: "done", data: result };
+          lastScan = result;
+          lastName = result.place.name ?? picker.choice?.name ?? t.nameMissing;
+          renderProfileStats(result);
+          renderChecklist(result, lastName);
+          renderReview(result, lastName);
+          renderMapHead(result);
+          q<HTMLElement>("[data-gpa-src-date]").textContent = fill(t.srcProfileText, { date: formatDate(new Date()) ?? "" });
+          draw();
+          const title = q<HTMLElement>("[data-gpa-over-title]");
+          title.focus({ preventScroll: true });
+          title.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+        (code: unknown) => {
+          if (!current()) return;
+          scanSide = { state: "error" };
+          setStatus(status, "error", { reason: errorReason(code, t) });
+          draw();
+        },
+      );
+
+      pagesByZip = new Map();
+      pagesError = null;
+      if (auditSite) {
+        const site = auditSite;
+        pages = { state: "loading" };
+        setStatus(siteStatus, "loading", { site });
+        getJson(sitePagesPath({ site, zips: county ? null : auditZips, county })).then((r) => {
+          if (!current()) return;
+          if (r.ok) {
+            const data = r.body as unknown as SitePagesResult;
+            pages = { state: "done", data };
+            pagesByZip = pagesOf(data).byZip;
+            setStatus(siteStatus, "idle");
+          } else {
+            pages = { state: "error" };
+            pagesError = r.code;
+            setStatus(siteStatus, "error", { site }, va[SITE_ERROR_KEY[r.code] ?? "siteError"]);
+          }
+          draw();
+        });
+      } else {
+        pages = { state: "skipped" };
+        setStatus(siteStatus, "empty");
+      }
+
+      market = { state: "loading" };
+      setStatus(marketStatus, "loading", nameValues);
+      Promise.all(fips.map((f) => loadCounty(f))).then(
+        (payloads) => {
+          if (!current()) return;
+          market = { state: "done", data: { rows: marketRows(auditZips, payloads, naics), payloads } };
+          setStatus(marketStatus, "idle");
+          draw();
+        },
+        () => {
+          if (!current()) return;
+          market = { state: "error" };
+          setStatus(marketStatus, "error", nameValues);
+          draw();
+        },
+      );
+      draw();
     };
 
     form.addEventListener("submit", (e) => {
@@ -1366,26 +1671,22 @@ const em = toolEmailWords(doc);
       setPhraseError(words ? "" : fill(t.phraseRequired, { min: limits.min, max: limits.max }));
       const noZips = (!!area && !area.all && area.picked.size === 0) || (!area && !countyWrap.hidden);
       zipsErr.textContent = noZips ? t.zipsNone : "";
+      const rawSite = siteInput.value.trim();
+      const host = rawSite ? siteHost(rawSite) : null;
+      const siteMsg = rawSite && !host ? va.errSite : "";
+      setFieldError(siteInput, siteErr, siteMsg);
       if (!choice) return picker.focus();
+      if (siteMsg) return siteInput.focus();
       if (!words) return phrase.focus();
       if (noZips) return (zipGrid.querySelector<HTMLButtonElement>("button") ?? countySelect).focus();
       const zips = area && !area.all ? [...area.picked].sort() : null;
       const county = area?.all ? area.geo.county.fips : null;
-      const path = scanPath({ place: choice.placeId, phrase: words, zips, county });
-      setStatus(status, "loading", { phrase: words });
-      setRunning(true);
-      scan(path).then(
-        async (result) => {
-          if (!result) return;
-          setStatus(status, "idle");
-          setRunning(false);
-          await render(result);
-        },
-        (code: unknown) => {
-          setRunning(false);
-          setStatus(status, "error", { reason: errorReason(code, t) });
-        },
-      );
+      auditZips = zips ?? (area ? area.offered.map((z) => z.zip) : []);
+      auditSite = host;
+      naics = tradeSelect.value;
+      lastName = choice!.name;
+      results.hidden = false;
+      runAudit(scanPath({ place: choice!.placeId, phrase: words, zips, county }), words, county);
     });
   }
 

@@ -25,7 +25,7 @@ export function mailtoSummary(to: string, subject: string, body: string, more = 
 }
 
 export type ToolEmailOptions = {
-  /** The tool's address, e.g. "google-profile-audit": the lead's service id. */
+  /** The tool's address, e.g. "local-seo-gbp-audit": the lead's service id. */
   tool: string;
   /** What the result on screen is for (a business, county or address), named in the subject; "" for none. */
   name?: () => string;

@@ -14,17 +14,17 @@ import { hoursSummary } from "./zips";
 /** Keys shown as written: no {tokens} allowed. */
 export const PLAIN_KEYS = [
   // form (GPA-00 B)
-  "formTitle", "formMark", "formLead", "formAfterHint", "exampleTag", "heroMapLabel", "noScript",
+  "formTitle", "formMark", "formLead", "formAfterHint", "formPickedLead", "tradeHint", "exampleTag", "heroMapLabel", "noScript",
   // what you get (GPA-00b A)
   "wygTitle", "wygMark", "wygLead", "wygMapTitle", "wygMapText", "wygChecksTitle", "wygChecksText", "wygRatingTitle", "wygRatingText", "wygReviews",
-  "wygCheck1", "wygCheck2", "wygCheck3", "wygCheck4", "wygCheck5", "wygCheck6", "wygCheck7", "wygCheck8", "bandTop", "bandNear", "bandDeep", "bandNone",
+  "wygRowsTitle", "wygRowsText", "wygCheck1", "wygCheck2", "wygCheck3", "wygCheck4", "wygCheck5", "wygCheck6", "wygCheck7", "wygCheck8", "bandTop", "bandNear", "bandDeep", "bandNone",
   "businessLabel", "businessPlaceholder", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired", "businessChange", "notListed", "notYours",
   "phraseLabel", "phraseHint", "phraseOwn", "runButton", "runBusy", "photoCredit",
   "zipsLabel", "zipsNone", "zipsNoArea", "zipsLoading", "zipsFailed", "zipsHidden", "zipsPickTitle", "zipsPickedOne", "countyLabel", "countyChoose",
   "error.badRequest", "error.notFound", "error.rateLimited", "error.upstreamFailed", "error.notConfigured", "error.network",
   "nameMissing",
   // overview (GPA-01 A)
-  "overTilesLabel", "tileNone", "tileFailed", "checksStatLabel", "townsStatLabel", "townsStatLabelOne", "townsStatNoSite", "townsStatUnread", "townsStatLoading", "listAnd",
+  "overGapLead", "statMissLabel", "statPagesLabel", "statPagesNone", "statLoading", "overTilesLabel", "tileNone", "tileFailed", "checksStatLabel", "townsStatLabel", "townsStatLabelOne", "townsStatNoSite", "townsStatUnread", "townsStatLoading", "listAnd",
   // checklist (GPA-02 A)
   "checksTitle", "checksMark", "checksLead", "state.pass", "state.fail", "cardCall", "cardDirections", "cardReview", "cardPhotos", "cardHoursNone",
   "check.status.title", "check.status.pass", "check.status.failTemporary", "check.status.failPermanent", "check.status.failFuture", "check.status.failUnknown",
@@ -38,13 +38,13 @@ export const PLAIN_KEYS = [
   "check.posts.title", "check.posts.failNever",
   "check.replies.title",
   // rank (GPA-03 A)
-  "rankTitle", "rankLead", "rankNoArea", "mapOff", "mapFailed", "listTitle", "listHomesNone", "listFailed",
+  "mapTitle", "mapMark", "tableTitle", "tableMark", "tableLead", "firmsNote", "rankTitle", "rankLead", "rankNoArea", "mapOff", "mapFailed", "listTitle", "listHomesNone", "listFailed",
   // town pages (GPA-04 A)
   "townsLead", "townNone", "townsNoSite",
   // review (GPA-05 A)
   "reviewTitle", "reviewMark", "reviewLead", "signTitle", "reviewLinkLabel", "copyButton", "reviewOpen", "newTab", "reviewTest", "copyDone", "copyFailed", "qrTooLong", "reviewMissing",
   // sources (GPA-06 A)
-  "sourcesLabel", "srcProfile", "srcHomes", "srcPages", "srcPagesText", "srcMap", "srcMapText",
+  "sourcesLabel", "srcProfile", "srcFirms", "srcHomes", "srcPages", "srcPagesText", "srcMap", "srcMapText",
 ] as const;
 
 /** Keys with {tokens}, and the only tokens each may use. */
@@ -58,9 +58,9 @@ export const TEMPLATES = {
   runButtonPicked: ["business"],
   zipsTitle: ["count"],
   zipsTitleOne: [],
-  zipsNote: ["county", "phrase"],
-  zipsNoteNoPhrase: ["county"],
-  zipsNoteArea: ["county"],
+  zipsNote: ["county", "phrase", "max"],
+  zipsNoteNoPhrase: ["county", "max"],
+  zipsNoteArea: ["county", "max"],
   zipsAllTitle: ["count"],
   zipsPicked: ["count"],
   zipsPickNote: ["county"],
@@ -70,6 +70,19 @@ export const TEMPLATES = {
   zipsMax: ["max"],
   scanLoading: ["phrase"],
   scanError: ["reason"],
+  overGapTitle: ["name"],
+  overGapMark: ["missing", "total"],
+  overGapNoneTitle: ["name"],
+  overGapNoneMark: ["total"],
+  statMiss: ["missing", "total"],
+  statMissHomes: ["count"],
+  statTop: ["found", "checked"],
+  statTopLabel: ["top"],
+  statPages: ["found", "total"],
+  statHomesAll: ["total"],
+  mapFor: ["phrase"],
+  colFirmsTrade: ["trade"],
+  srcFirmsText: ["name"],
   overTitle: ["name", "top"],
   overMark: ["found", "checked"],
   overMarkOne: ["found"],
@@ -134,7 +147,7 @@ export const COPY_KEYS = [...PLAIN_KEYS, ...(Object.keys(TEMPLATES) as TemplateK
 export const COPY_TOKENS: Record<string, readonly string[]> = { ...Object.fromEntries(PLAIN_KEYS.map((k) => [k, []])), ...TEMPLATES };
 
 /** Highlighted words each title must contain (checked at build time). */
-export const MARKS = [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["checksTitle", "checksMark"], ["reviewTitle", "reviewMark"]] as const;
+export const MARKS = [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["checksTitle", "checksMark"], ["reviewTitle", "reviewMark"], ["tableTitle", "tableMark"]] as const;
 
 const ERROR_KEY: Record<ScanError | "network", PlainKey> = {
   "bad-request": "error.badRequest",

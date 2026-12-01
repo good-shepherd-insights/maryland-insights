@@ -6,8 +6,7 @@ import { renderTool, textOf } from "./harness";
 
 /** Every tool that gained "Email me …", its page id, its component folder and its button words. */
 const TOOLS = [
-  { slug: "google-profile-audit", dir: "local-seo-checks", button: "Email me this audit" },
-  { slug: "local-seo-audit", dir: "visibility-audit", button: "Email me this audit" },
+  { slug: "local-seo-gbp-audit", dir: "local-seo-checks", button: "Email me this audit" },
   { slug: "service-area-page-planner", dir: "town-page-planner", button: "Email me my town page plan" },
   { slug: "zip-code-housing-data", dir: "zip-demand-report", button: "Email me this housing report" },
   { slug: "beps-covered-buildings", dir: "beps-buildings", button: "Email me my building's BEPS deadlines" },

@@ -6,20 +6,23 @@ import { fill } from "../../../src/lib/tools/text";
 import { getJson } from "../../../src/lib/tools/client";
 import { fixture, renderTool, textOf } from "../harness";
 
-const SLUG = "google-profile-audit";
+const SLUG = "local-seo-gbp-audit";
 const doc = () => fixture(SLUG);
 const t = (): ScanCopy => copy(doc(), COPY_KEYS, { tokens: COPY_TOKENS }) as ScanCopy;
 const without = (key: string): ToolPage => ({ ...doc(), copy: doc().copy.filter((c) => c.key !== key) });
 const withValue = (key: string, value: string): ToolPage => ({ ...doc(), copy: doc().copy.map((c) => (c.key === key ? { ...c, value } : c)) });
 
-describe("Google Profile Audit page (approved boards GPA-00 B to GPA-06 A)", () => {
+describe("Local SEO / GBP Audit page (approved merged boards GPAM-01 to GPAM-12)", () => {
   it("renders the form, the hidden results and the sources from the document", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
     const c = t();
-    for (const k of ["formTitle", "formLead", "businessLabel", "phraseLabel", "runButton", "checksTitle", "checksLead", "rankLead", "listTitle", "reviewTitle", "reviewLead", "signTitle", "copyButton", "reviewTest", "overTilesLabel"] as const) expect(text).toContain(c[k]);
+    for (const k of ["formLead", "businessLabel", "phraseLabel", "runButton", "checksTitle", "checksLead", "rankLead", "reviewTitle", "reviewLead", "signTitle", "copyButton", "reviewTest", "overGapLead", "statMissLabel", "statPagesLabel", "tableLead", "firmsNote", "tradeHint"] as const) expect(text, k).toContain(c[k]);
+    // The tool's name leads the h1, highlighted.
+    expect(html).toMatch(/<h1[^>]*id="gpa-form-h"[^>]*><mark>Local SEO \/ GBP Audit:<\/mark>/);
     // Highlighted words of each fixed heading are in a <mark>.
-    expect(html).toContain(`<mark>${c.formMark}</mark>`);
+    expect(html).toContain(`<mark>${c.formMark}:</mark>`);
+    expect(html).toContain(`<mark>${c.tableMark}</mark>`);
     expect(html).toContain(`<mark>${c.checksMark}</mark>`);
     expect(html).toContain(`<mark>${c.reviewMark}</mark>`);
     expect(html).toContain('role="combobox"');
@@ -130,7 +133,7 @@ describe("Google Maps attribution (Places API policies)", () => {
   it("shows the official logo, labelled and untranslated, by every block of Google content", async () => {
     const html = await renderTool(SLUG);
     const marks = html.match(/<span class="gmp-attribution[^"]*" translate="no"><img src="\/tools\/google-maps-logo\.svg" width="98" height="18" alt="Google Maps"/g) ?? [];
-    // Business search, overview tiles, rating, listing card, check list, map, rank list, review sign, review link.
+    // Business search, Maps top 3 stat, rating, listing card, check list, map, ZIP table, review sign, review link.
     expect(marks.length).toBe(9);
     const { readFileSync } = await import("node:fs");
     const logo = readFileSync(new URL("../../../public/tools/google-maps-logo.svg", import.meta.url), "utf8");
@@ -152,5 +155,65 @@ describe("business-first form (the live Local SEO page's lookup)", () => {
     expect(fill(c.runButtonPicked, { business: "Acme" })).toBe("Audit Acme");
     expect(c.phraseLabel).toBe("Google search keyword");
     expect(html).toContain('placeholder="Ames HVAC Services"');
+  });
+});
+
+describe("nothing of the Local SEO Audit is lost (its words under va.)", () => {
+  const va = (k: string) => doc().copy.find((x) => x.key === `va.${k}`)?.value as string;
+
+  it("keeps every Local SEO Audit word, and renders its form fields, map key, table, market, call to action and sources", async () => {
+    const html = await renderTool(SLUG);
+    const text = textOf(html);
+    for (const k of ["siteLabel", "siteHint", "tradeLabel", "colZip", "colRank", "colPage", "colHomes", "colPre1980", "colOwner", "statHomes", "statPre1980", "statOwner", "statFirmsNote", "barsTitle", "ctaLine", "ctaLabel"]) expect(text, k).toContain(va(k));
+    expect(html).toContain(`<mark>${va("marketMark")}</mark>`);
+    expect(html).toContain(`<mark>${va("ctaMark")}</mark>`);
+    expect(html).toContain(`href="${va("ctaHref")}"`);
+    for (const k of ["legendBoth", "legendMaps", "legendPage", "legendNone"]) expect(text, k).toContain(va(k));
+    for (const sel of ["data-gpa-site", "data-gpa-trade", "data-gpa-map", "data-gpa-legend", "data-gpa-rows", "data-gpa-bars", 'data-gpa-mstat="firms"', "data-gpa-towns-sec"]) expect(html, sel).toContain(sel);
+    expect(text).toContain("County Business Patterns");
+  });
+
+  it("offers every trade in the firm data, labelled from its copy", async () => {
+    const html = await renderTool(SLUG);
+    const { industries } = await import("../../../src/lib/tools/data");
+    for (const naics of Object.keys(industries)) {
+      const label = va(`trade${naics}`);
+      expect(label, naics).toBeTruthy();
+      expect(html).toContain(`<option value="${naics}"`);
+    }
+    expect(html).toMatch(/<option value="238220" selected/);
+  });
+
+  it("draws the example from real Census ZIP Code shapes, shaded by where the business shows up, tagged as an example", async () => {
+    const html = await renderTool(SLUG);
+    expect(html.match(/<svg class="zmap"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html.match(/Example results/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(textOf(html)).toContain(`${va("legendNone")}: 3`);
+  });
+
+  it("hands the script the ZIP index, county names and the Local SEO Audit words, and stays small", async () => {
+    const html = await renderTool(SLUG);
+    const json = /data-tool-props="gpa"[^>]*>([^<]*)</.exec(html)?.[1];
+    const props = JSON.parse(json!.replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+    expect(props.index["021"]).toContain("21701");
+    expect(props.countyNames["021"]).toBe("Frederick County");
+    expect(props.va.legendNone).toBe(va("legendNone"));
+    expect(props.va.ctaLine).toBeUndefined();
+  });
+
+  it("fails the build when a kept Local SEO Audit word is missing or its call to action points off-site", async () => {
+    await expect(renderTool(without("va.gapsOutside"))).rejects.toThrow(/missing copy: va.gapsOutside/);
+    await expect(renderTool(withValue("va.ctaHref", "http://elsewhere.example"))).rejects.toThrow(/va.ctaHref/);
+    await expect(renderTool(withValue("va.marketMark", "Nope"))).rejects.toThrow(/va.marketMark/);
+  });
+
+  it("merges both tools' FAQs and sources, with no duplicate addresses and no retired question", () => {
+    const faqs = doc().faqs ?? [];
+    expect(faqs.length).toBe(16);
+    expect(faqs.some((f) => /check my Business Profile/i.test(f.question))).toBe(false);
+    const urls = (doc().sources ?? []).map((x) => x.url);
+    expect(new Set(urls).size).toBe(urls.length);
+    expect(urls.some((u) => u.includes("sitemaps.org"))).toBe(true);
+    expect(urls.some((u) => u.includes("support.google.com/business/answer/7091"))).toBe(true);
   });
 });

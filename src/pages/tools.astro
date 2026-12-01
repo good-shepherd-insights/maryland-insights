@@ -30,7 +30,7 @@ const onSiteShot = (t: any) => {
   const slug = /^\/tools\/([a-z0-9-]+)$/.exec(t?.link ?? "")?.[1];
   return slug ? { src: `/images/tools/${slug}.png`, label: `marylandinsights.com/tools/${slug}` } : null;
 };
-const HERO_FIRST = ["/tools/google-profile-audit", "/tools/local-seo-audit", "/tools/local-news-planner", "/tools/zip-code-housing-data"];
+const HERO_FIRST = ["/tools/local-seo-gbp-audit", "/tools/local-news-planner", "/tools/zip-code-housing-data", "/tools/beps-covered-buildings"];
 const onSite = tools.filter((t: any) => onSiteShot(t));
 const heroTools = [...HERO_FIRST.map((l) => onSite.find((t: any) => t.link === l)).filter(Boolean), ...onSite.filter((t: any) => !HERO_FIRST.includes(t.link))].slice(0, 4);
 // A tool on this site (/tools/<slug>) opens in the same tab; an external site opens in a new one.
