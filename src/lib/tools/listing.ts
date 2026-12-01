@@ -46,6 +46,8 @@ export type ListingDetails = {
   location?: { lat: number; lng: number } | null;
   /** True when the listing hides its address and shows service areas instead. */
   serviceAreaOnly?: boolean;
+  /** Google's primary type code ("roofing_contractor"), when it gives one. */
+  primaryType?: string | null;
 };
 /** Why a lookup failed, from the endpoint's status. "not-business" means the place is not a business. */
 export type LookupFailure = "rate-limited" | "not-configured" | "not-business" | "failed";
@@ -116,6 +118,7 @@ export function readDetails(body: unknown): ListingDetails | null {
     countyFips: typeof b.countyFips === "string" && /^\d{3}$/.test(b.countyFips) ? b.countyFips : null,
     location: pointOf(b.location),
     serviceAreaOnly: b.serviceAreaOnly === true,
+    primaryType: typeof b.primaryType === "string" && /^[a-z_]{2,60}$/.test(b.primaryType) ? b.primaryType : null,
   };
 }
 

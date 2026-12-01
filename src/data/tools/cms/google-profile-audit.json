@@ -42,7 +42,7 @@
     {
       "_key": "g002",
       "key": "formLead",
-      "value": "Pick your listing, then the words customers search."
+      "value": "Find your business, then pick what customers search for."
     },
     {
       "_key": "g003",
@@ -52,12 +52,12 @@
     {
       "_key": "g004",
       "key": "businessLabel",
-      "value": "Your Google listing"
+      "value": "Find your business on Google"
     },
     {
-      "_key": "g005",
-      "key": "businessHint",
-      "value": "Start typing your business name as it appears on Google, then pick it from the list."
+      "_key": "g901",
+      "key": "businessPlaceholder",
+      "value": "Start typing your business name"
     },
     {
       "_key": "g006",
@@ -107,12 +107,22 @@
     {
       "_key": "g015",
       "key": "phraseLabel",
-      "value": "Search phrase to check"
+      "value": "What do customers search to find you?"
     },
     {
       "_key": "g016",
       "key": "phraseHint",
-      "value": "The words a customer types to find a business like yours, such as “AC repair” or “roofer”. Leave out the town: we search from each ZIP Code area for you."
+      "value": "Tap one, or type your own."
+    },
+    {
+      "_key": "g902",
+      "key": "phraseHintTrade",
+      "value": "Picked for {trade}. Tap one, or type your own."
+    },
+    {
+      "_key": "g903",
+      "key": "phraseOwn",
+      "value": "Your own search words"
     },
     {
       "_key": "g017",
@@ -203,6 +213,41 @@
       "_key": "g034",
       "key": "zipsFailed",
       "value": "The ZIP Code map did not load. Reload the page to try again."
+    },
+    {
+      "_key": "g910",
+      "key": "zipsHidden",
+      "value": "Your Google listing hides its address, so pick your county, then tap the ZIP Codes you serve."
+    },
+    {
+      "_key": "g911",
+      "key": "zipsPickTitle",
+      "value": "Pick your ZIP Codes"
+    },
+    {
+      "_key": "g912",
+      "key": "zipsPicked",
+      "value": "{count} ZIP Codes picked"
+    },
+    {
+      "_key": "g920",
+      "key": "zipsPickedOne",
+      "value": "1 ZIP Code picked"
+    },
+    {
+      "_key": "g913",
+      "key": "zipsPickNote",
+      "value": "in {county}. Tap the ones you serve. We search your phrase from the middle of each gold one."
+    },
+    {
+      "_key": "g914",
+      "key": "countyLabel",
+      "value": "Your county"
+    },
+    {
+      "_key": "g915",
+      "key": "countyChoose",
+      "value": "Choose a county"
     },
     {
       "_key": "g035",
@@ -458,6 +503,11 @@
       "_key": "g084",
       "key": "cardHoursNone",
       "value": "No hours listed"
+    },
+    {
+      "_key": "g904",
+      "key": "photoCredit",
+      "value": "Photos:"
     },
     {
       "_key": "g085",

@@ -15,9 +15,9 @@ import { hoursSummary } from "./zips";
 export const PLAIN_KEYS = [
   // form (GPA-00 B)
   "formTitle", "formMark", "formLead", "noScript",
-  "businessLabel", "businessHint", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired", "businessChange",
-  "phraseLabel", "phraseHint", "runButton", "runBusy",
-  "zipsLabel", "zipsNone", "zipsNoArea", "zipsLoading", "zipsFailed",
+  "businessLabel", "businessPlaceholder", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired", "businessChange",
+  "phraseLabel", "phraseHint", "phraseOwn", "runButton", "runBusy", "photoCredit",
+  "zipsLabel", "zipsNone", "zipsNoArea", "zipsLoading", "zipsFailed", "zipsHidden", "zipsPickTitle", "zipsPickedOne", "countyLabel", "countyChoose",
   "error.badRequest", "error.notFound", "error.rateLimited", "error.upstreamFailed", "error.notConfigured", "error.network",
   "nameMissing",
   // overview (GPA-01 A)
@@ -48,12 +48,15 @@ export const PLAIN_KEYS = [
 export const TEMPLATES = {
   businessPicked: ["name"],
   phraseRequired: ["min", "max"],
+  phraseHintTrade: ["trade"],
   zipsTitle: ["count"],
   zipsTitleOne: [],
   zipsNote: ["county", "phrase"],
   zipsNoteNoPhrase: ["county"],
   zipsNoteArea: ["county"],
   zipsAllTitle: ["count"],
+  zipsPicked: ["count"],
+  zipsPickNote: ["county"],
   zipsAllNote: ["county"],
   zipsAll: ["count"],
   zipsNear: ["count"],

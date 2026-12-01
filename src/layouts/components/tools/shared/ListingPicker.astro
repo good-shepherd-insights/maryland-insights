@@ -17,9 +17,11 @@ type Props = {
   listLabel: string;
   /** Words for the button that undoes a pick; no button without it. */
   change?: string;
+  /** Example text shown in the empty field. */
+  placeholder?: string;
   copy: ListingCopy;
 };
-const { id, label, hint, listLabel, change, copy } = Astro.props as Props;
+const { id, label, hint, listLabel, change, placeholder, copy } = Astro.props as Props;
 if (!/^[A-Za-z][\w-]*$/.test(id)) throw new Error(`ListingPicker: "${id}" is not a usable id.`);
 for (const k of ["searching", "none", "error", "picked"] as const) if (!copy[k]?.trim()) throw new Error(`ListingPicker: copy.${k} is empty.`);
 const bad = tokensOf(copy.picked).filter((t) => t !== "name");
@@ -48,6 +50,7 @@ const described = [hint ? `${id}-hint` : null, `${id}-msg`, `${id}-picked`, `${i
       aria-controls={`${id}-list`}
       aria-describedby={described}
       maxlength={LISTING_LIMITS.maxChars}
+      placeholder={placeholder}
       data-listing-input
     />
     <ul class="tl-combo-list" id={`${id}-list`} role="listbox" aria-label={listLabel} hidden data-listing-list></ul>

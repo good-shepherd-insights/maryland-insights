@@ -96,7 +96,7 @@ describe("market", () => {
 });
 
 const scan = (over: Partial<ScanResult> = {}): ScanResult => ({
-  place: { id: "ChIJ123456789", name: "Acme", address: null, zip: "21701", county: "021", mapsUri: null, website: null, location: null },
+  place: { id: "ChIJ123456789", name: "Acme", address: null, zip: "21701", county: "021", mapsUri: null, website: null, location: null, photos: [] },
   checks: [
     { id: "status", state: "pass", detail: null },
     { id: "category", state: "pass", label: "HVAC contractor" },

@@ -163,6 +163,8 @@ export type ScanResult = {
     website: string | null;
     /** Where Google puts the listing on the map, for the pin; null when it gives no point. */
     location: { lat: number; lng: number } | null;
+    /** Up to four of the listing's photos: Google's photo name and the attributions Google requires shown with it. */
+    photos: Array<{ name: string; attributions: Array<{ name: string; uri: string | null }> }>;
   };
   checks: Check[];
   /** Google's "write a review" link for the listing. */

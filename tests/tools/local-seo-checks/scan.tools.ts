@@ -252,6 +252,11 @@ describe("audit", () => {
     expect(check({}, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "storefront" });
   });
 
+  it("counts the Maps category label as a category when Google gives no type code", () => {
+    expect(check({ googleMapsTypeLabel: { text: "Lighting Contractor" } }, "category")).toEqual({ id: "category", state: "pass", label: "Lighting Contractor" });
+    expect(check({ primaryType: "roofing_contractor", primaryTypeDisplayName: { text: "Roofing Contractor" } }, "category")).toEqual({ id: "category", state: "pass", label: "Roofing Contractor" });
+  });
+
   it("keeps Google's opening-hours lines for the summary", () => {
     expect(check({ regularOpeningHours: { weekdayDescriptions: ["Monday: 7:00 AM – 5:00 PM", 42, ""] } }, "hours")).toEqual({ id: "hours", state: "pass", days: ["Monday: 7:00 AM – 5:00 PM"] });
   });

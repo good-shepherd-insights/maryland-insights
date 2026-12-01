@@ -275,6 +275,8 @@ async function handleDetails(apiKey: string, placeId: string, session: string | 
     countyFips: area.county,
     location: area.location ? { lat: Math.round(area.location.lat * 1e5) / 1e5, lng: Math.round(area.location.lng * 1e5) / 1e5 } : null,
     serviceAreaOnly: place.pureServiceAreaBusiness === true,
+    // Google's own type code ("roofing_contractor"), for suggesting search phrases by trade.
+    primaryType: cap(place.primaryType, 60),
   });
 }
 

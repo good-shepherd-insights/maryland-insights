@@ -6,7 +6,8 @@
  * Billing: the rank check asks Text Search for `places.id` only, which Google bills as
  * "Text Search Essentials (IDs Only)", listed with an unlimited free cap. The details call asks
  * only for the fields the audit uses; opening hours, rating and website already make it a Place
- * Details Enterprise call, so `location` (Essentials) and `pureServiceAreaBusiness` (Pro) cost nothing more.
+ * Details Enterprise call, so `location` (Essentials), `pureServiceAreaBusiness` and
+ * `photos.authorAttributions` (Pro, the same photos field) cost nothing more.
  * Posts and replies to reviews come from the Maps listing itself (./maps-listing.ts), read beside the
  * rank searches.
  */
@@ -28,12 +29,14 @@ export const DETAILS_FIELD_MASK = [
   "businessStatus",
   "primaryType",
   "primaryTypeDisplayName.text",
+  "googleMapsTypeLabel.text",
   "regularOpeningHours.periods",
   "regularOpeningHours.weekdayDescriptions",
   "rating",
   "userRatingCount",
   "websiteUri",
   "photos.name",
+  "photos.authorAttributions",
   "googleMapsUri",
   "googleMapsLinks.placeUri",
   "googleMapsLinks.writeAReviewUri",
@@ -57,11 +60,12 @@ type Place = {
   businessStatus?: string;
   primaryType?: string;
   primaryTypeDisplayName?: { text?: string };
+  googleMapsTypeLabel?: { text?: string };
   regularOpeningHours?: { periods?: unknown[]; weekdayDescriptions?: unknown[] };
   rating?: number;
   userRatingCount?: number;
   websiteUri?: string;
-  photos?: unknown[];
+  photos?: Array<{ name?: unknown; authorAttributions?: Array<{ displayName?: unknown; uri?: unknown }> }>;
   googleMapsUri?: string;
   googleMapsLinks?: { placeUri?: string; writeAReviewUri?: string };
   location?: { latitude?: number; longitude?: number };
@@ -114,10 +118,13 @@ export function auditOf(place: Place): Check[] {
   const hours = place.regularOpeningHours;
   const hasHours = (Array.isArray(hours?.periods) && hours.periods.length > 0) || (Array.isArray(hours?.weekdayDescriptions) && hours.weekdayDescriptions.length > 0);
   const host = websiteHost(place.websiteUri);
-  const type = cleanText(place.primaryType, 80);
+  // Google gives primaryType only for its own list of types; a listing in another category (a
+  // "Lighting Contractor") has just the label Maps shows, which is a category all the same.
+  const label = cleanText(place.googleMapsTypeLabel?.text, 80) ?? cleanText(place.primaryTypeDisplayName?.text, 80);
+  const type = cleanText(place.primaryType, 80) ?? label;
   return [
     status === "OPERATIONAL" ? { id: "status", state: "pass", detail: null } : { id: "status", state: "fail", detail: (status && STATUS[status]) || "unknown" },
-    { id: "category", state: type ? "pass" : "fail", label: type ? (cleanText(place.primaryTypeDisplayName?.text, 80) ?? null) : null },
+    { id: "category", state: type ? "pass" : "fail", label: type ? (label ?? null) : null },
     { id: "hours", state: hasHours ? "pass" : "fail", days: hoursDays(place) },
     { id: "photos", state: photos > 0 ? "pass" : "fail", count: photos, capped: photos >= PHOTO_CAP },
     { id: "website", state: host ? "pass" : "fail", host },
@@ -127,6 +134,33 @@ export function auditOf(place: Place): Check[] {
     // and it shows the areas it serves. Either set-up is allowed; the check says which one customers see.
     { id: "serviceArea", state: "pass", kind: place.pureServiceAreaBusiness === true ? "service-area" : "storefront" },
   ];
+}
+
+/** Photos shown on the drawn listing, at most this many. */
+export const CARD_PHOTOS = 4;
+
+/** An attribution link Google gives ("//maps.google.com/maps/contrib/…"), made https, or null. */
+function attributionUri(value: unknown): string | null {
+  const text = cleanText(value, 300);
+  if (!text) return null;
+  return googleLink(text.startsWith("//") ? `https:${text}` : text);
+}
+
+/**
+ * The first CARD_PHOTOS photos: Google's photo resource name (fetched later through /api/place-photos,
+ * never cached: Google says a photo name may not be cached and can expire) and each photo's required
+ * author attributions.
+ */
+export function cardPhotos(place: Place, placeId: string): ScanResult["place"]["photos"] {
+  const prefix = `places/${placeId}/photos/`;
+  return (Array.isArray(place.photos) ? place.photos : [])
+    .map((p) => ({ name: cleanText(p?.name, 600), by: Array.isArray(p?.authorAttributions) ? p.authorAttributions : [] }))
+    .filter((p): p is { name: string; by: NonNullable<typeof p.by> } => !!p.name && p.name.startsWith(prefix) && /^[A-Za-z0-9_/-]+$/.test(p.name))
+    .slice(0, CARD_PHOTOS)
+    .map((p) => ({
+      name: p.name,
+      attributions: p.by.map((a) => ({ name: cleanText(a?.displayName, 120), uri: attributionUri(a?.uri) })).filter((a): a is { name: string; uri: string | null } => !!a.name),
+    }));
 }
 
 /** Where Google puts the listing, or null. */
@@ -310,6 +344,7 @@ export async function runScan(query: ScanQuery, key: string, now: () => number =
       mapsUri: googleLink(place.googleMapsLinks?.placeUri) ?? googleLink(place.googleMapsUri),
       website: websiteHost(place.websiteUri) ? cleanText(place.websiteUri, 300) : null,
       location: placeLocation(place),
+      photos: cardPhotos(place, placeId),
     },
     checks: auditOf(place),
     reviewUri: googleLink(place.googleMapsLinks?.writeAReviewUri),

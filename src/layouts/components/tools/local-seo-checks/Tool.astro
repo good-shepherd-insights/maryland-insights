@@ -15,6 +15,7 @@ import { COPY_KEYS, COPY_TOKENS, MARKS, type ScanCopy } from "@/lib/tools/local-
 import { markParts } from "@/lib/tools/local-seo-checks/zips";
 import { RANK_NEAR, RANK_TOP, SCAN_LIMITS } from "@/lib/tools/scan-query";
 import { sources } from "@/lib/tools/sources";
+import { counties } from "@/lib/tools/data";
 import { fill } from "@/lib/tools/text";
 
 const { doc } = Astro.props as Props;
@@ -33,7 +34,7 @@ const stars = [1, 2, 3, 4, 5];
 
 <div class="gpa" data-gpa aria-busy="false">
   <!-- GPA-00 Form B -->
-  <section class="gpa-sec" aria-labelledby="gpa-form-h">
+  <section class="gpa-sec gpa-hero" aria-labelledby="gpa-form-h">
     <div class="hp-in">
       <h1 class="gpa-h2" id="gpa-form-h">{form.before}<mark>{form.mark}</mark>{form.after}</h1>
       <p class="gpa-lead">{t.formLead}</p>
@@ -44,15 +45,17 @@ const stars = [1, 2, 3, 4, 5];
           <ListingPicker
             id="gpa-business"
             label={t.businessLabel}
-            hint={t.businessHint}
             listLabel={t.suggestionsLabel}
             change={t.businessChange}
+            placeholder={t.businessPlaceholder}
             copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
           />
-          <div class="tl-field">
-            <label class="gpa-label" for="gpa-phrase">{t.phraseLabel}</label>
-            <p class="tl-note" id="gpa-phrase-hint">{t.phraseHint}</p>
-            <input class="tl-input gpa-input" id="gpa-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="gpa-phrase-hint gpa-phrase-err" data-gpa-phrase />
+          <div class="tl-field gpa-phrase-field">
+            <p class="gpa-label gpa-phrase-q" id="gpa-phrase-q">{t.phraseLabel}</p>
+            <p class="gpa-phrase-hint" id="gpa-phrase-hint" data-gpa-phrase-hint>{t.phraseHint}</p>
+            <div class="gpa-picks" role="group" aria-labelledby="gpa-phrase-q" hidden data-gpa-picks></div>
+            <label class="gpa-sr" for="gpa-phrase">{t.phraseOwn}</label>
+            <input class="tl-input gpa-input" id="gpa-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="gpa-phrase-q gpa-phrase-hint gpa-phrase-err" data-gpa-phrase />
             <p class="tl-err" id="gpa-phrase-err" data-gpa-err="phrase"></p>
           </div>
           <button type="submit" class="gpa-btn gpa-btn-ink" data-gpa-run>{t.runButton}</button>
@@ -62,6 +65,13 @@ const stars = [1, 2, 3, 4, 5];
         <div class="gpa-zips" hidden data-gpa-zips>
           <p class="gpa-zips-h" data-gpa-zips-title></p>
           <p class="gpa-zips-note" data-gpa-zips-note></p>
+          <div class="gpa-county" hidden data-gpa-county-wrap>
+            <label class="gpa-label" for="gpa-county">{t.countyLabel}</label>
+            <select class="tl-input gpa-input" id="gpa-county" data-gpa-county>
+              <option value="">{t.countyChoose}</option>
+              {counties.map((c) => <option value={c.fips}>{c.name}</option>)}
+            </select>
+          </div>
           <div class="gpa-zip-grid" role="group" aria-label={t.zipsLabel} aria-describedby="gpa-zips-err" data-gpa-zip-grid></div>
           <p class="tl-err" id="gpa-zips-err" role="status" aria-live="polite" data-gpa-zips-err></p>
           <button type="button" class="gpa-link" hidden data-gpa-zips-mode></button>
@@ -114,6 +124,7 @@ const stars = [1, 2, 3, 4, 5];
         <h2 class="gpa-h2" id="gpa-checks-h">{checksH.before}<mark>{checksH.mark}</mark>{checksH.after}</h2>
         <p class="gpa-lead">{t.checksLead}</p>
         <div class="gpa-checks-wrap">
+          <div>
           <div class="gpa-card" aria-hidden="true">
             <div class="gpa-card-photos" data-gpa-card-photos></div>
             <p class="gpa-card-name" data-gpa-card-name></p>
@@ -125,6 +136,8 @@ const stars = [1, 2, 3, 4, 5];
               <p><svg viewBox="0 0 256 256"><path d={ICONS.mapPin} /></svg><span data-gpa-card-town></span></p>
             </div>
             <div class="gpa-card-btns"><span>{t.cardCall}</span><span>{t.cardDirections}</span><span>{t.cardReview}</span></div>
+          </div>
+          <p class="gpa-note gpa-credit" hidden data-gpa-credit></p>
           </div>
           <ul class="gpa-checks" data-gpa-checks></ul>
         </div>
@@ -222,6 +235,8 @@ const stars = [1, 2, 3, 4, 5];
   .gpa { --gpa-near:color-mix(in srgb, var(--gold) 30%, var(--white)); --gpa-none:color-mix(in srgb, var(--red) 50%, var(--white)); --gpa-off:color-mix(in srgb, var(--sand) 70%, var(--line)); --gpa-off-line:color-mix(in srgb, var(--line) 60%, var(--mut)); }
   .gpa .gpa-sec { padding-block:clamp(36px,6vw,72px); }
   .gpa .gpa-sec-s { padding-block:0 56px; }
+  /* The form is the page's hero (board GPA-00 B): it clears the fixed header (76px phone, 100px desktop), then 56px or 112px. */
+  .gpa .gpa-hero { padding-top:calc(76px + 56px); }
   .gpa .gpa-sand { background:var(--sand); }
   .gpa :is(h2, .gpa-h2) { scroll-margin-top:120px; }
   .gpa .gpa-h2 { margin:0; font:800 clamp(34px,4.6vw,56px)/1.04 var(--disp); letter-spacing:-.035em; }
@@ -260,10 +275,20 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .tl-combo-picked .hp-btn { all:unset; font-size:15px; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .gpa .tl-combo-picked .hp-btn:hover { color:var(--red); }
   .gpa .tl-combo-picked .hp-btn:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  .gpa .gpa-phrase-q { margin:0 0 4px; }
+  .gpa .gpa-phrase-hint { margin:0 0 10px; font-size:14px; color:var(--mut); }
+  .gpa .gpa-picks { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .gpa .gpa-picks[hidden] { display:none; }
+  .gpa .gpa-pick { min-height:44px; padding:0 14px; box-sizing:border-box; border:2px solid var(--ink); border-radius:0; background:var(--white); color:var(--ink); font:700 15px/1.2 inherit; cursor:pointer; }
+  .gpa .gpa-pick[aria-pressed="true"] { background:var(--gold); }
+  .gpa .gpa-pick:hover { border-color:var(--red); }
+  .gpa .gpa-pick:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
   .gpa .gpa-zips { background:var(--sand); padding:clamp(18px,2.4vw,28px); }
   .gpa .gpa-zips-h { margin:0; font:800 clamp(30px,3.2vw,40px)/1 var(--disp); letter-spacing:-.035em; }
   .gpa .gpa-zips-note { margin:6px 0 16px; color:var(--mut); }
   .gpa .gpa-zips-note:empty { display:none; }
+  .gpa .gpa-county { margin-bottom:16px; }
+  .gpa .gpa-county[hidden] { display:none; }
   .gpa .gpa-zip-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
   .gpa .gpa-zip { min-height:36px; border:1px solid var(--line); background:var(--white); color:var(--mut); font:500 13px/1 inherit; cursor:pointer; padding:6px 0; }
   .gpa .gpa-zip[aria-pressed="true"] { border:2px solid var(--ink); background:var(--gold); color:var(--ink); font-weight:700; }
@@ -316,6 +341,10 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .gpa-card-photos span { flex:1; height:64px; background:var(--sand); display:flex; align-items:center; justify-content:center; color:var(--mut); }
   .gpa .gpa-card-photos span.is-empty { background:var(--white); border:2px dashed var(--line); box-sizing:border-box; }
   .gpa .gpa-card-photos svg { width:20px; height:20px; }
+  .gpa .gpa-card-photos img { display:block; width:100%; height:100%; object-fit:cover; }
+  .gpa .gpa-card-photos span.has-img { background:var(--line); overflow:hidden; }
+  .gpa .gpa-credit { margin-top:8px; font-size:13px; }
+  .gpa .gpa-credit a { color:inherit; }
   .gpa .gpa-card-name { margin:16px 0 0; font-size:clamp(22px,2vw,26px); font-weight:700; line-height:1.2; }
   .gpa .gpa-card-rating { display:flex; align-items:center; gap:8px; margin-top:4px; }
   .gpa .gpa-card-rating:empty { display:none; }
@@ -326,6 +355,7 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .gpa-card-type { margin:2px 0 0; color:var(--mut); }
   .gpa .gpa-card-type:empty { display:none; }
   .gpa .gpa-card-lines { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; display:grid; gap:8px; font-size:15px; }
+  .gpa .gpa-card-lines p[hidden] { display:none; }
   .gpa .gpa-card-lines p { margin:0; display:flex; gap:10px; align-items:center; overflow-wrap:anywhere; }
   .gpa .gpa-card-lines svg { width:18px; height:18px; flex:none; color:var(--mut); }
   .gpa .gpa-card-btns { margin-top:14px; display:flex; gap:8px; }
@@ -411,6 +441,9 @@ const stars = [1, 2, 3, 4, 5];
     .gpa .gpa-towns li { grid-template-columns:28px 220px 260px minmax(0,1fr); }
     .gpa .gpa-towns svg { grid-row:auto; align-self:center; }
   }
+  @media (min-width:64rem) {
+    .gpa .gpa-hero { padding-top:calc(100px + 112px); }
+  }
   @media (min-width:1024px) {
     .gpa .gpa-form { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
     .gpa .gpa-checks-wrap { grid-template-columns:440px minmax(0,1fr); }
@@ -426,6 +459,7 @@ const stars = [1, 2, 3, 4, 5];
   import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
   import { auditCounts, checkView, errorReason, rankCounts, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
   import { BAND_CLASS, NEAR_COUNT, bestFirst, countyZips, frameFor, geoPath, hoursSummary, joinNames, markParts, pathOf, pickNearZips, readGeo, shortUrl, suggestTownUrl, type GeoFile, type GeoZip } from "@/lib/tools/local-seo-checks/zips";
+  import { phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
   import { normalizePhrase, rankBand, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
   import { sitePagesPath, siteHost, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
@@ -484,6 +518,8 @@ const stars = [1, 2, 3, 4, 5];
     const run = q<HTMLButtonElement>("[data-gpa-run]");
     const results = q<HTMLElement>("[data-gpa-results]");
 
+    const setPhraseError = (text: string) => setFieldError(phrase, q<HTMLElement>('[data-gpa-err="phrase"]'), text);
+
     /* ---------- the ZIP Codes near the listing (GPA-00 B) ---------- */
     const zipsBox = q<HTMLElement>("[data-gpa-zips]");
     const zipGrid = q<HTMLElement>("[data-gpa-zip-grid]");
@@ -491,7 +527,9 @@ const stars = [1, 2, 3, 4, 5];
     const zipsNote = q<HTMLElement>("[data-gpa-zips-note]");
     const zipsErr = q<HTMLElement>("[data-gpa-zips-err]");
     const zipsMode = q<HTMLButtonElement>("[data-gpa-zips-mode]");
-    type Area = { geo: GeoFile; offered: GeoZip[]; near: string[]; picked: Set<string>; all: boolean; byLocation: boolean } | null;
+    const countyWrap = q<HTMLElement>("[data-gpa-county-wrap]");
+    const countySelect = q<HTMLSelectElement>("[data-gpa-county]");
+    type Area = { geo: GeoFile; offered: GeoZip[]; near: string[]; picked: Set<string>; all: boolean; byLocation: boolean; chosen: boolean } | null;
     let area: Area = null;
     let areaTurn = 0;
 
@@ -500,7 +538,10 @@ const stars = [1, 2, 3, 4, 5];
       if (!area) return;
       const { geo, offered, picked, all } = area;
       const words = normalizePhrase(phrase.value);
-      if (all) {
+      if (area.chosen && !all) {
+        zipsTitle.textContent = picked.size === 0 ? t.zipsPickTitle : picked.size === 1 ? t.zipsPickedOne : fill(t.zipsPicked, { count: picked.size });
+        zipsNote.textContent = fill(t.zipsPickNote, { county: countyName(geo) });
+      } else if (all) {
         zipsTitle.textContent = fill(t.zipsAllTitle, { count: offered.length });
         zipsNote.textContent = fill(t.zipsAllNote, { county: countyName(geo) });
       } else {
@@ -512,30 +553,31 @@ const stars = [1, 2, 3, 4, 5];
             : fill(t.zipsNoteNoPhrase, { county: countyName(geo) });
       }
       for (const b of zipGrid.querySelectorAll<HTMLButtonElement>("button[data-zip]")) b.setAttribute("aria-pressed", String(all || picked.has(b.dataset.zip as string)));
-      zipsMode.hidden = offered.length <= area.near.length;
+      zipsMode.hidden = offered.length <= area.near.length || (area.chosen && all);
       zipsMode.textContent = all ? fill(t.zipsNear, { count: area.near.length }) : fill(t.zipsAll, { count: offered.length });
     };
-    const showZipsMessage = (text: string) => {
+    const showZipsMessage = (text: string, askCounty = false) => {
       area = null;
       zipsBox.hidden = false;
+      countyWrap.hidden = !askCounty;
       zipsTitle.textContent = "";
       zipsNote.textContent = text;
       zipGrid.replaceChildren();
       zipsErr.textContent = "";
       zipsMode.hidden = true;
     };
-    const fillArea = async (d: ListingDetails | null) => {
+    /** Show a county's ZIP Codes: the ones near the listing gold, or none yet when the owner chose the county. */
+    const showCounty = async (fips: string, home: { zip: string | null; location: { lat: number; lng: number } | null } | null) => {
       const turn = ++areaTurn;
-      if (!d) return showZipsMessage(t.zipsNoArea);
-      if (!d.countyFips) return showZipsMessage(t.zipsNoArea);
-      showZipsMessage(t.zipsLoading);
-      const geo = await loadGeo(d.countyFips);
+      showZipsMessage(t.zipsLoading, !home);
+      if (!home) countySelect.value = fips;
+      const geo = await loadGeo(fips);
       if (turn !== areaTurn) return;
-      if (!geo) return showZipsMessage(t.zipsFailed);
+      if (!geo) return showZipsMessage(t.zipsFailed, !home);
       const offered = countyZips(geo);
-      const own = d.zip && offered.some((z) => z.zip === d.zip) ? d.zip : null;
-      const near = pickNearZips(offered, { zip: own, location: d.location ?? null }, Math.min(NEAR_COUNT, limits.zips));
-      area = { geo, offered, near, picked: new Set(near), all: false, byLocation: !own };
+      const own = home?.zip && offered.some((z) => z.zip === home.zip) ? home.zip : null;
+      const near = home ? pickNearZips(offered, { zip: own, location: home.location }, Math.min(NEAR_COUNT, limits.zips)) : [];
+      area = { geo, offered, near, picked: new Set(near), all: false, byLocation: !own, chosen: !home };
       zipGrid.replaceChildren(
         ...offered.map((z) => {
           const b = el("button", "gpa-zip", z.zip);
@@ -547,8 +589,19 @@ const stars = [1, 2, 3, 4, 5];
       );
       zipsErr.textContent = "";
       zipsBox.hidden = false;
+      countyWrap.hidden = !area.chosen;
       renderZips();
     };
+    const fillArea = (d: ListingDetails | null) => {
+      if (d?.countyFips) return showCounty(d.countyFips, { zip: d.zip ?? null, location: d.location ?? null });
+      areaTurn++;
+      // Google gives a listing that hides its address no point at all: the owner picks the county.
+      if (d?.serviceAreaOnly) return showZipsMessage(t.zipsHidden, true);
+      showZipsMessage(t.zipsNoArea);
+    };
+    countySelect.addEventListener("change", () => {
+      if (countySelect.value) void showCounty(countySelect.value, null);
+    });
     zipGrid.addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>("button[data-zip]");
       if (!b || !area) return;
@@ -573,6 +626,40 @@ const stars = [1, 2, 3, 4, 5];
     });
     phrase.addEventListener("input", renderZips);
 
+    /* ---------- search phrases suggested from the listing's trade ---------- */
+    const picks = q<HTMLElement>("[data-gpa-picks]");
+    const phraseHint = q<HTMLElement>("[data-gpa-phrase-hint]");
+    const markPick = () => {
+      const now = phrase.value.trim().toLowerCase();
+      picks.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === now)));
+    };
+    const showPicks = (d: ListingDetails | null) => {
+      const options = d ? phrasesFor(d.primaryType ?? null, d.category ?? null) : [];
+      const trade = d ? tradePlural(d.category ?? null) : null;
+      phraseHint.textContent = options.length && trade ? fill(t.phraseHintTrade, { trade }) : t.phraseHint;
+      picks.replaceChildren(
+        ...options.map((o) => {
+          const b = el("button", "gpa-pick", o);
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          return b;
+        }),
+      );
+      picks.hidden = options.length === 0;
+      if (options.length && !phrase.value.trim()) phrase.value = options[0];
+      markPick();
+      renderZips();
+    };
+    picks.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button.gpa-pick");
+      if (!b) return;
+      phrase.value = b.textContent ?? "";
+      setPhraseError("");
+      markPick();
+      renderZips();
+    });
+    phrase.addEventListener("input", markPick);
+
     /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
     const listingWrap = q<HTMLElement>("[data-tool-listing]");
     const pickedBox = listingWrap.querySelector<HTMLElement>("[data-listing-picked]");
@@ -590,12 +677,16 @@ const stars = [1, 2, 3, 4, 5];
       },
       onDetails: (d) => {
         if (d?.address) pickedAddr.textContent = d.address;
+        showPicks(d);
         void fillArea(d);
       },
       onClear: () => {
         areaTurn++;
         area = null;
         zipsBox.hidden = true;
+        picks.replaceChildren();
+        picks.hidden = true;
+        phraseHint.textContent = t.phraseHint;
       },
     });
 
@@ -675,14 +766,51 @@ const stars = [1, 2, 3, 4, 5];
     const renderChecklist = (r: ScanResult, name: string) => {
       const get = <I extends Check["id"]>(id: I) => r.checks.find((c) => c.id === id) as Extract<Check, { id: I }> | undefined;
       const photos = get("photos");
+      const shown = r.place.photos ?? [];
       const n = photos ? Math.min(photos.count, 4) : 0;
-      q<HTMLElement>("[data-gpa-card-photos]").replaceChildren(
-        ...(n > 0 ? Array.from({ length: n }, () => icon(icons.camera)) : [icon(icons.camera)]).map((s) => {
-          const tile = el("span", n > 0 ? "" : "is-empty");
-          tile.append(s);
-          return tile;
-        }),
-      );
+      const tiles = (n > 0 ? Array.from({ length: Math.max(n, shown.length) }, () => icon(icons.camera)) : [icon(icons.camera)]).map((s) => {
+        const tile = el("span", n > 0 ? "" : "is-empty");
+        tile.append(s);
+        return tile;
+      });
+      q<HTMLElement>("[data-gpa-card-photos]").replaceChildren(...tiles);
+      const credit = q<HTMLElement>("[data-gpa-credit]");
+      credit.replaceChildren();
+      credit.hidden = true;
+      if (shown.length > 0) {
+        const params = new URLSearchParams({ place: r.place.id });
+        for (const p of shown) params.append("n", p.name);
+        void getJson(`/api/place-photos?${params}`).then((res) => {
+          if (!res.ok || lastScan !== r) return;
+          const uris = Array.isArray(res.body.uris) ? (res.body.uris as Array<string | null>) : [];
+          uris.forEach((uri, i) => {
+            if (!uri || !tiles[i]) return;
+            const img = el("img");
+            img.src = uri;
+            img.alt = "";
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            tiles[i].className = "has-img";
+            tiles[i].replaceChildren(img);
+          });
+          // Google requires each photo's author attributions wherever the photo shows.
+          const people = new Map<string, string | null>();
+          shown.forEach((p, i) => uris[i] && p.attributions.forEach((x) => people.set(x.name, x.uri)));
+          if (people.size === 0) return;
+          credit.append(`${t.photoCredit} `);
+          [...people].forEach(([who, uri], i) => {
+            if (i > 0) credit.append(", ");
+            if (uri) {
+              const a = el("a", "", who);
+              a.href = uri;
+              a.rel = "noopener nofollow";
+              a.target = "_blank";
+              credit.append(a);
+            } else credit.append(who);
+          });
+          credit.hidden = false;
+        });
+      }
       q<HTMLElement>("[data-gpa-card-name]").textContent = name;
       const reviews = get("reviews");
       const rating = q<HTMLElement>("[data-gpa-card-rating]");
@@ -698,7 +826,9 @@ const stars = [1, 2, 3, 4, 5];
       q<HTMLElement>("[data-gpa-card-hours]").textContent = hours?.state === "pass" ? (hoursSummary(hours.days)?.split("; ")[0] ?? t["check.hours.pass"]) : t.cardHoursNone;
       const site = get("website");
       q<HTMLElement>("[data-gpa-card-site]").textContent = site?.host ?? t["check.website.fail"];
-      q<HTMLElement>("[data-gpa-card-town]").textContent = cardTown(r.place.address) || (r.place.county ? (lastGeo ? countyName(lastGeo) : "") : "");
+      const town = q<HTMLElement>("[data-gpa-card-town]");
+      town.textContent = cardTown(r.place.address) || (r.place.county && lastGeo ? countyName(lastGeo) : "");
+      town.parentElement!.hidden = !town.textContent;
       q<HTMLElement>("[data-gpa-checks]").replaceChildren(
         ...r.checks.map((check) => {
           const v = checkView(check, t);
@@ -987,7 +1117,6 @@ const stars = [1, 2, 3, 4, 5];
       else run.removeAttribute("aria-disabled");
       run.textContent = on ? t.runBusy : t.runButton;
     };
-    const setPhraseError = (text: string) => setFieldError(phrase, q<HTMLElement>('[data-gpa-err="phrase"]'), text);
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -996,11 +1125,11 @@ const stars = [1, 2, 3, 4, 5];
       const choice = picker.choice;
       picker.setError(choice ? "" : t.businessRequired);
       setPhraseError(words ? "" : fill(t.phraseRequired, { min: limits.min, max: limits.max }));
-      const noZips = !!area && !area.all && area.picked.size === 0;
+      const noZips = (!!area && !area.all && area.picked.size === 0) || (!area && !countyWrap.hidden);
       zipsErr.textContent = noZips ? t.zipsNone : "";
       if (!choice) return picker.focus();
       if (!words) return phrase.focus();
-      if (noZips) return zipGrid.querySelector<HTMLButtonElement>("button")?.focus();
+      if (noZips) return (zipGrid.querySelector<HTMLButtonElement>("button") ?? countySelect).focus();
       const zips = area && !area.all ? [...area.picked].sort() : null;
       const county = area?.all ? area.geo.county.fips : null;
       const path = scanPath({ place: choice.placeId, phrase: words, zips, county });
