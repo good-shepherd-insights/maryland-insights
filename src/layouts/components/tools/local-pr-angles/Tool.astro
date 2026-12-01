@@ -4,7 +4,8 @@
 // Form A, with the website pull of Form B (the owner's decision: no paid Google lookup; /api/business-site
 // reads the owner's own homepage, or they type the details in; what is happening and
 // the county arrive from the hero, Hero.astro), LN6-05 Report A (a one-page news release built only from
-// the visitor's answers, with print, email-to-self and copy, and where to send it in the county from the
+// the visitor's answers, with print, email-to-self (an email given is also saved with /api/lead for
+// "Local News Planner") and copy, and where to send it in the county from the
 // verified items), and LN3-06 Know B. Every word is toolPage copy. Logic: src/lib/tools/local-pr-angles/.
 // Icons: Phosphor Icons (fill), MIT License; path data in src/lib/tools/local-pr-angles/icons.ts.
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
@@ -36,6 +37,7 @@ const ui = {
   err: { business: t["err.business"], required: t["err.required"], date: t["err.date"], email: t["err.email"], jobs: t["err.jobs"], quoteName: t["err.quoteName"] },
   errSummary: t.errSummary, cardEmpty: t.cardEmpty, cardEmptyNote: t.cardEmptyNote, cardFrom: t.cardFrom, cardManual: t.cardManual,
   site: { loading: t["site.loading"], found: t["site.found"], partial: t["site.partial"], empty: t["site.empty"], badAddress: t["site.badAddress"], unreadable: t["site.unreadable"], rateLimited: t["site.rateLimited"], failed: t["site.failed"] },
+  lead: { saved: t["lead.saved"], failed: t["lead.failed"] },
   letterKind: t.letterKind, copied: t.copied, copyFailed: t.copyFailed, sendCounty: t.sendCounty,
   send: { "business-news": t["send.businessNews"], "news-tip": t["send.newsTip"], "press-release": t["send.pressRelease"], patch: t["send.patch"] },
 };
@@ -194,7 +196,7 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
               {OPTIONAL.map((f) => (
                 <>
                   <label class="lpa-field">{f.label}<input class="lpa-input" type={f.type} name={f.name} autocomplete={f.auto} inputmode={"inputmode" in f ? f.inputmode : undefined} aria-describedby={`lpa-${f.name}-err${"hint" in f ? ` lpa-${f.name}-hint` : ""}`} /></label>
-                  {"hint" in f && <p class="tl-note lpa-span" id={`lpa-${f.name}-hint`}>{f.hint}</p>}
+                  {"hint" in f && <p class="tl-note lpa-span" id={`lpa-${f.name}-hint`}>{f.hint}{f.name === "email" && <> <a href="/privacy-policy">{t["opt.emailPrivacy"]}</a></>}</p>}
                   <p class="tl-err lpa-span" id={`lpa-${f.name}-err`} data-err={f.name}></p>
                 </>
               ))}
@@ -243,6 +245,7 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
           <button type="button" class="lpa-btn lpa-btn-ink" data-lpa-print>{t.actPdf}</button>
           <a class="lpa-btn lpa-btn-line" href="mailto:" data-lpa-email>{t.actEmail}</a>
           <button type="button" class="lpa-btn lpa-btn-line" data-lpa-copy>{t.actCopy}</button>
+          <p class="tl-note lpa-lead" role="status" aria-live="polite" data-lpa-lead hidden></p>
           <h3 class="lpa-send-h">{t.sendTitle}</h3>
           <p class="lpa-send-county" data-lpa-send-county>{fill(t.sendCounty, { county: DEFAULT_COUNTY })}</p>
           <ul class="lpa-send" data-lpa-send>
@@ -392,6 +395,7 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
   .lpa .lpa-facts dd { margin:0; overflow-wrap:anywhere; }
   .lpa .lpa-side { display:grid; gap:10px; align-content:start; min-width:0; }
   .lpa .lpa-side .lpa-btn { width:100%; min-height:58px; }
+  .lpa .lpa-side .lpa-lead { margin:0; }
   .lpa .lpa-send-h { margin:22px 0 0; font:800 24px/1.2 var(--disp); }
   .lpa .lpa-send-county { margin:0; font-size:15px; color:var(--mut); }
   .lpa .lpa-send { margin:0; padding:0; list-style:none; }
@@ -443,13 +447,14 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
 
 <script>
   import { copyText, readProps, setFieldError } from "@/lib/tools/client";
+  import { isEmail, saveLead } from "@/lib/tools/lead";
   import { hostOf, pullSite } from "@/lib/tools/local-pr-angles/pull";
   import { fill } from "@/lib/tools/text";
   import { EMPTY_INPUT, buildRelease, localDay, mailtoFor, releaseText, validate, type Errors, type Outlet, type Release, type ReleaseCopy, type ReleaseInput } from "@/lib/tools/local-pr-angles/release";
 
   type Ui = {
     err: Record<string, string>; errSummary: string; cardEmpty: string; cardEmptyNote: string; cardFrom: string; cardManual: string;
-    site: Record<string, string>; letterKind: string; copied: string; copyFailed: string; sendCounty: string; send: Record<string, string>;
+    site: Record<string, string>; lead: { saved: string; failed: string }; letterKind: string; copied: string; copyFailed: string; sendCounty: string; send: Record<string, string>;
   };
   type Props = { ui: Ui; countyNames: string[]; sendTo: Record<string, Outlet[]>; releaseCopy: ReleaseCopy };
 
@@ -644,6 +649,14 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
       paintRelease(built, values.county);
       report.hidden = false;
       $("#lpa-report-h").focus();
+      // An email given with the release is saved once, so Maryland Insights can follow up.
+      const leadLine = $("[data-lpa-lead]");
+      if (isEmail(values.email)) {
+        saveLead("local-news-planner", values.email, values.business).then((r) => {
+          leadLine.textContent = r === "saved" ? ui.lead.saved : ui.lead.failed;
+          leadLine.hidden = false;
+        });
+      } else leadLine.hidden = true;
     });
     form.addEventListener("input", () => rebuild());
     form.addEventListener("change", () => rebuild());

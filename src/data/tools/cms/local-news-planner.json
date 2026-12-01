@@ -567,7 +567,22 @@
     {
       "_key": "c128",
       "key": "opt.emailHint",
-      "value": "For Email it to me, which opens your own email app. Nothing is sent from this page."
+      "value": "Optional. We save your email so Maryland Insights can follow up about your release. Email it to me opens your own email app with the release in it."
+    },
+    {
+      "_key": "c128p",
+      "key": "opt.emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "c128s",
+      "key": "lead.saved",
+      "value": "Your email is saved. Maryland Insights may follow up about your release."
+    },
+    {
+      "_key": "c128f",
+      "key": "lead.failed",
+      "value": "We could not save your email just now. Your release is still here to download, email or copy."
     },
     {
       "_key": "c129",

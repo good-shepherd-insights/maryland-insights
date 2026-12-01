@@ -2,8 +2,8 @@
 // Google Post Generator (tool folder local-post-drafts), built to the owner's approved boards in page
 // order: GPG2-01 Hero A (the tool's name and the Local SEO page's business lookup), GPG2-02 What you
 // get A, GPG2-03 Your posts B (Update, Offer and Event tabs, each edited in place beside a phone
-// preview), GPG2-04 Email A (a mailto to the visitor's own address, like the Local News Planner: it
-// opens their email app, nothing is sent from the site), GPG2-05 Steps B, GPG2-06 After you post A,
+// preview), GPG2-04 Email A (the email is saved with /api/lead as an Audit Report for "Google Post
+// Generator", then a mailto opens the visitor's own email app with the posts), GPG2-05 Steps B, GPG2-06 After you post A,
 // GPG2-07 Why post B and GPG2-08 Sources A. The trade and ZIP Code come from the picked Google listing
 // (/api/business-lookup, shown with the Google Maps logo, never cached); the Census figures for that
 // ZIP Code from /tools/data/<fips>.json. Rules and research: compose.ts. No AI and no posting to Google.
@@ -35,7 +35,7 @@ const PLAIN = [
   "requiredHint", "startsLabel", "endsLabel", "couponLabel", "optionalHint", "postTextLabel", "eventTimesHint",
   "noteCall", "noteBook", "noteOrder", "noteLearn", "offerNote", "lodgingNote", "fillHint",
   "copyUpdate", "copyOffer", "copyEvent", "copied", "copyFailed", "dataError", "today",
-  "emailTitle", "emailMark", "emailLead", "emailLabel", "emailPlaceholder", "emailButton", "emailNote", "emailError",
+  "emailTitle", "emailMark", "emailLead", "emailLabel", "emailPlaceholder", "emailButton", "emailNote", "emailPrivacy", "leadSaved", "leadFailed", "emailError",
   "copyAll", "copiedAll", "emailStepsHeading",
   "stepsTitle", "stepsMark", "stepsLead", "drawAdd", "drawPhoto", "drawPaste", "drawButton", "drawPost",
   "step1", "step2", "step3", "step4", "step5", "step6", "step7", "step8",
@@ -94,7 +94,7 @@ const props = {
     noteCall: t.noteCall, noteBook: t.noteBook, noteOrder: t.noteOrder, noteLearn: t.noteLearn,
     copied: t.copied, copyFailed: t.copyFailed, copiedAll: t.copiedAll, figureLine: t.figureLine, noFigure: t.noFigure, dataError: t.dataError,
     couponLine: t.couponLine, today: t.today, emailError: t.emailError, emailSubject: t.emailSubject, emailStepsHeading: t.emailStepsHeading,
-    exampleBusiness: t.exampleBusiness,
+    exampleBusiness: t.exampleBusiness, leadSaved: t.leadSaved, leadFailed: t.leadFailed,
   },
   templates,
   source,
@@ -278,7 +278,8 @@ const props = {
           <p class="tl-err" id="lpd-email-err" data-lpd-email-err></p>
         </div>
         <button type="submit" class="rd-btn"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.envelopeSimple} /></svg>{t.emailButton}</button>
-        <p class="rd-note" id="lpd-email-note">{t.emailNote}</p>
+        <p class="rd-note" id="lpd-email-note">{t.emailNote} <a href="/privacy-policy">{t.emailPrivacy}</a></p>
+        <p class="rd-note" role="status" aria-live="polite" data-lpd-lead hidden></p>
       </form>
       <div class="lpd-copyall">
         <button type="button" class="rd-btn rd-btn-line" data-lpd-copy-all><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.fileText} /></svg>{t.copyAll}</button>
@@ -433,6 +434,7 @@ const props = {
   import { loadCounty, readProps } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
   import { bindListingPicker, type ListingDetails } from "@/lib/tools/listing";
+  import { saveLead } from "@/lib/tools/lead";
   import { composeDrafts, eventButton, familyOf, isEmail, isLodging, mailtoPosts, postText, updateButton, type Button, type ComposeTemplates, type Drafts, type Family } from "@/lib/tools/local-post-drafts/compose";
   import { charCount } from "@/lib/tools/local-post-drafts/posts";
   import { countyZips, geoPath, pickNearZips, readGeo } from "@/lib/tools/local-seo-checks/zips";
@@ -742,6 +744,15 @@ const props = {
       }
       emailErr.textContent = "";
       emailInput.removeAttribute("aria-invalid");
+      // Save the email once (so Maryland Insights can follow up), then open the visitor's email app.
+      const leadLine = $<HTMLElement>("[data-lpd-lead]")!;
+      const submit = emailForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      submit.disabled = true;
+      void saveLead("google-post-generator", emailInput.value, business).then((r) => {
+        leadLine.textContent = r === "saved" ? c.leadSaved : c.leadFailed;
+        leadLine.hidden = false;
+        submit.disabled = false;
+      });
       window.location.href = mailtoPosts(emailInput.value, fill(c.emailSubject, { business: business || c.exampleBusiness }), allText());
     });
   }

@@ -32,7 +32,7 @@ export const PLAIN_KEYS = [
   "manualToggle", "cardEmpty", "cardEmptyNote", "cardManual",
   "card.name", "card.address", "card.phone", "card.website", "card.type", "card.description", "pic.title", "pic.note", "pic.share",
   "checkTitle", "checkNote", "f.event", "f.county", "f.date", "f.dateHint",
-  "optTitle", "optNote", "opt.name", "opt.title", "opt.email", "opt.emailHint", "opt.quote", "opt.quoteHint", "opt.hours", "opt.jobs", "opt.details", "opt.detailsHint",
+  "optTitle", "optNote", "opt.name", "opt.title", "opt.email", "opt.emailHint", "opt.emailPrivacy", "lead.saved", "lead.failed", "opt.quote", "opt.quoteHint", "opt.hours", "opt.jobs", "opt.details", "opt.detailsHint",
   "err.business", "err.required", "err.date", "err.email", "err.jobs", "err.quoteName", "buildButton", "noScript",
   "reportTitle", "reportMark", "letterKind", "photoLabel", "photoButton", "photoRemove",
   "actPdf", "actEmail", "actCopy", "copied", "copyFailed", "sendTitle",

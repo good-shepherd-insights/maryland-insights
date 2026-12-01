@@ -437,7 +437,22 @@
     {
       "_key": "g085",
       "key": "emailNote",
-      "value": "This opens your email app with the posts addressed to you. Nothing is sent from this site."
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with the posts addressed to you."
+    },
+    {
+      "_key": "en-privacy",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "en-saved",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your posts."
+    },
+    {
+      "_key": "en-failed",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with the posts."
     },
     {
       "_key": "g086",
