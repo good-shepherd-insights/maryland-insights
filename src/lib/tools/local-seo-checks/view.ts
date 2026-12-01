@@ -15,7 +15,7 @@ import { hoursSummary } from "./zips";
 export const PLAIN_KEYS = [
   // form (GPA-00 B)
   "formTitle", "formMark", "formLead", "noScript",
-  "businessLabel", "businessPlaceholder", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired", "businessChange",
+  "businessLabel", "businessPlaceholder", "suggestionsLabel", "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired", "businessChange", "notListed", "notYours",
   "phraseLabel", "phraseHint", "phraseOwn", "runButton", "runBusy", "photoCredit",
   "zipsLabel", "zipsNone", "zipsNoArea", "zipsLoading", "zipsFailed", "zipsHidden", "zipsPickTitle", "zipsPickedOne", "countyLabel", "countyChoose",
   "error.badRequest", "error.notFound", "error.rateLimited", "error.upstreamFailed", "error.notConfigured", "error.network",
@@ -49,6 +49,8 @@ export const TEMPLATES = {
   businessPicked: ["name"],
   phraseRequired: ["min", "max"],
   phraseHintTrade: ["trade"],
+  formTitlePicked: ["business"],
+  runButtonPicked: ["business"],
   zipsTitle: ["count"],
   zipsTitleOne: [],
   zipsNote: ["county", "phrase"],

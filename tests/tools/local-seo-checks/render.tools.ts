@@ -138,3 +138,19 @@ describe("Google Maps attribution (Places API policies)", () => {
     expect(logo).not.toMatch(/<script|href=/i);
   });
 });
+
+describe("business-first form (the live Local SEO page's lookup)", () => {
+  it("shows only the business field until a listing is picked, with the live page's words", async () => {
+    const html = await renderTool(SLUG);
+    expect(html).toMatch(/<div class="gpa-after"[^>]*hidden/);
+    expect(html).toMatch(/<p class="gpa-not-listed"[^>]*hidden/);
+    const c = t();
+    expect([c.businessLabel, c.businessPlaceholder, c.businessSearching, c.businessNone, c.businessChange, c.notListed, c.notYours]).toEqual([
+      "Business name", "Ames HVAC Services", "Searching Maryland Businesses", "No match — keep typing manually", "Change business", "Business not listed?", "Not your business listing?",
+    ]);
+    expect(fill(c.formTitlePicked, { business: "Acme" })).toContain("Acme");
+    expect(fill(c.runButtonPicked, { business: "Acme" })).toBe("Audit Acme");
+    expect(c.phraseLabel).toBe("Google search keyword");
+    expect(html).toContain('placeholder="Ames HVAC Services"');
+  });
+});

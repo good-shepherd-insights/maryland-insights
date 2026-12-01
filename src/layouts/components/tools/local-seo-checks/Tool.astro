@@ -37,7 +37,7 @@ const stars = [1, 2, 3, 4, 5];
   <!-- GPA-00 Form B -->
   <section class="gpa-sec gpa-hero" aria-labelledby="gpa-form-h">
     <div class="hp-in">
-      <h1 class="gpa-h2" id="gpa-form-h">{form.before}<mark>{form.mark}</mark>{form.after}</h1>
+      <h1 class="gpa-h2 gpa-h1" id="gpa-form-h" data-gpa-form-title>{form.before}<mark>{form.mark}</mark>{form.after}</h1>
       <p class="gpa-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
@@ -52,6 +52,8 @@ const stars = [1, 2, 3, 4, 5];
             copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
           />
           <GoogleMaps class="gpa-gmp gpa-gmp-picker" />
+          <p class="gpa-not-listed" hidden data-gpa-not-listed>{t.notListed}</p>
+          <div class="gpa-after" hidden data-gpa-after>
           <div class="tl-field gpa-phrase-field">
             <p class="gpa-label gpa-phrase-q" id="gpa-phrase-q">{t.phraseLabel}</p>
             <p class="gpa-phrase-hint" id="gpa-phrase-hint" data-gpa-phrase-hint>{t.phraseHint}</p>
@@ -61,7 +63,9 @@ const stars = [1, 2, 3, 4, 5];
             <p class="tl-err" id="gpa-phrase-err" data-gpa-err="phrase"></p>
           </div>
           <button type="submit" class="gpa-btn gpa-btn-ink" data-gpa-run>{t.runButton}</button>
+          <button type="button" class="gpa-link gpa-not-yours" data-gpa-not-yours>{t.notYours}</button>
           <ToolStatus id="gpa-status" class="tl-status-show" messages={{ loading: t.scanLoading, error: t.scanError }} />
+          </div>
         </div>
 
         <div class="gpa-zips" hidden data-gpa-zips>
@@ -260,6 +264,12 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .gpa-h2 { margin:0; font:800 clamp(34px,4.6vw,56px)/1.04 var(--disp); letter-spacing:-.035em; }
   .gpa .gpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
   .gpa .gpa-h2:focus { outline:none; }
+  /* The h1's gold highlight: lines tall enough that a highlighted line never touches the next. */
+  .gpa .gpa-h1 { line-height:1.3; }
+  .gpa .gpa-after { display:grid; gap:22px; }
+  .gpa .gpa-after[hidden], .gpa .gpa-not-listed[hidden] { display:none; }
+  .gpa .gpa-not-listed { margin:-12px 0 0; font-size:15px; font-weight:600; color:var(--ink); }
+  .gpa .gpa-not-yours { margin-top:-8px; justify-self:start; font-size:15px; }
   .gpa .gpa-lead { margin:14px 0 0; font-size:clamp(17px,1.6vw,19px); color:var(--mut); max-width:640px; }
   .gpa .gpa-note { margin:6px 0 0; font-size:15px; color:var(--mut); }
   .gpa .gpa-note:empty { display:none; }
@@ -293,6 +303,10 @@ const stars = [1, 2, 3, 4, 5];
   .gpa .tl-combo-picked .hp-btn { all:unset; font-size:15px; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .gpa .tl-combo-picked .hp-btn:hover { color:var(--red); }
   .gpa .tl-combo-picked .hp-btn:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  @media (max-width:599px) {
+    .gpa .tl-combo-picked { grid-template-columns:28px minmax(0,1fr); }
+    .gpa .tl-combo-picked .hp-btn { grid-column:2; justify-self:start; }
+  }
   .gpa .gpa-phrase-q { margin:0 0 4px; }
   .gpa .gpa-phrase-hint { margin:0 0 10px; font-size:14px; color:var(--mut); }
   .gpa .gpa-picks { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
@@ -694,8 +708,35 @@ const stars = [1, 2, 3, 4, 5];
     pickedBox?.prepend(icon(icons.checkCircle));
     const pickedName = listingWrap.querySelector<HTMLElement>("[data-listing-picked-name]");
     const pickedAddr = el("span", "gpa-picked-addr");
+    const after = q<HTMLElement>("[data-gpa-after]");
+    const formTitle = q<HTMLElement>("[data-gpa-form-title]");
+    const notListed = q<HTMLElement>("[data-gpa-not-listed]");
+    const listInput = listingWrap.querySelector<HTMLInputElement>("[data-listing-input]")!;
+    const listBox = listingWrap.querySelector<HTMLElement>("[data-listing-list]")!;
+    let chosenName = "";
+    const setFormTitle = (name: string | null) => {
+      if (!name) return setMarked(formTitle, t.formTitle, t.formMark);
+      const title = fill(t.formTitlePicked, { business: name });
+      setMarked(formTitle, title, name);
+    };
+    // Like the Local SEO page's lookup: "Business not listed?" after 5 seconds of typing with no match.
+    let notListedTimer: ReturnType<typeof setTimeout> | undefined;
+    listInput.addEventListener("input", () => {
+      clearTimeout(notListedTimer);
+      notListed.hidden = true;
+      notListedTimer = setTimeout(() => {
+        const noMatch = listBox.hidden || listBox.children.length === 0;
+        notListed.hidden = !(noMatch && after.hidden && listInput.value.trim().length >= 3);
+      }, 5000);
+    });
     const picker = bindListingPicker(listingWrap, {
       onPick: (choice) => {
+        clearTimeout(notListedTimer);
+        notListed.hidden = true;
+        chosenName = choice.name;
+        setFormTitle(choice.name);
+        after.hidden = false;
+        run.textContent = fill(t.runButtonPicked, { business: choice.name });
         pickedAddr.textContent = choice.detail;
         if (pickedName) {
           pickedName.textContent = choice.name;
@@ -709,6 +750,10 @@ const stars = [1, 2, 3, 4, 5];
         void fillArea(d);
       },
       onClear: () => {
+        chosenName = "";
+        setFormTitle(null);
+        after.hidden = true;
+        run.textContent = t.runButton;
         areaTurn++;
         area = null;
         zipsBox.hidden = true;
@@ -716,6 +761,11 @@ const stars = [1, 2, 3, 4, 5];
         picks.hidden = true;
         phraseHint.textContent = t.phraseHint;
       },
+    });
+
+    q<HTMLButtonElement>("[data-gpa-not-yours]").addEventListener("click", () => {
+      picker.clear();
+      picker.focus();
     });
 
     /* ---------- results ---------- */
@@ -1143,7 +1193,7 @@ const stars = [1, 2, 3, 4, 5];
       run.setAttribute("aria-busy", String(on));
       if (on) run.setAttribute("aria-disabled", "true");
       else run.removeAttribute("aria-disabled");
-      run.textContent = on ? t.runBusy : t.runButton;
+      run.textContent = on ? t.runBusy : chosenName ? fill(t.runButtonPicked, { business: chosenName }) : t.runButton;
     };
 
     form.addEventListener("submit", (e) => {

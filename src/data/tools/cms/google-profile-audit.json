@@ -40,6 +40,11 @@
       "value": "your business name"
     },
     {
+      "_key": "g932",
+      "key": "formTitlePicked",
+      "value": "Google profile audit for {business}"
+    },
+    {
       "_key": "g002",
       "key": "formLead",
       "value": "Find your business, then pick what customers search for."
@@ -52,12 +57,12 @@
     {
       "_key": "g004",
       "key": "businessLabel",
-      "value": "Find your business on Google"
+      "value": "Business name"
     },
     {
       "_key": "g901",
       "key": "businessPlaceholder",
-      "value": "Start typing your business name"
+      "value": "Ames HVAC Services"
     },
     {
       "_key": "g006",
@@ -67,27 +72,27 @@
     {
       "_key": "g007",
       "key": "businessSearching",
-      "value": "Looking for matching profiles."
+      "value": "Searching Maryland Businesses"
     },
     {
       "_key": "g008",
       "key": "businessNone",
-      "value": "No Google Business Profile matches that yet. Try the name on your sign, or add your town."
+      "value": "No match — keep typing manually"
     },
     {
       "_key": "g009",
       "key": "businessError",
-      "value": "The profile search is not answering right now. Try again in a minute."
+      "value": "Search is unavailable. Please try again."
     },
     {
       "_key": "g010",
       "key": "businessUnavailable",
-      "value": "The profile search is not available right now. Try again later."
+      "value": "Search is unavailable. Please try again."
     },
     {
       "_key": "g011",
       "key": "businessRateLimited",
-      "value": "Too many searches from your connection in a short time. Wait a few minutes, then try again."
+      "value": "Too many searches. Please try again in a few minutes."
     },
     {
       "_key": "g012",
@@ -97,7 +102,17 @@
     {
       "_key": "g013",
       "key": "businessChange",
-      "value": "Change"
+      "value": "Change business"
+    },
+    {
+      "_key": "g930",
+      "key": "notListed",
+      "value": "Business not listed?"
+    },
+    {
+      "_key": "g931",
+      "key": "notYours",
+      "value": "Not your business listing?"
     },
     {
       "_key": "g014",
@@ -107,7 +122,7 @@
     {
       "_key": "g015",
       "key": "phraseLabel",
-      "value": "What do customers search to find you?"
+      "value": "Google search keyword"
     },
     {
       "_key": "g016",
@@ -133,6 +148,11 @@
       "_key": "g018",
       "key": "runButton",
       "value": "Run the audit"
+    },
+    {
+      "_key": "g933",
+      "key": "runButtonPicked",
+      "value": "Audit {business}"
     },
     {
       "_key": "g019",
