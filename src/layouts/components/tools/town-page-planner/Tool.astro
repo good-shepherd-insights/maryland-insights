@@ -14,9 +14,10 @@ import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import LocalPages from "./LocalPages.astro";
 import { copy, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
-import { DEFAULT_TRADE, industries, sources, zips } from "@/lib/tools/data";
+import { DEFAULT_TRADE, counties, industries, sources, zips } from "@/lib/tools/data";
 import { formatDate, formatNumber } from "@/lib/tools/format";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { markParts } from "@/lib/tools/local-seo-checks/zips";
@@ -33,6 +34,16 @@ const rankKey: Record<RankBy, string> = { pre1980: "rankPre1980", units: "rankUn
 const rankBtnKey: Record<RankBy, string> = { pre1980: "rankBtnPre1980", units: "rankBtnUnits", owner: "rankBtnOwner" };
 const tierKey: Record<Tier, string> = { now: "tierNow", next: "tierNext", later: "tierLater" };
 
+// Local pages sections (LocalPages.astro): every lp* copy key.
+const LP_KEYS = [
+  "lpBenTitle", "lpBenMark", "lpBenLead", "lpBenCustTitle", "lpBenCustText", "lpBenCustSource", "lpBenSearchTitle", "lpBenSearchText", "lpBenSearchNote",
+  "lpRiskTitle", "lpRiskMark", "lpRiskLead", "lpRiskPolicy", "lpRiskQuote1", "lpRiskQuote2", "lpRiskSource", "lpRiskListTitle", "lpRisk1", "lpRisk2", "lpRisk3", "lpRisk4", "lpRisk5",
+  "lpCmpTitle", "lpCmpMark", "lpCmpLead", "lpCmpGoodUrl", "lpCmpGoodTag", "lpCmpGoodH", "lpCmpGoodPhoto", "lpCmpGoodJobsLabel", "lpCmpGoodJobs", "lpCmpGoodReviewLabel", "lpCmpGoodReview",
+  "lpCmpBadUrl", "lpCmpBadTag", "lpCmpPlace", "lpCmpPlaceA", "lpCmpPlaceB", "lpCmpLegendGood", "lpCmpLegendBad", "lpCmpNote",
+  "lpDoTitle", "lpDoMark", "lpDoLead", "lpDoLabel", "lpDo1", "lpDo1Text", "lpDo2", "lpDo2Text", "lpDo3", "lpDo3Text", "lpDo4", "lpDo4Text",
+  "lpDontLabel", "lpDont1", "lpDont2", "lpDont3", "lpDont4",
+] as const;
+
 const PLAIN = [
   "formTitle", "formMark", "formLead", "noScript",
   "countyLabel", "tradeLabel", "rankByLabel", "siteLabel", "siteHint", "runLabel", "errSite",
@@ -42,6 +53,7 @@ const PLAIN = [
   "factNone", "titleLabel", "siteRateLimited", "siteTruncated",
   "adviceTitle", "adviceMark", "adviceBody", "adviceBarsTitle", "sourcesLabel",
   ...Object.values(rankKey), ...Object.values(rankBtnKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
+  ...LP_KEYS,
 ] as const;
 const TEMPLATED = {
   ...VIEW_TEMPLATES,
@@ -59,6 +71,10 @@ const TEMPLATED = {
   siteNotFound: ["site"],
   siteBadRequest: ["site"],
   fetched: ["date"],
+  lpCmpGoodFact: ["share", "countyShare"],
+  lpCmpBadH: ["place"],
+  lpCmpBadText: ["place"],
+  lpCmpBadRepeat: ["placeA", "placeB"],
 } as const;
 const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
   tokens: { ...Object.fromEntries(PLAIN.map((k) => [k, []])), ...TEMPLATED },
@@ -105,6 +121,15 @@ const shareRows = nowRanked
 const nowCards = view.tiers[0].cards;
 const nowTowns = [...new Set(nowRanked.map((z) => townOf(z.zip)).filter(Boolean))];
 const nextTowns = [...new Set(plan.ranked.filter((z) => z.tier === "next").map((z) => townOf(z.zip)).filter((name) => name && !nowTowns.includes(name)))];
+// The local pages example (Thurmont, Frederick County) uses the same Census figures as the plan, and
+// only claims "more than the county" while that is true.
+const exZip = zips.find((z) => z.zip === "21788");
+const exCounty = counties.find((c) => c.fips === "021");
+const exShare = exZip ? pre1980Share(exZip.homes, { exact: true }) : null;
+const exCountyShare = exCounty ? pre1980Share(exCounty.homes, { exact: true }) : null;
+if (exShare === null || exCountyShare === null || Math.round(exShare) <= Math.round(exCountyShare)) {
+  throw new Error(`${docName(doc)}: the local pages example needs Thurmont (21788) to have a higher share of pre-1980 homes than Frederick County; the data no longer shows that, so change the example.`);
+}
 const formH = markParts(t.formTitle, t.formMark);
 const wygH = markParts(t.wygTitle, t.wygMark);
 const pagesH = markParts(t.pagesTitle, t.pagesMark);
@@ -198,6 +223,8 @@ const em = toolEmailWords(doc);
     </div>
   </section>
 
+  <LocalPages t={text} doc={doc} share={pct(exShare)!} countyShare={pct(exCountyShare)!} />
+
   <!-- SAP-02 Plan A -->
   <section class="rd-sec rd-sand" aria-labelledby="pp-plan-h">
     <div class="hp-in">
@@ -241,7 +268,7 @@ const em = toolEmailWords(doc);
     </div>
   </section>
 
-  <!-- Email me my town page plan: the county and trade on screen, saved as a lead and sent to the visitor's email app. -->
+  <!-- Email me my local page plan: the county and trade on screen, saved as a lead and sent to the visitor's email app. -->
   <ToolEmail tool="service-area-page-planner" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} />
 
   <!-- SAP-04 Advice A -->
@@ -359,7 +386,7 @@ const em = toolEmailWords(doc);
       );
     };
     const tradeSelect = $<HTMLSelectElement>("[data-pp-trade]");
-    // Email me my town page plan: the ranked ZIP Codes and page ideas on screen.
+    // Email me my local page plan: the ranked ZIP Codes and page ideas on screen.
     wireToolEmail({
       tool: "service-area-page-planner",
       name: () => {

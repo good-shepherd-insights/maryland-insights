@@ -1,0 +1,175 @@
+---
+// Local pages, four sections after "What you get" (canvas boards SAP2-02 Benefits, SAP2-03 Risks,
+// SAP2-04 Compare, SAP2-05 Do/Don't): what a real local page does, what gets one ignored (Google's
+// spam policy wording, quoted), a real page beside a doorway copy, and how to build them with this
+// planner's output. Every word is the toolPage's copy (lp* keys); the Thurmont figures in the example
+// come from the Census data the planner uses, so the example can't go stale.
+import { docName } from "@/lib/tools/content";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
+import { fill } from "@/lib/tools/text";
+
+type Props = { t: Record<string, string>; doc: { _id?: unknown; slug?: { current?: unknown } }; share: string; countyShare: string };
+const { t, doc, share, countyShare } = Astro.props as Props;
+
+for (const [title, mark] of [["lpBenTitle", "lpBenMark"], ["lpRiskTitle", "lpRiskMark"], ["lpCmpTitle", "lpCmpMark"], ["lpDoTitle", "lpDoMark"]] as const) {
+  if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
+}
+const benH = markParts(t.lpBenTitle, t.lpBenMark);
+const riskH = markParts(t.lpRiskTitle, t.lpRiskMark);
+const cmpH = markParts(t.lpCmpTitle, t.lpCmpMark);
+const doH = markParts(t.lpDoTitle, t.lpDoMark);
+
+/** Text with {tokens}, split so each filled-in place name can be marked as swapped. */
+const swapped = (template: string, words: Record<string, string>) =>
+  template.split(/(\{[a-zA-Z]+\})/).filter(Boolean).map((part) => {
+    const key = /^\{([a-zA-Z]+)\}$/.exec(part)?.[1];
+    return key && key in words ? { swap: true, text: words[key] } : { swap: false, text: part };
+  });
+const places = { place: t.lpCmpPlace, placeA: t.lpCmpPlaceA, placeB: t.lpCmpPlaceB };
+const risks = [t.lpRisk1, t.lpRisk2, t.lpRisk3, t.lpRisk4, t.lpRisk5];
+const dos = [[t.lpDo1, t.lpDo1Text], [t.lpDo2, t.lpDo2Text], [t.lpDo3, t.lpDo3Text], [t.lpDo4, t.lpDo4Text]];
+const donts = [t.lpDont1, t.lpDont2, t.lpDont3, t.lpDont4];
+---
+
+<!-- SAP2-02 Benefits -->
+<section class="rd-sec rd-rule lp" aria-labelledby="lp-ben-h">
+  <div class="hp-in">
+    <h2 class="rd-h2 rd-h2-s" id="lp-ben-h">{benH.before}<mark>{benH.mark}</mark>{benH.after}</h2>
+    <p class="rd-lead">{t.lpBenLead}</p>
+    <div class="lp-two">
+      <div class="lp-panel">
+        <h3 class="lp-h3"><svg class="lp-ico" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.mapPin} /></svg>{t.lpBenCustTitle}</h3>
+        <p>{t.lpBenCustText}</p>
+        <p class="lp-src">{t.lpBenCustSource}</p>
+      </div>
+      <div class="lp-panel">
+        <h3 class="lp-h3"><svg class="lp-ico" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.globe} /></svg>{t.lpBenSearchTitle}</h3>
+        <p>{t.lpBenSearchText}</p>
+        <p class="lp-caveat"><svg class="lp-ico lp-ico-s" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.warningCircle} /></svg><span>{t.lpBenSearchNote}</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAP2-03 Risks -->
+<section class="rd-sec rd-cream rd-rule lp" aria-labelledby="lp-risk-h">
+  <div class="hp-in">
+    <h2 class="rd-h2 rd-h2-s" id="lp-risk-h">{riskH.before}<mark>{riskH.mark}</mark>{riskH.after}</h2>
+    <p class="rd-lead">{t.lpRiskLead}</p>
+    <div class="lp-two lp-two-wide">
+      <figure class="lp-panel lp-bad">
+        <figcaption class="lp-policy">{t.lpRiskPolicy}</figcaption>
+        <blockquote class="lp-quote"><p>&ldquo;{t.lpRiskQuote1}&rdquo;</p></blockquote>
+        <blockquote class="lp-quote"><p>&ldquo;{t.lpRiskQuote2}&rdquo;</p></blockquote>
+        <p class="lp-src">{t.lpRiskSource}</p>
+      </figure>
+      <div>
+        <h3 class="lp-h3 lp-h3-list">{t.lpRiskListTitle}</h3>
+        <ul class="lp-list">
+          {risks.map((r) => <li><svg class="lp-ico lp-no" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.xCircle} /></svg><strong>{r}</strong></li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAP2-04 Compare -->
+<section class="rd-sec rd-rule lp" aria-labelledby="lp-cmp-h">
+  <div class="hp-in">
+    <h2 class="rd-h2 rd-h2-s" id="lp-cmp-h">{cmpH.before}<mark>{cmpH.mark}</mark>{cmpH.after}</h2>
+    <p class="rd-lead">{t.lpCmpLead}</p>
+    <div class="lp-two">
+      <article class="lp-page" aria-label={t.lpCmpGoodTag}>
+        <p class="lp-url"><svg class="lp-ico lp-ico-s" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.globe} /></svg><span>{t.lpCmpGoodUrl}</span></p>
+        <p class="lp-tag"><svg class="lp-ico" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.checkCircle} /></svg>{t.lpCmpGoodTag}</p>
+        <div class="lp-body">
+          <p class="lp-ph">{t.lpCmpGoodH}</p>
+          <p>{fill(t.lpCmpGoodFact, { share, countyShare })}</p>
+          <p class="lp-photo"><svg class="lp-ico" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.camera} /></svg>{t.lpCmpGoodPhoto}</p>
+          <p><strong>{t.lpCmpGoodJobsLabel}</strong> {t.lpCmpGoodJobs}</p>
+          <p><strong>{t.lpCmpGoodReviewLabel}</strong> {t.lpCmpGoodReview}</p>
+        </div>
+      </article>
+      <article class="lp-page lp-page-bad" aria-label={t.lpCmpBadTag}>
+        <p class="lp-url"><svg class="lp-ico lp-ico-s" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.globe} /></svg><span>{t.lpCmpBadUrl}</span></p>
+        <p class="lp-tag lp-tag-bad"><svg class="lp-ico" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.xCircle} /></svg>{t.lpCmpBadTag}</p>
+        <div class="lp-body">
+          <p class="lp-ph">{swapped(t.lpCmpBadH, places).map((p) => (p.swap ? <span class="lp-swap">{p.text}</span> : p.text))}</p>
+          <p>{swapped(t.lpCmpBadText, places).map((p) => (p.swap ? <span class="lp-swap">{p.text}</span> : p.text))}</p>
+          <p class="lp-small">{swapped(t.lpCmpBadRepeat, places).map((p) => (p.swap ? <span class="lp-swap">{p.text}</span> : p.text))}</p>
+        </div>
+      </article>
+    </div>
+    <ul class="lp-legend">
+      <li><span class="lp-key"></span>{t.lpCmpLegendGood}</li>
+      <li><span class="lp-key lp-key-bad"></span>{t.lpCmpLegendBad}</li>
+    </ul>
+    <p class="rd-note">{t.lpCmpNote}</p>
+  </div>
+</section>
+
+<!-- SAP2-05 Do / Don't -->
+<section class="rd-sec rd-cream rd-rule lp" aria-labelledby="lp-do-h">
+  <div class="hp-in">
+    <h2 class="rd-h2 rd-h2-s" id="lp-do-h">{doH.before}<mark>{doH.mark}</mark>{doH.after}</h2>
+    <p class="rd-lead">{t.lpDoLead}</p>
+    <div class="lp-dodont">
+      <div>
+        <h3 class="lp-h3 lp-h3-list">{t.lpDoLabel}</h3>
+        <ul class="lp-list">
+          {dos.map(([head, body]) => <li><svg class="lp-ico lp-yes" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.checkCircle} /></svg><div><strong>{head}</strong><span>{body}</span></div></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="lp-h3 lp-h3-list">{t.lpDontLabel}</h3>
+        <ul class="lp-list">
+          {donts.map((x) => <li><svg class="lp-ico lp-no" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.xCircle} /></svg><strong>{x}</strong></li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lp .lp-two { margin-top:clamp(24px,3vw,40px); display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
+  @media (min-width:860px) { .lp .lp-two { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; } .lp .lp-two-wide { gap:40px; } }
+  .lp .lp-panel { border:2px solid var(--ink); background:var(--white); padding:clamp(18px,2.4vw,24px); margin:0; }
+  .lp .lp-panel p { margin:12px 0 0; }
+  .lp .lp-h3 { display:flex; align-items:center; gap:10px; margin:0; font:800 clamp(20px,2vw,24px)/1.3 var(--disp); letter-spacing:-.01em; }
+  .lp .lp-h3-list { margin-bottom:4px; }
+  .lp .lp-ico { width:26px; height:26px; flex:none; color:var(--ink); }
+  .lp .lp-ico-s { width:18px; height:18px; }
+  .lp .lp-yes { color:var(--ink); }
+  .lp .lp-no { color:var(--red); }
+  .lp .lp-src { font-size:14px; color:var(--mut); }
+  .lp .lp-caveat { display:flex; gap:10px; align-items:flex-start; background:var(--sand); padding:12px; font-size:15px; }
+  .lp .lp-caveat .lp-ico { margin-top:2px; }
+  .lp .lp-bad { border-color:var(--red); }
+  .lp .lp-policy { margin:0; font-size:14px; font-weight:700; color:var(--red); }
+  .lp .lp-quote { margin:14px 0 0; padding:0; font:800 clamp(19px,2vw,22px)/1.35 var(--disp); letter-spacing:-.01em; }
+  .lp .lp-quote p { margin:0; }
+  .lp .lp-list { list-style:none; margin:0; padding:0; }
+  .lp .lp-list li { display:flex; gap:14px; align-items:flex-start; padding:16px 0; border-bottom:1px solid var(--line); }
+  .lp .lp-list li .lp-ico { margin-top:1px; }
+  .lp .lp-list span { display:block; color:var(--mut); margin-top:4px; }
+  .lp .lp-page { border:2px solid var(--ink); background:var(--white); }
+  .lp .lp-page-bad { border-color:var(--red); }
+  .lp .lp-url { display:flex; align-items:center; gap:8px; margin:0; padding:8px 12px; border-bottom:2px solid var(--ink); background:var(--cream); font-size:13px; color:var(--mut); overflow-wrap:anywhere; }
+  .lp .lp-page-bad .lp-url { border-bottom-color:var(--red); }
+  .lp .lp-tag { display:flex; align-items:center; gap:10px; margin:0; padding:14px 16px 0; font-weight:700; font-size:15px; }
+  .lp .lp-tag-bad { color:var(--red); }
+  .lp .lp-tag-bad .lp-ico { color:var(--red); }
+  .lp .lp-body { padding:10px 16px 18px; font-size:15px; line-height:1.45; }
+  .lp .lp-body p { margin:10px 0 0; }
+  .lp .lp-body .lp-ph { margin:0; font-size:19px; font-weight:700; }
+  .lp .lp-photo { display:flex; align-items:center; justify-content:center; gap:8px; min-height:80px; background:var(--sand); font-size:13px; color:var(--mut); text-align:center; padding:0 10px; }
+  .lp .lp-small { font-size:14px; }
+  .lp .lp-swap { background:color-mix(in srgb, var(--red) 12%, var(--white)); color:var(--red); font-weight:700; padding:0 3px; }
+  .lp .lp-legend { list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px 18px; font-size:14px; }
+  .lp .lp-legend li { display:inline-flex; align-items:center; gap:8px; }
+  .lp .lp-key { width:18px; height:18px; background:var(--ink); border:2px solid var(--ink); box-sizing:border-box; flex:none; }
+  .lp .lp-key-bad { background:var(--red); }
+  .lp .lp-dodont { margin-top:clamp(24px,3vw,40px); background:var(--sand); padding:clamp(18px,2.4vw,28px); display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
+  @media (min-width:860px) { .lp .lp-dodont { grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px; } }
+</style>

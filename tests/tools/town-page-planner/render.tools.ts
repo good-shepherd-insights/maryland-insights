@@ -61,3 +61,31 @@ describe("Service Area Page Planner render (boards SAP-01 to SAP-05, A)", () => 
     await expect(renderTool(badMark)).rejects.toThrow(/formMark/);
   });
 });
+
+describe("local pages sections", () => {
+  it("renders the four sections after What you get, with Google's wording and the live Thurmont example", async () => {
+    const html = await renderTool("service-area-page-planner");
+    const text = textOf(html);
+    const at = (s: string) => text.indexOf(s);
+    expect(at("What you get")).toBeLessThan(at("What a real local page does for you") === -1 ? Infinity : at("What a real local page does for you"));
+    const order = ["What a real local page does for you", "What gets a local page ignored", "A real local page, and a copy Google ignores", "Build local pages the right way"].map(at);
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(text).toContain("Having multiple domain names or pages targeted at specific regions or cities that funnel users to one page");
+    expect(text).toContain("Creating substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy");
+    expect(text).toContain("That is expert experience, not a measured test.");
+    expect(text).toMatch(/\d+% of Thurmont homes were built before 1980, more than the \d+% across Frederick County/);
+    expect(html).toMatch(/<mark[^>]*>real local page,<\/mark>/);
+  });
+
+  it("never says town page anywhere on the planner", async () => {
+    const html = await renderTool("service-area-page-planner");
+    expect(textOf(html)).not.toMatch(/town pages?\b/i);
+  });
+
+  it("fails the build when a local pages mark is not part of its title", async () => {
+    const doc = fixture("service-area-page-planner");
+    const bad = { ...doc, copy: doc.copy.map((c) => (c.key === "lpRiskMark" ? { ...c, value: "Nope" } : c)) };
+    await expect(renderTool(bad)).rejects.toThrow(/lpRiskMark/);
+  });
+});

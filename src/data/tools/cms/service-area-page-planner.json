@@ -17,7 +17,7 @@
     {
       "_key": "c01",
       "key": "heroTitle",
-      "value": "Plan your town pages and see which to build first"
+      "value": "Plan your local pages and see which to build first"
     },
     {
       "_key": "c02",
@@ -27,17 +27,17 @@
     {
       "_key": "c03",
       "key": "heroLead",
-      "value": "A town page is a page on your website about your work in one town, so people searching there find you. This tool ranks the ZIP areas you serve and gives each page its own local fact."
+      "value": "A local page is a page on your website about your work in one town, so people searching there find you. This tool ranks the ZIP areas you serve and gives each page its own local fact."
     },
     {
       "_key": "c05",
       "key": "formTitle",
-      "value": "Service Area Page Planner: see which town pages to build first"
+      "value": "Service Area Page Planner: see which local pages to build first"
     },
     {
       "_key": "c06",
       "key": "formLead",
-      "value": "A town page is a page on your site about your work in one place. We rank every ZIP Code in your county so you know where to start."
+      "value": "A local page is a page on your site about your work in one place. We rank every ZIP Code in your county so you know where to start."
     },
     {
       "_key": "c07",
@@ -522,7 +522,7 @@
     {
       "_key": "c70",
       "key": "adviceTitle",
-      "value": "Make every town page different"
+      "value": "Make every local page different"
     },
     {
       "_key": "c71",
@@ -542,7 +542,7 @@
     {
       "_key": "c74",
       "key": "faqTitle",
-      "value": "Questions about town pages and the planner"
+      "value": "Questions about local pages and the planner"
     },
     {
       "_key": "s901",
@@ -592,12 +592,12 @@
     {
       "_key": "s913",
       "key": "wygLead",
-      "value": "A build order for your town pages, and a title and local fact for each one."
+      "value": "A build order for your local pages, and a title and local fact for each one."
     },
     {
       "_key": "s914",
       "key": "wygMapTitle",
-      "value": "Which town pages to build first"
+      "value": "Which local pages to build first"
     },
     {
       "_key": "s915",
@@ -737,7 +737,7 @@
     {
       "_key": "em07",
       "key": "emailTitle",
-      "value": "Email me my town page plan"
+      "value": "Email me my local page plan"
     },
     {
       "_key": "em08",
@@ -747,7 +747,7 @@
     {
       "_key": "em09",
       "key": "emailButton",
-      "value": "Email me my town page plan"
+      "value": "Email me my local page plan"
     },
     {
       "_key": "em10",
@@ -767,12 +767,322 @@
     {
       "_key": "em13",
       "key": "emailSubject",
-      "value": "Town page plan for {name}"
+      "value": "Local page plan for {name}"
     },
     {
       "_key": "em14",
       "key": "emailSubjectBlank",
-      "value": "Your town page plan"
+      "value": "Your local page plan"
+    },
+    {
+      "_key": "c83",
+      "key": "lpBenTitle",
+      "value": "What a real local page does for you"
+    },
+    {
+      "_key": "c84",
+      "key": "lpBenMark",
+      "value": "real local page"
+    },
+    {
+      "_key": "c85",
+      "key": "lpBenLead",
+      "value": "A local page shows people in one place that you work there, with proof."
+    },
+    {
+      "_key": "c86",
+      "key": "lpBenCustTitle",
+      "value": "For customers"
+    },
+    {
+      "_key": "c87",
+      "key": "lpBenCustText",
+      "value": "It answers the two things they search for: do you work here, and what have you done here. That is the people-first content Google asks for."
+    },
+    {
+      "_key": "c88",
+      "key": "lpBenCustSource",
+      "value": "Source: Google Search Central, creating helpful, people-first content (updated Oct 5, 2026)."
+    },
+    {
+      "_key": "c89",
+      "key": "lpBenSearchTitle",
+      "value": "For local search"
+    },
+    {
+      "_key": "c90",
+      "key": "lpBenSearchText",
+      "value": "It may help you show up in that place. Local search experts report this in Whitespark's 2026 Local Search Ranking Factors survey of 47 experts."
+    },
+    {
+      "_key": "c91",
+      "key": "lpBenSearchNote",
+      "value": "That is expert experience, not a measured test. Google lists relevance, distance and prominence as local ranking factors and does not name local pages."
+    },
+    {
+      "_key": "c92",
+      "key": "lpRiskTitle",
+      "value": "What gets a local page ignored"
+    },
+    {
+      "_key": "c93",
+      "key": "lpRiskMark",
+      "value": "ignored"
+    },
+    {
+      "_key": "c94",
+      "key": "lpRiskLead",
+      "value": "Google treats copied local pages as spam. Sites that break the rule can rank lower or drop out of results."
+    },
+    {
+      "_key": "c95",
+      "key": "lpRiskPolicy",
+      "value": "Google spam policies, doorway abuse"
+    },
+    {
+      "_key": "c96",
+      "key": "lpRiskQuote1",
+      "value": "Having multiple domain names or pages targeted at specific regions or cities that funnel users to one page"
+    },
+    {
+      "_key": "c97",
+      "key": "lpRiskQuote2",
+      "value": "Creating substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy"
+    },
+    {
+      "_key": "c98",
+      "key": "lpRiskSource",
+      "value": "Google Search Central, spam policies (updated Nov 23, 2026). Scaled content abuse in the same policy covers many pages made by template or AI that add no value."
+    },
+    {
+      "_key": "c99",
+      "key": "lpRiskListTitle",
+      "value": "The patterns that trigger it"
+    },
+    {
+      "_key": "c100",
+      "key": "lpRisk1",
+      "value": "The same page with the place name swapped"
+    },
+    {
+      "_key": "c101",
+      "key": "lpRisk2",
+      "value": "Pages for places you don't actually serve"
+    },
+    {
+      "_key": "c102",
+      "key": "lpRisk3",
+      "value": "Dozens of pages made at once, by template or AI, with nothing new on each"
+    },
+    {
+      "_key": "c103",
+      "key": "lpRisk4",
+      "value": "An office address nobody works at, to look local"
+    },
+    {
+      "_key": "c104",
+      "key": "lpRisk5",
+      "value": "Text written to hit a word count"
+    },
+    {
+      "_key": "c105",
+      "key": "lpCmpTitle",
+      "value": "A real local page, and a copy Google ignores"
+    },
+    {
+      "_key": "c106",
+      "key": "lpCmpMark",
+      "value": "real local page"
+    },
+    {
+      "_key": "c107",
+      "key": "lpCmpLead",
+      "value": "Same business, same service. One page is about the place. The other is a template with the name swapped."
+    },
+    {
+      "_key": "c108",
+      "key": "lpCmpGoodUrl",
+      "value": "yoursite.com/roofing-thurmont-md"
+    },
+    {
+      "_key": "c109",
+      "key": "lpCmpGoodTag",
+      "value": "A real local page"
+    },
+    {
+      "_key": "c110",
+      "key": "lpCmpGoodH",
+      "value": "Roof repair in Thurmont"
+    },
+    {
+      "_key": "c111",
+      "key": "lpCmpGoodFact",
+      "value": "{share} of Thurmont homes were built before 1980, more than the {countyShare} across Frederick County, so many roofs here are on their second layer."
+    },
+    {
+      "_key": "c112",
+      "key": "lpCmpGoodPhoto",
+      "value": "Your photo of a roof you replaced in Thurmont"
+    },
+    {
+      "_key": "c113",
+      "key": "lpCmpGoodJobsLabel",
+      "value": "Recent Thurmont jobs:"
+    },
+    {
+      "_key": "c114",
+      "key": "lpCmpGoodJobs",
+      "value": "slate repair near Main St, a full replacement after the June storm."
+    },
+    {
+      "_key": "c115",
+      "key": "lpCmpGoodReviewLabel",
+      "value": "From a Thurmont customer:"
+    },
+    {
+      "_key": "c116",
+      "key": "lpCmpGoodReview",
+      "value": "a real review that mentions the town."
+    },
+    {
+      "_key": "c117",
+      "key": "lpCmpBadUrl",
+      "value": "yoursite.com/roofing-middletown-md"
+    },
+    {
+      "_key": "c118",
+      "key": "lpCmpBadTag",
+      "value": "A doorway copy"
+    },
+    {
+      "_key": "c119",
+      "key": "lpCmpBadH",
+      "value": "Roof repair in {place}"
+    },
+    {
+      "_key": "c120",
+      "key": "lpCmpBadText",
+      "value": "We are the best roofers in {place}. Our {place} roofing team offers quality roof repair to {place} homeowners."
+    },
+    {
+      "_key": "c121",
+      "key": "lpCmpBadRepeat",
+      "value": "The same text is on the {placeA} page, the {placeB} page and 25 more."
+    },
+    {
+      "_key": "c122",
+      "key": "lpCmpPlace",
+      "value": "Middletown"
+    },
+    {
+      "_key": "c123",
+      "key": "lpCmpPlaceA",
+      "value": "Brunswick"
+    },
+    {
+      "_key": "c124",
+      "key": "lpCmpPlaceB",
+      "value": "Walkersville"
+    },
+    {
+      "_key": "c125",
+      "key": "lpCmpLegendGood",
+      "value": "About the place: its own fact, photo, jobs, review"
+    },
+    {
+      "_key": "c126",
+      "key": "lpCmpLegendBad",
+      "value": "Name swapped into the same text"
+    },
+    {
+      "_key": "c127",
+      "key": "lpCmpNote",
+      "value": "Thurmont figures: Census ACS 2020 to 2024 5-year estimates. Example page."
+    },
+    {
+      "_key": "c128",
+      "key": "lpDoTitle",
+      "value": "Build local pages the right way"
+    },
+    {
+      "_key": "c129",
+      "key": "lpDoMark",
+      "value": "the right way"
+    },
+    {
+      "_key": "c130",
+      "key": "lpDoLead",
+      "value": "Each step uses what this planner gives you."
+    },
+    {
+      "_key": "c131",
+      "key": "lpDoLabel",
+      "value": "Do"
+    },
+    {
+      "_key": "c132",
+      "key": "lpDo1",
+      "value": "Build the top-ranked places first."
+    },
+    {
+      "_key": "c133",
+      "key": "lpDo1Text",
+      "value": "The planner ranks every ZIP Code in your county. Start at the top, not with every ZIP Code."
+    },
+    {
+      "_key": "c134",
+      "key": "lpDo2",
+      "value": "Lead with the place's own fact."
+    },
+    {
+      "_key": "c135",
+      "key": "lpDo2Text",
+      "value": "The planner gives one for each place: its homes and how old they are."
+    },
+    {
+      "_key": "c136",
+      "key": "lpDo3",
+      "value": "Add proof from that place."
+    },
+    {
+      "_key": "c137",
+      "key": "lpDo3Text",
+      "value": "Your own job photos, jobs you did there, reviews that mention it."
+    },
+    {
+      "_key": "c138",
+      "key": "lpDo4",
+      "value": "Match your Google service areas."
+    },
+    {
+      "_key": "c139",
+      "key": "lpDo4Text",
+      "value": "Only places in your Business Profile service area: up to 20, within about 2 hours' drive."
+    },
+    {
+      "_key": "c140",
+      "key": "lpDontLabel",
+      "value": "Don't"
+    },
+    {
+      "_key": "c141",
+      "key": "lpDont1",
+      "value": "Copy a page and change the place name."
+    },
+    {
+      "_key": "c142",
+      "key": "lpDont2",
+      "value": "Make a page for a place you don't serve."
+    },
+    {
+      "_key": "c143",
+      "key": "lpDont3",
+      "value": "Write to a word count. Google says it has no preferred length."
+    },
+    {
+      "_key": "c144",
+      "key": "lpDont4",
+      "value": "List an office address nobody works at."
     }
   ],
   "sources": [
@@ -805,14 +1115,39 @@
       "_key": "s05",
       "label": "U.S. Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
       "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
+    },
+    {
+      "_key": "s06",
+      "label": "Google Search Central: creating helpful, reliable, people-first content",
+      "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+    },
+    {
+      "_key": "s07",
+      "label": "Google Business Profile Help: manage your service areas",
+      "url": "https://support.google.com/business/answer/9157481"
+    },
+    {
+      "_key": "s08",
+      "label": "Google Business Profile Help: guidelines for representing your business",
+      "url": "https://support.google.com/business/answer/3038177"
+    },
+    {
+      "_key": "s09",
+      "label": "Google Business Profile Help: tips to improve your local ranking",
+      "url": "https://support.google.com/business/answer/7091"
+    },
+    {
+      "_key": "s10",
+      "label": "Whitespark: 2026 Local Search Ranking Factors (expert survey)",
+      "url": "https://whitespark.ca/local-search-ranking-factors/"
     }
   ],
   "faqs": [
     {
       "_key": "whatIsTownPage",
       "_type": "faqItem",
-      "question": "What is a town page?",
-      "answer": "A town page, also called a service-area page, is a page on your website about your work in one town or ZIP area: the services you offer there, jobs you have done there and how to reach you. You build one for each town you serve, each at its own address on your site."
+      "question": "What is a local page?",
+      "answer": "A local page, also called a service-area or location page, is a page on your website about your work in one town or ZIP area: the services you offer there, jobs you have done there and how to reach you. You build one for each town you serve, each at its own address on your site."
     },
     {
       "_key": "whyBuildTownPages",
@@ -823,13 +1158,13 @@
     {
       "_key": "whyEachDifferent",
       "_type": "faqItem",
-      "question": "Why must each town page be different?",
+      "question": "Why must each local page be different?",
       "answer": "Google's spam policies treat many near-identical pages made to rank for similar searches as spam. Doorway abuse includes pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. Scaled content abuse is many pages generated mainly to manipulate search rankings, with little value to readers. Pages that only swap the town name can fall under both, so give each page its own local fact and your own work there. The planner gives you the fact."
     },
     {
       "_key": "howManyPages",
       "_type": "faqItem",
-      "question": "How many town pages should I build?",
+      "question": "How many local pages should I build?",
       "answer": "One for each town or ZIP area you actually serve and can write something true and specific about. Do not build pages for places you do not work. Start with the Build now group, then Next, then Later, and use the website check to skip ZIP areas that already have a page."
     },
     {
