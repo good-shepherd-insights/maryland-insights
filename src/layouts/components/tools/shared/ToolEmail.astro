@@ -1,0 +1,49 @@
+---
+// "Email me …" for a free tool (the approved GPG2-04 Email A pattern): one email field and one button.
+// On submit the browser saves the email with /api/lead (named for the tool) and opens the visitor's own
+// email app with their result (src/lib/tools/email-capture.ts). Every word is the tool's page copy.
+export type ToolEmailCopy = {
+  title: string; mark: string; lead: string; label: string; placeholder: string; button: string;
+  note: string; privacy: string; saved: string; failed: string; error: string; more: string;
+};
+type Props = { tool: string; copy: ToolEmailCopy; subject: string; subjectBlank: string; hidden?: boolean; sand?: boolean; class?: string };
+const { tool, copy: c, subject, subjectBlank, hidden = true, sand = true, class: extra } = Astro.props;
+if (!c.title.includes(c.mark)) throw new Error(`ToolEmail (${tool}): "${c.mark}" must be words of "${c.title}".`);
+const at = c.title.indexOf(c.mark);
+const before = c.title.slice(0, at);
+const after = c.title.slice(at + c.mark.length);
+const id = `te-${tool}`;
+const ENVELOPE = "M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48Zm-8,144H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z";
+---
+
+<div class:list={["rd te-wrap", extra]}>
+  <section class:list={["rd-sec rd-rule", { "rd-sand": sand }]} aria-labelledby={`${id}-h`} hidden={hidden}
+    data-te={tool} data-subject={subject} data-subject-blank={subjectBlank} data-saved={c.saved} data-failed={c.failed} data-error={c.error} data-more={c.more}>
+    <div class="hp-in">
+      <h2 class="rd-h2 rd-h2-s" id={`${id}-h`}>{before}<mark>{c.mark}</mark>{after}</h2>
+      <p class="rd-lead">{c.lead}</p>
+      <form class="te-form" novalidate data-te-form>
+        <div>
+          <label class="rd-label" for={`${id}-email`}>{c.label}</label>
+          <div class="te-box">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ENVELOPE} /></svg>
+            <input class="tl-input" id={`${id}-email`} type="email" autocomplete="email" placeholder={c.placeholder}
+              aria-describedby={`${id}-note ${id}-err`} data-te-email />
+          </div>
+          <p class="tl-err" id={`${id}-err`} data-te-err></p>
+        </div>
+        <button type="submit" class="rd-btn"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ENVELOPE} /></svg>{c.button}</button>
+        <p class="rd-note" id={`${id}-note`}>{c.note} <a href="/privacy-policy">{c.privacy}</a></p>
+        <p class="rd-note" role="status" aria-live="polite" data-te-status hidden></p>
+      </form>
+    </div>
+  </section>
+</div>
+
+<style>
+  .te-wrap .te-form { display:grid; gap:14px; max-width:560px; margin-top:28px; }
+  .te-wrap .te-box { position:relative; }
+  .te-wrap .te-box svg { position:absolute; left:14px; top:50%; width:20px; height:20px; transform:translateY(-50%); color:var(--mut); pointer-events:none; }
+  .te-wrap .te-box .tl-input { padding-left:44px; width:100%; box-sizing:border-box; }
+  .te-wrap .rd-btn svg { width:20px; height:20px; flex:none; }
+</style>

@@ -7,7 +7,9 @@
 import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import { copy, copyLink, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { counties, taxYear } from "@/lib/tools/data";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
@@ -42,6 +44,7 @@ const t = copy(doc, [...SHOWN, ...TAX_KEYS, "taxLead", "wygTaxLabel", "loading",
 for (const [title, mark] of [["toolTitle", "toolMark"], ["wygTitle", "wygMark"], ["extTitle", "extMark"], ["missedTitle", "missedMark"], ["lookupTitle", "lookupMark"]] as const) {
   if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
 }
+const em = toolEmailWords(doc);
 const extensionHref = copyLink(doc, "extensionHref");
 const lookupHref = copyLink(doc, "lookupHref");
 
@@ -210,6 +213,9 @@ const taxH = markParts(view.title, first.name);
     <ToolProps name="ard-tax" value={{ copy: taxCopy, year: taxYear }} />
   </section>
 
+  <!-- Email me my filing dates: the filing year and the county shown above, saved as a lead and sent to the visitor's email app. -->
+  <ToolEmail tool="annual-report-deadlines" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} />
+
   <!-- ARD-06 Sources A -->
   <section class="rd-sec ard-src">
     <div class="hp-in">
@@ -276,6 +282,7 @@ const taxH = markParts(view.title, first.name);
 
 <script>
   import { readProps, setStatus, watchCountyData } from "@/lib/tools/client";
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
   import { fill } from "@/lib/tools/text";
   import { addRates, formatRate, taxView, type TaxCopy } from "@/lib/tools/annual-report-deadlines/tax";
 
@@ -297,6 +304,12 @@ const taxH = markParts(view.title, first.name);
     const select = root.querySelector<HTMLSelectElement>("[data-tool-county] select");
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-ard="${name}"]`);
     const nameOf = (fips: string) => Array.from(select?.options ?? []).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
+    // Email me my filing dates: this year's dates and the county on screen.
+    wireToolEmail({
+      tool: "annual-report-deadlines",
+      name: () => (select ? nameOf(select.value) : ""),
+      body: () => summaryOf([document.querySelector<HTMLElement>(".ard-events"), part("title"), part("result"), part("towns-box")], window.location.origin + window.location.pathname),
+    });
     watchCountyData(root, {
       status,
       onData: ({ county }) => {

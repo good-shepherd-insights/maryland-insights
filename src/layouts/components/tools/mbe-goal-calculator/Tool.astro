@@ -4,7 +4,9 @@
 // MBE-03 Rules A, MBE-04 Directory A and MBE-05 Sources A. The figures come from the visitor's own entries
 // (src/lib/tools/mbe-goal-calculator/mbe.ts); every word is the toolPage document's copy.
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import { copy, copyLink, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { markParts } from "@/lib/tools/local-seo-checks/zips";
@@ -28,6 +30,7 @@ const plain = [
 ] as const;
 const templated = { resultLine: ["goal", "bid"], subLegend: ["n"], subRemove: ["n"], subLimit: ["max"], subTotalLine: ["percent", "amount"], barGoal: ["goal"], barBid: ["bid"], splitKey: ["label", "percent"] } as const;
 const tokens: Record<string, readonly string[]> = { ...Object.fromEntries(plain.map((k) => [k, []])), ...templated };
+const em = toolEmailWords(doc);
 const t = copy(doc, [...plain, ...(Object.keys(templated) as Array<keyof typeof templated>)], { tokens });
 for (const [title, mark] of [["calcTitle", "calcMark"], ["wygTitle", "wygMark"], ["subTitle", "subMark"], ["rulesTitle", "rulesMark"], ["dirTitle", "dirMark"]] as const) {
   if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
@@ -144,6 +147,9 @@ const scriptCopy = {
       </div>
     </div>
   </section>
+
+  <!-- Email me this MBE breakdown: shown once there is a result. -->
+  <ToolEmail tool="mbe-goal-calculator" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} />
 
   <!-- MBE-03 Rules A -->
   <section class="rd-sec" aria-labelledby="mbe-rules-h">
@@ -262,6 +268,7 @@ const scriptCopy = {
   import { formatMoney, formatPercent } from "@/lib/tools/format";
   import { calculate, dollars, percentValue, type Calculation, type MoneyError, type PercentError } from "@/lib/tools/mbe-goal-calculator/mbe";
   import { fill } from "@/lib/tools/text";
+  import { showToolEmail, wireToolEmail } from "@/lib/tools/email-capture";
 
   type Copy = {
     resultLine: string; resultEmpty: string; subLegend: string; subRemove: string; subLimit: string;
@@ -334,6 +341,7 @@ const scriptCopy = {
         line.textContent = "";
         bar.hidden = barKey.hidden = true;
       }
+      showToolEmail("mbe-goal-calculator", !need.classList.contains("is-empty"));
 
       list.forEach((li, i) => {
         const r = result.subgoals[i];
@@ -438,6 +446,20 @@ const scriptCopy = {
       if (!total.hidden) parts.push(totalLabel.textContent, totalV.textContent);
       return parts.map((p) => (p ?? "").trim().replace(/\.$/, "")).filter(Boolean).join(". ") + ".";
     }
+
+    // Email me this MBE breakdown: the result line and each sub-goal row as shown.
+    wireToolEmail({
+      tool: "mbe-goal-calculator",
+      body: () => {
+        const rowsText = rows().map((li) => {
+          const name = li.querySelector<HTMLInputElement>("[data-mbe-sub-name]")!.value.trim();
+          const p = li.querySelector<HTMLInputElement>("[data-mbe-sub-pct]")!.value.trim();
+          const v = li.querySelector<HTMLElement>("[data-mbe-sub-v]")?.textContent?.trim() ?? "";
+          return [name, p && `${p}%`, v].filter(Boolean).join(": ");
+        }).filter(Boolean);
+        return [summary(), ...rowsText, window.location.origin + window.location.pathname].filter(Boolean).join("\n\n");
+      },
+    });
 
     /** Announce the result once, on submit or on leaving a field, not on every keystroke. */
     function announce(force: boolean): void {

@@ -7,6 +7,8 @@
 // Maps: Census ZIP Code shapes (public/tools/geo). Every word is the toolPage's copy; every figure comes
 // from /tools/data/<fips>.json (prerendered for Frederick County).
 import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import MapLegend from "@/components/tools/shared/MapLegend.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
@@ -116,6 +118,7 @@ const scriptKeys = [
   ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
 ];
 const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey, defaultBy, defaultTrade, since, towns };
+const em = toolEmailWords(doc);
 ---
 
 <div class="pp rd" data-pp aria-busy="false">
@@ -238,6 +241,9 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
     </div>
   </section>
 
+  <!-- Email me my town page plan: the county and trade on screen, saved as a lead and sent to the visitor's email app. -->
+  <ToolEmail tool="service-area-page-planner" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} />
+
   <!-- SAP-04 Advice A -->
   <section class="rd-sec rd-cream" aria-labelledby="pp-advice-h">
     <div class="hp-in">
@@ -300,6 +306,7 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
 </style>
 
 <script>
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
   import { getJson, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
   import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
@@ -352,6 +359,16 @@ const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey,
       );
     };
     const tradeSelect = $<HTMLSelectElement>("[data-pp-trade]");
+    // Email me my town page plan: the ranked ZIP Codes and page ideas on screen.
+    wireToolEmail({
+      tool: "service-area-page-planner",
+      name: () => {
+        const county = $<HTMLSelectElement>("[data-tool-county] select")?.selectedOptions[0]?.textContent?.trim() ?? "";
+        const work = tradeSelect?.selectedOptions[0]?.textContent?.trim() ?? "";
+        return [work, county].filter(Boolean).join(", ");
+      },
+      body: () => summaryOf([$("[data-pp-plan-title]"), $("[data-pp-plan-lead]"), $("[data-pp-list-h]"), $("[data-pp-now]"), $("#pp-pages-h"), $("[data-pp-pages]")], window.location.origin + window.location.pathname),
+    });
     tradeSelect?.addEventListener("change", () => {
       trade = tradeSelect.value;
       draw();

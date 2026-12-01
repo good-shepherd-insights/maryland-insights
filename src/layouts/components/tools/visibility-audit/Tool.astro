@@ -7,6 +7,8 @@
 // with the Google Maps logo, never cached), /api/tool-sitepages (pages on the visitor's site, read from
 // its sitemap) and /tools/data/<fips>.json (Census homes, County Business Patterns firms). Every word is
 // toolPage copy (keys in src/lib/tools/visibility-audit/copy.ts).
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
 import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import MapLegend from "@/components/tools/shared/MapLegend.astro";
@@ -67,6 +69,7 @@ const exMissHomes = exMissing.reduce((s, z) => s + homesOf(z), 0);
 const exMissMax = Math.max(...exMissing.map(homesOf), 1);
 const exRows = [...EX_ZIPS].sort((a, b) => homesOf(b) - homesOf(a)).slice(0, 5);
 const n = (v: number) => formatNumber(v) ?? String(v);
+const em = toolEmailWords(doc);
 ---
 
 <div class="va rd" data-va>
@@ -243,6 +246,9 @@ const n = (v: number) => formatNumber(v) ?? String(v);
         <ul class="rd-bars" data-va-bars></ul>
       </div>
     </section>
+
+    <!-- Email me this audit: inside the results, so it shows once an audit has run. -->
+    <ToolEmail tool="local-seo-audit" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} />
   </div>
 
   <!-- LSA-05 Close A -->
@@ -274,6 +280,7 @@ const n = (v: number) => formatNumber(v) ?? String(v);
 </style>
 
 <script>
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
   import { getJson, loadCounty, readProps, setFieldError, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
   import { bindListingPicker } from "@/lib/tools/listing";
@@ -456,6 +463,12 @@ const n = (v: number) => formatNumber(v) ?? String(v);
     let zips: string[] = [];
     let naics = tradeSelect.value;
     let business = "";
+    // Email me this audit: the gaps and the ZIP table on screen, for the business audited.
+    wireToolEmail({
+      tool: "local-seo-audit",
+      name: () => business,
+      body: () => summaryOf([$<HTMLElement>('section[aria-labelledby="va-gaps-h"]'), $<HTMLElement>('section[aria-labelledby="va-table-h"]')], window.location.origin + window.location.pathname),
+    });
     let market: Side<{ rows: MarketRow[]; payloads: CountyPayload[] }> = { state: "skipped" };
     let scan: Side<ScanResult> = { state: "skipped" };
     let pages: Side<SitePagesResult> = { state: "skipped" };

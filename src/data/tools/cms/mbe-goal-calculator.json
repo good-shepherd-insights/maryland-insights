@@ -433,6 +433,76 @@
       "_key": "m942",
       "key": "dirStep4Text",
       "value": "Check each firm can do your scope before you list it."
+    },
+    {
+      "_key": "em01",
+      "key": "emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "em02",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "em03",
+      "key": "emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "em04",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "em05",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "em06",
+      "key": "emailMore",
+      "value": "See the full results: {link}"
+    },
+    {
+      "_key": "em07",
+      "key": "emailTitle",
+      "value": "Email me this MBE breakdown"
+    },
+    {
+      "_key": "em08",
+      "key": "emailLead",
+      "value": "Your MBE goal in dollars and the split by sub-goal, in your inbox."
+    },
+    {
+      "_key": "em09",
+      "key": "emailButton",
+      "value": "Email me this MBE breakdown"
+    },
+    {
+      "_key": "em10",
+      "key": "emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with your breakdown addressed to you."
+    },
+    {
+      "_key": "em11",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your breakdown."
+    },
+    {
+      "_key": "em12",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with your breakdown."
+    },
+    {
+      "_key": "em13",
+      "key": "emailSubject",
+      "value": "MBE goal breakdown for {name}"
+    },
+    {
+      "_key": "em14",
+      "key": "emailSubjectBlank",
+      "value": "Your MBE goal breakdown"
     }
   ],
   "sources": [

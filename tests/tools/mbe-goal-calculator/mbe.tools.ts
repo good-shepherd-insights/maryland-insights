@@ -204,7 +204,9 @@ describe("page", () => {
     expect(html).toMatch(/<output[^>]*data-mbe-need/);
     // One status region announces the result; the figures themselves are not live regions.
     expect(html).toMatch(/<p[^>]*role="status"[^>]*aria-live="polite"[^>]*data-mbe-say/);
-    expect(html.match(/aria-live=/g)).toHaveLength(1);
+    // One live region for the result; the email section has its own status line.
+    expect(html.match(/aria-live=/g)).toHaveLength(2);
+    expect(html).toMatch(/aria-live="polite"[^>]*data-te-status/);
     // Buttons that need the script start hidden.
     expect(html).toMatch(/<button[^>]*data-mbe-add[^>]*hidden/);
     expect(html).toMatch(/<button[^>]*data-mbe-submit[^>]*hidden/);

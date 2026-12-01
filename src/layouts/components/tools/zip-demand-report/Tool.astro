@@ -9,7 +9,9 @@ import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
 import MapLegend from "@/components/tools/shared/MapLegend.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import ZipMap from "@/components/tools/shared/ZipMap.astro";
 import ZipRowView from "./ZipRow.astro";
 import { copy, docName, pick, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
@@ -100,6 +102,7 @@ const closeH = markParts(t.closeTitle, t.closeMark);
 const countyPre = pre1980Share(payload.county.homes);
 const wygRows = byHomes(own).slice(0, 5);
 const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
+const em = toolEmailWords(doc);
 ---
 
 <div class="zdr rd" data-zdr-root aria-busy="false" data-firms-none={view.firmsNone ? "" : undefined}>
@@ -249,6 +252,9 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
         </div>
       </div>
     </section>
+    <!-- Email me this housing report: the county on screen, saved as a lead and sent to the visitor's email app. -->
+    <ToolEmail tool="zip-code-housing-data" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} class="zdr-noprint" />
+
     <section class="rd-sec zdr-src">
       <div class="hp-in">
         <SourceLine label={t.sourcesLabel} used={["homes", "sales", "firms", "places"]} refs={doc.sources} fetched={t.fetched} />
@@ -313,6 +319,7 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
 </style>
 
 <script>
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
   import { cell, readProps, watchCountyData, type CountyPayload } from "@/lib/tools/client";
   import { formatNumber } from "@/lib/tools/format";
   import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
@@ -455,6 +462,12 @@ const pct = (v: number | null) => (v === null ? t.missing : `${v}%`);
       part("sheet-by").textContent = by.textContent;
     };
     agency.addEventListener("input", showAgency);
+    // Email me this housing report: the county figures and ZIP table on screen.
+    wireToolEmail({
+      tool: "zip-code-housing-data",
+      name: () => { const sel = root.querySelector<HTMLSelectElement>("[data-tool-county] select"); return sel?.selectedOptions[0]?.textContent?.trim() ?? ""; },
+      body: () => summaryOf([root.querySelector<HTMLElement>('section[aria-labelledby="zdr-title"]'), root.querySelector<HTMLElement>('[data-zdr="wrap"]')], window.location.origin + window.location.pathname),
+    });
     // A browser may restore the field on reload without an input event.
     showAgency();
     const print = root.querySelector<HTMLElement>("[data-zdr-print]")!;

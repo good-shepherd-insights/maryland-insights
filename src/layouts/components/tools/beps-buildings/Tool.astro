@@ -7,7 +7,9 @@
 // The page prerenders a real listed building (7211 Bank Ct, Frederick) tagged "Example results";
 // the script replaces it with the visitor's building. Every word is the toolPage document's copy.
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import ZipMap from "@/components/tools/shared/ZipMap.astro";
 import sitesFile from "@/data/tools/beps-sites.json";
 import { copy, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
@@ -99,6 +101,7 @@ const verifiers = [t.v1, t.v2, t.v3, t.v4];
 const work = [[t.w1, t.w1Text], [t.w2, t.w2Text], [t.w3, t.w3Text], [t.w4, t.w4Text], [t.w5, t.w5Text], [t.w6, t.w6Text]];
 const chartAlt = fill(v.chartAlt, { list: exCost.years.map((y) => `${y.year} ${money(y.fee)}`).join(", ") });
 const countyNames = Object.fromEntries(counties.map((c) => [c.fips, c.name]));
+const em = toolEmailWords(doc);
 ---
 
 <div class="bh rd" data-bh>
@@ -266,6 +269,9 @@ const countyNames = Object.fromEntries(counties.map((c) => [c.fips, c.name]));
     </div>
   </section>
 
+  <!-- Email me my building's BEPS deadlines: shown once a building has been checked. -->
+  <ToolEmail tool="beps-covered-buildings" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} />
+
   <!-- BEP2-06 Help -->
   <section class="rd-sec rd-cream" aria-labelledby="bh-help-h">
     <div class="hp-in">
@@ -428,6 +434,7 @@ const countyNames = Object.fromEntries(counties.map((c) => [c.fips, c.name]));
 </style>
 
 <script>
+  import { showToolEmail, summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
   import { readProps, setFieldError } from "@/lib/tools/client";
   import { LIMITS, MDPACE_FIPS, OWN_PACE_FIPS, PROGRAMS, type Site } from "@/lib/tools/beps-buildings/help";
   import { costOf, limitSteps, money, n, placeOf, resultOf, statusOf, streetOf, tonsText, type ViewCopy } from "@/lib/tools/beps-buildings/view";
@@ -535,7 +542,14 @@ const countyNames = Object.fromEntries(counties.map((c) => [c.fips, c.name]));
 
     function clearExample(): void {
       root!.querySelectorAll<HTMLElement>("[data-bh-ex]").forEach((el) => (el.hidden = true));
+      // A building has been checked: offer to email the result.
+      showToolEmail("beps-covered-buildings", true);
     }
+    wireToolEmail({
+      tool: "beps-covered-buildings",
+      name: () => (q("[data-bh-found]").hidden ? "" : q("[data-bh-addr]").textContent?.trim() ?? ""),
+      body: () => summaryOf([q<HTMLElement>("[data-bh-res-h]"), q<HTMLElement>("[data-bh-found]"), q<HTMLElement>("[data-bh-none]"), root!.querySelector<HTMLElement>("[data-bh-due]")], window.location.origin + window.location.pathname),
+    });
     function heading(el: HTMLElement, mark: string, rest: string, before = ""): void {
       const m = document.createElement("mark");
       m.textContent = mark;

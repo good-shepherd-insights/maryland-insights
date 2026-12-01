@@ -6,6 +6,8 @@
 // One scan (/api/tool-scan) gives the profile checks, review link and Maps rank; the town pages come from
 // /api/tool-sitepages for the website on the Google profile. Every word is toolPage copy; logic in
 // src/lib/tools/local-seo-checks/. Icons: Phosphor Icons (fill), MIT License (icons.ts).
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
 import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
 import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
@@ -53,6 +55,7 @@ const depth = SCAN_LIMITS.depth;
 const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: SCAN_LIMITS.maxZips, depth, top: RANK_TOP, near: RANK_NEAR };
 const homesSource = sources.homes;
 const stars = [1, 2, 3, 4, 5];
+const em = toolEmailWords(doc);
 ---
 
 <div class="gpa" data-gpa aria-busy="false">
@@ -309,6 +312,9 @@ const stars = [1, 2, 3, 4, 5];
         </div>
       </div>
     </section>
+
+    <!-- Email me this audit: inside the results, so it shows once an audit has run. -->
+    <ToolEmail tool="google-profile-audit" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} sand={false} />
   </div>
 
   <!-- GPA-06 Sources A -->
@@ -608,6 +614,7 @@ const stars = [1, 2, 3, 4, 5];
 </style>
 
 <script>
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
   import { copyText, getJson, latestOnly, readProps, setFieldError, setStatus } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
   import { bindListingPicker, type ListingDetails } from "@/lib/tools/listing";
@@ -899,6 +906,20 @@ const stars = [1, 2, 3, 4, 5];
     let lastScan: ScanResult | null = null;
     let lastGeo: GeoFile | null = null;
     let lastName = "";
+    // Email me this audit: the overview, checks, Maps positions, town pages and review link on screen.
+    wireToolEmail({
+      tool: "google-profile-audit",
+      name: () => lastName,
+      body: () => {
+        const review = q<HTMLInputElement>("[data-gpa-review-link]")?.value ?? "";
+        const label = q<HTMLElement>('label[for="gpa-review-link"]')?.textContent?.trim() ?? "";
+        const page = window.location.origin + window.location.pathname;
+        return summaryOf([
+          q<HTMLElement>("[data-gpa-over-title]"), q<HTMLElement>("#gpa-checks-h"), q<HTMLElement>("[data-gpa-checks]"),
+          q<HTMLElement>("#gpa-rank-h"), q<HTMLElement>("[data-gpa-rank-list]"), q<HTMLElement>("[data-gpa-towns-sec]"),
+        ], review ? `${label}\n${review}\n\n${page}` : page);
+      },
+    });
 
     const townOf = (zip: string) => lastGeo?.zips.find((z) => z.zip === zip)?.name ?? "";
     const starsInto = (wrap: Element, rating: number | null) => {

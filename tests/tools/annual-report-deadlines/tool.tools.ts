@@ -130,7 +130,10 @@ describe("render", () => {
     for (const k of ["ev2Date", "ev2", "ev6", "wygTitle", "extTitle", "extStep1", "missedTitle", "ladder4Text", "lookupTitle", "status2", "lookupButton", "extensionButton", "standingButton"]) expect(text).toContain(words(k));
     expect(html).toContain(`href="${words("lookupHref")}"`);
     expect(html).toContain(`href="${words("extensionHref")}"`);
-    expect(html).not.toMatch(/<form|type="search"/);
+    // The only form is the "Email me my filing dates" section; there is no standing lookup form.
+    expect(html).not.toMatch(/type="search"/);
+    expect(html.match(/<form/g)).toHaveLength(1);
+    expect(html).toMatch(/<form[^>]*data-te-form/);
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
