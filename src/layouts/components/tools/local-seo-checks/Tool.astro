@@ -719,6 +719,9 @@ const props = {
   @media (min-width:720px) {
     .gpa .gpa-ostats { grid-template-columns:repeat(3,minmax(0,1fr)); }
   }
+  @media (min-width:1024px) {
+    .gpa .gpa-gap-map { max-width:760px; }
+  }
 </style>
 
 
@@ -735,7 +738,7 @@ const props = {
   import { fixFirst, gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
   import { countiesFor, isPlatformHost, marketRows, pagesOf, rankByZip, unpublishedFirms, type MarketRow, type ZipIndex } from "@/lib/tools/visibility-audit/audit";
   import { tradeKey, type ScriptCopy as VaCopy } from "@/lib/tools/visibility-audit/copy";
-  import { phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
+  import { naicsFor, phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
   import { normalizePhrase, rankBand, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
   import { sitePagesPath, siteHost, webUrl, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
@@ -748,16 +751,6 @@ const props = {
     icons: Icons;
     index: ZipIndex;
     countyNames: Record<string, string>;
-  };
-  /** Google's place type for a listing, to the trade whose firm count and words fit it (County Business Patterns, NAICS). */
-  const TRADE_OF_TYPE: Record<string, string> = {
-    plumber: "238220", hvac_contractor: "238220", heating_contractor: "238220", air_conditioning_contractor: "238220",
-    roofing_contractor: "238160", electrician: "238210", electrical_contractor: "238210",
-    general_contractor: "236118", painter: "238320", landscaper: "561730", locksmith: "561622", moving_company: "484210",
-    dentist: "621210", dental_clinic: "621210", chiropractor: "621310", lawyer: "541110", accounting: "5412",
-    insurance_agency: "524210", real_estate_agency: "531210", veterinary_care: "541940", restaurant: "722511",
-    hair_salon: "812112", beauty_salon: "812112", hair_care: "812112", barber_shop: "812111", car_repair: "811111",
-    bakery: "311811", florist: "453110", gym: "713940", fitness_center: "713940",
   };
   const SVG = "http://www.w3.org/2000/svg";
 
@@ -989,7 +982,8 @@ const props = {
           autoSite = null;
         }
       }
-      const naics = d?.primaryType ? TRADE_OF_TYPE[d.primaryType] : undefined;
+      // The trade, from the same Google type and category words that suggest the keywords.
+      const naics = d ? naicsFor(d.primaryType ?? null, d.category ?? null) : null;
       if (naics && [...tradeSelect.options].some((o) => o.value === naics)) tradeSelect.value = naics;
     };
     const setFormTitle = (name: string | null) => {
@@ -1629,7 +1623,9 @@ const props = {
           if (r.ok) {
             const data = r.body as unknown as SitePagesResult;
             pages = { state: "done", data };
-            pagesByZip = pagesOf(data).byZip;
+            // A ZIP Code has a page when a page names it, or names its postal town (the town pages section).
+            pagesByZip = new Map(pagesOf(data).byZip);
+            for (const town of data.towns ?? []) if (town.pages.length) for (const z of town.zips) if (!pagesByZip.get(z)?.length) pagesByZip.set(z, town.pages);
             setStatus(siteStatus, "idle");
           } else {
             pages = { state: "error" };

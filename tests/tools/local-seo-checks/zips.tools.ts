@@ -137,3 +137,35 @@ describe("town pages by postal town", () => {
     ]);
   });
 });
+
+describe("the listing's trade, for the rival-firm count", () => {
+  it("maps Google types and category words to a NAICS code the firm data covers", async () => {
+    const { naicsFor } = await import("../../../src/lib/tools/local-seo-checks/trades");
+    const { industries } = await import("../../../src/lib/tools/data");
+    expect(naicsFor("roofing_contractor", "Roofing Contractor")).toBe("238160");
+    expect(naicsFor("janitorial_service", "Janitorial service")).toBe("561720");
+    expect(naicsFor(null, "HVAC contractor")).toBe("238220");
+    expect(naicsFor("painter", null)).toBe("238320");
+    expect(naicsFor(null, "Pet groomer")).toBeNull();
+    for (const t of ["landscaper", "plumber", "electrician", "general_contractor", "locksmith", "moving_company", "dentist", "lawyer", "restaurant", "hair_salon", "barber_shop", "car_repair", "real_estate_agency", "accounting", "insurance_agency", "veterinary_care", "chiropractor", "bakery", "florist", "gym"]) {
+      const code = naicsFor(t, null);
+      expect(code && Object.hasOwn(industries, code), t).toBe(true);
+    }
+  });
+});
+
+describe("where a business shows up in each ZIP Code (gaps)", () => {
+  it("shades by Maps and page, never guesses a ZIP Code Google did not answer for, and orders fix-first", async () => {
+    const { gapOf, fixFirst, gapCounts } = await import("../../../src/lib/tools/local-seo-checks/gaps");
+    expect(gapOf({ zip: "1", ok: true, rank: 3 } as never, 1)).toBe("both");
+    expect(gapOf({ zip: "1", ok: true, rank: 3 } as never, 0)).toBe("maps");
+    expect(gapOf({ zip: "1", ok: true, rank: null } as never, 2)).toBe("page");
+    expect(gapOf({ zip: "1", ok: true, rank: null } as never, 0)).toBe("none");
+    expect(gapOf({ zip: "1", ok: false, rank: null } as never, 1)).toBe("off");
+    expect(gapOf(undefined, 1)).toBe("off");
+    const g: Record<string, "both" | "maps" | "page" | "none" | "off"> = { a: "both", b: "none", c: "maps", d: "none", e: "off", f: "page" };
+    const rows = [{ zip: "a", homes: 900 }, { zip: "b", homes: 10 }, { zip: "c", homes: 50 }, { zip: "d", homes: 500 }, { zip: "e", homes: 999 }, { zip: "f", homes: 60 }];
+    expect(fixFirst(rows, (z) => g[z]).map((r) => r.zip)).toEqual(["d", "b", "f", "c", "e", "a"]);
+    expect(gapCounts(Object.values(g))).toEqual({ both: 1, maps: 1, page: 1, none: 2, off: 1 });
+  });
+});

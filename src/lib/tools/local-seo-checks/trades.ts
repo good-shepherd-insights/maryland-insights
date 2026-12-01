@@ -82,3 +82,17 @@ export function tradePlural(label: string | null | undefined): string | null {
   if (!name || name.length > 60) return null;
   return /s$/.test(name) ? name : `${name}s`;
 }
+
+/** Each trade's County Business Patterns industry (NAICS 2017), for the rival-firm count. */
+const NAICS: Record<keyof typeof TRADES, string> = {
+  hvac: "238220", plumbing: "238220", roofing: "238160", electrical: "238210", contractor: "236118", painting: "238320",
+  landscaping: "561730", cleaning: "561720", pest: "561710", locksmith: "561622", moving: "484210", dentist: "621210",
+  chiropractor: "621310", lawyer: "541110", accounting: "5412", insurance: "524210", realEstate: "531210", vet: "541940",
+  restaurant: "722511", salon: "812112", barber: "812111", auto: "811111", bakery: "311811", florist: "453110", gym: "713940",
+};
+
+/** The NAICS code of a listing's trade (type code first, then its display name's words); null when no trade fits. */
+export function naicsFor(primaryType: string | null | undefined, label: string | null | undefined): string | null {
+  const trade = tradeOf(primaryType, label);
+  return trade ? (NAICS[trade as keyof typeof TRADES] ?? null) : null;
+}
