@@ -57,6 +57,9 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 | `organization.description` | text | required; 50 to 300 characters | What the company does and for whom. |
 | `organization.logo` | path | required | Logo path or https URL, at least 112x112. |
 | `organization.email` | email | optional | Public contact email. |
+| `organization.contactPoints` | list | optional; up to 5 items | Who to contact for what (ContactPoint). Each uses the organization's areas and English. |
+| `organization.contactPoints[].contactType` | string | required; one of: sales, customer support | What this contact is for. |
+| `organization.contactPoints[].email` | email | required | Email for this contact. |
 | `organization.areaServed` | list | optional; up to 30 items | Places served. Only list places the page or business really covers. |
 | `organization.areaServed[].type` | string | required; one of: State, AdministrativeArea, City | State, AdministrativeArea (a county) or City. |
 | `organization.areaServed[].name` | string | required; up to 80 characters | Place name. Example: `Maryland` |
@@ -119,7 +122,8 @@ A service this page sells. Name and description come from the page; the provider
 |---|---|---|---|
 | `enabled` | boolean | optional | Off hides this item on this page. Leave empty for on. |
 | `serviceType` | template | optional; up to 80 characters | Plain category. {title} uses the page's own title. Example: `Local search engine optimization` |
-| `areaServed` | list | optional; up to 30 items | Leave empty to use the organization's areas. |
+| `audience` | template | optional; up to 120 characters | Who the service is for, in the page's own words (a BusinessAudience). {title} uses the page's own title. Example: `Agencies serving Maryland businesses` |
+| `areaServed` | list | optional; up to 30 items | Leave empty to use the organization's areas plus the counties the page's service-area section names. |
 | `areaServed[].type` | string | required; one of: State, AdministrativeArea, City | State, AdministrativeArea (a county) or City. |
 | `areaServed[].name` | string | required; up to 80 characters | Place name. Example: `Maryland` |
 

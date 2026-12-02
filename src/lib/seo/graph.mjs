@@ -21,12 +21,15 @@ export function buildHead({ seo, route }, site) {
   const orgId = `${base}/#organization`, siteId = `${base}/#website`, pageId = `${url}#webpage`;
   const org = site.seo.organization, b = site.business ?? {}, lang = site.seo.website.language;
   const has = (t) => seo.items.some((i) => i._type === t);
+  // What the page is about: its service, or its tool; the organization on the home and about pages.
+  const subject = has("schemaService") ? { "@id": `${url}#service` } : has("schemaWebApplication") ? { "@id": `${url}#app` } : undefined;
 
   const graph = seo.items.length === 0 ? [] : [
     {
       "@type": org.type, "@id": orgId, name: org.name, legalName: org.legalName, url: `${base}/`, description: org.description,
       logo: { "@type": "ImageObject", url: abs(org.logo) }, email: org.email, telephone: b.telephone,
       address: { "@type": "PostalAddress", streetAddress: b.streetAddress, addressLocality: b.addressLocality, addressRegion: b.addressRegion, postalCode: b.postalCode, addressCountry: b.addressCountry },
+      contactPoint: org.contactPoints?.map((c) => ({ "@type": "ContactPoint", contactType: c.contactType, email: c.email, areaServed: areas(org.areaServed), availableLanguage: "English" })),
       areaServed: areas(org.areaServed), sameAs: site.socialLinks,
     },
     { "@type": "WebSite", "@id": siteId, url: `${base}/`, name: site.seo.website.name, inLanguage: lang, publisher: { "@id": orgId } },
@@ -34,7 +37,7 @@ export function buildHead({ seo, route }, site) {
   const map = {
     schemaWebPage: (i) => ({
       "@type": i.pageType, "@id": pageId, url, name: seo.title, description: seo.description, datePublished: seo.datePublished, dateModified: seo.dateModified,
-      inLanguage: lang, isPartOf: { "@id": siteId }, about: route === "/" || i.pageType === "AboutPage" ? { "@id": orgId } : undefined,
+      inLanguage: lang, isPartOf: { "@id": siteId }, about: route === "/" || i.pageType === "AboutPage" ? { "@id": orgId } : subject, mainEntity: subject,
       breadcrumb: has("schemaBreadcrumb") ? { "@id": `${url}#breadcrumb` } : undefined,
     }),
     schemaBreadcrumb: (i) => ({
@@ -44,6 +47,11 @@ export function buildHead({ seo, route }, site) {
     schemaService: (i) => ({
       "@type": "Service", "@id": `${url}#service`, name: i.name, description: seo.description, serviceType: i.serviceType, url,
       provider: { "@id": orgId }, areaServed: areas(i.areaServed), mainEntityOfPage: { "@id": pageId },
+      audience: i.audience ? { "@type": "BusinessAudience", audienceType: i.audience } : undefined,
+      hasOfferCatalog: i.catalog ? {
+        "@type": "OfferCatalog", name: i.catalog.name,
+        itemListElement: i.catalog.offers.map((o) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: o.name, description: o.description } })),
+      } : undefined,
     }),
     schemaArticle: (i) => ({
       "@type": "BlogPosting", "@id": `${url}#article`, headline: i.headline, description: seo.description, image: i.image ? [abs(i.image)] : undefined, url,
@@ -70,6 +78,21 @@ export function buildHead({ seo, route }, site) {
     graph: graph.map(prune).filter(Boolean),
   };
 }
+
+/**
+ * Adds the page's share image to its graph: the WebPage's primaryImageOfPage, and the image of the
+ * page's Service or WebApplication. The share image is drawn per build, so it is known only where the
+ * page renders (Base.astro), not when the graph is built.
+ */
+export const withPageImage = (graph, image) => {
+  if (!image?.url) return graph;
+  const object = { "@type": "ImageObject", url: image.url, width: image.width, height: image.height };
+  return graph.map((n) => {
+    if (typeof n?.["@id"] === "string" && n["@id"].endsWith("#webpage") && !n.primaryImageOfPage) return prune({ ...n, primaryImageOfPage: object });
+    if ((n?.["@type"] === "Service" || n?.["@type"] === "WebApplication") && !n.image) return { ...n, image: image.url };
+    return n;
+  });
+};
 
 /** JSON safe inside a <script> tag, without changing any value. */
 export const serializeGraph = (graph) => JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");

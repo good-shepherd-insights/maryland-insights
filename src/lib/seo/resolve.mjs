@@ -146,7 +146,18 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     } else if (item._type === "schemaService") {
       const serviceType = fill(item.serviceType, values);
       if (!serviceType || !values.title) { skip("needs the page's title"); continue; }
-      items.push({ ...item, serviceType, name: values.title, areaServed: item.areaServed?.length ? item.areaServed : site.seo.organization.areaServed });
+      const blocks = Array.isArray(doc.blocks) ? doc.blocks : [];
+      // The places the page's own service-area section names; Baltimore City is a city, the rest are counties.
+      const named = (blocks.find((b) => b?._type === "serviceArea")?.counties ?? [])
+        .map((c) => (typeof c?.name === "string" ? c.name.trim() : "")).filter(Boolean)
+        .map((name) => ({ type: /\bCity$/.test(name) && !/County/.test(name) ? "City" : "AdministrativeArea", name }));
+      const base = site.seo.organization.areaServed ?? [];
+      const areaServed = item.areaServed?.length ? item.areaServed : [...base, ...named.filter((n) => !base.some((a) => a.name === n.name))];
+      // What the service includes: the page's own feature list (its first feature grid), never invented.
+      const grid = blocks.find((b) => b?._type === "featureGrid" && Array.isArray(b.items) && b.items.length);
+      const offers = (grid?.items ?? []).map((x) => ({ name: toText(x?.title ?? "").trim(), description: toText(x?.description ?? "").trim() || undefined })).filter((x) => x.name);
+      const catalog = offers.length ? { name: toText(grid.title ?? "").trim() || values.title, offers } : undefined;
+      items.push({ ...item, serviceType, name: values.title, audience: item.audience ? fill(item.audience, values) : undefined, areaServed, catalog });
     } else if (item._type === "schemaArticle") {
       if (!values.title) { skip("needs the post's title"); continue; }
       if (!published) { skip("needs the post's publish date"); continue; }
