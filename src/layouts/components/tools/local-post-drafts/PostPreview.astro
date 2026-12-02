@@ -4,6 +4,7 @@
 // dates (offers and events), the text and the button. Words in [brackets] are fill-ins the owner
 // replaces, drawn as dashed boxes. `live` marks the parts the page script rewrites as the owner edits.
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { headOf } from "@/lib/tools/local-post-drafts/compose";
 
 type Props = {
   tabs: [string, string, string];
@@ -19,9 +20,7 @@ type Props = {
 };
 const { tabs, business, kind, photo, title, when, text, button, buttonNote, live } = Astro.props as Props;
 const parts = (s: string) => s.split(/(\[[^\]]+\])/).filter(Boolean).map((p) => ({ fill: /^\[[^\]]+\]$/.test(p), p }));
-const lines = text.split("\n");
-const head = !title && lines.length > 1 ? lines[0] : null;
-const body = head ? lines.slice(1).join("\n").trim() : text;
+const { head, body } = title ? { head: null, body: text } : headOf(text);
 ---
 
 <div class="pv" data-pv={live}>

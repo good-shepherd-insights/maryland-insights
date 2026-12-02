@@ -76,13 +76,6 @@ export function tradeOf(primaryType: string | null | undefined, label: string | 
   return (primaryType && BY_TYPE[primaryType]) || BY_WORDS.find(([re]) => re.test(name))?.[1] || null;
 }
 
-/** The trade as the helper line names it ("Roofing Contractor" gives "roofing contractors"), or null. */
-export function tradePlural(label: string | null | undefined): string | null {
-  const name = (label ?? "").trim().toLowerCase();
-  if (!name || name.length > 60) return null;
-  return /s$/.test(name) ? name : `${name}s`;
-}
-
 /** Each trade's County Business Patterns industry (NAICS 2017), for the rival-firm count. */
 const NAICS: Record<keyof typeof TRADES, string> = {
   hvac: "238220", plumbing: "238220", roofing: "238160", electrical: "238210", contractor: "236118", painting: "238320",

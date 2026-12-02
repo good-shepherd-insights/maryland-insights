@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as lookup } from "../../../src/pages/api/business-lookup";
 import { parsePhotoQuery, photoUri, photosFor } from "../../../src/lib/tools/place-photos";
 import { cardPhotos, DETAILS_FIELD_MASK } from "../../../src/lib/tools/scan";
-import { MAX_SUGGESTIONS, phrasesFor, tradePlural } from "../../../src/lib/tools/local-seo-checks/trades";
+import { MAX_SUGGESTIONS, phrasesFor } from "../../../src/lib/tools/local-seo-checks/trades";
+import { tradePlural } from "../../../src/lib/tools/text";
 import { GET } from "../../../src/pages/api/place-photos";
 
 const PLACE = "ChIJVVVBeNQhyIkRo2psINwJ6Bc";

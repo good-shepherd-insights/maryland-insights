@@ -137,9 +137,6 @@ export function isIsoDate(s: string): boolean {
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
 }
-const pad = (n: number) => String(n).padStart(2, "0");
-/** The visitor's calendar day as YYYY-MM-DD. */
-export const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /** Every reason the answers cannot make a release yet, by field. Empty when they can. */
 export function validate(input: ReleaseInput, counties: readonly string[]): Errors {

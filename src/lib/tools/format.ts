@@ -52,6 +52,10 @@ export function formatShare(part: Maybe, whole: Maybe): string | null {
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH = /^(\d{4})-(\d{2})$/;
+/** Two digits for a date or clock part: 5 as "05". */
+export const pad = (n: number) => String(n).padStart(2, "0");
+/** The visitor's calendar day as YYYY-MM-DD (a date input's value), in their own time zone. */
+export const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /**
  * A date as "November 29, 2026" (long), "Nov 29, 2026" (short) or "November 2026" (month).

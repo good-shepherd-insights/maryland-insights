@@ -16,7 +16,7 @@
  */
 import { copy, docName, type ToolPage } from "../content";
 import { tokensOf } from "../text";
-import { AUDIENCES, COMPOSE_TOKENS, FAMILIES, KINDS, type Audience, type ComposeTemplates, type Idea, type Kind } from "./compose";
+import { AUDIENCES, COMPOSE_TOKENS, FAMILIES, KINDS, POSTS, type Audience, type ComposeTemplates, type Idea, type Kind } from "./compose";
 
 const FIGURE_TOKENS = ["pre1980Share", "countyPre1980Share", "ownerShare", "homes", "income"];
 
@@ -106,29 +106,33 @@ export function templatesOf(doc: ToolPage): ComposeTemplates {
   };
 }
 
-const IDEA = /^idea\.(news|offer|event)\.([a-z][A-Za-z]*)\.n(\d+)(\.text)?$/;
+const IDEA = new RegExp(`^idea\\.(${KINDS.join("|")})\\.([a-z][A-Za-z]*)\\.n(\\d+)(\\.text)?$`);
 /**
- * The one-tap ideas, validated: every family has at least one idea of each type (a trade may add its own
- * list); news and event ideas need a text, deal ideas must not have one (the offer templates write it).
+ * The one-tap ideas, validated: every family has at least one idea of each type that does not start with
+ * the local post (POSTS[kind].local; a trade may add its own list); ideas of a type that carries its own
+ * text (POSTS[kind].text) need one, the others must not have one (the offer templates write a deal's).
  */
 function ideasOf(doc: ToolPage): Record<Kind, Record<string, Idea[]>> {
   const keys = doc.copy.map((c) => c.key).filter((k) => k.startsWith("idea."));
   const bad = keys.filter((k) => !IDEA.test(k));
-  if (bad.length) throw new Error(`${docName(doc)}: copy keys ${bad.join(", ")} are not idea.<news|offer|event>.<trade or family>.n<number>[.text].`);
+  if (bad.length) throw new Error(`${docName(doc)}: copy keys ${bad.join(", ")} are not idea.<${KINDS.join("|")}>.<trade or family>.n<number>[.text].`);
   const t = copy(doc, keys, { tokens: Object.fromEntries(keys.map((k) => [k, COMPOSE_TOKENS])) });
   const out = Object.fromEntries(KINDS.map((k) => [k, {} as Record<string, Idea[]>])) as Record<Kind, Record<string, Idea[]>>;
-  const labels = keys.map((k) => IDEA.exec(k)!).filter((m) => !m[4]).sort((a, b) => Number(a[3]) - Number(b[3]));
-  for (const m of labels) {
-    const [key, kind, id] = m as unknown as [string, Kind, string];
+  const labels = keys.flatMap((key) => {
+    const m = IDEA.exec(key);
+    const kind = KINDS.find((k) => k === m?.[1]);
+    return m && kind && !m[4] ? [{ key, kind, id: m[2], n: Number(m[3]) }] : [];
+  });
+  for (const { key, kind, id } of labels.sort((a, b) => a.n - b.n)) {
     const text = t[`${key}.text`];
-    if (kind === "offer" && text !== undefined) throw new Error(`${docName(doc)}: deal idea "${key}" takes no .text; the offer templates write it.`);
-    if (kind !== "offer" && !text) throw new Error(`${docName(doc)}: copy needs "${key}.text".`);
+    if (!POSTS[kind].text && text !== undefined) throw new Error(`${docName(doc)}: ${kind} idea "${key}" takes no .text; the offer templates write it.`);
+    if (POSTS[kind].text && !text) throw new Error(`${docName(doc)}: copy needs "${key}.text".`);
     (out[kind][id] ??= []).push({ label: t[key], text: text ?? "" });
   }
   const orphan = keys.filter((k) => k.endsWith(".text") && !(k.slice(0, -5) in t));
   if (orphan.length) throw new Error(`${docName(doc)}: copy keys ${orphan.join(", ")} have no idea label.`);
   for (const kind of KINDS) {
-    const missing = FAMILIES.filter((f) => !out[kind][f]?.length && !(kind === "news"));
+    const missing = POSTS[kind].local ? [] : FAMILIES.filter((f) => !out[kind][f]?.length);
     if (missing.length) throw new Error(`${docName(doc)}: copy needs at least one ${kind} idea for ${missing.map((f) => `"idea.${kind}.${f}.n1"`).join(", ")}.`);
   }
   return out;

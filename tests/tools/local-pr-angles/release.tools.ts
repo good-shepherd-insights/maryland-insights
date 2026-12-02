@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ToolPage } from "../../../src/lib/tools/content";
 import { counties } from "../../../src/lib/tools/data";
+import { localDay } from "../../../src/lib/tools/format";
 import { heroFor } from "../../../src/lib/tools/registry";
 import {
-  EMPTY_INPUT, EVENTS, buildRelease, countWords, isIsoDate, localDay, mailtoFor, outletsFor, releaseText, townOf, validate,
+  EMPTY_INPUT, EVENTS, buildRelease, countWords, isIsoDate, mailtoFor, outletsFor, releaseText, townOf, validate,
   type RawItem, type ReleaseInput,
 } from "../../../src/lib/tools/local-pr-angles/release";
 import { BANDS, buildSetup, verified } from "../../../src/lib/tools/local-pr-angles/setup";

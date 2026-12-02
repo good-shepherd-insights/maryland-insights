@@ -15,6 +15,7 @@
  * autocomplete call of that search and ended by the details call made when the visitor picks.
  * Google then bills the search's autocomplete calls as part of the details call.
  */
+import { countyZips, geoPath, pickNearZips, readGeo } from "./local-seo-checks/zips";
 import { fill } from "./text";
 
 export const LISTING_ENDPOINT = "/api/business-lookup";
@@ -49,6 +50,18 @@ export type ListingDetails = {
   /** Google's primary type code ("roofing_contractor"), when it gives one. */
   primaryType?: string | null;
 };
+/** A listing's ZIP Code: from its address, else the ZIP Code area nearest its map point; null when neither is known. */
+export async function listingZip(d: ListingDetails | null): Promise<string | null> {
+  if (d?.zip) return d.zip;
+  if (!d?.countyFips || !d.location) return null;
+  try {
+    const res = await fetch(geoPath(d.countyFips));
+    const geo = res.ok ? readGeo(await res.json()) : null;
+    return geo ? (pickNearZips(countyZips(geo), { zip: null, location: d.location }, 1)[0] ?? null) : null;
+  } catch {
+    return null;
+  }
+}
 /** Why a lookup failed, from the endpoint's status. "not-business" means the place is not a business. */
 export type LookupFailure = "rate-limited" | "not-configured" | "not-business" | "failed";
 

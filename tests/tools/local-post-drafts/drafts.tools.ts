@@ -1,10 +1,15 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { countyPayload } from "../../../src/lib/tools/county";
 import { counties, countyByFips, zipByCode } from "../../../src/lib/tools/data";
 import {
+  EVENT_DEFAULT,
   FAMILIES,
   KINDS,
+  OFFER_DAYS,
+  POSTS,
   composeDrafts,
+  headOf,
   eventButton,
   familyOf,
   ideaList,
@@ -12,9 +17,11 @@ import {
   isEmail,
   isLodging,
   mailtoPosts,
-  nextSaturday,
+  nextEventDay,
   offerDates,
   postText,
+  previewWhen,
+  rangeText,
   showDate,
   showRange,
   tradePhrase,
@@ -197,9 +204,52 @@ describe("one-tap ideas", () => {
 
   it("sets a deal to today through 30 days and an event to next Saturday, 10 a.m. to 2 p.m.", () => {
     expect(offerDates(new Date(2026, 11, 2))).toEqual({ start: "2026-12-02", end: "2027-01-01" });
-    expect(nextSaturday(new Date(2026, 11, 2))).toEqual({ start: "2026-12-05T10:00", end: "2026-12-05T14:00" });
-    expect(nextSaturday(new Date(2026, 11, 5))).toEqual({ start: "2026-12-12T10:00", end: "2026-12-12T14:00" });
-    expect(nextSaturday(new Date(2026, 11, 6)).start).toBe("2026-12-12T10:00");
+    expect(nextEventDay(new Date(2026, 11, 2))).toEqual({ start: "2026-12-05T10:00", end: "2026-12-05T14:00" });
+    expect(nextEventDay(new Date(2026, 11, 5))).toEqual({ start: "2026-12-12T10:00", end: "2026-12-12T14:00" });
+    expect(nextEventDay(new Date(2026, 11, 6)).start).toBe("2026-12-12T10:00");
+    // The defaults are the named constants, not numbers inside the functions.
+    expect([OFFER_DAYS, EVENT_DEFAULT]).toEqual([30, { weekday: 6, start: "10:00", end: "14:00" }]);
+    expect(offerDates(new Date(2026, 1, 27)).end).toBe("2026-03-29");
+    expect(POSTS.offer.dates?.defaults).toBe(offerDates);
+    expect(POSTS.event.dates?.defaults).toBe(nextEventDay);
+    expect(POSTS.news.dates).toBeNull();
+  });
+
+  it("shows each type's dates as its preview does: an offer's end, an event's range, news none", () => {
+    const line = { endsLine: "Ends {date}", rangeLine: "{start} to {end}" };
+    expect(previewWhen("offer", offerDates(new Date(2026, 11, 2)), line)).toBe("Ends Jan 1, 2027");
+    expect(previewWhen("event", nextEventDay(new Date(2026, 11, 2)), line)).toBe("Sat, Dec 5, 10 a.m. to 2 p.m.");
+    expect(previewWhen("news", { start: "2026-12-02", end: "2027-01-01" }, line)).toBe("");
+    expect(previewWhen("offer", { start: "2026-12-02", end: "" }, line)).toBe("");
+    expect(rangeText("2026-12-02", "2027-01-01", line.rangeLine)).toBe("Dec 2, 2026 to Jan 1, 2027");
+    expect(rangeText("", "2027-01-01", line.rangeLine)).toBe("Jan 1, 2027");
+    expect(rangeText("", "", line.rangeLine)).toBe("");
+  });
+
+  it("reads an Update's headline from its first line only when there is more than one", () => {
+    expect(headOf("Roof checks\n\nWe check roofs.")).toEqual({ head: "Roof checks", body: "We check roofs." });
+    expect(headOf("One line")).toEqual({ head: "", body: "One line" });
+  });
+
+  it("takes every per-type rule from POSTS: titles, own text, the local post, buttons, lodging", () => {
+    const tt = t();
+    for (const k of KINDS) {
+      const ideas = ideasFor(k, roofer(), tt);
+      expect(ideas.every((i) => (i.title !== "") === POSTS[k].title), k).toBe(true);
+      expect(ideas[0].text === composeDrafts(roofer(), tt).update.text, k).toBe(POSTS[k].local);
+    }
+    expect(POSTS.news.button?.("book", null)).toBe("book");
+    expect(POSTS.event.button?.("home", "https://x.com")).toBe("learn");
+    expect(POSTS.offer.button).toBeNull();
+    expect(KINDS.filter((k) => !POSTS[k].lodging)).toEqual(["offer"]);
+  });
+
+  it("names a new event place in the idea, so changing Where needs no find-and-replace", () => {
+    const tt = t();
+    const [moved] = ideasFor("event", { ...roofer(), address: "Jefferson Fire Hall, Jefferson, MD" }, tt);
+    expect(moved.text).toContain("Jefferson Fire Hall, Jefferson, MD");
+    expect(moved.text).not.toContain("3636 Glenoble Ct");
+    expect(moved.title).toBe(ideasFor("event", roofer(), tt)[0].title);
   });
 
   it("shows dates the way the preview reads them", () => {
@@ -244,6 +294,54 @@ describe("build validation", () => {
     expect(() => templatesOf(withCopy({ promiseLocal: null }))).toThrow(/promiseLocal/);
     expect(() => templatesOf(withCopy({ headlineHome: "Hi {town}" }))).toThrow(/town/);
     expect(() => templatesOf(withCopy({ offer9Fro: "home" }))).toThrow(/do not belong/);
+  });
+  it("asks every family for ideas only for types that do not start with the local post", () => {
+    const noNews = Object.fromEntries(doc().copy.filter((c) => c.key.startsWith("idea.news.")).map((c) => [c.key, null]));
+    expect(templatesOf(withCopy(noNews)).ideas.news).toEqual({});
+    expect(ideasFor("news", input("21788", "home"), templatesOf(withCopy(noNews))).length).toBe(1);
+    const noEvents = Object.fromEntries(doc().copy.filter((c) => c.key.startsWith("idea.event.home.")).map((c) => [c.key, null]));
+    expect(() => templatesOf(withCopy(noEvents))).toThrow(/idea\.event\.home\.n1/);
+  });
+});
+
+describe("one panel per post type, no copies", () => {
+  const read = (f: string) => readFileSync(f, "utf8");
+  const tool = "src/layouts/components/tools/local-post-drafts/Tool.astro";
+  const files = [tool, "src/lib/tools/local-post-drafts/page.ts", "src/lib/tools/local-post-drafts/compose.ts", "src/lib/tools/local-post-drafts/templates.ts"];
+
+  it("draws every panel, choice and example from KINDS with the same fields and ids", async () => {
+    const html = await renderTool(SLUG);
+    for (const k of KINDS) {
+      const panel = new RegExp(`data-lpd-panel="${k}"[^]*?(?=data-lpd-panel=|data-lpd-figures)`).exec(html)![0];
+      for (const part of ["data-lpd-ideas", "data-lpd-ideas-hint", "data-lpd-text", "data-lpd-count", "data-lpd-copy", "data-lpd-copied"]) expect(panel, `${k} ${part}`).toContain(part);
+      expect(panel.includes('data-lpd-field="title"'), k).toBe(POSTS[k].title);
+      expect(panel.includes('data-lpd-field="start"'), k).toBe(!!POSTS[k].dates);
+      expect(panel.includes(`type="${POSTS[k].dates?.input}"`), k).toBe(!!POSTS[k].dates);
+      expect(panel.includes("data-lpd-suggest"), k).toBe(POSTS[k].button !== null);
+      expect(panel.includes("data-lpd-blocked"), k).toBe(!POSTS[k].lodging);
+      expect(html).toContain(`data-lpd-choose="${k}"`);
+      expect(html).toContain(`data-pv="${k}"`);
+    }
+    expect(html.match(/data-lpd-panel=/g)).toHaveLength(KINDS.length);
+    expect(html).toContain('id="lpd-event-where"');
+    expect(html).toContain('id="lpd-offer-coupon"');
+  });
+
+  it("declares KINDS once, branches on no kind by name, and keeps the dead copy key out", () => {
+    for (const f of files) {
+      if (!f.endsWith("compose.ts")) expect(read(f), f).not.toMatch(/KINDS\s*(:[^=]*)?=/);
+      expect(read(f), f).not.toMatch(/kind === "(news|offer|event)"|k === "(news|offer|event)"|as unknown as/);
+    }
+    expect(read(tool)).not.toMatch(/"today"/);
+    expect(doc().copy.some((c) => c.key === "today")).toBe(false);
+    expect(read(tool).split("\n").length).toBeLessThan(500);
+  });
+
+  it("takes shared helpers from shared modules, not from other tools", () => {
+    for (const f of files) expect(read(f), f).not.toMatch(/local-pr-angles|tradePlural[^\n]*from "[^"]*trades"|padStart/);
+    expect(read(files[1])).not.toMatch(/local-seo-checks/);
+    expect(read("src/lib/tools/local-pr-angles/release.ts")).not.toMatch(/padStart|localDay =/);
+    expect(read("src/lib/tools/local-seo-checks/trades.ts")).not.toMatch(/tradePlural/);
   });
 });
 

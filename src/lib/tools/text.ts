@@ -31,6 +31,13 @@ export function fill(template: string, values: Values = {}): string {
  */
 export const tradeKey = <N extends string>(naics: N) => `trade${naics}` as const;
 
+/** The trade as the helper lines of every tool name it ("Roofing Contractor" gives "roofing contractors"), or null. */
+export function tradePlural(label: string | null | undefined): string | null {
+  const name = (label ?? "").trim().toLowerCase();
+  if (!name || name.length > 60) return null;
+  return /s$/.test(name) ? name : `${name}s`;
+}
+
 /** JSON for a <script type="application/json"> block: closing tags and comments cannot break out. */
 export function safeJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");

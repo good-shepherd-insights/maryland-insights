@@ -449,8 +449,9 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
   import { copyText, readProps, setFieldError } from "@/lib/tools/client";
   import { isEmail, saveLead } from "@/lib/tools/lead";
   import { hostOf, pullSite } from "@/lib/tools/local-pr-angles/pull";
+  import { localDay } from "@/lib/tools/format";
   import { fill } from "@/lib/tools/text";
-  import { EMPTY_INPUT, buildRelease, localDay, mailtoFor, releaseText, validate, type Errors, type Outlet, type Release, type ReleaseCopy, type ReleaseInput } from "@/lib/tools/local-pr-angles/release";
+  import { EMPTY_INPUT, buildRelease, mailtoFor, releaseText, validate, type Errors, type Outlet, type Release, type ReleaseCopy, type ReleaseInput } from "@/lib/tools/local-pr-angles/release";
 
   type Ui = {
     err: Record<string, string>; errSummary: string; cardEmpty: string; cardEmptyNote: string; cardFrom: string; cardManual: string;

@@ -1,10 +1,12 @@
 // Tests for the shared helpers added for every tool: copyLink, copyList, isFiniteNumber,
-// the county watcher's retry and StatRow label/note setters, ScrollTable and tools.css's shared rules.
+// pad, localDay, tradePlural and listingZip (shared by the post, press-release and SEO tools), the county watcher's retry and StatRow label/note setters, ScrollTable and tools.css's shared rules.
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { copyLink, copyList, copyListKeys, isLink, type ToolPage } from "../../src/lib/tools/content";
-import { isFiniteNumber } from "../../src/lib/tools/format";
+import { isFiniteNumber, localDay, pad } from "../../src/lib/tools/format";
+import { listingZip, type ListingDetails } from "../../src/lib/tools/listing";
+import { tradePlural } from "../../src/lib/tools/text";
 import { setStatLabel, setStatNote, watchCounty, watchCountyData, type CountyPayload } from "../../src/lib/tools/client";
 import { counties } from "../../src/lib/tools/data";
 import { countyPayload } from "../../src/lib/tools/county";
@@ -68,6 +70,37 @@ describe("isFiniteNumber", () => {
   it("accepts only real finite numbers", () => {
     expect([0, -1.5, 250001].every(isFiniteNumber)).toBe(true);
     expect([NaN, Infinity, -Infinity, "3", null, undefined, {}].some(isFiniteNumber)).toBe(false);
+  });
+});
+
+describe("date and trade helpers every tool shares", () => {
+  it("pads date parts and writes the visitor's own calendar day", () => {
+    expect([pad(5), pad(12)]).toEqual(["05", "12"]);
+    expect(localDay(new Date(2026, 10, 30, 23, 59))).toBe("2026-11-30");
+    expect(localDay(new Date(2027, 0, 1, 0, 0))).toBe("2027-01-01");
+  });
+  it("names a trade in the plural, or null for none or a long label", () => {
+    expect(tradePlural(" Roofing Contractor ")).toBe("roofing contractors");
+    expect(tradePlural("Movers")).toBe("movers");
+    expect([tradePlural(""), tradePlural(null), tradePlural("x".repeat(61))]).toEqual([null, null, null]);
+  });
+});
+
+describe("listingZip", () => {
+  const listing = (d: Partial<ListingDetails>) => ({ placeId: null, name: null, address: null, county: null, website: null, rating: null, reviewCount: null, ...d }) as ListingDetails;
+  const geo = JSON.parse(readFileSync("public/tools/geo/021.json", "utf8"));
+  it("takes the address's ZIP Code, else the one nearest the map point, else null", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(geo)));
+    vi.stubGlobal("fetch", fetch);
+    expect(await listingZip(listing({ zip: "21788" }))).toBe("21788");
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await listingZip(listing({ countyFips: "021", location: { lat: 39.6237, lng: -77.4106 } }))).toBe("21788");
+    expect(fetch).toHaveBeenCalledWith("/tools/geo/021.json");
+    expect(await listingZip(listing({ countyFips: "021" }))).toBeNull();
+    expect(await listingZip(null)).toBeNull();
+    vi.stubGlobal("fetch", async () => { throw new Error("offline"); });
+    expect(await listingZip(listing({ countyFips: "021", location: { lat: 39.6, lng: -77.4 } }))).toBeNull();
+    vi.unstubAllGlobals();
   });
 });
 

@@ -60,7 +60,7 @@ describe("the tools' email forms say the email is saved and link the privacy pol
     expect(text).not.toContain("Nothing is sent from this site");
     expect(html).toMatch(/id="lpd-email-note"[^>]*>[^]*?<a href="\/privacy-policy"[^>]*>Privacy policy<\/a>/);
     expect(html).toMatch(/data-lpd-lead[^>]*hidden/);
-    const src = readFileSync("src/layouts/components/tools/local-post-drafts/Tool.astro", "utf8");
+    const src = readFileSync("src/lib/tools/local-post-drafts/page.ts", "utf8");
     expect(src).toContain('saveLead("google-post-generator"');
     expect(src).toContain("submit.disabled = true");
   });
