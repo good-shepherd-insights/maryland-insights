@@ -22,12 +22,12 @@
     {
       "_key": "g002",
       "key": "formLead",
-      "value": "Three ready-to-post Google posts for your business: an update, an offer and an event, each built on a real Census fact about the homes in your ZIP Code."
+      "value": "A ready-to-post Google post for your business: news, a deal or an event, written for your trade and your town."
     },
     {
       "_key": "g003",
       "key": "formTitlePicked",
-      "value": "Google posts for {business}"
+      "value": "A Google post for {business}"
     },
     {
       "_key": "g004",
@@ -102,12 +102,12 @@
     {
       "_key": "g018",
       "key": "writeButton",
-      "value": "Write my posts"
+      "value": "Write my post"
     },
     {
       "_key": "g019",
       "key": "writePicked",
-      "value": "Write posts for {business}"
+      "value": "Write a post for {business}"
     },
     {
       "_key": "g020",
@@ -217,7 +217,7 @@
     {
       "_key": "g041",
       "key": "wygLead",
-      "value": "One post of each type Google offers, with a title, a suggested button and a note on which photo to use."
+      "value": "Pick the post you need: news, a deal or an event. Each comes with a title, a suggested button and a note on which photo to use."
     },
     {
       "_key": "g042",
@@ -235,36 +235,6 @@
       "value": "Something on your calendar"
     },
     {
-      "_key": "g045",
-      "key": "postsTitle",
-      "value": "Ready to copy into Google"
-    },
-    {
-      "_key": "g046",
-      "key": "postsMark",
-      "value": "copy into Google"
-    },
-    {
-      "_key": "g047",
-      "key": "postsLead",
-      "value": "One post at a time. Edit it in place, then copy."
-    },
-    {
-      "_key": "g048",
-      "key": "tabsLabel",
-      "value": "Post type"
-    },
-    {
-      "_key": "g049",
-      "key": "updateTextLabel",
-      "value": "Post text"
-    },
-    {
-      "_key": "g050",
-      "key": "updateTextHint",
-      "value": "The first line is your headline. Google updates have no title field."
-    },
-    {
       "_key": "g051",
       "key": "offerTitleLabel",
       "value": "Offer title"
@@ -273,11 +243,6 @@
       "_key": "g052",
       "key": "eventTitleLabel",
       "value": "Event title"
-    },
-    {
-      "_key": "g053",
-      "key": "requiredHint",
-      "value": "Required by Google."
     },
     {
       "_key": "g054",
@@ -310,11 +275,6 @@
       "value": "{count} characters"
     },
     {
-      "_key": "g060",
-      "key": "eventTimesHint",
-      "value": "Without times, Google shows the event as lasting 24 hours on those dates."
-    },
-    {
       "_key": "g061",
       "key": "suggestedButton",
       "value": "Suggested button: {button}"
@@ -342,17 +302,12 @@
     {
       "_key": "g066",
       "key": "offerNote",
-      "value": "Google adds a View offer button to every offer, so there is no button to choose. Hotels cannot post offers."
+      "value": "Google adds a View offer button to every offer. Hotels cannot post offers."
     },
     {
       "_key": "g067",
       "key": "lodgingNote",
       "value": "Google does not let hotels post offers. Post an update or an event instead."
-    },
-    {
-      "_key": "g068",
-      "key": "fillHint",
-      "value": "Replace the words in [brackets] before you copy."
     },
     {
       "_key": "g069",
@@ -387,7 +342,7 @@
     {
       "_key": "g075",
       "key": "noFigure",
-      "value": "The Census Bureau publishes no usable figure for the {zip} ZIP Code area, so these drafts leave it out."
+      "value": "The Census Bureau publishes no usable figure for the {zip} ZIP Code area, so the post leaves it out."
     },
     {
       "_key": "g076",
@@ -407,7 +362,7 @@
     {
       "_key": "g079",
       "key": "emailTitle",
-      "value": "Email me these posts"
+      "value": "Email me this post"
     },
     {
       "_key": "g080",
@@ -417,7 +372,7 @@
     {
       "_key": "g081",
       "key": "emailLead",
-      "value": "All three posts and Google's posting steps, in your inbox, so you can post from your phone later."
+      "value": "Your post and Google's posting steps, in your inbox, so you can post from your phone later."
     },
     {
       "_key": "g082",
@@ -432,12 +387,12 @@
     {
       "_key": "g084",
       "key": "emailButton",
-      "value": "Email me these posts"
+      "value": "Email me this post"
     },
     {
       "_key": "g085",
       "key": "emailNote",
-      "value": "We save your email so Maryland Insights can follow up, then your email app opens with the posts addressed to you."
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with the post addressed to you."
     },
     {
       "_key": "en-privacy",
@@ -447,12 +402,12 @@
     {
       "_key": "en-saved",
       "key": "leadSaved",
-      "value": "Your email is saved. Maryland Insights may follow up about your posts."
+      "value": "Your email is saved. Maryland Insights may follow up about your post."
     },
     {
       "_key": "en-failed",
       "key": "leadFailed",
-      "value": "We could not save your email just now. Your email app still opens with the posts."
+      "value": "We could not save your email just now. Your email app still opens with the post."
     },
     {
       "_key": "g086",
@@ -462,17 +417,17 @@
     {
       "_key": "g087",
       "key": "copyAll",
-      "value": "Copy all three"
+      "value": "Copy the post"
     },
     {
       "_key": "g088",
       "key": "copiedAll",
-      "value": "All three posts are copied."
+      "value": "Copied the post and Google's steps."
     },
     {
       "_key": "g089",
       "key": "emailSubject",
-      "value": "Your Google posts for {business}"
+      "value": "Your Google post for {business}"
     },
     {
       "_key": "g090",
@@ -780,16 +735,6 @@
       "value": "{deal} for homes in {town}, where {pre1980Share} of houses were built before 1980. {promise} {nextOffer}"
     },
     {
-      "_key": "pt008",
-      "key": "event1For",
-      "value": "home"
-    },
-    {
-      "_key": "pt009",
-      "key": "event1",
-      "value": "Come meet our team at {place}. {pre1980Share} of {town} homes were built before 1980, so bring your questions about older houses. {nextEvent}"
-    },
-    {
       "_key": "pt010",
       "key": "plainUpdateTitle",
       "value": "{headline} in {town}"
@@ -803,11 +748,6 @@
       "_key": "pt012",
       "key": "plainOffer",
       "value": "{deal} for customers in {town}. {promise} {nextOffer}"
-    },
-    {
-      "_key": "pt013",
-      "key": "plainEvent",
-      "value": "Come meet us at {place}. {promise} Everyone in {town} is welcome. {nextEvent}"
     },
     {
       "_key": "pt014",
@@ -842,22 +782,22 @@
     {
       "_key": "pt019",
       "key": "promiseHome",
-      "value": "[What you do and what customers get, in one sentence.]"
+      "value": "We do the work right and explain the price before we start."
     },
     {
       "_key": "pt020",
       "key": "promiseBook",
-      "value": "[What you offer at an appointment, in one sentence.]"
+      "value": "We make it easy to book and take care of you from the first visit."
     },
     {
       "_key": "pt021",
       "key": "promiseOrder",
-      "value": "[What you make and what to try first, in one sentence.]"
+      "value": "We make everything fresh, and we are happy to help you choose."
     },
     {
       "_key": "pt022",
       "key": "promiseLocal",
-      "value": "[What you do and what customers get, in one sentence.]"
+      "value": "We are a local business, and we would be glad to help."
     },
     {
       "_key": "pt023",
@@ -967,12 +907,12 @@
     {
       "_key": "pt044",
       "key": "promiseRestaurant",
-      "value": "Our kitchen makes [dish] fresh every day."
+      "value": "Our kitchen cooks everything fresh every day."
     },
     {
       "_key": "pt045",
       "key": "promiseBakery",
-      "value": "We bake [item] fresh every morning."
+      "value": "We bake fresh every morning."
     },
     {
       "_key": "pt046",
@@ -1130,16 +1070,6 @@
       "value": "Car repairs"
     },
     {
-      "_key": "g170",
-      "key": "fillDeal",
-      "value": "[what the deal is]"
-    },
-    {
-      "_key": "g171",
-      "key": "fillPlace",
-      "value": "[place]"
-    },
-    {
       "_key": "g172",
       "key": "townFallback",
       "value": "the {zip} area"
@@ -1168,6 +1098,621 @@
       "_key": "h3",
       "key": "faqTitle",
       "value": "Questions about Google posts"
+    },
+    {
+      "_key": "o218",
+      "key": "chooseTitle",
+      "value": "What do you want to post?"
+    },
+    {
+      "_key": "o219",
+      "key": "chooseMark",
+      "value": "want to post?"
+    },
+    {
+      "_key": "o220",
+      "key": "chooseLead",
+      "value": "Picked from your Google listing: {trade} in {town}. Tap one; you can switch any time."
+    },
+    {
+      "_key": "o221",
+      "key": "chooseLeadPlain",
+      "value": "Tap one; you can switch any time."
+    },
+    {
+      "_key": "o222",
+      "key": "chooseLabel",
+      "value": "Post type"
+    },
+    {
+      "_key": "o223",
+      "key": "chooseNews",
+      "value": "News"
+    },
+    {
+      "_key": "o224",
+      "key": "chooseNewsText",
+      "value": "Something new at your business"
+    },
+    {
+      "_key": "o225",
+      "key": "chooseDeal",
+      "value": "A deal"
+    },
+    {
+      "_key": "o226",
+      "key": "chooseDealText",
+      "value": "An offer with dates"
+    },
+    {
+      "_key": "o227",
+      "key": "chooseEvent",
+      "value": "An event"
+    },
+    {
+      "_key": "o228",
+      "key": "chooseEventText",
+      "value": "Something on your calendar"
+    },
+    {
+      "_key": "o229",
+      "key": "postMark",
+      "value": "ready to copy"
+    },
+    {
+      "_key": "o230",
+      "key": "postNewsTitle",
+      "value": "Your news post, ready to copy"
+    },
+    {
+      "_key": "o231",
+      "key": "postNewsLead",
+      "value": "Tap a news idea for your trade. The text fills in; change anything you like."
+    },
+    {
+      "_key": "o232",
+      "key": "postDealTitle",
+      "value": "Your deal, ready to copy"
+    },
+    {
+      "_key": "o233",
+      "key": "postDealLead",
+      "value": "Tap a deal idea for your trade. The dates and text fill in; change anything you like."
+    },
+    {
+      "_key": "o234",
+      "key": "postEventTitle",
+      "value": "Your event, ready to copy"
+    },
+    {
+      "_key": "o235",
+      "key": "postEventLead",
+      "value": "Tap an event idea. The date, place and text fill in; change anything you like."
+    },
+    {
+      "_key": "o236",
+      "key": "ideasNewsLabel",
+      "value": "News idea"
+    },
+    {
+      "_key": "o237",
+      "key": "ideasDealLabel",
+      "value": "Deal"
+    },
+    {
+      "_key": "o238",
+      "key": "ideasEventLabel",
+      "value": "Event"
+    },
+    {
+      "_key": "o239",
+      "key": "ideasNewsHint",
+      "value": "Ideas for {trades}. Tap one to fill the text."
+    },
+    {
+      "_key": "o240",
+      "key": "ideasDealHint",
+      "value": "Ideas for {trades}. Tap one to fill the title and text."
+    },
+    {
+      "_key": "o241",
+      "key": "ideasEventHint",
+      "value": "Ideas for {trades}. Tap one to fill the name and text."
+    },
+    {
+      "_key": "o242",
+      "key": "ideasTradeFallback",
+      "value": "your business"
+    },
+    {
+      "_key": "o243",
+      "key": "writeOwn",
+      "value": "Write your own"
+    },
+    {
+      "_key": "o244",
+      "key": "dealDatesNote",
+      "value": "Set to 30 days. Change either date if you like."
+    },
+    {
+      "_key": "o245",
+      "key": "addCode",
+      "value": "Add a code or terms"
+    },
+    {
+      "_key": "o246",
+      "key": "termsLabel",
+      "value": "Terms"
+    },
+    {
+      "_key": "o247",
+      "key": "termsLine",
+      "value": "Terms: {terms}"
+    },
+    {
+      "_key": "o248",
+      "key": "eventDatesNote",
+      "value": "Set to next Saturday, 10 a.m. to 2 p.m. Without times, Google shows an event as lasting 24 hours."
+    },
+    {
+      "_key": "o249",
+      "key": "whereLabel",
+      "value": "Where"
+    },
+    {
+      "_key": "o250",
+      "key": "whereNote",
+      "value": "From your Google listing. Change it if the event is somewhere else."
+    },
+    {
+      "_key": "o251",
+      "key": "whereFallbackNote",
+      "value": "Your Google listing shows no address, so the post says “{place}”. Change it to where the event is."
+    },
+    {
+      "_key": "o252",
+      "key": "newsTitleNote",
+      "value": "Google updates have no title field. The first line of your text is the headline."
+    },
+    {
+      "_key": "o253",
+      "key": "newsLocalLabel",
+      "value": "{headline} in {town}"
+    },
+    {
+      "_key": "o254",
+      "key": "placeFallback",
+      "value": "our place in {town}"
+    },
+    {
+      "_key": "o255",
+      "key": "promisePro",
+      "value": "We explain your options in plain language and put our fees in writing."
+    },
+    {
+      "_key": "o256",
+      "key": "headlinePro",
+      "value": "Taking new clients"
+    },
+    {
+      "_key": "o257",
+      "key": "offer2For",
+      "value": "home"
+    },
+    {
+      "_key": "o258",
+      "key": "offer2",
+      "value": "{deal} for homes in {town}. {promise} {nextOffer}"
+    },
+    {
+      "_key": "o259",
+      "key": "idea.offer.roofing.n1",
+      "value": "Free roof inspection"
+    },
+    {
+      "_key": "o260",
+      "key": "idea.offer.roofing.n2",
+      "value": "Free written estimate"
+    },
+    {
+      "_key": "o261",
+      "key": "idea.offer.roofing.n3",
+      "value": "Gutter cleaning with any roof repair"
+    },
+    {
+      "_key": "o262",
+      "key": "idea.offer.roofing.n4",
+      "value": "Photo report of your roof"
+    },
+    {
+      "_key": "o263",
+      "key": "idea.offer.home.n1",
+      "value": "Free estimate"
+    },
+    {
+      "_key": "o264",
+      "key": "idea.offer.home.n2",
+      "value": "Free check-up"
+    },
+    {
+      "_key": "o265",
+      "key": "idea.offer.home.n3",
+      "value": "Seasonal tune-up special"
+    },
+    {
+      "_key": "o266",
+      "key": "idea.offer.home.n4",
+      "value": "Free add-on with any job"
+    },
+    {
+      "_key": "o267",
+      "key": "idea.offer.book.n1",
+      "value": "New-client visit special"
+    },
+    {
+      "_key": "o268",
+      "key": "idea.offer.book.n2",
+      "value": "Free consultation"
+    },
+    {
+      "_key": "o269",
+      "key": "idea.offer.book.n3",
+      "value": "Bring-a-friend offer"
+    },
+    {
+      "_key": "o270",
+      "key": "idea.offer.book.n4",
+      "value": "Weekday appointment special"
+    },
+    {
+      "_key": "o271",
+      "key": "idea.offer.pro.n1",
+      "value": "Free first consultation"
+    },
+    {
+      "_key": "o272",
+      "key": "idea.offer.pro.n2",
+      "value": "Free document review"
+    },
+    {
+      "_key": "o273",
+      "key": "idea.offer.pro.n3",
+      "value": "Year-end checklist review"
+    },
+    {
+      "_key": "o274",
+      "key": "idea.offer.order.n1",
+      "value": "Weekday lunch special"
+    },
+    {
+      "_key": "o275",
+      "key": "idea.offer.order.n2",
+      "value": "Order-ahead pickup offer"
+    },
+    {
+      "_key": "o276",
+      "key": "idea.offer.order.n3",
+      "value": "Item of the week"
+    },
+    {
+      "_key": "o277",
+      "key": "idea.offer.order.n4",
+      "value": "Group or party order offer"
+    },
+    {
+      "_key": "o278",
+      "key": "idea.offer.local.n1",
+      "value": "New-customer offer"
+    },
+    {
+      "_key": "o279",
+      "key": "idea.offer.local.n2",
+      "value": "Free consultation"
+    },
+    {
+      "_key": "o280",
+      "key": "idea.offer.local.n3",
+      "value": "Weekday special"
+    },
+    {
+      "_key": "o281",
+      "key": "idea.news.roofing.n1",
+      "value": "Storm damage checks"
+    },
+    {
+      "_key": "o282",
+      "key": "idea.news.roofing.n1.text",
+      "value": "Storm damage checks in {town}\n\nAfter a storm, we look for lifted shingles, dents and leaks, and send you photos of what we find. {nextStep}"
+    },
+    {
+      "_key": "o283",
+      "key": "idea.news.roofing.n2",
+      "value": "A recent job"
+    },
+    {
+      "_key": "o284",
+      "key": "idea.news.roofing.n2.text",
+      "value": "A recent roof job in {town}\n\nWe just finished a roof in {town}. {promise} {nextStep}"
+    },
+    {
+      "_key": "o285",
+      "key": "idea.news.home.n1",
+      "value": "A recent job"
+    },
+    {
+      "_key": "o286",
+      "key": "idea.news.home.n1.text",
+      "value": "A recent job in {town}\n\nWe just finished a job in {town}. {promise} {nextStep}"
+    },
+    {
+      "_key": "o287",
+      "key": "idea.news.home.n2",
+      "value": "Booking for the season"
+    },
+    {
+      "_key": "o288",
+      "key": "idea.news.home.n2.text",
+      "value": "Booking visits in {town}\n\nWe are setting up visits in {town} for the weeks ahead. {promise} {nextStep}"
+    },
+    {
+      "_key": "o289",
+      "key": "idea.news.book.n1",
+      "value": "Openings this week"
+    },
+    {
+      "_key": "o290",
+      "key": "idea.news.book.n1.text",
+      "value": "Openings this week in {town}\n\nWe have openings this week. {promise} {nextStep}"
+    },
+    {
+      "_key": "o291",
+      "key": "idea.news.book.n2",
+      "value": "Welcoming new clients"
+    },
+    {
+      "_key": "o292",
+      "key": "idea.news.book.n2.text",
+      "value": "Welcoming new clients in {town}\n\nWe are taking new clients in {town}. {promise} {nextStep}"
+    },
+    {
+      "_key": "o293",
+      "key": "idea.news.pro.n1",
+      "value": "Taking new clients"
+    },
+    {
+      "_key": "o294",
+      "key": "idea.news.pro.n1.text",
+      "value": "Taking new clients in {town}\n\nWe are taking new clients in {town} and across {county}. {promise} {nextStep}"
+    },
+    {
+      "_key": "o295",
+      "key": "idea.news.pro.n2",
+      "value": "Planning for the year ahead"
+    },
+    {
+      "_key": "o296",
+      "key": "idea.news.pro.n2.text",
+      "value": "Planning for the year ahead\n\nNow is a good time to get ready for the year ahead. {promise} {nextStep}"
+    },
+    {
+      "_key": "o297",
+      "key": "idea.news.order.n1",
+      "value": "New this week"
+    },
+    {
+      "_key": "o298",
+      "key": "idea.news.order.n1.text",
+      "value": "New this week in {town}\n\nWe have something new this week. {promise} {nextStep}"
+    },
+    {
+      "_key": "o299",
+      "key": "idea.news.order.n2",
+      "value": "Group and party orders"
+    },
+    {
+      "_key": "o300",
+      "key": "idea.news.order.n2.text",
+      "value": "Group and party orders in {town}\n\nWe take group and party orders for {town} gatherings. {promise} {nextStep}"
+    },
+    {
+      "_key": "o301",
+      "key": "idea.news.local.n1",
+      "value": "Taking new customers"
+    },
+    {
+      "_key": "o302",
+      "key": "idea.news.local.n1.text",
+      "value": "Taking new customers in {town}\n\nWe are taking new customers in {town}. {promise} {nextStep}"
+    },
+    {
+      "_key": "o303",
+      "key": "idea.news.local.n2",
+      "value": "Openings this week"
+    },
+    {
+      "_key": "o304",
+      "key": "idea.news.local.n2.text",
+      "value": "Openings this week in {town}\n\nWe have openings this week. {promise} {nextStep}"
+    },
+    {
+      "_key": "o305",
+      "key": "idea.event.roofing.n1",
+      "value": "Free homeowner roof Q&A"
+    },
+    {
+      "_key": "o306",
+      "key": "idea.event.roofing.n1.text",
+      "value": "Bring your roof questions to our free homeowner Q&A at {place}. Show us photos of your roof and we will explain what we see. {nextEvent}"
+    },
+    {
+      "_key": "o307",
+      "key": "idea.event.roofing.n2",
+      "value": "Open house at our shop"
+    },
+    {
+      "_key": "o308",
+      "key": "idea.event.roofing.n2.text",
+      "value": "Stop by our open house at {place}. See the materials we use and meet the team who works on your roof. {nextEvent}"
+    },
+    {
+      "_key": "o309",
+      "key": "idea.event.roofing.n3",
+      "value": "Customer appreciation day"
+    },
+    {
+      "_key": "o310",
+      "key": "idea.event.roofing.n3.text",
+      "value": "Join us at {place} for a customer appreciation day, our thanks to {town} for trusting us with their roofs. {nextEvent}"
+    },
+    {
+      "_key": "o311",
+      "key": "idea.event.home.n1",
+      "value": "Free homeowner Q&A"
+    },
+    {
+      "_key": "o312",
+      "key": "idea.event.home.n1.text",
+      "value": "Bring your questions to our free homeowner Q&A at {place}. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o313",
+      "key": "idea.event.home.n2",
+      "value": "Open house at our shop"
+    },
+    {
+      "_key": "o314",
+      "key": "idea.event.home.n2.text",
+      "value": "Stop by our open house at {place} and meet the team. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o315",
+      "key": "idea.event.home.n3",
+      "value": "Customer appreciation day"
+    },
+    {
+      "_key": "o316",
+      "key": "idea.event.home.n3.text",
+      "value": "Join us at {place} for a customer appreciation day, our thanks to {town}. {nextEvent}"
+    },
+    {
+      "_key": "o317",
+      "key": "idea.event.book.n1",
+      "value": "Open house"
+    },
+    {
+      "_key": "o318",
+      "key": "idea.event.book.n1.text",
+      "value": "Come to our open house at {place} and meet the team. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o319",
+      "key": "idea.event.book.n2",
+      "value": "Free demo day"
+    },
+    {
+      "_key": "o320",
+      "key": "idea.event.book.n2.text",
+      "value": "Try us out at our free demo day at {place}. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o321",
+      "key": "idea.event.book.n3",
+      "value": "Customer appreciation day"
+    },
+    {
+      "_key": "o322",
+      "key": "idea.event.book.n3.text",
+      "value": "Join us at {place} for a customer appreciation day, our thanks to {town}. {nextEvent}"
+    },
+    {
+      "_key": "o323",
+      "key": "idea.event.pro.n1",
+      "value": "Free workshop"
+    },
+    {
+      "_key": "o324",
+      "key": "idea.event.pro.n1.text",
+      "value": "Join our free workshop at {place}, with time for your questions. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o325",
+      "key": "idea.event.pro.n2",
+      "value": "Office hours Q&A"
+    },
+    {
+      "_key": "o326",
+      "key": "idea.event.pro.n2.text",
+      "value": "Bring your questions to our office hours at {place}. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o327",
+      "key": "idea.event.pro.n3",
+      "value": "Customer appreciation day"
+    },
+    {
+      "_key": "o328",
+      "key": "idea.event.pro.n3.text",
+      "value": "Join us at {place} for a customer appreciation day, our thanks to {town}. {nextEvent}"
+    },
+    {
+      "_key": "o329",
+      "key": "idea.event.order.n1",
+      "value": "Tasting day"
+    },
+    {
+      "_key": "o330",
+      "key": "idea.event.order.n1.text",
+      "value": "Come taste what we make at {place}. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o331",
+      "key": "idea.event.order.n2",
+      "value": "Customer appreciation day"
+    },
+    {
+      "_key": "o332",
+      "key": "idea.event.order.n2.text",
+      "value": "Join us at {place} for a customer appreciation day, our thanks to {town}. {nextEvent}"
+    },
+    {
+      "_key": "o333",
+      "key": "idea.event.order.n3",
+      "value": "Seasonal launch day"
+    },
+    {
+      "_key": "o334",
+      "key": "idea.event.order.n3.text",
+      "value": "Join us at {place} as we launch what is new this season. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o335",
+      "key": "idea.event.local.n1",
+      "value": "Open house"
+    },
+    {
+      "_key": "o336",
+      "key": "idea.event.local.n1.text",
+      "value": "Come to our open house at {place} and meet the team. {promise} {nextEvent}"
+    },
+    {
+      "_key": "o337",
+      "key": "idea.event.local.n2",
+      "value": "Customer appreciation day"
+    },
+    {
+      "_key": "o338",
+      "key": "idea.event.local.n2.text",
+      "value": "Join us at {place} for a customer appreciation day, our thanks to {town}. {nextEvent}"
+    },
+    {
+      "_key": "o339",
+      "key": "idea.event.local.n3",
+      "value": "Free Q&A"
+    },
+    {
+      "_key": "o340",
+      "key": "idea.event.local.n3.text",
+      "value": "Bring your questions to our free Q&A at {place}. {promise} {nextEvent}"
     }
   ],
   "sources": [

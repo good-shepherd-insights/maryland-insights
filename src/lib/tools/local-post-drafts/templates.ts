@@ -5,15 +5,18 @@
  *   promise<Trade|Family>, headline<Trade|Family>   the trade's own lines (promiseRoofing, headlineHome;
  *                                                  trade ids in ../local-seo-checks/trades)
  *   nextCall, nextBook, nextOrder, nextLearn, nextOffer, nextEventCall   the step that matches each button
- *   offer<n>, offer<n>For                     one Offer text
- *   event<n>, event<n>For                     one Event text
- *   plainUpdateTitle, plainUpdate, plainOffer, plainEvent   used when the ZIP Code has no figure
- * Templates may use only the tokens in COMPOSE_TOKENS. A numbered template must use a figure token,
- * so each draft rests on a real figure; the plain ones are the fallback. Anything else fails the build.
+ *   offer<n>, offer<n>For                     one Offer text for a deal title ({deal})
+ *   plainUpdateTitle, plainUpdate, plainOffer  used when the ZIP Code has no figure
+ *   idea.<news|offer|event>.<trade|family>.n<n>  one-tap idea: the button label (for deals, the offer title)
+ *   idea.<news|event>.<trade|family>.n<n>.text   its text (news: first line is the headline)
+ *   newsLocalLabel                             the label of the first news idea, the local post above
+ *   placeFallback                              an event's place when the listing shows no address
+ * Templates may use only the tokens in COMPOSE_TOKENS. A numbered update must use a figure token, so
+ * the local post rests on a real figure; the plain ones are the fallback. Anything else fails the build.
  */
 import { copy, docName, type ToolPage } from "../content";
 import { tokensOf } from "../text";
-import { AUDIENCES, COMPOSE_TOKENS, type Audience, type ComposeTemplates } from "./compose";
+import { AUDIENCES, COMPOSE_TOKENS, FAMILIES, KINDS, type Audience, type ComposeTemplates, type Idea, type Kind } from "./compose";
 
 const FIGURE_TOKENS = ["pre1980Share", "countyPre1980Share", "ownerShare", "homes", "income"];
 
@@ -31,7 +34,6 @@ function audience(doc: ToolPage, key: string, value: string): Audience {
   return v;
 }
 
-const FAMILIES = ["home", "book", "order", "local"];
 const NEXT = ["call", "book", "order", "learn", "offer", "eventCall"] as const;
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -56,7 +58,7 @@ function needsFigure(doc: ToolPage, name: string, texts: string[]): void {
 /** Every draft template, validated. Fails the build when a post type has none. */
 export function templatesOf(doc: ToolPage): ComposeTemplates {
   const tok = (keys: string[]) => Object.fromEntries(keys.map((k) => [k, COMPOSE_TOKENS]));
-  const read = (prefix: "update" | "offer" | "event") => {
+  const read = (prefix: "update" | "offer") => {
     const ns = numbers(doc, new RegExp(`^${prefix}(\\d+)$`));
     if (!ns.length) throw new Error(`${docName(doc)}: copy needs at least one ${prefix} template ("${prefix}1" and "${prefix}1For").`);
     const keys = ns.flatMap((n) => [`${prefix}${n}`, ...(prefix === "update" ? [`${prefix}${n}Title`] : [])]);
@@ -65,24 +67,23 @@ export function templatesOf(doc: ToolPage): ComposeTemplates {
     return ns.map((n) => {
       const body = t[`${prefix}${n}`];
       const title = prefix === "update" ? t[`${prefix}${n}Title`] : "";
-      needsFigure(doc, `${prefix}${n}`, [title, body]);
+      // Updates rest on a real figure; offers are written for a deal title the owner picks.
+      if (prefix === "update") needsFigure(doc, `${prefix}${n}`, [title, body]);
       return { title, body, for: audience(doc, `${prefix}${n}For`, t[`${prefix}${n}For`]) };
     });
   };
   const updates = read("update");
   const offers = read("offer").map(({ body, for: f }) => ({ body, for: f }));
-  const events = read("event").map(({ body, for: f }) => ({ body, for: f }));
 
-  const plainKeys = ["plainUpdateTitle", "plainUpdate", "plainOffer", "plainEvent"];
-  const p = copy(doc, [...plainKeys, "fillDeal", "fillPlace", "townFallback", "tradeFallback"], {
-    tokens: { ...tok(plainKeys), fillDeal: [], fillPlace: [], townFallback: ["zip"], tradeFallback: [] },
+  const plainKeys = ["plainUpdateTitle", "plainUpdate", "plainOffer"];
+  const p = copy(doc, [...plainKeys, "newsLocalLabel", "placeFallback", "townFallback", "tradeFallback"], {
+    tokens: { ...tok(plainKeys), newsLocalLabel: COMPOSE_TOKENS, placeFallback: ["town"], townFallback: ["zip"], tradeFallback: [] },
   });
 
   // A stray template key (offer2Fro, event3 with no event3For) would silently vanish.
   const known = new Set([
     ...numbers(doc, /^update(\d+)$/).flatMap((n) => [`update${n}`, `update${n}Title`, `update${n}For`]),
     ...numbers(doc, /^offer(\d+)$/).flatMap((n) => [`offer${n}`, `offer${n}For`]),
-    ...numbers(doc, /^event(\d+)$/).flatMap((n) => [`event${n}`, `event${n}For`]),
   ]);
   const stray = doc.copy.map((c) => c.key).filter((k) => /^(update|offer|event)\d/.test(k) && !known.has(k));
   if (stray.length) throw new Error(`${docName(doc)}: copy keys ${stray.join(", ")} do not belong to any template.`);
@@ -93,14 +94,42 @@ export function templatesOf(doc: ToolPage): ComposeTemplates {
   return {
     updates,
     offers,
-    events,
+    ideas: ideasOf(doc),
+    newsLocalLabel: p.newsLocalLabel,
     promise: lines(doc, "promise"),
     headline: lines(doc, "headline"),
     next: Object.fromEntries(NEXT.map((x) => [x, n[`next${cap(x)}`]])) as ComposeTemplates["next"],
-    plain: { updateTitle: p.plainUpdateTitle, update: p.plainUpdate, offer: p.plainOffer, event: p.plainEvent },
-    fillDeal: p.fillDeal,
-    fillPlace: p.fillPlace,
+    plain: { updateTitle: p.plainUpdateTitle, update: p.plainUpdate, offer: p.plainOffer },
+    placeFallback: p.placeFallback,
     townFallback: p.townFallback,
     tradeFallback: p.tradeFallback,
   };
+}
+
+const IDEA = /^idea\.(news|offer|event)\.([a-z][A-Za-z]*)\.n(\d+)(\.text)?$/;
+/**
+ * The one-tap ideas, validated: every family has at least one idea of each type (a trade may add its own
+ * list); news and event ideas need a text, deal ideas must not have one (the offer templates write it).
+ */
+function ideasOf(doc: ToolPage): Record<Kind, Record<string, Idea[]>> {
+  const keys = doc.copy.map((c) => c.key).filter((k) => k.startsWith("idea."));
+  const bad = keys.filter((k) => !IDEA.test(k));
+  if (bad.length) throw new Error(`${docName(doc)}: copy keys ${bad.join(", ")} are not idea.<news|offer|event>.<trade or family>.n<number>[.text].`);
+  const t = copy(doc, keys, { tokens: Object.fromEntries(keys.map((k) => [k, COMPOSE_TOKENS])) });
+  const out = Object.fromEntries(KINDS.map((k) => [k, {} as Record<string, Idea[]>])) as Record<Kind, Record<string, Idea[]>>;
+  const labels = keys.map((k) => IDEA.exec(k)!).filter((m) => !m[4]).sort((a, b) => Number(a[3]) - Number(b[3]));
+  for (const m of labels) {
+    const [key, kind, id] = m as unknown as [string, Kind, string];
+    const text = t[`${key}.text`];
+    if (kind === "offer" && text !== undefined) throw new Error(`${docName(doc)}: deal idea "${key}" takes no .text; the offer templates write it.`);
+    if (kind !== "offer" && !text) throw new Error(`${docName(doc)}: copy needs "${key}.text".`);
+    (out[kind][id] ??= []).push({ label: t[key], text: text ?? "" });
+  }
+  const orphan = keys.filter((k) => k.endsWith(".text") && !(k.slice(0, -5) in t));
+  if (orphan.length) throw new Error(`${docName(doc)}: copy keys ${orphan.join(", ")} have no idea label.`);
+  for (const kind of KINDS) {
+    const missing = FAMILIES.filter((f) => !out[kind][f]?.length && !(kind === "news"));
+    if (missing.length) throw new Error(`${docName(doc)}: copy needs at least one ${kind} idea for ${missing.map((f) => `"idea.${kind}.${f}.n1"`).join(", ")}.`);
+  }
+  return out;
 }
