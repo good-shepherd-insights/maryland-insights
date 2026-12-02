@@ -1,87 +1,120 @@
 ---
+// /tools (canvas boards TLS-01-Hero, TLS-02-Tools, TLS-03-More): a hero with a jump list, one section
+// per free tool (what it does, why it helps, a real picture of what it gives, Open <tool>), then the
+// two outside sites. Tool names, links, button words and the outside sites' words come from Sanity
+// (toolsPage, toolsGrid, integration cards); the page's own copy is src/data/tools/tools-page.json.
 import ClosingSection from "@/components/pages/Closing.astro";
-import PageHero from "@/components/pages/PageHero.astro";
 import Questions from "@/components/pages/Questions.astro";
+import ToolGraphic from "@/components/pages/ToolGraphic.astro";
 import Base from "@/layouts/Base.astro";
+import copy from "@/data/tools/tools-page.json";
 import { getSiteSettings, getToolsPage } from "@/lib/sanity/queries";
-import { markdownify } from "@/lib/utils/textConverter";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
 import { ARCHIVED } from "@/lib/seo/pages.mjs";
 import "@/styles/home.css";
 import "@/styles/service.css";
 import "@/styles/pages.css";
+import "@/styles/tools-page.css";
 
 const page = await getToolsPage();
 const settingsUi = (await getSiteSettings())?.ui ?? {};
 const header = page?.header ?? {};
 const grid = page?.grid ?? {};
 // Archived tools never show, even if the CMS grid still lists them (docs/ARCHIVE.md).
-const tools = (grid.tools ?? []).filter((t: any) => t?.title && !ARCHIVED.has(String(t.link ?? "").toLowerCase()));
-// What Maryland Business Online offers, from its own menus.
-const isDirectory = (t: any) => /^https:\/\/marylandbusiness\.online/.test(t?.link ?? "");
-const CATEGORIES = ["Active Life", "Automotive", "Beauty & Spas", "Education & Childcare", "Event Services", "Fitness", "Food & Drink", "Health & Medical", "Home Services", "Hotels & Travel", "Moving & Storage", "Nightlife", "Pets", "Professional Services", "Real Estate", "Restaurant", "Shopping"];
-const hasDirectory = tools.some(isDirectory);
-// The hero shows four free tools on this site (the audits, the news planner and housing data first), by their own card images, each linking to its tool.
-// Home page screenshots for tool cards, keyed by the tool's host.
+const all = (grid.tools ?? []).filter((t: any) => t?.title && !ARCHIVED.has(String(t.link ?? "").toLowerCase()));
+const slugOf = (t: any) => /^\/tools\/([a-z0-9-]+)$/.exec(t?.link ?? "")?.[1] ?? null;
+const items = copy.items as Record<string, any>;
+// A free tool on this site with its own section words; the order is the page copy's, not the grid's.
+const ORDER = Object.keys(items);
+const tools = all.filter((t: any) => slugOf(t) && items[slugOf(t)!]).sort((a: any, b: any) => ORDER.indexOf(slugOf(a)!) - ORDER.indexOf(slugOf(b)!));
+const missing = ORDER.filter((s) => !tools.some((t: any) => slugOf(t) === s));
+if (missing.length && all.length) console.warn(`/tools: no card in the toolsGrid for ${missing.join(", ")}.`);
+// Outside sites (Maryland Business Online, SEO Fundamentals): absolute links.
+const outside = all.filter((t: any) => /^https?:\/\//.test(t.link ?? ""));
 const SHOTS: Record<string, string> = {
   "marylandbusiness.online": "/images/tools/maryland-business-online.jpg",
   "seo-fundamentals.marylandinsights.com": "/images/tools/seo-fundamentals.jpg",
 };
 const hostOf = (t: any) => { try { return new URL(t?.link ?? "").host; } catch { return ""; } };
-// A free tool on this site shows its own card image (public/images/tools/<slug>.png) under its address.
-const onSiteShot = (t: any) => {
-  const slug = /^\/tools\/([a-z0-9-]+)$/.exec(t?.link ?? "")?.[1];
-  return slug ? { src: `/images/tools/${slug}.png`, label: `marylandinsights.com/tools/${slug}` } : null;
+const TOOL_ICON: Record<string, string> = {
+  "local-seo-gbp-audit": ICONS.mapPin, "service-area-page-planner": ICONS.fileText, "google-post-generator": ICONS.tag,
+  "beps-covered-buildings": ICONS.buildings, "annual-report-deadlines": ICONS.calendar, "local-news-planner": ICONS.newspaper,
 };
-const HERO_FIRST = ["/tools/local-seo-gbp-audit", "/tools/local-news-planner", "/tools/beps-covered-buildings", "/tools/service-area-page-planner"];
-const onSite = tools.filter((t: any) => onSiteShot(t));
-const heroTools = [...HERO_FIRST.map((l) => onSite.find((t: any) => t.link === l)).filter(Boolean), ...onSite.filter((t: any) => !HERO_FIRST.includes(t.link))].slice(0, 4);
-// A tool on this site (/tools/<slug>) opens in the same tab; an external site opens in a new one.
 // The button words are the grid's {title} templates in Sanity.
-const isOnSite = (t: any) => typeof t?.link === "string" && t.link.startsWith("/");
 const labelFor = (t: any) => {
-  const field = isOnSite(t) ? "openLabelTemplate" : "visitLabelTemplate";
+  const field = /^\//.test(t.link ?? "") ? "openLabelTemplate" : "visitLabelTemplate";
   const template = grid.ui?.[field];
-  if (typeof template !== "string" || !template.trim()) throw new Error(`toolsGrid.ui.${field} is missing: the /tools card buttons need it.`);
+  if (typeof template !== "string" || !template.trim()) throw new Error(`toolsGrid.ui.${field} is missing: the /tools buttons need it.`);
   return template.replaceAll("{title}", t.title);
 };
+const heroH = markParts(copy.hero.title, copy.hero.mark);
+const toolsH = markParts(copy.tools.title, copy.tools.mark);
+const moreH = markParts(copy.more.title, copy.more.mark);
+const icon = (d: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg>`;
 ---
 
 <Base {...page} title={header.title} meta_title={header.metaTitle} description={header.description} ui={settingsUi} seoId={page._id}>
-  <div class="hp sp pg">
-    <PageHero title={header.title} description={header.description}>
-      {heroTools.length > 0 && (
-        <ul class="pg-hero-tools">
-          {heroTools.map((t: any) => (
-            <li><a href={t.link}><img src={onSiteShot(t)!.src} alt={t.title} width="1200" height="630" /></a></li>
-          ))}
-        </ul>
-      )}
-    </PageHero>
-
-    <section class="pg-sec hp-cream">
-      <div class="hp-in">
-        {grid.eyebrow && <p>{grid.eyebrow}</p>}
-        <h2 class="pg-h2 pg-h2-s" set:html={markdownify(grid.title ?? "")} />
-        {tools.length === 0 && <p>{grid.emptyState}</p>}
-        {tools.map((t: any) => (
-          <div class="pg-tool">
-            <h3>{t.title}</h3><p>{t.description}</p>
-            {/* The picture of the tool links to it too (kept out of the tab order: the button below is the named link). */}
-            {SHOTS[hostOf(t)] && <a class="pg-shot pg-shot-link" href={t.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><p>{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></a>}
-            {onSiteShot(t) && <a class="pg-shot pg-shot-link" href={t.link} tabindex="-1" aria-hidden="true"><p>{onSiteShot(t)!.label}</p><img src={onSiteShot(t)!.src} alt="" width="1200" height="630" loading="lazy" /></a>}
-            {t.link && (isOnSite(t)
-              ? <a class="hp-btn hp-btn-ink" href={t.link}>{labelFor(t)}</a>
-              : <a class="hp-btn hp-btn-ink" href={t.link} target="_blank" rel="noopener noreferrer">{labelFor(t)}</a>)}
-          </div>
-        ))}
+  <div class="hp sp pg tp">
+    <!-- TLS-01 Hero -->
+    <section class="tp-hero hp-white" aria-labelledby="tp-h1">
+      <div class="hp-in tp-hero-in">
+        <div>
+          <h1 class="tp-h1" id="tp-h1">{heroH.before}<mark>{heroH.mark}</mark>{heroH.after}</h1>
+          <p class="tp-lead">{copy.hero.lead}</p>
+        </div>
+        {tools.length > 0 && (
+          <nav aria-label={copy.hero.jumpLabel}>
+            <ul class="tp-jump">
+              {tools.map((t: any) => <li><a href={`#${slugOf(t)}`}><Fragment set:html={icon(TOOL_ICON[slugOf(t)!])} />{t.title}</a></li>)}
+            </ul>
+          </nav>
+        )}
       </div>
     </section>
 
-    {hasDirectory && (
-      <section class="pg-sec hp-white">
-        <div class="hp-in pg-two">
-          <div><h3 class="pg-h2">24 county hubs</h3><img class="pg-map" src="/images/pages/map-mixed.svg" alt="" width="1012" height="536" loading="lazy" /></div>
-          <div><h3 class="pg-h2">{CATEGORIES.length} business categories</h3><ul class="pg-cats">{CATEGORIES.map((c) => <li>{c}</li>)}</ul></div>
+    <!-- TLS-02 Tools -->
+    <section class="tp-tools hp-white" aria-labelledby="tp-tools-h">
+      <div class="hp-in">
+        <h2 class="tp-h2" id="tp-tools-h">{toolsH.before}<mark>{toolsH.mark}</mark>{toolsH.after}</h2>
+        <p class="tp-lead">{copy.tools.lead}</p>
+        {tools.length === 0 && <p>{grid.emptyState}</p>}
+        {tools.map((t: any, i: number) => {
+          const slug = slugOf(t)!;
+          const w = items[slug];
+          return (
+            <article class:list={["tp-tool", { "is-flip": i % 2 === 1 }, { "is-plain": slug === "annual-report-deadlines" }]} aria-labelledby={slug}>
+              <div class="tp-pic"><ToolGraphic slug={slug} words={w} exampleTag={copy.tools.exampleTag} /></div>
+              <div class="tp-text">
+                <h3 class="tp-h3" id={slug}><Fragment set:html={icon(TOOL_ICON[slug])} />{t.title}</h3>
+                <p class="tp-what">{w.what}</p>
+                <p class="tp-why-h">{copy.tools.whyLabel}</p>
+                <ul class="tp-why">{w.why.map((x: string) => <li><Fragment set:html={icon(ICONS.checkCircle)} /><span>{x}</span></li>)}</ul>
+                <a class="tp-btn" href={t.link}>{labelFor(t)}</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- TLS-03 More -->
+    {outside.length > 0 && (
+      <section class="tp-more" aria-labelledby="tp-more-h">
+        <div class="hp-in">
+          <h2 class="tp-h2" id="tp-more-h">{moreH.before}<mark>{moreH.mark}</mark>{moreH.after}</h2>
+          <p class="tp-lead">{copy.more.lead}</p>
+          {outside.map((t: any) => (
+            <article class="tp-site">
+              {SHOTS[hostOf(t)] && <a class="tp-site-shot" href={t.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></a>}
+              <div>
+                <h3 class="tp-site-h">{t.title}</h3>
+                <p class="tp-site-d">{t.description}</p>
+                <p class="tp-site-host">{hostOf(t)}</p>
+                <a class="tp-btn tp-btn-line" href={t.link} target="_blank" rel="noopener noreferrer">{labelFor(t)}</a>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
     )}

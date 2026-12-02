@@ -1,0 +1,141 @@
+{
+  "_note": "Words for the /tools page design (canvas boards TLS-01-Hero, TLS-02-Tools, TLS-03-More). Tool names, links, button words and the two outside sites' descriptions still come from Sanity (toolsPage, toolsGrid, integration cards); everything below is the new page's own copy.",
+  "hero": {
+    "title": "Free tools for Maryland businesses",
+    "mark": "Free tools",
+    "lead": "Each one does one job for a Maryland business, with real public data. No sign-up.",
+    "jumpLabel": "Jump to a tool"
+  },
+  "tools": {
+    "title": "Pick the job you need done",
+    "mark": "job",
+    "lead": "Six free tools. Each shows you something real about your business or your area.",
+    "whyLabel": "Why it helps",
+    "exampleTag": "Example results"
+  },
+  "more": {
+    "title": "More from Maryland Insights",
+    "mark": "More",
+    "lead": "Two free sites of their own, outside this one."
+  },
+  "items": {
+    "local-seo-gbp-audit": {
+      "what": "See where you show up on Google Maps and on your own website in each ZIP Code you serve, what to fix on your Google profile, and get a review QR code.",
+      "why": [
+        "Your Google Business Profile is the free listing that puts you on Google Maps, where nearby customers choose who to call.",
+        "See which ZIP Codes to fix first: the ones where you're missing from both Maps and your site."
+      ],
+      "statLabel": "ZIP Codes where J Land Group is missing from both Maps and its site",
+      "business": "J Land Group, roofing",
+      "legendBoth": "On Maps and on your site",
+      "legendMaps": "On Maps, no page on your site",
+      "legendPage": "Page on your site, not on Maps",
+      "legendNone": "Missing from both",
+      "note": "Each tag is the business's Maps position from the middle of that ZIP Code.",
+      "mapLabel": "Frederick County ZIP Codes shaded by whether an example business shows on Google Maps and on its own site"
+    },
+    "service-area-page-planner": {
+      "what": "Rank the ZIP areas you serve, skip the ones your site already covers, and get a title and local fact for each new page.",
+      "why": [
+        "A local page is a page on your site about your work in one town, so people searching there find you.",
+        "Build fewer, better pages first, each with a fact only that place has, which is what keeps them from reading as copies."
+      ],
+      "listTitle": "Build these local pages first",
+      "listMeasure": "Homes built before 1980",
+      "note": "Frederick County, ranked by homes built before 1980 (Census American Community Survey).",
+      "mapLabel": "Frederick County with the five places to build local pages for first"
+    },
+    "google-post-generator": {
+      "what": "A ready-to-post Google post for your business: news, a deal or an event, written for your trade and your town.",
+      "why": [
+        "Posts show on your Google profile and help people who have already found you decide to call.",
+        "Offers with a title and your own photo are what get the most clicks."
+      ],
+      "tabs": [
+        "Overview",
+        "Updates",
+        "Reviews"
+      ],
+      "business": "J Land Group",
+      "kind": "Offer",
+      "photo": "Your own photo of a real job",
+      "offerTitle": "Free roof inspection",
+      "offerText": "Free roof inspection for homes in Jefferson. We check shingles, flashing and vents, and send you photos of what we find. Mention this post when you get in touch.",
+      "button": "View offer",
+      "note": "Pick news, a deal or an event, tap an idea for your trade, and copy it into Google."
+    },
+    "beps-covered-buildings": {
+      "what": "Check if a Maryland building is on the BEPS covered buildings list, see its deadlines, limits and possible fees, and find the funding open now.",
+      "why": [
+        "Covered buildings report energy use every June 1.",
+        "From 2030 a building over its limit pays $230 for each ton over, so it pays to know early."
+      ],
+      "ubid": "87F49HMP+H2W-9-18-10-19",
+      "matchLabel": "Match on the state's list",
+      "verdict": "Likely covered",
+      "useLabel": "Use, as the state estimates it",
+      "ruleLabel": "35,000 sq ft rule",
+      "listedLabel": "{sqft} sq ft listed",
+      "nextLabel": "Next report due",
+      "limitLabel": "Limit from 2030",
+      "limit": "{tons} metric tons a year",
+      "feeLabel": "2030 fee at {tons} tons a year",
+      "fee": "about {fee}",
+      "exampleTons": 40,
+      "note": "Fee shown for an example of {tons} metric tons a year; the tool uses your own figure. $230 a ton in 2030 (COMAR 26.28).",
+      "next": "June 1, {year}"
+    },
+    "annual-report-deadlines": {
+      "what": "Form 1 is due April 15: see the fee, how to get an extension or back into good standing, and your county's personal property tax rate.",
+      "why": [
+        "Miss Form 1 and your business can owe late penalties, fall out of good standing and lose its right to operate.",
+        "See the extension date and how to get back into good standing."
+      ],
+      "steps": [
+        [
+          "Jan 1",
+          "Registered on this date: files this year"
+        ],
+        [
+          "Apr 15",
+          "Form 1 due"
+        ],
+        [
+          "Jun 14",
+          "Due with an approved extension"
+        ],
+        [
+          "Jul to Sep",
+          "Listed for possible forfeiture"
+        ],
+        [
+          "Early Oct",
+          "Final Forfeiture Notice mailed"
+        ],
+        [
+          "Dec",
+          "Forfeited"
+        ]
+      ],
+      "note": "Real dates from SDAT's Form 1 rules. Penalties and forfeiture follow if the report stays missing."
+    },
+    "local-news-planner": {
+      "what": "Make a one-page news release for your Maryland business and see which local papers, county offices and Patch pages to send it to.",
+      "why": [
+        "Chambers, local papers and county offices share local business news for free.",
+        "One page, written the way local editors expect, and the right places in your county to send it."
+      ],
+      "kicker": "For immediate release",
+      "headline": "Jefferson roofer opens a new shop on Main Street",
+      "body": "J Land Group opens its new shop in Jefferson this Saturday, with free roof Q&A for homeowners from 10 a.m. to 2 p.m.",
+      "contact": "Contact: J Land Group, Jefferson, MD",
+      "sendTo": "Send it to, in Frederick County",
+      "kinds": {
+        "news": "Local paper",
+        "chamber": "Chamber",
+        "econdev": "County office",
+        "patch": "Local news site"
+      }
+    }
+  }
+}
