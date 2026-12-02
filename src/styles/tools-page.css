@@ -31,7 +31,7 @@
 .tp-why li { display:grid; grid-template-columns:24px minmax(0,1fr); gap:10px; margin-top:10px; font-size:17px; color:var(--ink); }
 .tp-btn { display:flex; align-items:center; justify-content:center; min-height:56px; padding:0 24px; box-sizing:border-box; border:2px solid var(--ink); font-weight:700; font-size:17px; background:var(--ink); color:#fff; text-decoration:none; margin-top:24px; max-width:460px; text-align:center; }
 .tp-btn:hover { background:var(--red); border-color:var(--red); color:#fff; }
-.tp-btn-line { background:#fff; color:var(--ink); max-width:360px; }
+.tp-btn-line { background:#fff; color:var(--ink); max-width:none; width:fit-content; }
 .tp-btn-line:hover { background:var(--gold); border-color:var(--ink); color:var(--ink); }
 
 /* The graphics (ToolGraphic.astro). */
