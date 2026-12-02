@@ -14,6 +14,13 @@ export async function POST({ request }: { request: Request }) {
     return new Response(null, { status: 400 });
   }
 
+  // Consent to the privacy policy is required: the form sends consent: true (JSON) or the ticked
+  // checkbox (form post). Anything else is refused, whatever the browser did.
+  const consent = body.consent === true || body.consent === "true" || body.checkbox === "on" || body.checkbox === true;
+  if (!consent) {
+    return new Response(null, { status: 400 });
+  }
+
   if (!import.meta.env.TWENTY_API_KEY) {
     return new Response(null, { status: 500 });
   }
