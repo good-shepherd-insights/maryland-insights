@@ -1,10 +1,9 @@
 import { sanityClient } from "@/lib/sanity/client";
 import { imageExists } from "./files.mjs";
 import { plainify } from "@/lib/utils/plainify.mjs";
-import { ALL_QUERY, ONE_QUERY, ROUTES, overrideId } from "./contract.mjs";
+import { ALL_QUERY, ONE_QUERY, overrideId } from "./contract.mjs";
 import type { buildHead } from "./graph.mjs";
-import { pickPages } from "./pages.mjs";
-import { resolveAll, resolveSafely } from "./resolve.mjs";
+import { resolveAll } from "./resolve.mjs";
 import { formatProblems, validateSite } from "./validate.mjs";
 
 type Head = ReturnType<typeof buildHead>;
@@ -33,19 +32,22 @@ export async function loadSeo(id: string, prerendered: boolean): Promise<Head> {
     if (!page) throw new Error(`${id} is not a known page. Add its type to ROUTES in src/lib/seo/contract.mjs.`);
     return page.head;
   }
-  const { site, pages, overrides, faqDocs, all } = await sanityClient.fetch(ONE_QUERY, { id, seoId: overrideId(id) });
-  const doc = pages[0];
+  // A per-request page is worked out with the whole site, as a build does, so it gets the same
+  // markup: its content's last-change date (from its sections and list entries) and, on a list page,
+  // the items it lists.
   try {
-    if (!Object.hasOwn(ROUTES, doc?._type ?? "")) throw new Error(`type "${doc?._type}" is not in ROUTES`);
-    const stop = validateSite(site);
+    const data = await sanityClient.fetch(ALL_QUERY);
+    const stop = validateSite(data.site);
     if (stop.length) throw new Error(`\n${formatProblems(stop)}`);
-    const paths = new Set(pickPages(all).routes.values());
-    const page = resolveSafely(doc, overrides[0], site, { faqDocs, paths, toText: plainify });
+    const { pages } = resolveAll(data, { toText: plainify });
+    const page = pages.find((p: any) => p.doc._id === id);
+    if (!page) throw new Error(`${id} is not a published page of a type in ROUTES`);
     if (page.problems.length) console.warn(`SEO data for ${id}:\n${formatProblems(page.problems)}`);
     return page.head;
   } catch (error) {
     console.error(`SEO data for ${id}: ${(error as Error).message}`);
-    return plain(doc, overrides?.[0], site);
+    const { site, pages, overrides } = await sanityClient.fetch(ONE_QUERY, { id, seoId: overrideId(id) }).catch(() => ({ site: undefined, pages: [], overrides: [] }));
+    return plain(pages?.[0], overrides?.[0], site);
   }
 }
 

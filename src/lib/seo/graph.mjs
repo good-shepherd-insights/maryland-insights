@@ -21,8 +21,18 @@ export function buildHead({ seo, route }, site) {
   const orgId = `${base}/#organization`, siteId = `${base}/#website`, pageId = `${url}#webpage`;
   const org = site.seo.organization, b = site.business ?? {}, lang = site.seo.website.language;
   const has = (t) => seo.items.some((i) => i._type === t);
-  // What the page is about: its service, or its tool; the organization on the home and about pages.
-  const subject = has("schemaService") ? { "@id": `${url}#service` } : has("schemaWebApplication") ? { "@id": `${url}#app` } : undefined;
+  // What the page is about: its service, its tool or its post; the organization on the home and about pages.
+  const subject = has("schemaService") ? { "@id": `${url}#service` } : has("schemaWebApplication") ? { "@id": `${url}#app` } : has("schemaArticle") ? { "@id": `${url}#article` } : undefined;
+  // A page that is all questions is itself the FAQPage: its questions sit on the page node, not in a second FAQPage.
+  const faqItem = seo.items.find((i) => i._type === "schemaFaq");
+  const pageIsFaq = seo.items.some((i) => i._type === "schemaWebPage" && i.pageType === "FAQPage");
+  const questions = (i) => i.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } }));
+  // A list page's main entity is the list it shows.
+  const itemList = seo.list?.length ? {
+    "@type": "ItemList", numberOfItems: seo.list.length,
+    // Each entry is named and linked by URL: its own page holds its full node, so no @id points outside this graph.
+    itemListElement: seo.list.map((x, n) => ({ "@type": "ListItem", position: n + 1, name: x.name, url: x.url })),
+  } : undefined;
 
   const graph = seo.items.length === 0 ? [] : [
     {
@@ -37,7 +47,8 @@ export function buildHead({ seo, route }, site) {
   const map = {
     schemaWebPage: (i) => ({
       "@type": i.pageType, "@id": pageId, url, name: seo.title, description: seo.description, datePublished: seo.datePublished, dateModified: seo.dateModified,
-      inLanguage: lang, isPartOf: { "@id": siteId }, about: route === "/" || i.pageType === "AboutPage" ? { "@id": orgId } : subject, mainEntity: subject,
+      inLanguage: lang, isPartOf: { "@id": siteId }, about: route === "/" || i.pageType === "AboutPage" ? { "@id": orgId } : subject,
+      mainEntity: subject ?? (i.pageType === "FAQPage" && faqItem ? questions(faqItem) : itemList),
       breadcrumb: has("schemaBreadcrumb") ? { "@id": `${url}#breadcrumb` } : undefined,
     }),
     schemaBreadcrumb: (i) => ({
@@ -64,9 +75,8 @@ export function buildHead({ seo, route }, site) {
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       publisher: { "@id": orgId }, provider: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
     }),
-    schemaFaq: (i) => ({
-      "@type": "FAQPage", "@id": `${url}#faq`, isPartOf: { "@id": pageId },
-      mainEntity: i.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+    schemaFaq: (i) => (pageIsFaq ? undefined : {
+      "@type": "FAQPage", "@id": `${url}#faq`, isPartOf: { "@id": pageId }, mainEntity: questions(i),
     }),
     schemaCustom: (i) => parseCustom(i.json).value,
   };

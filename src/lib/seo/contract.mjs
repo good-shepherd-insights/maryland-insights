@@ -62,14 +62,14 @@ const area = {
   },
 };
 const enabled = { type: "boolean", description: "Off hides this item on this page. Leave empty for on." };
-const PAGE_TYPES = ["WebPage", "AboutPage", "ContactPage", "CollectionPage", "ItemPage"];
+const PAGE_TYPES = ["WebPage", "AboutPage", "ContactPage", "CollectionPage", "ItemPage", "FAQPage"];
 
 /** JSON-LD items. `defaults`: fields a page type sets. `fields`: fields one page may override. */
 export const JSON_LD_ITEMS = {
   schemaWebPage: {
     alwaysOn: true,
     description: "Says what kind of page this is. Title, description and dates are filled in automatically.",
-    fields: { pageType: { type: "string", options: PAGE_TYPES, description: "WebPage for most pages, AboutPage, ContactPage, CollectionPage for lists, ItemPage for one item." } },
+    fields: { pageType: { type: "string", options: PAGE_TYPES, description: "WebPage for most pages, AboutPage, ContactPage, CollectionPage for lists (they also list their items), ItemPage for one item, FAQPage for a page that is all questions (its questions go on the page itself)." } },
     required: ["pageType"],
   },
   schemaBreadcrumb: {

@@ -1,5 +1,5 @@
 import { buildHead } from "./graph.mjs";
-import { pickPages } from "./pages.mjs";
+import { ARCHIVED, pickPages } from "./pages.mjs";
 import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
 import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
@@ -7,6 +7,11 @@ import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, no
 // Works out each page's SEO: the page type's defaults, filled from the page's
 // own content, then that page's overrides. A bad value is reported and skipped,
 // never published, and never affects another page.
+
+/** Headings of a feature page's sections that list what the service includes. */
+/** The fields of those sections that hold the items (not chart labels such as months). */
+const INCLUDED_FIELDS = ["items", "rows", "tiles", "pairs", "steps", "cards"];
+const INCLUDED = /^(what every maryland business gets|also included|what runs for every|run every month|four pieces|built on what makes|watched on every)/i;
 
 const day = (v) => (typeof v === "string" && isDate(v.slice(0, 10)) ? v.slice(0, 10) : undefined);
 
@@ -54,7 +59,7 @@ const fill = (template, values) => {
 };
 
 /** SEO for one page, plus anything wrong with it. Expects valid site settings. */
-export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExists = () => true, today = now(), toText = (s) => s } = {}) {
+export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExists = () => true, today = now(), toText = (s) => s, lastmod, list } = {}) {
   const problems = [];
   const report = (path, message, help) => problems.push({ path: `${doc._id}${path}`, message, help });
   const route = routeOf(doc);
@@ -102,7 +107,8 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   // Dates: what the page shows wins.
   const published = day(doc.date) ?? day(doc.datePublished);
   const shown = day(doc.dateModified) ?? day(doc.lastUpdated);
-  let modified = shown ?? own.dateModified;
+  // Without a date on the page or an override, the date the page's own content last changed in Sanity.
+  let modified = shown ?? own.dateModified ?? day(lastmod);
   if (shown && own.dateModified && shown !== own.dateModified) report(".dateModified", `override differs from the date on the page (${shown}); the page's date is used`, PAGE_FIELDS.dateModified.description);
   if (modified && modified > today) { report(".dateModified", "is in the future", PAGE_FIELDS.dateModified.description); modified = undefined; }
   if (modified && published && modified < published) { report(".dateModified", "is before the publish date", PAGE_FIELDS.dateModified.description); modified = undefined; }
@@ -155,8 +161,23 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
       const areaServed = item.areaServed?.length ? item.areaServed : [...base, ...named.filter((n) => !base.some((a) => a.name === n.name))];
       // What the service includes: the page's own feature list (its first feature grid), never invented.
       const grid = blocks.find((b) => b?._type === "featureGrid" && Array.isArray(b.items) && b.items.length);
-      const offers = (grid?.items ?? []).map((x) => ({ name: toText(x?.title ?? "").trim(), description: toText(x?.description ?? "").trim() || undefined })).filter((x) => x.name);
-      const catalog = offers.length ? { name: toText(grid.title ?? "").trim() || values.title, offers } : undefined;
+      let offers = (grid?.items ?? []).map((x) => ({ name: toText(x?.title ?? "").trim(), description: toText(x?.description ?? "").trim() || undefined })).filter((x) => x.name);
+      let catalogName = grid ? toText(grid.title ?? "").trim() : "";
+      // Feature pages list what is included in their own sections ("What every Maryland business gets",
+      // "Also included…"): titled items or plain lines. Figures (a title starting with a number) are stats, not offers.
+      if (!offers.length && Array.isArray(doc.sections)) {
+        const seen = new Set();
+        for (const sec of doc.sections.filter((x) => typeof x?.heading === "string" && INCLUDED.test(x.heading.trim()))) {
+          for (const list of INCLUDED_FIELDS.map((k) => sec[k]).filter(Array.isArray)) for (const x of list) {
+            const name = toText(typeof x === "string" ? x : typeof x?.title === "string" ? x.title : "").trim();
+            if (!name || /^\W*\d/.test(name) || seen.has(name.toLowerCase())) continue;
+            seen.add(name.toLowerCase());
+            offers.push({ name, description: typeof x === "object" ? toText(x.detail ?? x.body ?? "").trim() || undefined : undefined });
+          }
+        }
+        catalogName = offers.length ? "Included for every Maryland business" : "";
+      }
+      const catalog = offers.length ? { name: catalogName || values.title, offers } : undefined;
       items.push({ ...item, serviceType, name: values.title, audience: item.audience ? fill(item.audience, values) : undefined, areaServed, catalog });
     } else if (item._type === "schemaArticle") {
       if (!values.title) { skip("needs the post's title"); continue; }
@@ -179,7 +200,7 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     seo: {
       title: title ?? values.title ?? site.seo.website.name, description, canonical: own.canonical,
       noindex: noindexAsked || incomplete, ogTitle: own.ogTitle, ogDescription: own.ogDescription, ogImage: own.ogImage,
-      datePublished: published, dateModified: modified, items: incomplete ? [] : items,
+      datePublished: published, dateModified: modified, items: incomplete ? [] : items, list: incomplete ? undefined : list,
     },
   };
 }
@@ -227,6 +248,35 @@ export function resolveSafely(doc, override, site, options) {
   }
 }
 
+/**
+ * What each list page shows, in its order, for its ItemList: the services grid, the tools grid,
+ * the integrations grid and the blog's posts (newest first). Only items a visitor sees: published
+ * pages, titled entries, no archived tools.
+ */
+export function listsOf(pages, routes, parts, baseUrl) {
+  const byId = new Map([...pages, ...parts].filter(isObject).map((d) => [d._id, d]));
+  const abs = (p) => { try { return new URL(p, `${baseUrl}/`).toString(); } catch { return undefined; } };
+  const title = (d) => (filled(d?.title) ? d.title.trim() : undefined);
+  const grid = (doc, field) => (byId.get(doc.grid?._ref)?.[field] ?? []).map((r) => byId.get(r?._ref)).filter(Boolean);
+  const out = new Map();
+  for (const doc of pages) {
+    if (!routes.has(doc._id)) continue;
+    let items = [];
+    if (doc._type === "servicesPage") items = grid(doc, "services").filter((d) => routes.has(d._id) && title(d)).map((d) => ({ name: title(d), url: abs(routes.get(d._id)) }));
+    else if (doc._type === "toolsPage" || doc._type === "integrationsPage") {
+      items = grid(doc, doc._type === "toolsPage" ? "tools" : "integrations")
+        .filter((d) => title(d) && !(typeof d.link === "string" && ARCHIVED.has(d.link.toLowerCase())))
+        .map((d) => ({ name: title(d), url: typeof d.link === "string" && d.link ? abs(d.link) : undefined }));
+    } else if (doc._type === "blogPage") {
+      const date = (p) => day(p.date) ?? day(p.datePublished) ?? "";
+      items = pages.filter((p) => p._type === "blogPost" && routes.has(p._id) && title(p)).sort((a, b) => date(b).localeCompare(date(a)))
+        .map((p) => ({ name: title(p), url: abs(routes.get(p._id)) }));
+    }
+    if (items.length) out.set(doc._id, items);
+  }
+  return out;
+}
+
 /** Everything. `stop` blocks a build; `report` lists pages that need attention. */
 export function resolveAll({ site, pages, overrides, faqDocs, parts }, options = {}) {
   const stop = validateSite(site, options);
@@ -240,9 +290,11 @@ export function resolveAll({ site, pages, overrides, faqDocs, parts }, options =
   const byId = new Map(overrides.filter(isObject).map((o) => [o._id, o]));
   const changed = lastChanged(pages.filter((p) => routes.has(p._id)), overrides, parts);
   const resolved = [], report = refused.map(({ row, message }) => ({ path: row._id, message, help: "Give it its own slug: words joined with hyphens, not used by another page." }));
+  const lists = listsOf(pages, routes, parts ?? [], site.seoUrl);
   for (const doc of pages) {
     if (!routes.has(doc._id)) continue;
-    resolved.push({ ...resolveSafely(doc, byId.get(overrideId(doc._id)), site, { ...options, faqDocs, paths }), lastmod: changed.get(doc._id) });
+    const lastmod = changed.get(doc._id);
+    resolved.push({ ...resolveSafely(doc, byId.get(overrideId(doc._id)), site, { ...options, faqDocs, paths, lastmod, list: lists.get(doc._id) }), lastmod });
   }
   report.push(...resolved.flatMap((r) => r.problems));
   const ids = new Set(pages.map((p) => overrideId(p._id)));
