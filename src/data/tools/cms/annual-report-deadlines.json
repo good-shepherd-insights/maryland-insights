@@ -1,13 +1,13 @@
 {
   "_id": "toolPage-annual-report-deadlines",
   "_type": "toolPage",
-  "title": "Annual report and good standing",
+  "title": "Annual Report Deadlines",
   "slug": {
     "_type": "slug",
     "current": "annual-report-deadlines"
   },
   "tool": "annual-report-deadlines",
-  "description": "Maryland Form 1 annual report deadlines, extensions, forfeiture and good standing steps, plus business personal property tax rates by county and town.",
+  "description": "When Maryland's Form 1 annual report is due, the $300 fee, how to get an extension or fix a forfeiture, and personal property tax rates by county.",
   "copy": [
     {
       "_key": "c01",
@@ -27,77 +27,12 @@
     {
       "_key": "c04",
       "key": "heroLead",
-      "value": "Every business entity registered in Maryland, domestic or foreign, that existed on January 1 files a Form 1, the annual report and business personal property return, with the State Department of Assessments and Taxation (SDAT). Here are the dates that matter, what happens when one is missed, how to get back into good standing, and the personal property tax rate where you operate."
-    },
-    {
-      "_key": "c05",
-      "key": "deadlinesEyebrow",
-      "value": "The filing year"
-    },
-    {
-      "_key": "c06",
-      "key": "deadlinesTitle",
-      "value": "Three dates decide your standing"
-    },
-    {
-      "_key": "c07",
-      "key": "dueLabel",
-      "value": "Form 1 due"
-    },
-    {
-      "_key": "c08",
-      "key": "dueDate",
-      "value": "April 15"
-    },
-    {
-      "_key": "c09",
-      "key": "dueText",
-      "value": "Every entity that existed on January 1 must file its Form 1 by April 15, whether or not it owns property."
-    },
-    {
-      "_key": "c10",
-      "key": "extensionLabel",
-      "value": "With an approved extension"
-    },
-    {
-      "_key": "c11",
-      "key": "extensionDate",
-      "value": "60 days later"
-    },
-    {
-      "_key": "c12",
-      "key": "extensionText",
-      "value": "An approved extension moves the due date 60 days later. The extension has to be requested on or before April 15."
-    },
-    {
-      "_key": "c13",
-      "key": "lateLabel",
-      "value": "Forfeiture season"
-    },
-    {
-      "_key": "c14",
-      "key": "lateDate",
-      "value": "July to December"
-    },
-    {
-      "_key": "c15",
-      "key": "lateText",
-      "value": "From July through September SDAT lists domestic entities facing forfeiture in its online Potential Forfeiture Search. Final Forfeiture Notices are mailed in early October, and forfeiture follows in December."
-    },
-    {
-      "_key": "c16",
-      "key": "extensionTitle",
-      "value": "How to request an extension"
-    },
-    {
-      "_key": "c17",
-      "key": "extensionBody",
-      "value": "Extension requests are accepted online only, through SDAT's extension request site or Maryland Business Express. Send the request on or before April 15; once it is approved, file the Form 1 by the extended date."
+      "value": "Miss your yearly Form 1 and your Maryland business can owe late penalties, fall out of good standing and eventually lose its right to operate. See the deadlines, how to fix a missed filing and your county's property tax rate."
     },
     {
       "_key": "c18",
       "key": "extensionNote",
-      "value": "Outside the filing season SDAT's request form shows as closed. SDAT no longer mails Form 1 forms or reminder postcards; to get email reminders, join SDAT's Annual Report and Personal Property Tax Return email list."
+      "value": "Outside the filing season the form shows as closed. SDAT no longer mails Form 1s."
     },
     {
       "_key": "c19",
@@ -112,112 +47,12 @@
     {
       "_key": "c21",
       "key": "missedTitle",
-      "value": "What happens when a Form 1 is late or missing"
-    },
-    {
-      "_key": "c22",
-      "key": "missedPoint1",
-      "value": "A late Form 1 can bring a late filing penalty, depending on assessed value, and a business with an unpaid penalty is not in good standing."
-    },
-    {
-      "_key": "c23",
-      "key": "missedPoint2",
-      "value": "SDAT charges no interest on an unpaid late filing penalty. It refers the penalty to the State's Central Collection Unit, which adds 17% to the amount due, even if the forfeiture goes ahead. A referred penalty can no longer be paid through SDAT; it is paid to the Central Collection Unit directly."
-    },
-    {
-      "_key": "c24",
-      "key": "missedPoint3",
-      "value": "A domestic entity that has not filed a previous year's Form 1, or a foreign entity that has not filed the current year's, can be forfeited. So can one with an unpaid late filing penalty or a dishonored filing fee check. Filing, paying or making good the check before the date on the Final Forfeiture Notice avoids it."
-    },
-    {
-      "_key": "c25",
-      "key": "missedPoint4",
-      "value": "Forfeited means the business has lost its right to do business in Maryland and to use its name. A forfeited Maryland corporation has no existence under Maryland law."
-    },
-    {
-      "_key": "c26",
-      "key": "standingTitle",
-      "value": "Back to good standing"
-    },
-    {
-      "_key": "c27",
-      "key": "standingStep1",
-      "value": "Look the business up on SDAT's Business Entity Search and note whether it is Active and in Good Standing."
-    },
-    {
-      "_key": "c28",
-      "key": "standingStep2",
-      "value": "File every Form 1 that is due. Prior years and the current year can usually be filed online through Maryland Business Express. SDAT does not accept faxed Form 1s."
-    },
-    {
-      "_key": "c29",
-      "key": "standingStep3",
-      "value": "Pay any late filing penalty, fastest through Maryland Business Express. If it was referred to the Central Collection Unit, pay the Central Collection Unit instead."
-    },
-    {
-      "_key": "c30",
-      "key": "standingStep4",
-      "value": "Make good any dishonored payment: the original amount plus a $30 returned check fee, by money order or certified check."
-    },
-    {
-      "_key": "c31",
-      "key": "standingStep5",
-      "value": "Make sure a legal entity has an active resident agent. If it has none, file a Resolution that appoints one."
-    },
-    {
-      "_key": "c32",
-      "key": "standingStep6",
-      "value": "Resolve any hold from the Comptroller of Maryland or the Maryland Department of Labor."
-    },
-    {
-      "_key": "c33",
-      "key": "forfeitedTitle",
-      "value": "If the business was forfeited"
-    },
-    {
-      "_key": "c34",
-      "key": "forfeitedStep1",
-      "value": "Do everything in the first list: every Form 1 filed, every penalty paid and every hold resolved. For a Comptroller or Department of Labor hold, get a Clearance Letter from that agency; for a Central Collection Unit penalty, keep written proof of payment."
-    },
-    {
-      "_key": "c35",
-      "key": "forfeitedStep2",
-      "value": "If a Maryland (domestic) entity has ever reported business personal property, get a Tax Clearance Certificate from the finance office of each county, city or town where it was reported. Ask for the certificate specifically; receipts and emails do not count."
-    },
-    {
-      "_key": "c36",
-      "key": "forfeitedStep3",
-      "value": "For a foreign (non-Maryland) entity, get a Certificate of Good Standing from its home state, no older than 60 days."
-    },
-    {
-      "_key": "c37",
-      "key": "forfeitedStep4",
-      "value": "File the revival, reinstatement, re-qualification or re-registration document for the business type, such as Articles of Revival for a Maryland corporation or Articles of Reinstatement for a Maryland LLC, with the Clearance Letter, Tax Clearance Certificate and proof of any Central Collection Unit payment attached, as they apply, and, for a non-Maryland entity, a Certificate of Good Standing from its home state no older than 60 days."
-    },
-    {
-      "_key": "c38",
-      "key": "forfeitedNote",
-      "value": "A voluntary termination is permanent: a business that terminated itself cannot return to good standing."
-    },
-    {
-      "_key": "c39",
-      "key": "lookupEyebrow",
-      "value": "Check your standing"
+      "value": "What happens when a Form 1 is missing"
     },
     {
       "_key": "c40",
       "key": "lookupTitle",
       "value": "Look up your business at SDAT"
-    },
-    {
-      "_key": "c41",
-      "key": "lookupBody",
-      "value": "SDAT's free Business Entity Search shows whether a business is Active and in Good Standing. Only legal entities such as corporations and LLCs can be in good standing; sole proprietorships and general partnerships show as Active or Inactive."
-    },
-    {
-      "_key": "c42",
-      "key": "lookupNote",
-      "value": "To see why a business was forfeited, open its Filing History tab and select the icon next to the entry Dept. Action - Forfeiture."
     },
     {
       "_key": "c43",
@@ -230,11 +65,6 @@
       "value": "https://egov.maryland.gov/BusinessExpress/EntitySearch"
     },
     {
-      "_key": "c45",
-      "key": "taxEyebrow",
-      "value": "Business personal property tax"
-    },
-    {
       "_key": "c46",
       "key": "taxTitle",
       "value": "Personal property tax in {county}"
@@ -242,17 +72,12 @@
     {
       "_key": "c47",
       "key": "taxLead",
-      "value": "Business personal property is taxed by counties and by some towns and cities, at a rate per $100 of assessed value. The State of Maryland has no personal property tax rate. Pick a county to see its rates from SDAT's {year} table."
+      "value": "Business personal property is what a business owns or uses to operate, such as furniture, fixtures, tools, machinery, equipment and inventory. SDAT assesses it from your Form 1, and counties and some towns and cities tax it at a rate per $100 of assessed value; the State of Maryland has no personal property tax rate. Pick a county to see its rates from SDAT's {year} table."
     },
     {
       "_key": "c48",
       "key": "pickLabel",
-      "value": "County"
-    },
-    {
-      "_key": "c49",
-      "key": "statsLabel",
-      "value": "Personal property tax rates per $100 of assessed value"
+      "value": "Pick a county"
     },
     {
       "_key": "c50",
@@ -295,34 +120,9 @@
       "value": "Inside a town, a business pays the town's own rate plus the county rate SDAT lists for that town, which can differ from the county-wide rate."
     },
     {
-      "_key": "c60",
-      "key": "townsCaption",
-      "value": "Personal property tax per $100 of assessed value, {year}"
-    },
-    {
       "_key": "c61",
       "key": "townsEmpty",
       "value": "SDAT's {year} table lists no towns or cities with their own rates in {county}."
-    },
-    {
-      "_key": "c62",
-      "key": "colTown",
-      "value": "Town or city"
-    },
-    {
-      "_key": "c63",
-      "key": "colTownRate",
-      "value": "Town rate"
-    },
-    {
-      "_key": "c64",
-      "key": "colCountyRate",
-      "value": "County rate"
-    },
-    {
-      "_key": "c65",
-      "key": "colTotal",
-      "value": "Total"
     },
     {
       "_key": "c66",
@@ -348,6 +148,361 @@
       "_key": "c70",
       "key": "faqTitle",
       "value": "Annual report questions"
+    },
+    {
+      "_key": "a901",
+      "key": "toolTitle",
+      "value": "Annual Report Deadlines: keep your Maryland business in good standing"
+    },
+    {
+      "_key": "a902",
+      "key": "toolMark",
+      "value": "Annual Report Deadlines:"
+    },
+    {
+      "_key": "a903",
+      "key": "toolLead",
+      "value": "Every corporation, LLC and registered business files a Form 1 by April 15, even with no property. Here is the year, and what happens if you miss it."
+    },
+    {
+      "_key": "a904",
+      "key": "yearLabel",
+      "value": "The filing year, from January to December"
+    },
+    {
+      "_key": "a905",
+      "key": "ev1Date",
+      "value": "Jan 1"
+    },
+    {
+      "_key": "a906",
+      "key": "ev1",
+      "value": "Registered on this date: files this year"
+    },
+    {
+      "_key": "a907",
+      "key": "ev2Date",
+      "value": "Apr 15"
+    },
+    {
+      "_key": "a908",
+      "key": "ev2",
+      "value": "Form 1 due"
+    },
+    {
+      "_key": "a909",
+      "key": "ev3Date",
+      "value": "Jun 14"
+    },
+    {
+      "_key": "a910",
+      "key": "ev3",
+      "value": "Due with an approved extension"
+    },
+    {
+      "_key": "a911",
+      "key": "ev4Date",
+      "value": "Jul to Sep"
+    },
+    {
+      "_key": "a912",
+      "key": "ev4",
+      "value": "Listed for possible forfeiture"
+    },
+    {
+      "_key": "a913",
+      "key": "ev5Date",
+      "value": "Early Oct"
+    },
+    {
+      "_key": "a914",
+      "key": "ev5",
+      "value": "Final Forfeiture Notice mailed"
+    },
+    {
+      "_key": "a915",
+      "key": "ev6Date",
+      "value": "Dec"
+    },
+    {
+      "_key": "a916",
+      "key": "ev6",
+      "value": "Forfeited"
+    },
+    {
+      "_key": "a917",
+      "key": "standingButton",
+      "value": "Check your standing"
+    },
+    {
+      "_key": "a918",
+      "key": "wygTitle",
+      "value": "What Annual Report Deadlines shows you"
+    },
+    {
+      "_key": "a919",
+      "key": "wygMark",
+      "value": "shows you"
+    },
+    {
+      "_key": "a920",
+      "key": "wygLead",
+      "value": "The dates that keep a Maryland business in good standing, and what each one costs to miss."
+    },
+    {
+      "_key": "a921",
+      "key": "wygYearTitle",
+      "value": "The whole year on one line"
+    },
+    {
+      "_key": "a922",
+      "key": "wygYearText",
+      "value": "From the April 15 Form 1 to forfeiture in December."
+    },
+    {
+      "_key": "a923",
+      "key": "wygExtTitle",
+      "value": "Your extension date"
+    },
+    {
+      "_key": "a924",
+      "key": "wygExtText",
+      "value": "Sixty more days when SDAT approves it."
+    },
+    {
+      "_key": "a925",
+      "key": "wygExtDate",
+      "value": "June 14"
+    },
+    {
+      "_key": "a926",
+      "key": "wygExtLabel",
+      "value": "your due date with an approved extension"
+    },
+    {
+      "_key": "a927",
+      "key": "wygTaxTitle",
+      "value": "Your county's tax rate"
+    },
+    {
+      "_key": "a928",
+      "key": "wygTaxText",
+      "value": "Business personal property tax by town, from SDAT."
+    },
+    {
+      "_key": "a929",
+      "key": "wygTaxLabel",
+      "value": "per $100 of business personal property in {town}, the highest rate in {county} ({year})"
+    },
+    {
+      "_key": "a930",
+      "key": "extTitle",
+      "value": "Get 60 more days"
+    },
+    {
+      "_key": "a931",
+      "key": "extMark",
+      "value": "60 more days"
+    },
+    {
+      "_key": "a932",
+      "key": "extStep1",
+      "value": "Request it online"
+    },
+    {
+      "_key": "a933",
+      "key": "extStep1Text",
+      "value": "Through SDAT's extension site or Maryland Business Express. No paper, no fax."
+    },
+    {
+      "_key": "a934",
+      "key": "extStep2",
+      "value": "By April 15"
+    },
+    {
+      "_key": "a935",
+      "key": "extStep2Text",
+      "value": "The request must reach SDAT on or before the due date."
+    },
+    {
+      "_key": "a936",
+      "key": "extStep3",
+      "value": "File by the new date"
+    },
+    {
+      "_key": "a937",
+      "key": "extStep3Text",
+      "value": "Once approved, the Form 1 is due 60 days later."
+    },
+    {
+      "_key": "a938",
+      "key": "missedMark",
+      "value": "missing"
+    },
+    {
+      "_key": "a939",
+      "key": "missedLead",
+      "value": "Each step is avoidable until December. SDAT charges no interest on the penalty."
+    },
+    {
+      "_key": "a940",
+      "key": "ladder1",
+      "value": "Late"
+    },
+    {
+      "_key": "a941",
+      "key": "ladder1Text",
+      "value": "A late filing penalty, based on assessed value. Unpaid, the business is not in good standing."
+    },
+    {
+      "_key": "a942",
+      "key": "ladder2",
+      "value": "July to September"
+    },
+    {
+      "_key": "a943",
+      "key": "ladder2Text",
+      "value": "Unfiled Maryland businesses appear in SDAT's Potential Forfeiture Search."
+    },
+    {
+      "_key": "a944",
+      "key": "ladder3",
+      "value": "Early October"
+    },
+    {
+      "_key": "a945",
+      "key": "ladder3Text",
+      "value": "Final Forfeiture Notice mailed. Filing and paying before its date avoids forfeiture."
+    },
+    {
+      "_key": "a946",
+      "key": "ladder4",
+      "value": "December"
+    },
+    {
+      "_key": "a947",
+      "key": "ladder4Text",
+      "value": "Forfeited: no right to do business in Maryland or to use the name."
+    },
+    {
+      "_key": "a948",
+      "key": "lookupMark",
+      "value": "your business"
+    },
+    {
+      "_key": "a949",
+      "key": "lookupLead",
+      "value": "Free, and the answer lenders and license offices check. Sole proprietors and general partnerships show only as Active or Inactive."
+    },
+    {
+      "_key": "a950",
+      "key": "statusTitle",
+      "value": "What the status means"
+    },
+    {
+      "_key": "a951",
+      "key": "status1",
+      "value": "Active and in Good Standing"
+    },
+    {
+      "_key": "a952",
+      "key": "status1Text",
+      "value": "Filed and paid. Ask SDAT for a certificate when a lender or license office wants one."
+    },
+    {
+      "_key": "a953",
+      "key": "status2",
+      "value": "Not in Good Standing"
+    },
+    {
+      "_key": "a954",
+      "key": "status2Text",
+      "value": "Something is due: a Form 1, a penalty or a hold. Clear it to get back in good standing."
+    },
+    {
+      "_key": "a955",
+      "key": "status3",
+      "value": "Forfeited"
+    },
+    {
+      "_key": "a956",
+      "key": "status3Text",
+      "value": "Lost the right to operate. Revive it before doing business again."
+    },
+    {
+      "_key": "a957",
+      "key": "townsBarsTitle",
+      "value": "Total rate per $100 in each town"
+    },
+    {
+      "_key": "em01",
+      "key": "emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "em02",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "em03",
+      "key": "emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "em04",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "em05",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "em06",
+      "key": "emailMore",
+      "value": "See the full results: {link}"
+    },
+    {
+      "_key": "em07",
+      "key": "emailTitle",
+      "value": "Email me my filing dates"
+    },
+    {
+      "_key": "em08",
+      "key": "emailLead",
+      "value": "This year's Form 1 dates, the extension and your county's personal property tax rate, in your inbox."
+    },
+    {
+      "_key": "em09",
+      "key": "emailButton",
+      "value": "Email me my filing dates"
+    },
+    {
+      "_key": "em10",
+      "key": "emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with your dates addressed to you."
+    },
+    {
+      "_key": "em11",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your dates."
+    },
+    {
+      "_key": "em12",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with your dates."
+    },
+    {
+      "_key": "em13",
+      "key": "emailSubject",
+      "value": "Maryland filing dates for {name}"
+    },
+    {
+      "_key": "em14",
+      "key": "emailSubjectBlank",
+      "value": "Your Maryland filing dates"
     }
   ],
   "sources": [
@@ -380,9 +535,82 @@
       "_key": "s6",
       "label": "SDAT: Business Entity Search",
       "url": "https://egov.maryland.gov/BusinessExpress/EntitySearch"
+    },
+    {
+      "_key": "s7",
+      "label": "SDAT: 2026 Form 1 Business Entity Annual Report (filing fees)",
+      "url": "https://dat.maryland.gov/Documents/Accessible%20Documents/BPP%20-%20Annual%20Reports%20and%20Returns/2026%20Filings%20-%20Form%201%20Business%20Entity%20Annual%20Report_0426-A.pdf"
+    },
+    {
+      "_key": "s8",
+      "label": "SDAT: Instructions for the 2026 Form 1",
+      "url": "https://dat.maryland.gov/Documents/Accessible%20Documents/BPP%20-%20Annual%20Reports%20and%20Returns/2026%20Form%201%20Instructions%20%20FINAL_0416-A.pdf"
+    },
+    {
+      "_key": "s9",
+      "label": "SDAT: Instructions for the 2026 Form 2 (sole proprietorships and general partnerships)",
+      "url": "https://dat.maryland.gov/SiteAssets/Pages/sdatforms/2026%20Form2_Instructions%20FINAL%20updated%202-26-26.pdf"
+    },
+    {
+      "_key": "s10",
+      "label": "SDAT: Certificate of Status",
+      "url": "https://dat.maryland.gov/businesses/pages/internet-certificate-of-status.aspx"
+    },
+    {
+      "_key": "s11",
+      "label": "SDAT: Articles of Revival",
+      "url": "https://dat.maryland.gov/SDAT%20Forms/Articles_of_Revival.pdf"
     }
   ],
   "faqs": [
+    {
+      "_key": "whatIsForm1",
+      "_type": "faqItem",
+      "question": "What is the Form 1 annual report?",
+      "answer": "The Form 1 is the Business Entity Annual Report and Business Personal Property Return that Maryland business entities file every year with the State Department of Assessments and Taxation (SDAT). The annual report part is filed by every entity. The property part lists the furniture, fixtures, equipment, inventory and other business personal property the business owns, leases or uses in Maryland on January 1. A business whose property there cost less than $20,000 in total, inventory included, may not have to complete the property part."
+    },
+    {
+      "_key": "whoFiles",
+      "_type": "faqItem",
+      "question": "Who has to file a Form 1?",
+      "answer": "Corporations, limited liability companies (LLCs), limited partnerships, limited liability partnerships and statutory trusts registered with the State Department of Assessments and Taxation (SDAT), whether formed in Maryland or in another state, file a Form 1 for every year they existed on January 1. Sole proprietorships and general partnerships do not file a Form 1. They file a Form 2 personal property return if they own or lease business personal property in Maryland."
+    },
+    {
+      "_key": "whatIsGoodStanding",
+      "_type": "faqItem",
+      "question": "What does good standing mean?",
+      "answer": "Good standing is a status the State Department of Assessments and Taxation (SDAT) shows for a business on its Business Entity Search. It means the business is active and in compliance with the Maryland laws that apply to it: its Form 1s are filed, its penalties are paid, it has a resident agent and no other state agency has reported it as delinquent. Only legal entities such as corporations and limited liability companies (LLCs) can be in good standing. Sole proprietorships and general partnerships show only as Active or Inactive."
+    },
+    {
+      "_key": "whyGoodStanding",
+      "_type": "faqItem",
+      "question": "Why does good standing matter?",
+      "answer": "A business in good standing can order a Certificate of Status, usually called a certificate of good standing, from the State Department of Assessments and Taxation (SDAT). SDAT says that certificate is typically needed when you get or renew a license or settle a loan, and it is not issued to a business that is missing a Form 1, owes a penalty or has no resident agent. A business that needs a county trader's license can also have trouble getting one if the previous year's return was not filed. And a business that stays out of good standing can be forfeited."
+    },
+    {
+      "_key": "whatIsForfeiture",
+      "_type": "faqItem",
+      "question": "What does forfeited mean?",
+      "answer": "Forfeiture is how the State Department of Assessments and Taxation (SDAT) removes entities that stopped filing without closing legally. A forfeited business has lost its right to do business in Maryland and to use its name, and a forfeited Maryland corporation has no existence under Maryland law. A forfeited business can be revived or reinstated, but its name may be gone by then: SDAT's Articles of Revival form tells a corporation to check whether its old name is still available and to give a new name if it is not."
+    },
+    {
+      "_key": "whatItCosts",
+      "_type": "faqItem",
+      "question": "What does it cost to file a Form 1?",
+      "answer": "The filing fee on the 2026 Form 1 from the State Department of Assessments and Taxation (SDAT) is $300 for stock corporations, limited liability companies (LLCs), limited partnerships, limited liability partnerships, statutory trusts and real estate investment trusts, Maryland or foreign. Nonstock corporations pay no fee, and an SDAT Certified Family Farm pays $100. A business approved by MarylandSaves, the state's small-business retirement savings program, can have the fee waived. Any personal property tax is billed separately by the county, city or town."
+    },
+    {
+      "_key": "whatIsPropertyTax",
+      "_type": "faqItem",
+      "question": "What is the business personal property tax?",
+      "answer": "It is a local tax on what a business owns or uses to operate, such as furniture, fixtures, tools, machinery, equipment and inventory: the State Department of Assessments and Taxation (SDAT) assesses that property from your Form 1, and your county, and in some places your town or city, taxes it at a rate per $100 of assessed value."
+    },
+    {
+      "_key": "whatNext",
+      "_type": "faqItem",
+      "question": "What should I do next?",
+      "answer": "Look up your business on the free Business Entity Search of the State Department of Assessments and Taxation (SDAT). If it shows Active and in Good Standing, put April 15 on your calendar and join SDAT's Annual Report and Personal Property Tax Return email list for reminders. If it does not, follow the Back to good standing steps on this page, and if it shows Forfeited, the forfeiture steps as well."
+    },
     {
       "_key": "f1",
       "_type": "faqItem",
@@ -399,7 +627,7 @@
       "_key": "f3",
       "_type": "faqItem",
       "question": "Can a Form 1 be faxed?",
-      "answer": "No. SDAT does not accept faxed Form 1s. The current year's Form 1 can be filed online through Maryland Business Express."
+      "answer": "No. The State Department of Assessments and Taxation (SDAT) does not accept faxed Form 1s. The current year's Form 1 can be filed online through Maryland Business Express."
     },
     {
       "_key": "f4",
@@ -411,13 +639,13 @@
       "_key": "f5",
       "_type": "faqItem",
       "question": "The business is closing. Does it still need to do anything?",
-      "answer": "If it owned no business personal property in Maryland, nothing: forfeiture is automatic. If it owned business personal property and was assessed the previous year, it must tell SDAT's Personal Property Division what happened to that property, or it will receive estimated assessments and tax bills even after the forfeiture."
+      "answer": "If it owned no business personal property in Maryland, nothing: forfeiture is automatic. If it owned business personal property and was assessed the previous year, it must tell the Personal Property Division of the State Department of Assessments and Taxation (SDAT) what happened to that property, or it will receive estimated assessments and tax bills even after the forfeiture."
     },
     {
       "_key": "f6",
       "_type": "faqItem",
       "question": "How can I tell whether a business is about to be forfeited?",
-      "answer": "Each year from July through September, SDAT's online Potential Forfeiture Search lists domestic entities that have not filed a required Form 1, owe a late filing penalty or have not made good a dishonored check. Foreign entities are mailed a reminder notice in September instead."
+      "answer": "Each year from July through September, the online Potential Forfeiture Search of the State Department of Assessments and Taxation (SDAT) lists domestic entities that have not filed a required Form 1, owe a late filing penalty or have not made good a dishonored check. Foreign entities are mailed a reminder notice in September instead."
     }
   ]
 }

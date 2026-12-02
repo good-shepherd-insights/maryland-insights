@@ -1,355 +1,763 @@
 ---
-// Tool 09: Google Business Profile post drafts and a website article outline for one ZIP, each built
-// on real Census figures about its homes. Pickers: county, ZIP, trade, plus an optional town name.
-// Every word is the toolPage's Sanity copy (templates read by templates.ts); every figure comes from
-// data.ts (build) or /tools/data/<fips>.json (after a county pick), drawn by draftsView() in posts.ts.
-// No AI calls: drafts are the editors' templates with figures filled in.
-import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+// Google Post Generator (tool folder local-post-drafts), built to the owner's approved boards in page
+// order: GPG2-01 Hero A (the tool's name and the Local SEO page's business lookup), GPG2-02 What you
+// get A, GPG2-03 Your posts B (Update, Offer and Event tabs, each edited in place beside a phone
+// preview), GPG2-04 Email A (the email is saved with /api/lead as an Audit Report for "Google Post
+// Generator", then a mailto opens the visitor's own email app with the posts), GPG2-05 Steps B, GPG2-06 After you post A,
+// GPG2-07 Why post B and GPG2-08 Sources A. The trade and ZIP Code come from the picked Google listing
+// (/api/business-lookup, shown with the Google Maps logo, never cached); the Census figures for that
+// ZIP Code from /tools/data/<fips>.json. Rules and research: compose.ts. No AI and no posting to Google.
+import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
+import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
-import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
-import PostCard from "./PostCard.astro";
-import { copy, copyList, tradeKey, type ToolProps as Props } from "@/lib/tools/content";
-import { countyPayload } from "@/lib/tools/county";
-import { counties, industries, sources } from "@/lib/tools/data";
+import PostPreview from "./PostPreview.astro";
+import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
+import { countyByFips, sources, zipByCode } from "@/lib/tools/data";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
+import { composeDrafts } from "@/lib/tools/local-post-drafts/compose";
+import { sourceMonth } from "@/lib/tools/local-post-drafts/posts";
+import { templatesOf } from "@/lib/tools/local-post-drafts/templates";
 import { fill } from "@/lib/tools/text";
-import { TOWN_MAX, draftsView, firstZip, sourceMonth, zipChoices, type DraftPlace, type FigureSource, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
-import { limitOf, templatesOf } from "@/lib/tools/local-post-drafts/templates";
+import zipNames from "@/data/tools/zip-names.json";
 
 const { doc } = Astro.props as Props;
 
-const SHOWN = [
-  "formEyebrow", "formTitle", "formLead", "pickLabel", "zipLabel", "tradeLabel", "townLabel", "townHint", "retry",
-  "postsEyebrow", "postsTitle", "postsLead", "copyPost", "copied", "copiedOutline", "copyFailed",
-  "outlineEyebrow", "outlineTitle", "outlineLead", "outlineNext", "copyOutline",
-  "tipsTitle", "sourcesLabel",
+const PLAIN = [
+  "formTitle", "formMark", "formLead", "businessLabel", "businessPlaceholder", "suggestionsLabel", "businessChange",
+  "businessSearching", "businessNone", "businessError", "businessUnavailable", "businessRateLimited", "businessRequired",
+  "notListed", "notYours", "formAfterHint", "writeButton", "writing", "noScript", "exampleTag",
+  "tabOverview", "tabUpdates", "tabReviews", "exampleBusiness", "kindUpdate", "kindOffer", "kindEvent",
+  "btnCall", "btnBook", "btnOrder", "btnLearn", "btnViewOffer", "viewOfferNote",
+  "wygTitle", "wygMark", "wygLead", "wygUpdate", "wygOffer", "wygEvent",
+  "postsTitle", "postsMark", "postsLead", "tabsLabel", "updateTextLabel", "updateTextHint", "offerTitleLabel", "eventTitleLabel",
+  "requiredHint", "startsLabel", "endsLabel", "couponLabel", "optionalHint", "postTextLabel", "eventTimesHint",
+  "noteCall", "noteBook", "noteOrder", "noteLearn", "offerNote", "lodgingNote", "fillHint",
+  "copyUpdate", "copyOffer", "copyEvent", "copied", "copyFailed", "dataError", "today",
+  "emailTitle", "emailMark", "emailLead", "emailLabel", "emailPlaceholder", "emailButton", "emailNote", "emailPrivacy", "leadSaved", "leadFailed", "emailError",
+  "copyAll", "copiedAll", "emailStepsHeading",
+  "stepsTitle", "stepsMark", "stepsLead", "drawAdd", "drawPhoto", "drawPaste", "drawButton", "drawPost",
+  "step1", "step2", "step3", "step4", "step5", "step6", "step7", "step8",
+  "nextTitle", "nextMark", "nextLead", "statusPending", "statusPendingText", "statusLive", "statusLiveText", "statusRejected", "statusRejectedText",
+  "rejectTitle", "reject1", "reject1Text", "reject2", "reject2Text", "reject3", "reject3Text", "reject4", "reject4Text",
+  "whyTitle", "whyMark", "whyLead", "whyStat", "whyStatText", "whyStatSource", "whyDo", "whyDoText", "whyDont", "whyDontText", "whyTakes", "whyTakesText",
+  "sourcesLabel",
 ] as const;
-const OPTIONAL = ["pickHint", "zipHint"] as const;
-const t = copy(doc, [...SHOWN, "townFallback", "countLine", "pointLine", "outlinePosition", "outlineShown", "noPosts", "noOutline", "figuresLine", "loading", "error", "empty", "missing", "fetched"], {
+const OPTIONAL = ["step1Hint", "step2Hint", "step3Hint", "step4Hint", "step5Hint", "step6Hint", "step7Hint", "step8Hint"] as const;
+const TEMPLATED = {
+  formTitlePicked: ["business"], writePicked: ["business"], businessPicked: ["name"], photoSpot: ["town"], endsLine: ["date"],
+  rangeLine: ["start", "end"], suggestedButton: ["button"], countLine: ["count"], figureLine: ["sourceName", "sourceDate"],
+  noFigure: ["zip"], couponLine: ["code"], emailSubject: ["business"],
+} as const;
+const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
   optional: OPTIONAL,
-  tokens: {
-    ...Object.fromEntries([...SHOWN, ...OPTIONAL].map((k) => [k, []])),
-    townFallback: ["zip"],
-    countLine: ["count"],
-    pointLine: ["n", "point"],
-    outlinePosition: ["n", "total"],
-    outlineShown: ["n", "total", "title"],
-    noPosts: ["zip"],
-    noOutline: ["zip"],
-    figuresLine: ["sourceName", "sourceDate"],
-    loading: ["county"],
-    error: ["county"],
-    empty: ["county"],
-    missing: ["zip"],
-    fetched: ["date"],
-  },
+  tokens: { ...Object.fromEntries([...PLAIN, ...OPTIONAL].map((k) => [k, []])), ...TEMPLATED },
 });
+for (const [title, mark] of [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["postsTitle", "postsMark"], ["emailTitle", "emailMark"], ["stepsTitle", "stepsMark"], ["nextTitle", "nextMark"], ["whyTitle", "whyMark"]] as const) {
+  if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
+}
 const templates = templatesOf(doc);
-const tips = copyList(doc, "tip");
-const viewCopy: ViewCopy = { townFallback: t.townFallback, countLine: t.countLine, pointLine: t.pointLine, limit: limitOf(doc) };
-const source: FigureSource = { sourceName: sources.homes.name, sourceDate: sourceMonth(sources.homes.fetched) };
-// Picker labels are County Business Patterns' industry names; how each reads mid-sentence is copy
-// ("trade<NAICS code>"), so adding an industry to data.ts fails the build until its words exist.
-const codes = Object.keys(industries);
-if (!codes.length) throw new Error("local-post-drafts: data.ts lists no industries to offer as trades.");
-const tradeCopy = copy(doc, codes.map(tradeKey), { tokens: Object.fromEntries(codes.map((code) => [tradeKey(code), []])) });
-const trades = codes.map((code) => ({ code, label: industries[code], words: tradeCopy[tradeKey(code)] }));
+const source = { sourceName: sources.homes.name, sourceDate: sourceMonth(sources.homes.fetched) };
+const names = (zipNames as { data: Record<string, string> }).data;
 
-// The prerendered state: the picker's first county, its first ZIP with any draft, the first trade.
-// Its payload is embedded too, so the pickers work before (or without) the county fetch.
-const first = counties[0];
-const seed = countyPayload(first.fips);
-const zips = zipChoices(seed.zips);
-const viewOf = (z: DraftPlace) => draftsView({ place: z, area: seed.county, trade: trades[0].words }, templates, viewCopy, source);
-const zip = firstZip(zips, (z) => viewOf(z).posts.length > 0);
-const view = zip ? viewOf(zip) : { posts: [], outlines: [] };
-const outline = view.outlines[0] ?? null;
-const words = {
-  outlinePosition: t.outlinePosition,
-  outlineShown: t.outlineShown,
-  noPosts: t.noPosts,
-  noOutline: t.noOutline,
-  copied: t.copied,
-  copiedOutline: t.copiedOutline,
-  copyFailed: t.copyFailed,
+// The explainer (boards GPG2-01 and GPG2-02): real Census figures for Thurmont (21788) in Frederick
+// County, written for an example roofing contractor and tagged "Example results" on the page.
+const EX_ZIP = "21788";
+const exZip = zipByCode(EX_ZIP);
+const exCounty = countyByFips("021");
+if (!exZip || !exCounty) throw new Error("local-post-drafts: the example ZIP Code 21788 or Frederick County is missing from data.ts.");
+const exTown = names[EX_ZIP] ?? null;
+const ex = composeDrafts({ zip: EX_ZIP, town: exTown, county: exCounty.name, place: exZip, area: exCounty, family: "home", label: "Roofing Contractor", primaryType: "roofing_contractor", website: "https://example.com" }, templates);
+const tabs: [string, string, string] = [t.tabOverview, t.tabUpdates, t.tabReviews];
+const exPhoto = fill(t.photoSpot, { town: exTown ?? EX_ZIP });
+const exEnds = fill(t.endsLine, { date: "[end date]" });
+const exEventWhen = fill(t.rangeLine, { start: "[date and time]", end: "[date and time]" });
+
+const formH = markParts(t.formTitle, t.formMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+const postsH = markParts(t.postsTitle, t.postsMark);
+const emailH = markParts(t.emailTitle, t.emailMark);
+const stepsH = markParts(t.stepsTitle, t.stepsMark);
+const nextH = markParts(t.nextTitle, t.nextMark);
+const whyH = markParts(t.whyTitle, t.whyMark);
+const steps = ([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => ({ title: t[`step${n}`], hint: t[`step${n}Hint`] }));
+const rejects = ([1, 2, 3, 4] as const).map((n) => ({ title: t[`reject${n}`], text: t[`reject${n}Text`] }));
+const icon = (d: string) => d;
+
+const props = {
+  copy: {
+    formTitle: t.formTitle, formMark: t.formMark, formTitlePicked: t.formTitlePicked, writeButton: t.writeButton, writePicked: t.writePicked,
+    businessRequired: t.businessRequired, writing: t.writing, photoSpot: t.photoSpot, endsLine: t.endsLine, rangeLine: t.rangeLine,
+    kindUpdate: t.kindUpdate, kindOffer: t.kindOffer, kindEvent: t.kindEvent, suggestedButton: t.suggestedButton, countLine: t.countLine,
+    btnCall: t.btnCall, btnBook: t.btnBook, btnOrder: t.btnOrder, btnLearn: t.btnLearn, btnViewOffer: t.btnViewOffer,
+    noteCall: t.noteCall, noteBook: t.noteBook, noteOrder: t.noteOrder, noteLearn: t.noteLearn,
+    copied: t.copied, copyFailed: t.copyFailed, copiedAll: t.copiedAll, figureLine: t.figureLine, noFigure: t.noFigure, dataError: t.dataError,
+    couponLine: t.couponLine, today: t.today, emailError: t.emailError, emailSubject: t.emailSubject, emailStepsHeading: t.emailStepsHeading,
+    exampleBusiness: t.exampleBusiness, leadSaved: t.leadSaved, leadFailed: t.leadFailed,
+  },
+  templates,
+  source,
+  names,
+  steps: steps.map((s) => s.title),
 };
 ---
 
-<div class="lpd" data-lpd aria-busy="false">
-  <section class="tl-sec" aria-labelledby="lpd-form-h">
-    <div class="hp-in tl-stack">
-      <p class="sp-eyebrow">{t.formEyebrow}</p>
-      <h2 id="lpd-form-h" class="sp-h2">{t.formTitle}</h2>
-      <p class="tl-lead">{t.formLead}</p>
-      <div class="lpd-form">
-        <CountyPicker label={t.pickLabel} hint={t.pickHint} value={first.fips} id="lpd-county" />
-        <div class="tl-pick">
-          <label for="lpd-zip">{t.zipLabel}</label>
-          {t.zipHint && <p class="sp-small" id="lpd-zip-hint">{t.zipHint}</p>}
-          <select id="lpd-zip" name="zip" aria-describedby={t.zipHint ? "lpd-zip-hint" : undefined}>
-            {zips.map((z) => <option value={z.zip} selected={z.zip === zip?.zip}>{z.zip}</option>)}
-          </select>
-        </div>
-        <div class="tl-pick">
-          <label for="lpd-trade">{t.tradeLabel}</label>
-          <select id="lpd-trade" name="trade">
-            {trades.map((tr, i) => <option value={tr.code} selected={i === 0}>{tr.label}</option>)}
-          </select>
-        </div>
-        <div class="tl-pick">
-          <label for="lpd-town">{t.townLabel}</label>
-          <p class="sp-small" id="lpd-town-hint">{t.townHint}</p>
-          <input class="tl-input" id="lpd-town" name="town" type="text" maxlength={TOWN_MAX} autocomplete="address-level2" aria-describedby="lpd-town-hint" />
+<div class="lpd rd" data-lpd>
+  <!-- GPG2-01 Hero A -->
+  <section class="rd-hero" aria-labelledby="lpd-form-h">
+    <div class="hp-in">
+      <h1 class="rd-h1" id="lpd-form-h" data-lpd-title>{formH.before}<mark>{formH.mark}</mark>{formH.after}</h1>
+      <p class="rd-lead">{t.formLead}</p>
+      <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
+      <div class="rd-two" data-lpd-hero-grid>
+        <form class="rd-form" novalidate data-lpd-form aria-labelledby="lpd-form-h">
+          <div>
+            <ListingPicker
+              id="lpd-listing"
+              label={t.businessLabel}
+              listLabel={t.suggestionsLabel}
+              change={t.businessChange}
+              placeholder={t.businessPlaceholder}
+              copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
+            />
+            <GoogleMaps class="rd-gmp" />
+            <p class="rd-note rd-strong" hidden data-lpd-not-listed>{t.notListed}</p>
+            <p class="rd-note" data-lpd-after-hint>{t.formAfterHint}</p>
+          </div>
+          <button type="submit" class="rd-btn" data-lpd-write>{t.writeButton}</button>
+          <button type="button" class="rd-link" hidden data-lpd-not-yours>{t.notYours}</button>
+          <p class="tl-vh" role="status" aria-live="polite" data-lpd-status></p>
+        </form>
+        <div class="rd-panel lpd-hero-side" data-lpd-hero-side>
+          <p class="rd-tag">{t.exampleTag}</p>
+          <PostPreview tabs={tabs} business={t.exampleBusiness} kind={t.kindUpdate} photo={exPhoto} text={ex.update.text} button={t.btnCall} />
         </div>
       </div>
-      <ToolStatus messages={{ loading: t.loading, error: t.error, empty: t.empty, missing: t.missing }} />
-      <p hidden data-lpd="retry-wrap"><button type="button" class="hp-btn hp-btn-line" data-lpd="retry">{t.retry}</button></p>
     </div>
   </section>
 
-  <section class="tl-sec hp-sand tl-results" aria-labelledby="lpd-posts-h">
-    <div class="hp-in tl-stack">
-      <p class="sp-eyebrow">{t.postsEyebrow}</p>
-      <h2 id="lpd-posts-h" class="sp-h2">{t.postsTitle}</h2>
-      <p class="tl-lead">{t.postsLead}</p>
-      <p class="tl-status" data-state="missing" data-lpd="no-posts" hidden={view.posts.length > 0 || !zip}>{zip && !view.posts.length ? fill(t.noPosts, { zip: zip.zip }) : ""}</p>
-      <ol class="lpd-posts" data-lpd-posts>
-        {view.posts.map((p, i) => <PostCard index={i} label={p.label} text={p.text} count={p.count} warning={p.warning} copyLabel={t.copyPost} />)}
-      </ol>
-      <template data-lpd-post-tpl><PostCard copyLabel={t.copyPost} /></template>
-      <p class="tl-note" data-lpd="posts-figures" hidden={view.posts.length === 0}>{fill(t.figuresLine, source)}</p>
+  <!-- GPG2-02 What you get A -->
+  <section class="rd-sec rd-rule" aria-labelledby="lpd-wyg-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="lpd-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="rd-lead">{t.wygLead}</p>
+      <p class="rd-tag">{t.exampleTag}</p>
+      <div class="lpd-wyg">
+        <figure class="rd-fig">
+          <PostPreview tabs={tabs} business={t.exampleBusiness} kind={t.kindUpdate} photo={exPhoto} text={ex.update.text} button={t.btnCall} />
+          <figcaption><strong>{t.kindUpdate}</strong><span>{t.wygUpdate}</span></figcaption>
+        </figure>
+        <figure class="rd-fig">
+          <PostPreview tabs={tabs} business={t.exampleBusiness} kind={t.kindOffer} photo={exPhoto} title="[your deal]" when={exEnds} text={ex.offer.body} button={t.btnViewOffer} buttonNote={t.viewOfferNote} />
+          <figcaption><strong>{t.kindOffer}</strong><span>{t.wygOffer}</span></figcaption>
+        </figure>
+        <figure class="rd-fig">
+          <PostPreview tabs={tabs} business={t.exampleBusiness} kind={t.kindEvent} photo={exPhoto} title="[event name]" when={exEventWhen} text={ex.event.body} button={t.btnLearn} />
+          <figcaption><strong>{t.kindEvent}</strong><span>{t.wygEvent}</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <section class="tl-sec hp-cream tl-results" aria-labelledby="lpd-outline-h">
-    <div class="hp-in tl-stack">
-      <p class="sp-eyebrow">{t.outlineEyebrow}</p>
-      <h2 id="lpd-outline-h" class="sp-h2">{t.outlineTitle}</h2>
-      <p class="tl-lead">{t.outlineLead}</p>
-      <p class="tl-status" data-state="missing" data-lpd="no-outline" hidden={outline !== null || !zip}>{zip && !outline ? fill(t.noOutline, { zip: zip.zip }) : ""}</p>
-      <article class="lpd-outline" data-lpd="outline" aria-labelledby="lpd-outline-title" hidden={outline === null}>
-        <p class="tl-note" data-lpd="outline-pos">{fill(t.outlinePosition, { n: 1, total: view.outlines.length })}</p>
-        <h3 class="sp-h3" id="lpd-outline-title" data-lpd="outline-title">{outline?.title}</h3>
-        <ol class="lpd-points" data-lpd="outline-points">
-          {outline?.points.map((p) => <li>{p}</li>)}
-        </ol>
-        <div class="lpd-act">
-          <button type="button" class="hp-btn hp-btn-ink" data-lpd-copy="outline">{t.copyOutline}</button>
-          <button type="button" class="hp-btn hp-btn-line" data-lpd="outline-next" hidden={view.outlines.length < 2}>{t.outlineNext}</button>
-          <p class="tl-note" data-lpd-f="said"></p>
+  <!-- GPG2-03 Your posts B: hidden until the owner writes their posts -->
+  <section class="rd-sec rd-rule rd-cream" aria-labelledby="lpd-posts-h" hidden data-lpd-results>
+    <div class="hp-in">
+      <h2 class="rd-h2" id="lpd-posts-h" tabindex="-1">{postsH.before}<mark>{postsH.mark}</mark>{postsH.after}</h2>
+      <p class="rd-lead">{t.postsLead}</p>
+      <div class="rd-opts lpd-tabs" role="group" aria-label={t.tabsLabel}>
+        <button type="button" class="rd-opt" aria-pressed="true" aria-controls="lpd-p-update" data-lpd-tab="update">{t.kindUpdate}</button>
+        <button type="button" class="rd-opt" aria-pressed="false" aria-controls="lpd-p-offer" data-lpd-tab="offer">{t.kindOffer}</button>
+        <button type="button" class="rd-opt" aria-pressed="false" aria-controls="lpd-p-event" data-lpd-tab="event">{t.kindEvent}</button>
+      </div>
+
+      <!-- Update -->
+      <div class="lpd-panel" id="lpd-p-update" data-lpd-panel="update">
+        <div class="lpd-fields">
+          <div class="rd-field">
+            <label class="rd-label" for="lpd-u-text">{t.updateTextLabel}</label>
+            <p class="rd-hint" id="lpd-u-hint">{t.updateTextHint} <span data-lpd-count="update"></span></p>
+            <textarea class="tl-input lpd-text" id="lpd-u-text" rows="9" aria-describedby="lpd-u-hint" data-lpd-text="update"></textarea>
+          </div>
+          <p class="lpd-btnline"><strong data-lpd-suggest="update"></strong><span data-lpd-btn-note="update"></span></p>
+          <p class="rd-note" data-lpd-fill-hint="update">{t.fillHint}</p>
+          <div class="lpd-actions">
+            <button type="button" class="rd-btn lpd-copy" data-lpd-copy="update"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.fileText} /></svg>{t.copyUpdate}</button>
+            <p class="rd-note" role="status" aria-live="polite" data-lpd-copied="update"></p>
+          </div>
         </div>
-      </article>
+        <div class="lpd-side">
+          <PostPreview tabs={tabs} business="" kind={t.kindUpdate} photo="" text="" button={t.btnCall} live="update" />
+          <GoogleMaps class="rd-gmp" />
+        </div>
+      </div>
+
+      <!-- Offer -->
+      <div class="lpd-panel" id="lpd-p-offer" hidden data-lpd-panel="offer">
+        <div class="lpd-fields">
+          <p class="lpd-lodging" hidden data-lpd-lodging>{t.lodgingNote}</p>
+          <div class="lpd-offer-fields" data-lpd-offer-fields>
+            <div class="rd-field">
+              <label class="rd-label" for="lpd-o-title">{t.offerTitleLabel}</label>
+              <p class="rd-hint" id="lpd-o-title-hint">{t.requiredHint}</p>
+              <input class="tl-input" id="lpd-o-title" type="text" maxlength="80" placeholder="[your deal]" aria-describedby="lpd-o-title-hint" data-lpd-field="offerTitle" />
+            </div>
+            <div class="lpd-dates">
+              <div class="rd-field"><label class="rd-label" for="lpd-o-start">{t.startsLabel}</label><input class="tl-input" id="lpd-o-start" type="date" data-lpd-field="offerStart" /></div>
+              <div class="rd-field"><label class="rd-label" for="lpd-o-end">{t.endsLabel}</label><input class="tl-input" id="lpd-o-end" type="date" data-lpd-field="offerEnd" /></div>
+            </div>
+            <div class="rd-field">
+              <label class="rd-label" for="lpd-o-coupon">{t.couponLabel}</label>
+              <input class="tl-input" id="lpd-o-coupon" type="text" maxlength="40" placeholder={t.optionalHint} data-lpd-field="coupon" />
+            </div>
+            <div class="rd-field">
+              <label class="rd-label" for="lpd-o-text">{t.postTextLabel}</label>
+              <p class="rd-hint" id="lpd-o-hint" data-lpd-count="offer"></p>
+              <textarea class="tl-input lpd-text" id="lpd-o-text" rows="7" aria-describedby="lpd-o-hint" data-lpd-text="offer"></textarea>
+            </div>
+            <p class="rd-note" data-lpd-fill-hint="offer">{t.fillHint}</p>
+            <div class="lpd-actions">
+              <button type="button" class="rd-btn lpd-copy" data-lpd-copy="offer"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.fileText} /></svg>{t.copyOffer}</button>
+              <p class="rd-note" role="status" aria-live="polite" data-lpd-copied="offer"></p>
+            </div>
+            <p class="rd-note">{t.offerNote}</p>
+          </div>
+        </div>
+        <div class="lpd-side">
+          <PostPreview tabs={tabs} business="" kind={t.kindOffer} photo="" title="[your deal]" when={exEnds} text="" button={t.btnViewOffer} buttonNote={t.viewOfferNote} live="offer" />
+          <GoogleMaps class="rd-gmp" />
+        </div>
+      </div>
+
+      <!-- Event -->
+      <div class="lpd-panel" id="lpd-p-event" hidden data-lpd-panel="event">
+        <div class="lpd-fields">
+          <div class="rd-field">
+            <label class="rd-label" for="lpd-e-title">{t.eventTitleLabel}</label>
+            <p class="rd-hint" id="lpd-e-title-hint">{t.requiredHint}</p>
+            <input class="tl-input" id="lpd-e-title" type="text" maxlength="80" placeholder="[event name]" aria-describedby="lpd-e-title-hint" data-lpd-field="eventTitle" />
+          </div>
+          <div class="lpd-dates">
+            <div class="rd-field"><label class="rd-label" for="lpd-e-start">{t.startsLabel}</label><input class="tl-input" id="lpd-e-start" type="datetime-local" aria-describedby="lpd-e-times" data-lpd-field="eventStart" /></div>
+            <div class="rd-field"><label class="rd-label" for="lpd-e-end">{t.endsLabel}</label><input class="tl-input" id="lpd-e-end" type="datetime-local" aria-describedby="lpd-e-times" data-lpd-field="eventEnd" /></div>
+          </div>
+          <p class="rd-note" id="lpd-e-times">{t.eventTimesHint}</p>
+          <div class="rd-field">
+            <label class="rd-label" for="lpd-e-text">{t.postTextLabel}</label>
+            <p class="rd-hint" id="lpd-e-hint" data-lpd-count="event"></p>
+            <textarea class="tl-input lpd-text" id="lpd-e-text" rows="6" aria-describedby="lpd-e-hint" data-lpd-text="event"></textarea>
+          </div>
+          <p class="lpd-btnline"><strong data-lpd-suggest="event"></strong><span data-lpd-btn-note="event"></span></p>
+          <p class="rd-note" data-lpd-fill-hint="event">{t.fillHint}</p>
+          <div class="lpd-actions">
+            <button type="button" class="rd-btn lpd-copy" data-lpd-copy="event"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.fileText} /></svg>{t.copyEvent}</button>
+            <p class="rd-note" role="status" aria-live="polite" data-lpd-copied="event"></p>
+          </div>
+        </div>
+        <div class="lpd-side">
+          <PostPreview tabs={tabs} business="" kind={t.kindEvent} photo="" title="[event name]" when={exEventWhen} text="" button={t.btnLearn} live="event" />
+          <GoogleMaps class="rd-gmp" />
+        </div>
+      </div>
+      <p class="rd-note lpd-figures" data-lpd-figures></p>
     </div>
   </section>
 
-  <section class="tl-sec hp-ink" aria-labelledby="lpd-tips-h">
-    <div class="hp-in tl-two">
-      <h2 id="lpd-tips-h" class="sp-h2">{t.tipsTitle}</h2>
-      <ul class="lpd-tips">
-        {tips.map((tip) => <li class="sp-rule">{tip}</li>)}
+  <!-- GPG2-04 Email A -->
+  <section class="rd-sec rd-rule rd-sand" aria-labelledby="lpd-email-h" hidden data-lpd-email-sec>
+    <div class="hp-in">
+      <h2 class="rd-h2" id="lpd-email-h">{emailH.before}<mark>{emailH.mark}</mark>{emailH.after}</h2>
+      <p class="rd-lead">{t.emailLead}</p>
+      <form class="lpd-email" novalidate data-lpd-email-form>
+        <div class="rd-field">
+          <label class="rd-label" for="lpd-email">{t.emailLabel}</label>
+          <div class="lpd-email-box">
+            <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.envelopeSimple} /></svg>
+            <input class="tl-input" id="lpd-email" type="email" autocomplete="email" placeholder={t.emailPlaceholder} aria-describedby="lpd-email-note lpd-email-err" data-lpd-email />
+          </div>
+          <p class="tl-err" id="lpd-email-err" data-lpd-email-err></p>
+        </div>
+        <button type="submit" class="rd-btn"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.envelopeSimple} /></svg>{t.emailButton}</button>
+        <p class="rd-note" id="lpd-email-note">{t.emailNote} <a href="/privacy-policy">{t.emailPrivacy}</a></p>
+        <p class="rd-note" role="status" aria-live="polite" data-lpd-lead hidden></p>
+      </form>
+      <div class="lpd-copyall">
+        <button type="button" class="rd-btn rd-btn-line" data-lpd-copy-all><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.fileText} /></svg>{t.copyAll}</button>
+        <p class="rd-note" role="status" aria-live="polite" data-lpd-copied="all"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GPG2-05 Steps B -->
+  <section class="rd-sec rd-rule rd-cream" aria-labelledby="lpd-steps-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="lpd-steps-h">{stepsH.before}<mark>{stepsH.mark}</mark>{stepsH.after}</h2>
+      <p class="rd-lead">{t.stepsLead}</p>
+      <div class="lpd-steps">
+        <div class="lpd-draw" aria-hidden="true">
+          <div class="lpd-draw-h">{t.drawAdd}</div>
+          <div class="lpd-draw-b">
+            <div class="rd-opts"><span class="rd-opt is-on">{t.kindUpdate}</span><span class="rd-opt">{t.kindOffer}</span><span class="rd-opt">{t.kindEvent}</span></div>
+            <div class="lpd-draw-photo"><svg viewBox="0 0 256 256"><path fill="currentColor" d={ICONS.camera} /></svg>{t.drawPhoto}</div>
+            <div class="lpd-draw-box is-mut">{t.drawPaste}</div>
+            <div class="lpd-draw-box">{t.drawButton}</div>
+            <div class="lpd-draw-post">{t.drawPost}</div>
+          </div>
+        </div>
+        <ol class="lpd-step-list">
+          {steps.map((s) => <li><strong>{s.title}</strong>{s.hint && <span>{s.hint}</span>}</li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- GPG2-06 After you post A -->
+  <section class="rd-sec rd-rule" aria-labelledby="lpd-next-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="lpd-next-h">{nextH.before}<mark>{nextH.mark}</mark>{nextH.after}</h2>
+      <p class="rd-lead">{t.nextLead}</p>
+      <ul class="lpd-status-row">
+        <li><strong><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={icon(ICONS.clock)} /></svg>{t.statusPending}</strong><span>{t.statusPendingText}</span></li>
+        <li class="is-live"><strong><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={icon(ICONS.checkCircle)} /></svg>{t.statusLive}</strong><span>{t.statusLiveText}</span></li>
+        <li class="is-no"><strong><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={icon(ICONS.xCircle)} /></svg>{t.statusRejected}</strong><span>{t.statusRejectedText}</span></li>
+      </ul>
+      <h3 class="rd-h3">{t.rejectTitle}</h3>
+      <ul class="lpd-rules">
+        {rejects.map((r) => <li><svg class="rd-mark" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d={ICONS.warningCircle} /></svg><div><strong>{r.title}</strong><span>{r.text}</span></div></li>)}
       </ul>
     </div>
   </section>
 
-  <section class="tl-sec-s">
+  <!-- GPG2-07 Why post B -->
+  <section class="rd-sec rd-rule rd-cream" aria-labelledby="lpd-why-h">
     <div class="hp-in">
-      <SourceLine label={t.sourcesLabel} used={["homes", "firms"]} refs={doc.sources} fetched={t.fetched} />
+      <h2 class="rd-h2" id="lpd-why-h">{whyH.before}<mark>{whyH.mark}</mark>{whyH.after}</h2>
+      <p class="rd-lead">{t.whyLead}</p>
+      <div class="lpd-why">
+        <div class="lpd-why-stat">
+          <span class="lpd-why-n">{t.whyStat}</span>
+          <p class="lpd-why-t">{t.whyStatText}</p>
+          <p class="lpd-why-s">{t.whyStatSource}</p>
+        </div>
+        <div class="lpd-why-list">
+          <div><strong>{t.whyDo}</strong><span>{t.whyDoText}</span></div>
+          <div><strong>{t.whyDont}</strong><span>{t.whyDontText}</span></div>
+          <div><strong>{t.whyTakes}</strong><span>{t.whyTakesText}</span></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <p class="tl-vh" role="status" aria-live="polite" data-lpd="said"></p>
-  <ToolProps name="lpd" value={{ templates, copy: viewCopy, source, trades, words, seed }} />
+  <!-- GPG2-08 Sources A -->
+  <section class="rd-sec rd-rule" aria-label={t.sourcesLabel}>
+    <div class="hp-in">
+      <SourceLine label={t.sourcesLabel} used={[]} refs={doc.sources} />
+    </div>
+  </section>
+
+  <ToolProps name="lpd" value={props} />
 </div>
 
-<style is:global>
-  /* Global, but every rule is under .lpd: PostCard markup and <template> clones carry no scoped attribute. */
-  .lpd .lpd-form { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
-  .lpd .lpd-form .tl-pick { max-width:none; align-content:start; }
-  .lpd .lpd-posts { display:grid; gap:24px; list-style:none; padding:0; margin:0; }
-  .lpd .lpd-post, .lpd .lpd-outline { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-content:start; background:var(--white); border-top:2px solid var(--ink); padding:20px; }
-  .lpd .lpd-post :is(h3, p), .lpd .lpd-outline h3 { overflow-wrap:anywhere; }
-  .lpd .lpd-text { font-size:18px; white-space:pre-line; max-width:68ch; }
-  .lpd .lpd-warn { font-weight:700; color:var(--red); }
-  .lpd .lpd-act { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
-  .lpd .lpd-points { display:grid; gap:0; padding:0; margin:0; list-style:none; counter-reset:lpd; }
-  .lpd .lpd-points li { counter-increment:lpd; display:grid; grid-template-columns:48px minmax(0,1fr); gap:12px; border-top:1px solid var(--line); padding:14px 0; overflow-wrap:anywhere; }
-  .lpd .lpd-points li::before { content:counter(lpd, decimal-leading-zero); font:800 20px/1.3 var(--disp); }
-  .lpd .lpd-tips { display:grid; gap:20px; list-style:none; padding:0; margin:0; }
-  .lpd .hp-ink .sp-rule { border-top-color:var(--gold); }
+<style>
+  .lpd :is(.rd-two, .lpd-panel, .lpd-wyg, .lpd-steps, .lpd-why, .lpd-dates) > * { min-width:0; }
+  .lpd .tl-input { width:100%; max-width:100%; box-sizing:border-box; min-width:0; }
+  .lpd .lpd-hero-side { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; justify-items:start; }
+  .lpd .lpd-hero-side .rd-tag { margin:0; }
+  .lpd .lpd-wyg { display:grid; gap:28px; margin-top:20px; }
+  .lpd .lpd-tabs { margin-top:28px; }
+  .lpd .lpd-panel { display:grid; gap:32px; margin-top:28px; }
+  .lpd .lpd-fields { display:grid; gap:18px; }
+  .lpd .lpd-offer-fields { display:grid; gap:18px; }
+  .lpd .lpd-side { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; justify-items:start; align-content:start; }
+  .lpd .lpd-dates { display:grid; gap:12px; }
+  @media (min-width:480px) { .lpd .lpd-dates { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  .lpd .lpd-text { min-height:0; padding:14px; font:15px/1.55 Inter,sans-serif; resize:vertical; width:100%; box-sizing:border-box; }
+  .lpd .lpd-btnline { margin:0; display:grid; gap:2px; }
+  .lpd .lpd-btnline span { font-size:14px; color:var(--mut); }
+  .lpd .lpd-actions { display:grid; gap:6px; }
+  .lpd .lpd-copy { width:auto; justify-self:start; }
+  .lpd .rd-btn svg { width:20px; height:20px; flex:none; }
+  .lpd .lpd-lodging { margin:0; border:2px solid var(--ink); background:var(--white); padding:14px; font-weight:700; }
+  .lpd .lpd-figures { margin-top:24px; }
+  .lpd .lpd-email { display:grid; gap:14px; max-width:560px; margin-top:28px; }
+  .lpd .lpd-email-box { position:relative; }
+  .lpd .lpd-email-box svg { position:absolute; left:14px; top:50%; width:20px; height:20px; transform:translateY(-50%); color:var(--mut); pointer-events:none; }
+  .lpd .lpd-email-box .tl-input { padding-left:44px; width:100%; box-sizing:border-box; }
+  .lpd .lpd-copyall { display:grid; gap:6px; margin-top:24px; justify-items:start; }
+  .lpd .lpd-copyall .rd-btn { width:auto; }
+  .lpd .lpd-steps { display:grid; gap:32px; margin-top:28px; }
+  .lpd .lpd-draw { border:3px solid var(--ink); background:var(--white); max-width:340px; }
+  .lpd .lpd-draw-h { padding:12px 14px; border-bottom:1px solid var(--line); font-weight:700; }
+  .lpd .lpd-draw-b { padding:14px; display:grid; gap:10px; }
+  .lpd .lpd-draw .rd-opt { display:inline-flex; align-items:center; cursor:default; }
+  .lpd .lpd-draw .rd-opt.is-on { background:var(--gold); }
+  .lpd .lpd-draw-photo { height:90px; background:var(--sand); display:flex; align-items:center; justify-content:center; gap:8px; color:var(--mut); font-size:14px; }
+  .lpd .lpd-draw-photo svg { width:22px; height:22px; }
+  .lpd .lpd-draw-box { border:2px solid var(--ink); padding:10px; font-size:14px; }
+  .lpd .lpd-draw-box.is-mut { color:var(--mut); }
+  .lpd .lpd-draw-post { background:var(--ink); color:var(--white); min-height:44px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .lpd .lpd-step-list { margin:0; padding-left:24px; font-size:16px; }
+  .lpd .lpd-step-list li { padding:10px 0; border-bottom:1px solid var(--line); }
+  .lpd .lpd-step-list span { display:block; color:var(--mut); font-size:14px; }
+  .lpd .lpd-status-row { list-style:none; margin:28px 0 0; padding:0; display:grid; gap:12px; }
+  .lpd .lpd-status-row li { border:2px solid var(--ink); background:var(--white); padding:14px; }
+  .lpd .lpd-status-row li.is-live { background:var(--gold); }
+  .lpd .lpd-status-row li.is-no { background:var(--red); color:var(--white); }
+  .lpd .lpd-status-row strong { display:flex; align-items:center; gap:8px; font:800 18px/1.3 var(--disp); }
+  .lpd .lpd-status-row svg { width:22px; height:22px; flex:none; }
+  .lpd .lpd-status-row span { display:block; font-size:14px; margin-top:4px; }
+  .lpd .lpd-rules { list-style:none; margin:0; padding:0; display:grid; column-gap:48px; }
+  .lpd .lpd-rules li { display:flex; gap:12px; border-top:2px solid var(--ink); padding:14px 0; }
+  .lpd .lpd-rules .rd-mark { color:var(--ink); }
+  .lpd .lpd-rules span { display:block; color:var(--mut); font-size:15px; }
+  .lpd .lpd-why { display:grid; gap:32px; margin-top:32px; }
+  .lpd .lpd-why-stat { border:2px solid var(--ink); background:var(--gold); padding:24px; }
+  .lpd .lpd-why-n { display:block; font:800 clamp(56px,7vw,80px)/1 var(--disp); letter-spacing:-.035em; }
+  .lpd .lpd-why-t { margin:8px 0 0; font-weight:700; font-size:18px; }
+  .lpd .lpd-why-s { margin:8px 0 0; font-size:14px; }
+  .lpd .lpd-why-list div { border-top:2px solid var(--ink); padding:14px 0; }
+  .lpd .lpd-why-list strong { font-size:18px; }
+  .lpd .lpd-why-list span { display:block; color:var(--mut); }
   @media (min-width:768px) {
-    .lpd .lpd-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 40px; }
-    .lpd .lpd-posts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; }
-    .lpd .lpd-post, .lpd .lpd-outline { padding:28px; }
+    .lpd .lpd-status-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .lpd .lpd-rules { grid-template-columns:1fr 1fr; }
+    .lpd .lpd-wyg { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (min-width:1024px) {
+    .lpd .lpd-panel { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:48px; align-items:start; }
+    .lpd .lpd-steps { grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr); gap:48px; align-items:start; }
+    .lpd .lpd-why { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:start; }
   }
 </style>
 
 <script>
-  import { COUNTY_EVENT, copyText, loadCounty, readProps, setStatus, watchCountyData, type CountyPayload, type CountyZip } from "@/lib/tools/client";
+  import { loadCounty, readProps } from "@/lib/tools/client";
+  import { formatNumber } from "@/lib/tools/format";
+  import { bindListingPicker, type ListingDetails } from "@/lib/tools/listing";
+  import { saveLead } from "@/lib/tools/lead";
+  import { composeDrafts, eventButton, familyOf, isEmail, isLodging, mailtoPosts, postText, updateButton, type Button, type ComposeTemplates, type Drafts, type Family } from "@/lib/tools/local-post-drafts/compose";
+  import { charCount } from "@/lib/tools/local-post-drafts/posts";
+  import { countyZips, geoPath, pickNearZips, readGeo } from "@/lib/tools/local-seo-checks/zips";
   import { fill } from "@/lib/tools/text";
-  import { draftsView, firstZip, outlineText, zipChoices, type DraftsView, type FigureSource, type Templates, type ViewCopy } from "@/lib/tools/local-post-drafts/posts";
 
-  type Props = {
-    templates: Templates;
-    copy: ViewCopy;
-    source: FigureSource;
-    trades: Array<{ code: string; label: string; words: string }>;
-    words: { outlinePosition: string; outlineShown: string; noPosts: string; noOutline: string; copied: string; copiedOutline: string; copyFailed: string };
-    /** The prerendered county's data, so the pickers work before the fetch answers. */
-    seed: CountyPayload;
-  };
+  type Kind = "update" | "offer" | "event";
+  type Copy = Record<string, string>;
+  type Props = { copy: Copy; templates: ComposeTemplates; source: { sourceName: string; sourceDate: string }; names: Record<string, string>; steps: string[] };
 
-  document.addEventListener("astro:page-load", () => {
-    const root = document.querySelector<HTMLElement>("[data-lpd]");
-    if (!root) return;
-    const P = readProps<Props>(root, "lpd");
-    const status = root.querySelector<HTMLElement>("[data-tool-status]");
-    const countySel = root.querySelector<HTMLSelectElement>("[data-tool-county] select")!;
-    const zipSel = root.querySelector<HTMLSelectElement>("#lpd-zip")!;
-    const tradeSel = root.querySelector<HTMLSelectElement>("#lpd-trade")!;
-    const townIn = root.querySelector<HTMLInputElement>("#lpd-town")!;
-    const list = root.querySelector<HTMLElement>("[data-lpd-posts]")!;
-    const tpl = root.querySelector<HTMLTemplateElement>("[data-lpd-post-tpl]")!;
-    const part = (name: string) => root.querySelector<HTMLElement>(`[data-lpd="${name}"]`)!;
-    const said = part("said");
-    const retryWrap = part("retry-wrap");
+  function setup(root: HTMLElement): void {
+    if (root.dataset.lpdReady) return;
+    root.dataset.lpdReady = "1";
+    const { copy: c, templates, source, names, steps } = readProps<Props>(root, "lpd");
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const $$ = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const nn = (n: number) => formatNumber(n) ?? String(n);
 
-    let payload: CountyPayload | null = P.seed;
-    let zips: CountyZip[] = zipChoices(P.seed.zips);
-    let view: DraftsView = { posts: [], outlines: [] };
-    let at = 0;
-    let failed: string | null = null;
+    const title = $<HTMLElement>("[data-lpd-title]")!;
+    const form = $<HTMLFormElement>("[data-lpd-form]")!;
+    const write = $<HTMLButtonElement>("[data-lpd-write]")!;
+    const status = $<HTMLElement>("[data-lpd-status]")!;
+    const notYours = $<HTMLButtonElement>("[data-lpd-not-yours]")!;
+    const afterHint = $<HTMLElement>("[data-lpd-after-hint]")!;
+    const notListed = $<HTMLElement>("[data-lpd-not-listed]")!;
+    const heroGrid = $<HTMLElement>("[data-lpd-hero-grid]")!;
+    const heroSide = $<HTMLElement>("[data-lpd-hero-side]")!;
+    const results = $<HTMLElement>("[data-lpd-results]")!;
+    const emailSec = $<HTMLElement>("[data-lpd-email-sec]")!;
+    const figures = $<HTMLElement>("[data-lpd-figures]")!;
+    const listingEl = $<HTMLElement>("[data-tool-listing]")!;
+    const listingInput = listingEl.querySelector<HTMLInputElement>("[data-listing-input]")!;
+    const listBox = listingEl.querySelector<HTMLElement>("[data-listing-list]");
+    const text = (k: Kind) => $<HTMLTextAreaElement>(`[data-lpd-text="${k}"]`)!;
+    const field = (k: string) => $<HTMLInputElement>(`[data-lpd-field="${k}"]`)!;
 
-    const trade = () => (P.trades.find((tr) => tr.code === tradeSel.value) ?? P.trades[0]).words;
-    const viewFor = (z: CountyZip, area: CountyPayload["county"]) => draftsView({ place: z, area, trade: trade(), town: townIn.value }, P.templates, P.copy, P.source);
-    const countyName = (fips: string) => Array.from(countySel.options).find((o) => o.value === fips)?.textContent?.trim() ?? fips;
-    const announce = (msg: string) => {
-      said.textContent = "";
-      requestAnimationFrame(() => (said.textContent = msg));
+    const setMarked = (el: HTMLElement, value: string, mark: string) => {
+      const i = mark ? value.indexOf(mark) : -1;
+      if (i < 0) return void (el.textContent = value);
+      const m = document.createElement("mark");
+      m.textContent = mark;
+      el.replaceChildren(value.slice(0, i), m, value.slice(i + mark.length));
     };
-    const message = (name: string, text: string | null) => {
-      const el = part(name);
-      el.textContent = text ?? "";
-      el.hidden = text === null;
-    };
-
-    // `zip` is null when no ZIP is in hand (a county failed to load), so no message shows.
-    function paintOutline(zip: string | null): void {
-      const o = view.outlines[at] ?? null;
-      message("no-outline", o || zip === null ? null : fill(P.words.noOutline, { zip }));
-      part("outline").hidden = o === null;
-      const note = part("outline").querySelector<HTMLElement>('[data-lpd-f="said"]');
-      if (note) note.textContent = "";
-      if (!o) return;
-      part("outline-pos").textContent = fill(P.words.outlinePosition, { n: at + 1, total: view.outlines.length });
-      part("outline-title").textContent = o.title;
-      part("outline-points").replaceChildren(...o.points.map((p) => Object.assign(document.createElement("li"), { textContent: p })));
-      part("outline-next").hidden = view.outlines.length < 2;
-    }
-
-    function paint(resetOutline: boolean): void {
-      if (!payload) return;
-      const z = zips.find((x) => x.zip === zipSel.value);
-      view = z ? viewFor(z, payload.county) : { posts: [], outlines: [] };
-      if (resetOutline || at >= view.outlines.length) at = 0;
-      list.replaceChildren(
-        ...view.posts.map((p, i) => {
-          const li = (tpl.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement;
-          const f = (name: string) => li.querySelector<HTMLElement>(`[data-lpd-f="${name}"]`)!;
-          const id = `lpd-post-${i}`;
-          f("label").textContent = p.label;
-          f("label").id = id;
-          f("text").textContent = p.text;
-          f("count").textContent = p.count;
-          f("count").id = `${id}-count`;
-          f("warning").textContent = p.warning ?? "";
-          f("warning").hidden = p.warning === null;
-          li.querySelector("button")?.setAttribute("aria-describedby", `${id} ${id}-count`);
-          return li;
+    /** Text with [bracketed] fill-ins drawn as dashed boxes. */
+    const withFills = (el: Element, value: string) => {
+      el.replaceChildren(
+        ...value.split(/(\[[^\]]+\])/).filter(Boolean).map((p) => {
+          if (!/^\[[^\]]+\]$/.test(p)) return document.createTextNode(p);
+          const s = document.createElement("span");
+          s.className = "pv-fill";
+          s.textContent = p;
+          return s;
         }),
       );
-      message("no-posts", z && !view.posts.length ? fill(P.words.noPosts, { zip: z.zip }) : null);
-      part("posts-figures").hidden = view.posts.length === 0;
-      paintOutline(z?.zip ?? null);
-      if (!z) setStatus(status, "empty", { county: payload.county.name });
-      else if (view.posts.length === 0) setStatus(status, "missing", { zip: z.zip, county: payload.county.name });
-      else if (status?.dataset.state === "missing" || status?.dataset.state === "empty") setStatus(status, "idle");
+    };
+    const BUTTON: Record<Button, string> = { call: c.btnCall, book: c.btnBook, order: c.btnOrder, learn: c.btnLearn };
+    const NOTE: Record<Button, string> = { call: c.noteCall, book: c.noteBook, order: c.noteOrder, learn: c.noteLearn };
+    const day = (iso: string) => {
+      if (!iso) return "";
+      const d = new Date(iso.length <= 10 ? `${iso}T12:00:00` : iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return iso.length <= 10
+        ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        : d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    };
+    const todayIso = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    /* ---------- the listing ---------- */
+    const pickedBox = listingEl.querySelector<HTMLElement>("[data-listing-picked]");
+    const pickedName = listingEl.querySelector<HTMLElement>("[data-listing-picked-name]");
+    const pickedAddr = Object.assign(document.createElement("span"), { className: "rd-picked-addr" });
+    if (pickedBox) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 256 256");
+      svg.setAttribute("aria-hidden", "true");
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z");
+      p.setAttribute("fill", "currentColor");
+      svg.append(p);
+      pickedBox.prepend(svg);
+    }
+    let notListedTimer: ReturnType<typeof setTimeout> | undefined;
+    listingInput.addEventListener("input", () => {
+      clearTimeout(notListedTimer);
+      notListed.hidden = true;
+      notListedTimer = setTimeout(() => {
+        const noMatch = !listBox || listBox.hidden || listBox.children.length === 0;
+        notListed.hidden = !(noMatch && notYours.hidden && listingInput.value.trim().length >= 3);
+      }, 5000);
+    });
+
+    let business = "";
+    let details: ListingDetails | null = null;
+    let turn = 0;
+    const picker = bindListingPicker(listingEl, {
+      onPick: (choice) => {
+        clearTimeout(notListedTimer);
+        notListed.hidden = true;
+        business = choice.name;
+        setMarked(title, fill(c.formTitlePicked, { business: choice.name }), choice.name);
+        write.textContent = fill(c.writePicked, { business: choice.name });
+        afterHint.hidden = true;
+        heroSide.hidden = true;
+        heroGrid.classList.add("is-picked");
+        notYours.hidden = false;
+        pickedAddr.textContent = choice.detail;
+        if (pickedName) {
+          pickedName.textContent = choice.name;
+          pickedName.append(pickedAddr);
+        }
+        picker.setError("");
+      },
+      onDetails: (d) => {
+        details = d;
+        if (d?.address) pickedAddr.textContent = d.address;
+      },
+      onClear: () => {
+        business = "";
+        details = null;
+        turn++;
+        setMarked(title, c.formTitle, c.formMark);
+        write.textContent = c.writeButton;
+        afterHint.hidden = false;
+        heroSide.hidden = false;
+        heroGrid.classList.remove("is-picked");
+        notYours.hidden = true;
+        results.hidden = true;
+        emailSec.hidden = true;
+      },
+    });
+    notYours.addEventListener("click", () => {
+      picker.clear();
+      picker.focus();
+    });
+
+    /* ---------- writing the drafts ---------- */
+    let family: Family = "local";
+    let drafts: Drafts | null = null;
+
+    /** The listing's ZIP Code: from its address, else the ZIP Code area nearest its map point. */
+    async function zipOf(d: ListingDetails | null): Promise<string | null> {
+      if (d?.zip) return d.zip;
+      if (!d?.countyFips || !d.location) return null;
+      try {
+        const res = await fetch(geoPath(d.countyFips));
+        const geo = res.ok ? readGeo(await res.json()) : null;
+        return geo ? (pickNearZips(countyZips(geo), { zip: null, location: d.location }, 1)[0] ?? null) : null;
+      } catch {
+        return null;
+      }
     }
 
-    function take(data: CountyPayload): void {
-      payload = data;
-      failed = null;
-      retryWrap.hidden = true;
-      zips = zipChoices(data.zips);
-      const pick = firstZip(zips, (z) => viewFor(z, data.county).posts.length > 0, zipSel.value);
-      zipSel.replaceChildren(...zips.map((z) => new Option(z.zip, z.zip, false, z.zip === pick?.zip)));
-      if (pick) zipSel.value = pick.zip;
-      paint(true);
+    async function writePosts(): Promise<void> {
+      const my = ++turn;
+      write.setAttribute("aria-disabled", "true");
+      status.textContent = c.writing;
+      const d = details;
+      family = familyOf(d?.primaryType, d?.category);
+      const zip = await zipOf(d);
+      let figureText = "";
+      let place = { zip: zip ?? "", homes: null as never };
+      let area = { name: "", homes: null as never };
+      if (zip && d?.countyFips) {
+        try {
+          const data = await loadCounty(d.countyFips);
+          const z = data.zips.find((x) => x.zip === zip);
+          if (z) place = z as never;
+          area = data.county as never;
+          figureText = fill(c.figureLine, source);
+        } catch {
+          figureText = c.dataError;
+        }
+      }
+      if (my !== turn) return;
+      const town = zip ? (names[zip] ?? null) : null;
+      drafts = composeDrafts({ zip: zip ?? "", town, county: (area as { name: string }).name, place, area, family, label: d?.category ?? null, primaryType: d?.primaryType ?? null, website: d?.website ?? null }, templates);
+      if (zip && figureText && !drafts.update.figure) figureText = fill(c.noFigure, { zip });
+      figures.textContent = figureText;
+
+      const photo = fill(c.photoSpot, { town: town ?? zip ?? "" });
+      $$("[data-pv]").forEach((pv) => {
+        if (!pv.dataset.pv) return;
+        pv.querySelector("[data-pv-business]")!.textContent = business;
+        pv.querySelector("[data-pv-initial]")!.textContent = business.trim().charAt(0).toUpperCase();
+        pv.querySelector("[data-pv-photo]")!.textContent = photo;
+      });
+      text("update").value = drafts.update.text;
+      text("offer").value = drafts.offer.body;
+      text("event").value = drafts.event.body;
+      field("offerTitle").value = "";
+      field("offerStart").value = todayIso();
+      field("offerEnd").value = "";
+      field("coupon").value = "";
+      field("eventTitle").value = "";
+      field("eventStart").value = "";
+      field("eventEnd").value = "";
+      const lodging = isLodging(d?.primaryType, d?.category);
+      $<HTMLElement>("[data-lpd-lodging]")!.hidden = !lodging;
+      $<HTMLElement>("[data-lpd-offer-fields]")!.hidden = lodging;
+      (["update", "offer", "event"] as Kind[]).forEach(render);
+
+      results.hidden = false;
+      emailSec.hidden = false;
+      status.textContent = "";
+      write.removeAttribute("aria-disabled");
+      showTab("update");
+      const h = $<HTMLElement>("#lpd-posts-h")!;
+      h.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      h.focus({ preventScroll: true });
     }
 
-    // A county that fails to load must not leave the last county's drafts beside the new pick.
-    function fail(fips: string): void {
-      if (payload && payload.county.fips === fips) {
-        setStatus(status, "idle"); // the prerendered county failed to reload: its data is already here
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (write.getAttribute("aria-disabled") === "true") return;
+      if (!picker.choice) {
+        picker.setError(c.businessRequired);
+        picker.focus();
         return;
       }
-      failed = fips;
-      payload = null;
-      zips = [];
-      view = { posts: [], outlines: [] };
-      zipSel.replaceChildren();
-      list.replaceChildren();
-      message("no-posts", null);
-      part("posts-figures").hidden = true;
-      paintOutline(null);
-      retryWrap.hidden = false;
+      void writePosts();
+    });
+
+    /* ---------- each post: preview, count, button, copy text ---------- */
+    const buttonOf = (k: Kind): Button | null => (k === "update" ? updateButton(family) : k === "event" ? eventButton(details?.website) : null);
+    function out(k: Kind) {
+      const body = text(k).value;
+      const b = buttonOf(k);
+      const suggested = b ? fill(c.suggestedButton, { button: BUTTON[b] }) : undefined;
+      if (k === "update") return { kind: c.kindUpdate, text: body, button: suggested };
+      if (k === "offer") {
+        const start = day(field("offerStart").value) || c.today;
+        const end = day(field("offerEnd").value) || "[end date]";
+        const code = field("coupon").value.trim();
+        return { kind: c.kindOffer, title: field("offerTitle").value.trim() || "[your deal]", when: fill(c.rangeLine, { start, end }), coupon: code ? fill(c.couponLine, { code }) : undefined, text: body };
+      }
+      const start = day(field("eventStart").value) || "[date and time]";
+      const end = day(field("eventEnd").value) || "[date and time]";
+      return { kind: c.kindEvent, title: field("eventTitle").value.trim() || "[event name]", when: fill(c.rangeLine, { start, end }), text: body, button: suggested };
     }
+    function render(k: Kind): void {
+      const pv = $<HTMLElement>(`[data-pv="${k}"]`)!;
+      const o = out(k);
+      const titleEl = pv.querySelector<HTMLElement>("[data-pv-title]")!;
+      const textEl = pv.querySelector<HTMLElement>("[data-pv-text]")!;
+      if (k === "update") {
+        const lines = o.text.split("\n");
+        const head = lines.length > 1 ? lines[0] : "";
+        withFills(titleEl, head);
+        titleEl.hidden = !head;
+        withFills(textEl, head ? lines.slice(1).join("\n").trim() : o.text);
+      } else {
+        withFills(titleEl, o.title ?? "");
+        titleEl.hidden = false;
+        withFills(textEl, o.text);
+        const when = pv.querySelector<HTMLElement>("[data-pv-when]")!;
+        when.hidden = false;
+        withFills(when.querySelector("[data-pv-when-t]")!, k === "offer" ? fill(c.endsLine, { date: day(field("offerEnd").value) || "[end date]" }) : (o.when ?? ""));
+      }
+      const b = buttonOf(k);
+      if (b) {
+        pv.querySelector<HTMLElement>("[data-pv-button]")!.textContent = BUTTON[b];
+        $<HTMLElement>(`[data-lpd-suggest="${k}"]`)!.textContent = fill(c.suggestedButton, { button: BUTTON[b] });
+        $<HTMLElement>(`[data-lpd-btn-note="${k}"]`)!.textContent = NOTE[b];
+      }
+      $<HTMLElement>(`[data-lpd-count="${k}"]`)!.textContent = fill(c.countLine, { count: nn(charCount(o.text)) });
+      const all = [o.title ?? "", o.when ?? "", o.text].join(" ");
+      $<HTMLElement>(`[data-lpd-fill-hint="${k}"]`)!.hidden = !/\[[^\]]+\]/.test(all);
+    }
+    (["update", "offer", "event"] as Kind[]).forEach((k) => text(k).addEventListener("input", () => render(k)));
+    ["offerTitle", "offerStart", "offerEnd", "coupon"].forEach((f) => field(f).addEventListener("input", () => render("offer")));
+    ["eventTitle", "eventStart", "eventEnd"].forEach((f) => field(f).addEventListener("input", () => render("event")));
 
-    paint(true);
-    watchCountyData(root, { status, onData: take, onError: (_, fips) => fail(fips) });
-    root.addEventListener(COUNTY_EVENT, () => (retryWrap.hidden = true));
-    part("retry").addEventListener("click", () => {
-      const fips = failed;
-      if (!fips) return;
-      const values = { county: countyName(fips) };
-      setStatus(status, "loading", values);
-      loadCounty(fips).then(
-        (data) => {
-          if (countySel.value !== fips) return;
-          setStatus(status, "idle");
-          take(data);
-          countySel.focus();
-        },
-        () => {
-          if (countySel.value === fips) setStatus(status, "error", values);
-        },
-      );
-    });
-    zipSel.addEventListener("change", () => paint(true));
-    tradeSel.addEventListener("change", () => paint(false));
-    townIn.addEventListener("input", () => paint(false));
-    part("outline-next").addEventListener("click", () => {
-      const total = view.outlines.length;
-      if (total < 2) return;
-      at = (at + 1) % total;
-      paintOutline(zipSel.value);
-      announce(fill(P.words.outlineShown, { n: at + 1, total, title: view.outlines[at].title }));
-    });
+    /* ---------- tabs ---------- */
+    function showTab(k: Kind): void {
+      $$<HTMLButtonElement>("[data-lpd-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lpdTab === k)));
+      $$<HTMLElement>("[data-lpd-panel]").forEach((p) => (p.hidden = p.dataset.lpdPanel !== k));
+    }
+    $$<HTMLButtonElement>("[data-lpd-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.lpdTab as Kind)));
 
-    root.addEventListener("click", (e) => {
-      const button = (e.target as Element).closest<HTMLButtonElement>("[data-lpd-copy]");
-      if (!button) return;
-      const box = button.closest<HTMLElement>(".lpd-post, .lpd-outline")!;
-      const isOutline = button.dataset.lpdCopy === "outline";
-      const text = isOutline
-        ? outlineText({ title: part("outline-title").textContent ?? "", points: Array.from(part("outline-points").children, (li) => li.textContent ?? "") }, P.copy.pointLine)
-        : (box.querySelector<HTMLElement>('[data-lpd-f="text"]')?.textContent ?? "");
-      const note = box.querySelector<HTMLElement>('[data-lpd-f="said"]');
-      const tell = (msg: string) => {
-        root.querySelectorAll<HTMLElement>('[data-lpd-f="said"]').forEach((el) => (el.textContent = ""));
-        if (note) note.textContent = msg;
-        announce(msg);
-      };
-      void copyText(text).then((done) => tell(!done ? P.words.copyFailed : isOutline ? P.words.copiedOutline : P.words.copied));
+    /* ---------- copy and email ---------- */
+    async function copyText(value: string, msg: HTMLElement, ok: string): Promise<void> {
+      try {
+        await navigator.clipboard.writeText(value);
+        msg.textContent = ok;
+      } catch {
+        msg.textContent = c.copyFailed;
+      }
+    }
+    $$<HTMLButtonElement>("[data-lpd-copy]").forEach((b) => {
+      const k = b.dataset.lpdCopy as Kind;
+      b.addEventListener("click", () => void copyText(postText(out(k)), $<HTMLElement>(`[data-lpd-copied="${k}"]`)!, c.copied));
     });
-  });
+    const allText = () => [...(["update", "offer", "event"] as Kind[]).map((k) => postText(out(k))), [c.emailStepsHeading, ...steps.map((s, i) => `${i + 1}. ${s}`)].join("\n")].join("\n\n");
+    $<HTMLButtonElement>("[data-lpd-copy-all]")!.addEventListener("click", () => void copyText(allText(), $<HTMLElement>('[data-lpd-copied="all"]')!, c.copiedAll));
+    const emailForm = $<HTMLFormElement>("[data-lpd-email-form]")!;
+    const emailInput = $<HTMLInputElement>("[data-lpd-email]")!;
+    const emailErr = $<HTMLElement>("[data-lpd-email-err]")!;
+    emailForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isEmail(emailInput.value)) {
+        emailErr.textContent = c.emailError;
+        emailInput.setAttribute("aria-invalid", "true");
+        emailInput.focus();
+        return;
+      }
+      emailErr.textContent = "";
+      emailInput.removeAttribute("aria-invalid");
+      // Save the email once (so Maryland Insights can follow up), then open the visitor's email app.
+      const leadLine = $<HTMLElement>("[data-lpd-lead]")!;
+      const submit = emailForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      submit.disabled = true;
+      void saveLead("google-post-generator", emailInput.value, business).then((r) => {
+        leadLine.textContent = r === "saved" ? c.leadSaved : c.leadFailed;
+        leadLine.hidden = false;
+        submit.disabled = false;
+      });
+      window.location.href = mailtoPosts(emailInput.value, fill(c.emailSubject, { business: business || c.exampleBusiness }), allText());
+    });
+  }
+
+  const boot = () => document.querySelectorAll<HTMLElement>("[data-lpd]").forEach(setup);
+  boot();
+  document.addEventListener("astro:page-load", boot);
 </script>

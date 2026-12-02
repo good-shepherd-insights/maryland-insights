@@ -132,6 +132,15 @@ A blog post. Headline, image, author and dates come from the post. A byline matc
 | `enabled` | boolean | optional | Off hides this item on this page. Leave empty for on. |
 | `image` | path | optional | Leave empty to use the post's main image. |
 
+### `schemaWebApplication`
+
+A free tool that runs on this page. Name is the page's own title (the tool's name), description and address come from the page, and the publisher is always the organization. No ratings or reviews. Needed: `applicationCategory`.
+
+| Field | Type | Rules | What it is |
+|---|---|---|---|
+| `enabled` | boolean | optional | Off hides this item on this page. Leave empty for on. |
+| `applicationCategory` | string | optional; one of: BusinessApplication, ReferenceApplication, UtilitiesApplication | BusinessApplication for tools a business uses; ReferenceApplication for look-ups. |
+
 ### `schemaFaq`
 
 Marks up FAQ items found in the page's own content. Only questions and answers visible on the page are published, so nothing is typed here.

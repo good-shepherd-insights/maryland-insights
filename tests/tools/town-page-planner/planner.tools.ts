@@ -171,7 +171,7 @@ describe("with the real data", () => {
 });
 
 describe("planView", () => {
-  const doc = fixture("town-page-planner");
+  const doc = fixture("service-area-page-planner");
   const keys = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
   const c = copy(doc, keys) as ViewCopy;
   const ctx = (trade: string): ViewContext => ({ trade, measure: "older homes", since: "January 2023" });
@@ -190,7 +190,7 @@ describe("planView", () => {
     expect(card.metric).toBe(fill(c.metricPre1980, { count: "600" }));
     expect(card.note).toBe(fill(c.notePre1980, { share: "60%", homes: "1,000" }));
     expect(card.fact).toBe(fill(c.factOwnerShare, { share: "90%", countyShare: "67%", county: "Frederick County" }));
-    expect(card.title).toBe(fill(c.titlePattern, { trade: "Roofing Services", zip: "21701", county: "Frederick County" }));
+    expect(card.title).toBe(fill(c.titlePattern, { trade: "Roofing Services", zip: "21701", county: "Frederick County", town: "Frederick County" }));
     expect(view.tiers[2].cards).toEqual([]);
     expect(view.notes).toEqual([fill(c.excludedMissingOne, { zips: "21705" })]);
     expect(view.tiers[0].count).toBe(c.tierCountOne);

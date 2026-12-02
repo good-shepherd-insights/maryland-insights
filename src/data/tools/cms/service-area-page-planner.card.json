@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-service-area-page-planner",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "Service Area Page Planner",
+  "description": "Rank the ZIP areas you serve, skip the ones your site covers, and get a title and local fact for each new page.",
+  "tag": "Plan",
+  "link": "/tools/service-area-page-planner"
+}

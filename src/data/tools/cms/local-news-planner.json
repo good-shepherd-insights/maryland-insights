@@ -1,0 +1,1070 @@
+{
+  "_id": "toolPage-local-news-planner",
+  "_type": "toolPage",
+  "title": "Local News Planner",
+  "slug": {
+    "_type": "slug",
+    "current": "local-news-planner"
+  },
+  "tool": "local-pr-angles",
+  "description": "Find your business, pick what is happening, and get a one-page news release plus the local outlets in your Maryland county to send it to. Free.",
+  "copy": [
+    {
+      "_key": "c1",
+      "key": "heroTitle",
+      "value": "Local News Planner: see who in your county shares news like yours"
+    },
+    {
+      "_key": "c2",
+      "key": "heroMark",
+      "value": "Local News Planner"
+    },
+    {
+      "_key": "c3",
+      "key": "heroLead",
+      "value": "Pick what is happening. Chambers, local papers and county offices share local business news for free."
+    },
+    {
+      "_key": "c4",
+      "key": "heroCountyLabel",
+      "value": "Your county"
+    },
+    {
+      "_key": "c5",
+      "key": "heroMapLabel",
+      "value": "Map of Maryland with {county} marked"
+    },
+    {
+      "_key": "c6",
+      "key": "heroButton",
+      "value": "Show who to tell"
+    },
+    {
+      "_key": "c7",
+      "key": "event.opening",
+      "value": "Opening a business"
+    },
+    {
+      "_key": "c8",
+      "key": "event.location",
+      "value": "Opening a new location"
+    },
+    {
+      "_key": "c9",
+      "key": "event.hire",
+      "value": "A new hire or promotion"
+    },
+    {
+      "_key": "c10",
+      "key": "event.award",
+      "value": "An award"
+    },
+    {
+      "_key": "c11",
+      "key": "event.milestone",
+      "value": "An anniversary"
+    },
+    {
+      "_key": "c12",
+      "key": "event.liquor",
+      "value": "A liquor license"
+    },
+    {
+      "_key": "c13",
+      "key": "event.expert",
+      "value": "Commenting on local news"
+    },
+    {
+      "_key": "c14",
+      "key": "eventsTitle",
+      "value": "The business news local outlets run"
+    },
+    {
+      "_key": "c15",
+      "key": "eventsMark",
+      "value": "local outlets run"
+    },
+    {
+      "_key": "c16",
+      "key": "storyRead",
+      "value": "Read the story"
+    },
+    {
+      "_key": "c17",
+      "key": "band.opening.title",
+      "value": "Opening or coming soon"
+    },
+    {
+      "_key": "c18",
+      "key": "band.opening.line",
+      "value": "A new place in town is news to the people who live near it."
+    },
+    {
+      "_key": "c19",
+      "key": "band.opening.action",
+      "value": "Tell the paper before you open: name, address, opening date."
+    },
+    {
+      "_key": "c20",
+      "key": "band.opening.source",
+      "value": "Real Maryland story · Baltimore Banner, Oct. 9, 2025"
+    },
+    {
+      "_key": "c21",
+      "key": "band.opening.story",
+      "value": "Baltimore restaurants opening soon"
+    },
+    {
+      "_key": "c22",
+      "key": "band.opening.href",
+      "value": "https://www.thebanner.com/culture/food-drink/baltimore-restaurants-opening-soon-TIBID3WQ6JAZNFPWFOE2WMXFMM/"
+    },
+    {
+      "_key": "c23",
+      "key": "band.location.title",
+      "value": "A new location or office"
+    },
+    {
+      "_key": "c24",
+      "key": "band.location.line",
+      "value": "Papers run roundups of businesses opening in town."
+    },
+    {
+      "_key": "c25",
+      "key": "band.location.action",
+      "value": "Hold a ribbon cutting with your chamber, and tell the paper."
+    },
+    {
+      "_key": "c26",
+      "key": "band.location.source",
+      "value": "Real Maryland story · Herald-Mail, Hagerstown"
+    },
+    {
+      "_key": "c27",
+      "key": "band.location.story",
+      "value": "AEON Virtual Office has new client space in Hagerstown"
+    },
+    {
+      "_key": "c28",
+      "key": "band.location.href",
+      "value": "https://www.yahoo.com/news/aeon-virtual-office-client-space-100509525.html"
+    },
+    {
+      "_key": "c29",
+      "key": "band.expansion.title",
+      "value": "An expansion"
+    },
+    {
+      "_key": "c30",
+      "key": "band.expansion.line",
+      "value": "Growth means jobs and new services nearby."
+    },
+    {
+      "_key": "c31",
+      "key": "band.expansion.action",
+      "value": "Book a ribbon cutting with your chamber."
+    },
+    {
+      "_key": "c32",
+      "key": "band.expansion.source",
+      "value": "Real Maryland story · TheBayNet, June 2025"
+    },
+    {
+      "_key": "c33",
+      "key": "band.expansion.story",
+      "value": "Solomons Nursing & Rehab Center celebrates expansion"
+    },
+    {
+      "_key": "c34",
+      "key": "band.expansion.href",
+      "value": "https://thebaynet.com/solomons-nursing-rehab-center-celebrates-expansion-with-ribbon-cutting-ceremony/"
+    },
+    {
+      "_key": "c35",
+      "key": "band.liquor.title",
+      "value": "A liquor license"
+    },
+    {
+      "_key": "c36",
+      "key": "band.liquor.line",
+      "value": "License hearings are public. Reporters read the agendas."
+    },
+    {
+      "_key": "c37",
+      "key": "band.liquor.action",
+      "value": "Keep your application accurate and answer when a reporter calls."
+    },
+    {
+      "_key": "c38",
+      "key": "band.liquor.source",
+      "value": "Real Maryland story · Baltimore Fishbowl"
+    },
+    {
+      "_key": "c39",
+      "key": "band.liquor.story",
+      "value": "Full Tilt Brewing approved for its liquor license"
+    },
+    {
+      "_key": "c40",
+      "key": "band.liquor.href",
+      "value": "https://baltimorefishbowl.com/stories/full-tilt-brewing-approved-for-its-liquor-license/"
+    },
+    {
+      "_key": "c41",
+      "key": "band.expert.title",
+      "value": "You are the local expert"
+    },
+    {
+      "_key": "c42",
+      "key": "band.expert.line",
+      "value": "When news breaks, reporters need a local person to explain it."
+    },
+    {
+      "_key": "c43",
+      "key": "band.expert.action",
+      "value": "Be on the newsroom's list before the next heat wave or storm."
+    },
+    {
+      "_key": "c44",
+      "key": "band.expert.source",
+      "value": "Real Maryland story · WJZ (CBS Baltimore), July 28, 2023"
+    },
+    {
+      "_key": "c45",
+      "key": "band.expert.story",
+      "value": "Air conditioning overtime during a heat blast"
+    },
+    {
+      "_key": "c46",
+      "key": "band.expert.href",
+      "value": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
+    },
+    {
+      "_key": "c47",
+      "key": "isNewsTitle",
+      "value": "Is it news?"
+    },
+    {
+      "_key": "c48",
+      "key": "isNewsMark",
+      "value": "news?"
+    },
+    {
+      "_key": "c49",
+      "key": "isNewsLead",
+      "value": "Local news covers what matters to the town, not just to your customers."
+    },
+    {
+      "_key": "c50",
+      "key": "isNews.likely.title",
+      "value": "Likely news"
+    },
+    {
+      "_key": "c51",
+      "key": "isNews.likely.i1.title",
+      "value": "Opening or coming soon"
+    },
+    {
+      "_key": "c52",
+      "key": "isNews.likely.i1.line",
+      "value": "Papers list new places first."
+    },
+    {
+      "_key": "c53",
+      "key": "isNews.likely.i2.title",
+      "value": "A new location, expansion or new jobs"
+    },
+    {
+      "_key": "c54",
+      "key": "isNews.likely.i2.line",
+      "value": "It changes something in town."
+    },
+    {
+      "_key": "c55",
+      "key": "isNews.likely.i3.title",
+      "value": "Closing for good"
+    },
+    {
+      "_key": "c56",
+      "key": "isNews.likely.i3.line",
+      "value": "Neighbors want to know."
+    },
+    {
+      "_key": "c57",
+      "key": "isNews.likely.i4.title",
+      "value": "A liquor license hearing"
+    },
+    {
+      "_key": "c58",
+      "key": "isNews.likely.i4.line",
+      "value": "It is public, and reporters read it."
+    },
+    {
+      "_key": "c59",
+      "key": "isNews.likely.i5.title",
+      "value": "You can explain breaking news"
+    },
+    {
+      "_key": "c60",
+      "key": "isNews.likely.i5.line",
+      "value": "Reporters need a local voice."
+    },
+    {
+      "_key": "c61",
+      "key": "isNews.maybe.title",
+      "value": "Could be, if it is bigger"
+    },
+    {
+      "_key": "c62",
+      "key": "isNews.maybe.i1.title",
+      "value": "A big customer project"
+    },
+    {
+      "_key": "c63",
+      "key": "isNews.maybe.i1.line",
+      "value": "Restoring a landmark, yes. A kitchen remodel, no."
+    },
+    {
+      "_key": "c64",
+      "key": "isNews.maybe.i2.title",
+      "value": "A milestone anniversary"
+    },
+    {
+      "_key": "c65",
+      "key": "isNews.maybe.i2.line",
+      "value": "Stronger with a community event or a local first."
+    },
+    {
+      "_key": "c66",
+      "key": "isNews.maybe.i3.title",
+      "value": "An award"
+    },
+    {
+      "_key": "c67",
+      "key": "isNews.maybe.i3.line",
+      "value": "From a recognized group, not a review site."
+    },
+    {
+      "_key": "c68",
+      "key": "isNews.maybe.i4.title",
+      "value": "A donation or community event"
+    },
+    {
+      "_key": "c69",
+      "key": "isNews.maybe.i4.line",
+      "value": "Use the paper's community news channel."
+    },
+    {
+      "_key": "c70",
+      "key": "isNews.not.title",
+      "value": "Usually not news"
+    },
+    {
+      "_key": "c71",
+      "key": "isNews.not.i1.title",
+      "value": "A job for one customer"
+    },
+    {
+      "_key": "c72",
+      "key": "isNews.not.i1.line",
+      "value": "It matters to one customer, not the town."
+    },
+    {
+      "_key": "c73",
+      "key": "isNews.not.i2.title",
+      "value": "A sale, discount or new menu item"
+    },
+    {
+      "_key": "c74",
+      "key": "isNews.not.i2.line",
+      "value": "That is advertising. Journalists delete promotional pitches."
+    },
+    {
+      "_key": "c75",
+      "key": "isNews.not.i3.title",
+      "value": "Great reviews or a follower milestone"
+    },
+    {
+      "_key": "c76",
+      "key": "isNews.not.i3.line",
+      "value": "Promotional, not news."
+    },
+    {
+      "_key": "c77",
+      "key": "isNews.not.i4.title",
+      "value": "Hiring one person"
+    },
+    {
+      "_key": "c78",
+      "key": "isNews.not.i4.line",
+      "value": "People-news columns, often paid."
+    },
+    {
+      "_key": "c79",
+      "key": "isNewsSources",
+      "value": "Sources: Harcup & O'Neill, “What is news?”, Journalism Studies (2017); Community Impact, how editors choose openings and closings (2017, 2018); Muck Rack, State of Journalism 2026."
+    },
+    {
+      "_key": "c80",
+      "key": "howTitle",
+      "value": "How to get in"
+    },
+    {
+      "_key": "c81",
+      "key": "howMark",
+      "value": "get in"
+    },
+    {
+      "_key": "c82",
+      "key": "how.s1.title",
+      "value": "Keep it short and factual"
+    },
+    {
+      "_key": "c83",
+      "key": "how.s1.line",
+      "value": "What is happening, when, where, and who to call."
+    },
+    {
+      "_key": "c84",
+      "key": "how.s2.title",
+      "value": "Send it where the outlet asks"
+    },
+    {
+      "_key": "c85",
+      "key": "how.s2.line",
+      "value": "Its business reporter, business email or news form. Not social media."
+    },
+    {
+      "_key": "c86",
+      "key": "how.s3.title",
+      "value": "Add your own photos"
+    },
+    {
+      "_key": "c87",
+      "key": "how.s3.line",
+      "value": "Ones you took, or have permission to share."
+    },
+    {
+      "_key": "c88",
+      "key": "how.s4.title",
+      "value": "Answer if a reporter calls or emails"
+    },
+    {
+      "_key": "c89",
+      "key": "how.s4.line",
+      "value": "They may want to check the name, address and date."
+    },
+    {
+      "_key": "c90",
+      "key": "howSources",
+      "value": "Sources: the Frederick News-Post, Star Democrat and Cecil Whig submission pages; The MoCo Show news tips FAQ; Community Impact, “Ask the editor” (2018); Muck Rack, State of Journalism 2026."
+    },
+    {
+      "_key": "c91",
+      "key": "formTitle",
+      "value": "Paste your website. We pull the details."
+    },
+    {
+      "_key": "c92",
+      "key": "formMark",
+      "value": "We pull the details."
+    },
+    {
+      "_key": "c103",
+      "key": "manualToggle",
+      "value": "No website, or something missing? Enter it yourself"
+    },
+    {
+      "_key": "c108",
+      "key": "cardEmpty",
+      "value": "Your business"
+    },
+    {
+      "_key": "c109",
+      "key": "cardEmptyNote",
+      "value": "Pull your details from your website, or type them in below."
+    },
+    {
+      "_key": "c111",
+      "key": "cardManual",
+      "value": "Entered by you"
+    },
+    {
+      "_key": "c112",
+      "key": "card.address",
+      "value": "Street address and town"
+    },
+    {
+      "_key": "c113",
+      "key": "card.phone",
+      "value": "Phone"
+    },
+    {
+      "_key": "c114",
+      "key": "card.website",
+      "value": "Website"
+    },
+    {
+      "_key": "c115",
+      "key": "card.type",
+      "value": "Type"
+    },
+    {
+      "_key": "c117",
+      "key": "checkTitle",
+      "value": "Check these, then add the date"
+    },
+    {
+      "_key": "c118",
+      "key": "checkNote",
+      "value": "What is happening and the county come from your picks above. Change them here if you need to."
+    },
+    {
+      "_key": "c119",
+      "key": "f.event",
+      "value": "What is happening"
+    },
+    {
+      "_key": "c120",
+      "key": "f.county",
+      "value": "County"
+    },
+    {
+      "_key": "c121",
+      "key": "f.date",
+      "value": "Date it happens"
+    },
+    {
+      "_key": "c122",
+      "key": "f.dateHint",
+      "value": "You can leave it empty if you are commenting on local news."
+    },
+    {
+      "_key": "c123",
+      "key": "optTitle",
+      "value": "Add more to your release (optional)"
+    },
+    {
+      "_key": "c124",
+      "key": "optNote",
+      "value": "Anything you leave empty stays out of the release. We never write a quote, hours or a job count for you."
+    },
+    {
+      "_key": "c125",
+      "key": "opt.name",
+      "value": "Your name"
+    },
+    {
+      "_key": "c126",
+      "key": "opt.title",
+      "value": "Your title, such as owner"
+    },
+    {
+      "_key": "c127",
+      "key": "opt.email",
+      "value": "Your email"
+    },
+    {
+      "_key": "c128",
+      "key": "opt.emailHint",
+      "value": "Optional. We save your email so Maryland Insights can follow up about your release. Email it to me opens your own email app with the release in it."
+    },
+    {
+      "_key": "c128p",
+      "key": "opt.emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "c128s",
+      "key": "lead.saved",
+      "value": "Your email is saved. Maryland Insights may follow up about your release."
+    },
+    {
+      "_key": "c128f",
+      "key": "lead.failed",
+      "value": "We could not save your email just now. Your release is still here to download, email or copy."
+    },
+    {
+      "_key": "c129",
+      "key": "opt.hours",
+      "value": "Hours"
+    },
+    {
+      "_key": "c130",
+      "key": "opt.jobs",
+      "value": "Number of jobs"
+    },
+    {
+      "_key": "c131",
+      "key": "opt.quote",
+      "value": "A quote from you"
+    },
+    {
+      "_key": "c132",
+      "key": "opt.quoteHint",
+      "value": "In your own words. It appears with your name."
+    },
+    {
+      "_key": "c133",
+      "key": "opt.details",
+      "value": "One more fact"
+    },
+    {
+      "_key": "c134",
+      "key": "opt.detailsHint",
+      "value": "For example, who was hired and their new role, or which group gave the award."
+    },
+    {
+      "_key": "c135",
+      "key": "err.business",
+      "value": "Pull your details from your website, or enter your business name below."
+    },
+    {
+      "_key": "c136",
+      "key": "err.required",
+      "value": "Fill this in."
+    },
+    {
+      "_key": "c137",
+      "key": "err.date",
+      "value": "Enter a full date."
+    },
+    {
+      "_key": "c138",
+      "key": "err.email",
+      "value": "Enter an email address, such as name@example.com."
+    },
+    {
+      "_key": "c139",
+      "key": "err.jobs",
+      "value": "Enter the number of jobs as a whole number."
+    },
+    {
+      "_key": "c140",
+      "key": "err.quoteName",
+      "value": "Add your name, so the quote has a speaker."
+    },
+    {
+      "_key": "c141",
+      "key": "errSummary",
+      "value": "Parts still missing: {count}."
+    },
+    {
+      "_key": "c142",
+      "key": "buildButton",
+      "value": "Make my news release"
+    },
+    {
+      "_key": "c143",
+      "key": "noScript",
+      "value": "Making the release needs JavaScript."
+    },
+    {
+      "_key": "c144",
+      "key": "reportTitle",
+      "value": "Your news release, ready to send"
+    },
+    {
+      "_key": "c145",
+      "key": "reportMark",
+      "value": "ready to send"
+    },
+    {
+      "_key": "c146",
+      "key": "letterKind",
+      "value": "News release"
+    },
+    {
+      "_key": "c147",
+      "key": "release.state",
+      "value": "For immediate release"
+    },
+    {
+      "_key": "c148",
+      "key": "photoLabel",
+      "value": "Your storefront photo"
+    },
+    {
+      "_key": "c149",
+      "key": "photoButton",
+      "value": "Add your own photo"
+    },
+    {
+      "_key": "c150",
+      "key": "photoRemove",
+      "value": "Remove the photo"
+    },
+    {
+      "_key": "c151",
+      "key": "actPdf",
+      "value": "Download PDF"
+    },
+    {
+      "_key": "c152",
+      "key": "actEmail",
+      "value": "Email it to me"
+    },
+    {
+      "_key": "c153",
+      "key": "actCopy",
+      "value": "Copy the text"
+    },
+    {
+      "_key": "c154",
+      "key": "copied",
+      "value": "Copied the release text."
+    },
+    {
+      "_key": "c155",
+      "key": "copyFailed",
+      "value": "Your browser did not let us copy. Select the release text and copy it by hand."
+    },
+    {
+      "_key": "c156",
+      "key": "sendTitle",
+      "value": "Send it to"
+    },
+    {
+      "_key": "c157",
+      "key": "sendCounty",
+      "value": "{county}"
+    },
+    {
+      "_key": "c158",
+      "key": "send.businessNews",
+      "value": "Business news"
+    },
+    {
+      "_key": "c159",
+      "key": "send.newsTip",
+      "value": "News tips"
+    },
+    {
+      "_key": "c160",
+      "key": "send.pressRelease",
+      "value": "Press releases"
+    },
+    {
+      "_key": "c161",
+      "key": "send.patch",
+      "value": "Post it yourself"
+    },
+    {
+      "_key": "c162",
+      "key": "release.headline.opening",
+      "value": "{business} opens in {town} {date}"
+    },
+    {
+      "_key": "c163",
+      "key": "release.headline.location",
+      "value": "{business} opens a new location in {town} {date}"
+    },
+    {
+      "_key": "c164",
+      "key": "release.headline.hire",
+      "value": "{business} in {town} announces a new hire or promotion"
+    },
+    {
+      "_key": "c165",
+      "key": "release.headline.award",
+      "value": "{business} in {town} receives an award"
+    },
+    {
+      "_key": "c166",
+      "key": "release.headline.milestone",
+      "value": "{business} in {town} marks an anniversary"
+    },
+    {
+      "_key": "c167",
+      "key": "release.headline.liquor",
+      "value": "{business} in {town} applies for a liquor license"
+    },
+    {
+      "_key": "c168",
+      "key": "release.headline.expert",
+      "value": "{business} offers to comment on local news in {county}"
+    },
+    {
+      "_key": "c169",
+      "key": "release.lead.opening",
+      "value": "{business} opens on {date} at {address}."
+    },
+    {
+      "_key": "c170",
+      "key": "release.lead.location",
+      "value": "{business} opens a new location on {date} at {address}."
+    },
+    {
+      "_key": "c171",
+      "key": "release.lead.hire",
+      "value": "{business}, at {address}, announces a new hire or promotion effective {date}."
+    },
+    {
+      "_key": "c172",
+      "key": "release.lead.award",
+      "value": "{business}, at {address}, received an award on {date}."
+    },
+    {
+      "_key": "c173",
+      "key": "release.lead.milestone",
+      "value": "{business}, at {address}, marks an anniversary on {date}."
+    },
+    {
+      "_key": "c174",
+      "key": "release.lead.liquor",
+      "value": "{business}, at {address}, is applying for a liquor license. Its hearing is on {date}."
+    },
+    {
+      "_key": "c175",
+      "key": "release.lead.expert",
+      "value": "{business}, at {address}, is available to comment on local news in {county}."
+    },
+    {
+      "_key": "c176",
+      "key": "release.subhead",
+      "value": "{category} at {address}"
+    },
+    {
+      "_key": "c177",
+      "key": "release.dateline",
+      "value": "{town}, Md., {date}."
+    },
+    {
+      "_key": "c178",
+      "key": "release.jobs",
+      "value": "{business} has {jobs} jobs at this location."
+    },
+    {
+      "_key": "c179",
+      "key": "release.hours",
+      "value": "{business} is open {hours}."
+    },
+    {
+      "_key": "c180",
+      "key": "release.quote",
+      "value": "“{quote},” said {who}."
+    },
+    {
+      "_key": "c181",
+      "key": "release.about",
+      "value": "About {business}: {category} in {town}."
+    },
+    {
+      "_key": "c182",
+      "key": "release.aboutPlain",
+      "value": "About {business}: a local business in {town}."
+    },
+    {
+      "_key": "c183",
+      "key": "fact.what",
+      "value": "What"
+    },
+    {
+      "_key": "c184",
+      "key": "fact.when",
+      "value": "When"
+    },
+    {
+      "_key": "c185",
+      "key": "fact.where",
+      "value": "Where"
+    },
+    {
+      "_key": "c186",
+      "key": "fact.hours",
+      "value": "Hours"
+    },
+    {
+      "_key": "c187",
+      "key": "fact.jobs",
+      "value": "Jobs"
+    },
+    {
+      "_key": "c188",
+      "key": "fact.type",
+      "value": "Type"
+    },
+    {
+      "_key": "c189",
+      "key": "fact.contact",
+      "value": "Media contact"
+    },
+    {
+      "_key": "c190",
+      "key": "knowTitle",
+      "value": "Good to know"
+    },
+    {
+      "_key": "c191",
+      "key": "know.k1.title",
+      "value": "Editors decide"
+    },
+    {
+      "_key": "c192",
+      "key": "know.k1.line",
+      "value": "There is no guarantee an item runs."
+    },
+    {
+      "_key": "c193",
+      "key": "know.k2.title",
+      "value": "Paid is not news"
+    },
+    {
+      "_key": "c194",
+      "key": "know.k2.line",
+      "value": "A paid listing is advertising, even in a newspaper."
+    },
+    {
+      "_key": "c195",
+      "key": "know.k3.title",
+      "value": "Print deadlines"
+    },
+    {
+      "_key": "c196",
+      "key": "know.k3.line",
+      "value": "The Star Democrat and Cecil Whig take submissions until 5 p.m., 2 business days before print."
+    },
+    {
+      "_key": "c197",
+      "key": "site.label",
+      "value": "Your website"
+    },
+    {
+      "_key": "c198",
+      "key": "site.hint",
+      "value": "For example, smithbakery.com. We read your homepage, and your contact or about page if we need it. Nothing is saved."
+    },
+    {
+      "_key": "c199",
+      "key": "site.button",
+      "value": "Pull my details"
+    },
+    {
+      "_key": "c200",
+      "key": "site.loading",
+      "value": "Reading your website."
+    },
+    {
+      "_key": "c201",
+      "key": "site.found",
+      "value": "Done. Check each detail below and change anything that is wrong."
+    },
+    {
+      "_key": "c202",
+      "key": "site.partial",
+      "value": "We filled in what your website shows. Add anything missing below."
+    },
+    {
+      "_key": "c203",
+      "key": "site.empty",
+      "value": "We could not find business details on that site. Fill them in below."
+    },
+    {
+      "_key": "c204",
+      "key": "site.badAddress",
+      "value": "Enter your website address, such as smithbakery.com."
+    },
+    {
+      "_key": "c205",
+      "key": "site.unreadable",
+      "value": "We could not read that website. Check the address, or fill in your details below."
+    },
+    {
+      "_key": "c206",
+      "key": "site.rateLimited",
+      "value": "Too many tries for now. Wait a few minutes, or fill in your details below."
+    },
+    {
+      "_key": "c207",
+      "key": "site.failed",
+      "value": "That did not work just now. Try again, or fill in your details below."
+    },
+    {
+      "_key": "c208",
+      "key": "cardFrom",
+      "value": "From {host}"
+    },
+    {
+      "_key": "c209",
+      "key": "card.name",
+      "value": "Business name"
+    },
+    {
+      "_key": "c210",
+      "key": "card.description",
+      "value": "What your business does"
+    },
+    {
+      "_key": "c211",
+      "key": "pic.title",
+      "value": "Picture from your site"
+    },
+    {
+      "_key": "c212",
+      "key": "pic.note",
+      "value": "Use it as the release photo only if you own it or have permission to share it."
+    },
+    {
+      "_key": "c213",
+      "key": "pic.share",
+      "value": "These are mine to share"
+    },
+    {
+      "_key": "c214",
+      "key": "release.aboutDescription",
+      "value": "About {business}: {description}"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "srcBanner",
+      "label": "Baltimore Banner: Baltimore restaurants opening soon (October 9, 2025)",
+      "url": "https://www.thebanner.com/culture/food-drink/baltimore-restaurants-opening-soon-TIBID3WQ6JAZNFPWFOE2WMXFMM/"
+    },
+    {
+      "_key": "srcAeon",
+      "label": "Herald-Mail business roundup naming AEON Virtual Office, via Yahoo News",
+      "url": "https://www.yahoo.com/news/aeon-virtual-office-client-space-100509525.html"
+    },
+    {
+      "_key": "srcBayNet",
+      "label": "TheBayNet: Solomons Nursing & Rehab Center celebrates expansion with ribbon cutting (June 2025)",
+      "url": "https://thebaynet.com/solomons-nursing-rehab-center-celebrates-expansion-with-ribbon-cutting-ceremony/"
+    },
+    {
+      "_key": "srcFishbowl",
+      "label": "Baltimore Fishbowl: Full Tilt Brewing approved for its liquor license",
+      "url": "https://baltimorefishbowl.com/stories/full-tilt-brewing-approved-for-its-liquor-license/"
+    },
+    {
+      "_key": "srcCbs",
+      "label": "CBS News Baltimore (WJZ): air conditioning overtime (July 28, 2023)",
+      "url": "https://www.cbsnews.com/baltimore/news/air-conditioning-overtime-making-sure-your-ac-is-in-tip-top-shape-during-heat-blast"
+    },
+    {
+      "_key": "srcHarcup",
+      "label": "Harcup and O'Neill: What is news? News values revisited, Journalism Studies (2017)",
+      "url": "https://eprints.whiterose.ac.uk/id/eprint/95423/11/WRRO_95423.pdf"
+    },
+    {
+      "_key": "srcMuckRack",
+      "label": "Muck Rack: State of Journalism 2026",
+      "url": "https://media.muckrack.com/documents/State_of_Journalism_2026_1.pdf"
+    },
+    {
+      "_key": "srcFnp",
+      "label": "The Frederick News-Post: contact and submission page",
+      "url": "https://www.fredericknewspost.com/site/contact.html"
+    },
+    {
+      "_key": "srcStarDem",
+      "label": "The Star Democrat: contact and submission page",
+      "url": "https://www.stardem.com/site/contact.html"
+    },
+    {
+      "_key": "srcCecil",
+      "label": "Cecil Whig: contact and submission page",
+      "url": "https://www.cecildaily.com/site/contact.html"
+    }
+  ]
+}

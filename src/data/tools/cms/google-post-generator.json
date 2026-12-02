@@ -1,0 +1,1283 @@
+{
+  "_id": "toolPage-google-post-generator",
+  "_type": "toolPage",
+  "title": "Google Post Generator",
+  "slug": {
+    "_type": "slug",
+    "current": "google-post-generator"
+  },
+  "tool": "local-post-drafts",
+  "description": "Free Google Post Generator for Maryland businesses: update, offer and event posts for your trade, built on local Census facts, ready to paste or email.",
+  "copy": [
+    {
+      "_key": "g000",
+      "key": "formTitle",
+      "value": "Google Post Generator"
+    },
+    {
+      "_key": "g001",
+      "key": "formMark",
+      "value": "Post Generator"
+    },
+    {
+      "_key": "g002",
+      "key": "formLead",
+      "value": "Three ready-to-post Google posts for your business: an update, an offer and an event, each built on a real Census fact about the homes in your ZIP Code."
+    },
+    {
+      "_key": "g003",
+      "key": "formTitlePicked",
+      "value": "Google posts for {business}"
+    },
+    {
+      "_key": "g004",
+      "key": "businessLabel",
+      "value": "Business name"
+    },
+    {
+      "_key": "g005",
+      "key": "businessPlaceholder",
+      "value": "Ames HVAC Services"
+    },
+    {
+      "_key": "g006",
+      "key": "suggestionsLabel",
+      "value": "Matching Google Business Profiles"
+    },
+    {
+      "_key": "g007",
+      "key": "businessChange",
+      "value": "Change business"
+    },
+    {
+      "_key": "g008",
+      "key": "businessSearching",
+      "value": "Searching Maryland Businesses"
+    },
+    {
+      "_key": "g009",
+      "key": "businessNone",
+      "value": "No match — keep typing manually"
+    },
+    {
+      "_key": "g010",
+      "key": "businessError",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "g011",
+      "key": "businessUnavailable",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "g012",
+      "key": "businessRateLimited",
+      "value": "Too many searches. Please try again in a few minutes."
+    },
+    {
+      "_key": "g013",
+      "key": "businessPicked",
+      "value": "{name}"
+    },
+    {
+      "_key": "g014",
+      "key": "businessRequired",
+      "value": "Pick your business from the list first."
+    },
+    {
+      "_key": "g015",
+      "key": "notListed",
+      "value": "Business not listed?"
+    },
+    {
+      "_key": "g016",
+      "key": "notYours",
+      "value": "Not your business listing?"
+    },
+    {
+      "_key": "g017",
+      "key": "formAfterHint",
+      "value": "Your trade and ZIP Code come from your Google profile. Nothing else to fill in."
+    },
+    {
+      "_key": "g018",
+      "key": "writeButton",
+      "value": "Write my posts"
+    },
+    {
+      "_key": "g019",
+      "key": "writePicked",
+      "value": "Write posts for {business}"
+    },
+    {
+      "_key": "g020",
+      "key": "writing",
+      "value": "Writing your posts."
+    },
+    {
+      "_key": "g021",
+      "key": "noScript",
+      "value": "This tool runs in your browser and needs JavaScript."
+    },
+    {
+      "_key": "g022",
+      "key": "exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "g023",
+      "key": "tabOverview",
+      "value": "Overview"
+    },
+    {
+      "_key": "g024",
+      "key": "tabUpdates",
+      "value": "Updates"
+    },
+    {
+      "_key": "g025",
+      "key": "tabReviews",
+      "value": "Reviews"
+    },
+    {
+      "_key": "g026",
+      "key": "exampleBusiness",
+      "value": "Your business"
+    },
+    {
+      "_key": "g027",
+      "key": "kindUpdate",
+      "value": "Update"
+    },
+    {
+      "_key": "g028",
+      "key": "kindOffer",
+      "value": "Offer"
+    },
+    {
+      "_key": "g029",
+      "key": "kindEvent",
+      "value": "Event"
+    },
+    {
+      "_key": "g030",
+      "key": "photoSpot",
+      "value": "Your own photo of a real {town} job"
+    },
+    {
+      "_key": "g031",
+      "key": "endsLine",
+      "value": "Ends {date}"
+    },
+    {
+      "_key": "g032",
+      "key": "rangeLine",
+      "value": "{start} to {end}"
+    },
+    {
+      "_key": "g033",
+      "key": "btnCall",
+      "value": "Call now"
+    },
+    {
+      "_key": "g034",
+      "key": "btnBook",
+      "value": "Book"
+    },
+    {
+      "_key": "g035",
+      "key": "btnOrder",
+      "value": "Order online"
+    },
+    {
+      "_key": "g036",
+      "key": "btnLearn",
+      "value": "Learn more"
+    },
+    {
+      "_key": "g037",
+      "key": "btnViewOffer",
+      "value": "View offer"
+    },
+    {
+      "_key": "g038",
+      "key": "viewOfferNote",
+      "value": "Google adds this button to every offer."
+    },
+    {
+      "_key": "g039",
+      "key": "wygTitle",
+      "value": "What the Google Post Generator writes for you"
+    },
+    {
+      "_key": "g040",
+      "key": "wygMark",
+      "value": "writes for you"
+    },
+    {
+      "_key": "g041",
+      "key": "wygLead",
+      "value": "One post of each type Google offers, with a title, a suggested button and a note on which photo to use."
+    },
+    {
+      "_key": "g042",
+      "key": "wygUpdate",
+      "value": "News, built on a Census fact"
+    },
+    {
+      "_key": "g043",
+      "key": "wygOffer",
+      "value": "A deal, with the dates Google requires"
+    },
+    {
+      "_key": "g044",
+      "key": "wygEvent",
+      "value": "Something on your calendar"
+    },
+    {
+      "_key": "g045",
+      "key": "postsTitle",
+      "value": "Ready to copy into Google"
+    },
+    {
+      "_key": "g046",
+      "key": "postsMark",
+      "value": "copy into Google"
+    },
+    {
+      "_key": "g047",
+      "key": "postsLead",
+      "value": "One post at a time. Edit it in place, then copy."
+    },
+    {
+      "_key": "g048",
+      "key": "tabsLabel",
+      "value": "Post type"
+    },
+    {
+      "_key": "g049",
+      "key": "updateTextLabel",
+      "value": "Post text"
+    },
+    {
+      "_key": "g050",
+      "key": "updateTextHint",
+      "value": "The first line is your headline. Google updates have no title field."
+    },
+    {
+      "_key": "g051",
+      "key": "offerTitleLabel",
+      "value": "Offer title"
+    },
+    {
+      "_key": "g052",
+      "key": "eventTitleLabel",
+      "value": "Event title"
+    },
+    {
+      "_key": "g053",
+      "key": "requiredHint",
+      "value": "Required by Google."
+    },
+    {
+      "_key": "g054",
+      "key": "startsLabel",
+      "value": "Starts"
+    },
+    {
+      "_key": "g055",
+      "key": "endsLabel",
+      "value": "Ends"
+    },
+    {
+      "_key": "g056",
+      "key": "couponLabel",
+      "value": "Coupon code"
+    },
+    {
+      "_key": "g057",
+      "key": "optionalHint",
+      "value": "Optional"
+    },
+    {
+      "_key": "g058",
+      "key": "postTextLabel",
+      "value": "Post text"
+    },
+    {
+      "_key": "g059",
+      "key": "countLine",
+      "value": "{count} characters"
+    },
+    {
+      "_key": "g060",
+      "key": "eventTimesHint",
+      "value": "Without times, Google shows the event as lasting 24 hours on those dates."
+    },
+    {
+      "_key": "g061",
+      "key": "suggestedButton",
+      "value": "Suggested button: {button}"
+    },
+    {
+      "_key": "g062",
+      "key": "noteCall",
+      "value": "Call now uses the phone number on your profile, so leave numbers out of the text."
+    },
+    {
+      "_key": "g063",
+      "key": "noteBook",
+      "value": "Link the button to the page where customers book."
+    },
+    {
+      "_key": "g064",
+      "key": "noteOrder",
+      "value": "Link the button to the page where customers order."
+    },
+    {
+      "_key": "g065",
+      "key": "noteLearn",
+      "value": "Link the button to your website."
+    },
+    {
+      "_key": "g066",
+      "key": "offerNote",
+      "value": "Google adds a View offer button to every offer, so there is no button to choose. Hotels cannot post offers."
+    },
+    {
+      "_key": "g067",
+      "key": "lodgingNote",
+      "value": "Google does not let hotels post offers. Post an update or an event instead."
+    },
+    {
+      "_key": "g068",
+      "key": "fillHint",
+      "value": "Replace the words in [brackets] before you copy."
+    },
+    {
+      "_key": "g069",
+      "key": "copyUpdate",
+      "value": "Copy the update"
+    },
+    {
+      "_key": "g070",
+      "key": "copyOffer",
+      "value": "Copy the offer"
+    },
+    {
+      "_key": "g071",
+      "key": "copyEvent",
+      "value": "Copy the event"
+    },
+    {
+      "_key": "g072",
+      "key": "copied",
+      "value": "Copied."
+    },
+    {
+      "_key": "g073",
+      "key": "copyFailed",
+      "value": "Copy did not work. Select the text and copy it yourself."
+    },
+    {
+      "_key": "g074",
+      "key": "figureLine",
+      "value": "Figures: {sourceName}, retrieved {sourceDate}."
+    },
+    {
+      "_key": "g075",
+      "key": "noFigure",
+      "value": "The Census Bureau publishes no usable figure for the {zip} ZIP Code area, so these drafts leave it out."
+    },
+    {
+      "_key": "g076",
+      "key": "dataError",
+      "value": "The Census figures did not load, so these drafts leave them out."
+    },
+    {
+      "_key": "g077",
+      "key": "couponLine",
+      "value": "Coupon code: {code}"
+    },
+    {
+      "_key": "g078",
+      "key": "today",
+      "value": "Today"
+    },
+    {
+      "_key": "g079",
+      "key": "emailTitle",
+      "value": "Email me these posts"
+    },
+    {
+      "_key": "g080",
+      "key": "emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "g081",
+      "key": "emailLead",
+      "value": "All three posts and Google's posting steps, in your inbox, so you can post from your phone later."
+    },
+    {
+      "_key": "g082",
+      "key": "emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "g083",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "g084",
+      "key": "emailButton",
+      "value": "Email me these posts"
+    },
+    {
+      "_key": "g085",
+      "key": "emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with the posts addressed to you."
+    },
+    {
+      "_key": "en-privacy",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "en-saved",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your posts."
+    },
+    {
+      "_key": "en-failed",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with the posts."
+    },
+    {
+      "_key": "g086",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "g087",
+      "key": "copyAll",
+      "value": "Copy all three"
+    },
+    {
+      "_key": "g088",
+      "key": "copiedAll",
+      "value": "All three posts are copied."
+    },
+    {
+      "_key": "g089",
+      "key": "emailSubject",
+      "value": "Your Google posts for {business}"
+    },
+    {
+      "_key": "g090",
+      "key": "emailStepsHeading",
+      "value": "How to post it on Google"
+    },
+    {
+      "_key": "g091",
+      "key": "stepsTitle",
+      "value": "Eight steps, in Google's own order"
+    },
+    {
+      "_key": "g092",
+      "key": "stepsMark",
+      "value": "Eight steps"
+    },
+    {
+      "_key": "g093",
+      "key": "stepsLead",
+      "value": "A simplified drawing of the Add post screen, beside the steps from Google Business Profile Help."
+    },
+    {
+      "_key": "g094",
+      "key": "drawAdd",
+      "value": "Add post"
+    },
+    {
+      "_key": "g095",
+      "key": "drawPhoto",
+      "value": "Add your photo"
+    },
+    {
+      "_key": "g096",
+      "key": "drawPaste",
+      "value": "Paste your post here"
+    },
+    {
+      "_key": "g097",
+      "key": "drawButton",
+      "value": "Button: Call now"
+    },
+    {
+      "_key": "g098",
+      "key": "drawPost",
+      "value": "Post"
+    },
+    {
+      "_key": "g099",
+      "key": "step1",
+      "value": "Go to your Business Profile"
+    },
+    {
+      "_key": "g100",
+      "key": "step1Hint",
+      "value": "It must be verified, or your post stays Pending."
+    },
+    {
+      "_key": "g101",
+      "key": "step2",
+      "value": "Select Posts, then Add post"
+    },
+    {
+      "_key": "g103",
+      "key": "step3",
+      "value": "Choose Update, Offer or Event"
+    },
+    {
+      "_key": "g104",
+      "key": "step3Hint",
+      "value": "Match the draft you copied."
+    },
+    {
+      "_key": "g105",
+      "key": "step4",
+      "value": "Add the button or coupon code"
+    },
+    {
+      "_key": "g106",
+      "key": "step4Hint",
+      "value": "Use the suggested button. Offers take a coupon code instead."
+    },
+    {
+      "_key": "g107",
+      "key": "step5",
+      "value": "Paste the title and text, set dates, add your photo"
+    },
+    {
+      "_key": "g108",
+      "key": "step5Hint",
+      "value": "You can also turn on Schedule this post, or Repeats."
+    },
+    {
+      "_key": "g109",
+      "key": "step6",
+      "value": "Select Post"
+    },
+    {
+      "_key": "g111",
+      "key": "step7",
+      "value": "Share it to your other profiles, or select Skip"
+    },
+    {
+      "_key": "g113",
+      "key": "step8",
+      "value": "Check the status: Live, Pending or Not approved"
+    },
+    {
+      "_key": "g114",
+      "key": "step8Hint",
+      "value": "If it is not approved, the marker names the rule. Edit and post again."
+    },
+    {
+      "_key": "g115",
+      "key": "nextTitle",
+      "value": "After you post"
+    },
+    {
+      "_key": "g116",
+      "key": "nextMark",
+      "value": "After you post"
+    },
+    {
+      "_key": "g117",
+      "key": "nextLead",
+      "value": "Google reviews every post. Posts older than 6 months are archived unless a date range is set."
+    },
+    {
+      "_key": "g118",
+      "key": "statusPending",
+      "value": "Pending"
+    },
+    {
+      "_key": "g119",
+      "key": "statusPendingText",
+      "value": "Google is reviewing it, or your profile is not verified yet."
+    },
+    {
+      "_key": "g120",
+      "key": "statusLive",
+      "value": "Live"
+    },
+    {
+      "_key": "g121",
+      "key": "statusLiveText",
+      "value": "Customers see it in the Updates tab and on your profile."
+    },
+    {
+      "_key": "g122",
+      "key": "statusRejected",
+      "value": "Not approved"
+    },
+    {
+      "_key": "g123",
+      "key": "statusRejectedText",
+      "value": "A marker names the rule it broke. Edit and post again."
+    },
+    {
+      "_key": "g124",
+      "key": "rejectTitle",
+      "value": "Keep it from being rejected"
+    },
+    {
+      "_key": "g125",
+      "key": "reject1",
+      "value": "No phone number, email or social handle in the text"
+    },
+    {
+      "_key": "g126",
+      "key": "reject1Text",
+      "value": "Google may remove posts with contact details. The Call now button uses your profile's number."
+    },
+    {
+      "_key": "g127",
+      "key": "reject2",
+      "value": "Your own photo, not stock"
+    },
+    {
+      "_key": "g128",
+      "key": "reject2Text",
+      "value": "In a 2021 study of 1,000+ posts, stock photos drew about 5.6 times fewer clicks."
+    },
+    {
+      "_key": "g129",
+      "key": "reject3",
+      "value": "No keyword stuffing"
+    },
+    {
+      "_key": "g130",
+      "key": "reject3Text",
+      "value": "Experts rate keyword-stuffed posts a suspension risk for your profile."
+    },
+    {
+      "_key": "g131",
+      "key": "reject4",
+      "value": "Links to your own site"
+    },
+    {
+      "_key": "g132",
+      "key": "reject4Text",
+      "value": "Google asks that links go to trusted sites."
+    },
+    {
+      "_key": "g133",
+      "key": "whyTitle",
+      "value": "Deals get the clicks"
+    },
+    {
+      "_key": "g134",
+      "key": "whyMark",
+      "value": "Deals"
+    },
+    {
+      "_key": "g135",
+      "key": "whyLead",
+      "value": "What the evidence on Google posts says, and what it does not."
+    },
+    {
+      "_key": "g136",
+      "key": "whyStat",
+      "value": "3.06"
+    },
+    {
+      "_key": "g137",
+      "key": "whyStatText",
+      "value": "profile clicks per offer post, against 0.76 for a plain update."
+    },
+    {
+      "_key": "g138",
+      "key": "whyStatSource",
+      "value": "Sterling Sky, about 1,000 posts, 2021 data. Observed, not a controlled test."
+    },
+    {
+      "_key": "g139",
+      "key": "whyDo",
+      "value": "What posts do"
+    },
+    {
+      "_key": "g140",
+      "key": "whyDoText",
+      "value": "Keep your profile current, and give people who found you one more reason to call."
+    },
+    {
+      "_key": "g141",
+      "key": "whyDont",
+      "value": "What they do not do"
+    },
+    {
+      "_key": "g142",
+      "key": "whyDontText",
+      "value": "Move you up the map. No test has shown that, and Google does not say so."
+    },
+    {
+      "_key": "g143",
+      "key": "whyTakes",
+      "value": "What it takes"
+    },
+    {
+      "_key": "g144",
+      "key": "whyTakesText",
+      "value": "A few minutes, one of your own photos and a draft you have made your own."
+    },
+    {
+      "_key": "g145",
+      "key": "sourcesLabel",
+      "value": "Sources."
+    },
+    {
+      "_key": "pt000",
+      "key": "update1Title",
+      "value": "Many {town} homes were built before 1980"
+    },
+    {
+      "_key": "pt001",
+      "key": "update1For",
+      "value": "home"
+    },
+    {
+      "_key": "pt002",
+      "key": "update1",
+      "value": "{pre1980Share} of homes in {town} went up before 1980, more than the {countyPre1980Share} across {county}. {promise} {nextStep}"
+    },
+    {
+      "_key": "pt003",
+      "key": "update2Title",
+      "value": "{headline} in {town}"
+    },
+    {
+      "_key": "pt004",
+      "key": "update2For",
+      "value": "home"
+    },
+    {
+      "_key": "pt005",
+      "key": "update2",
+      "value": "{town} has about {homes} homes, and we work on houses like these. {promise} {nextStep}"
+    },
+    {
+      "_key": "pt006",
+      "key": "offer1For",
+      "value": "home"
+    },
+    {
+      "_key": "pt007",
+      "key": "offer1",
+      "value": "{deal} for homes in {town}, where {pre1980Share} of houses were built before 1980. {promise} {nextOffer}"
+    },
+    {
+      "_key": "pt008",
+      "key": "event1For",
+      "value": "home"
+    },
+    {
+      "_key": "pt009",
+      "key": "event1",
+      "value": "Come meet our team at {place}. {pre1980Share} of {town} homes were built before 1980, so bring your questions about older houses. {nextEvent}"
+    },
+    {
+      "_key": "pt010",
+      "key": "plainUpdateTitle",
+      "value": "{headline} in {town}"
+    },
+    {
+      "_key": "pt011",
+      "key": "plainUpdate",
+      "value": "{promise} {nextStep}"
+    },
+    {
+      "_key": "pt012",
+      "key": "plainOffer",
+      "value": "{deal} for customers in {town}. {promise} {nextOffer}"
+    },
+    {
+      "_key": "pt013",
+      "key": "plainEvent",
+      "value": "Come meet us at {place}. {promise} Everyone in {town} is welcome. {nextEvent}"
+    },
+    {
+      "_key": "pt014",
+      "key": "nextCall",
+      "value": "Tap Call now and we will set up a time."
+    },
+    {
+      "_key": "pt015",
+      "key": "nextBook",
+      "value": "Tap Book to pick a time that suits you."
+    },
+    {
+      "_key": "pt016",
+      "key": "nextOrder",
+      "value": "Tap Order online to order ahead."
+    },
+    {
+      "_key": "pt017",
+      "key": "nextLearn",
+      "value": "Tap Learn more for the details."
+    },
+    {
+      "_key": "pt018",
+      "key": "nextOffer",
+      "value": "Mention this post when you get in touch."
+    },
+    {
+      "_key": "pt900",
+      "key": "nextEventCall",
+      "value": "Tap Call now with any questions."
+    },
+    {
+      "_key": "pt019",
+      "key": "promiseHome",
+      "value": "[What you do and what customers get, in one sentence.]"
+    },
+    {
+      "_key": "pt020",
+      "key": "promiseBook",
+      "value": "[What you offer at an appointment, in one sentence.]"
+    },
+    {
+      "_key": "pt021",
+      "key": "promiseOrder",
+      "value": "[What you make and what to try first, in one sentence.]"
+    },
+    {
+      "_key": "pt022",
+      "key": "promiseLocal",
+      "value": "[What you do and what customers get, in one sentence.]"
+    },
+    {
+      "_key": "pt023",
+      "key": "promiseRoofing",
+      "value": "We check shingles, flashing and vents, and send you photos of what we find."
+    },
+    {
+      "_key": "pt024",
+      "key": "promisePlumbing",
+      "value": "We find the leak or clog, give you the price first, and clean up after."
+    },
+    {
+      "_key": "pt025",
+      "key": "promiseElectrical",
+      "value": "We check panels, outlets and wiring, and explain the fix before we start."
+    },
+    {
+      "_key": "pt026",
+      "key": "promiseHvac",
+      "value": "We tune up heating and cooling systems before the season turns, so they are ready when you need them."
+    },
+    {
+      "_key": "pt027",
+      "key": "promiseLandscaping",
+      "value": "We handle mowing, planting and seasonal cleanups, and leave your yard tidy."
+    },
+    {
+      "_key": "pt028",
+      "key": "promiseContractor",
+      "value": "We plan kitchens, baths and basements with you and put the estimate in writing first."
+    },
+    {
+      "_key": "pt029",
+      "key": "promisePainting",
+      "value": "We prep, patch and paint inside and out, and cover your floors and furniture."
+    },
+    {
+      "_key": "pt030",
+      "key": "promiseCleaning",
+      "value": "We bring our own supplies and work from a checklist you can see."
+    },
+    {
+      "_key": "pt031",
+      "key": "promisePest",
+      "value": "We find where pests get in, treat it, and show you how to keep them out."
+    },
+    {
+      "_key": "pt032",
+      "key": "promiseLocksmith",
+      "value": "We rekey and replace locks, and get you back inside without damage."
+    },
+    {
+      "_key": "pt033",
+      "key": "promiseMoving",
+      "value": "We wrap, load and move your things, and give you the price up front."
+    },
+    {
+      "_key": "pt034",
+      "key": "promiseDentist",
+      "value": "We offer cleanings, checkups and visits for tooth pain."
+    },
+    {
+      "_key": "pt035",
+      "key": "promiseSalon",
+      "value": "We do cuts, color and styling, and talk through the look before we start."
+    },
+    {
+      "_key": "pt036",
+      "key": "promiseBarber",
+      "value": "We do cuts, fades and beard trims."
+    },
+    {
+      "_key": "pt037",
+      "key": "promiseChiropractor",
+      "value": "We look at what is causing your back or neck pain and explain a plan before treatment."
+    },
+    {
+      "_key": "pt038",
+      "key": "promiseVet",
+      "value": "We care for dogs and cats with checkups, vaccines and sick visits."
+    },
+    {
+      "_key": "pt039",
+      "key": "promiseGym",
+      "value": "We have classes and coaching for every level, including people just starting out."
+    },
+    {
+      "_key": "pt040",
+      "key": "promiseLawyer",
+      "value": "We explain your options in plain language at the first meeting."
+    },
+    {
+      "_key": "pt041",
+      "key": "promiseAccounting",
+      "value": "We prepare taxes and keep the books, so you know where you stand."
+    },
+    {
+      "_key": "pt042",
+      "key": "promiseInsurance",
+      "value": "We compare coverage for your home, car and business and explain the differences."
+    },
+    {
+      "_key": "pt043",
+      "key": "promiseRealEstate",
+      "value": "We help you price, list and sell, or find the right home to buy."
+    },
+    {
+      "_key": "pt044",
+      "key": "promiseRestaurant",
+      "value": "Our kitchen makes [dish] fresh every day."
+    },
+    {
+      "_key": "pt045",
+      "key": "promiseBakery",
+      "value": "We bake [item] fresh every morning."
+    },
+    {
+      "_key": "pt046",
+      "key": "promiseFlorist",
+      "value": "We make arrangements for birthdays, weddings and sympathy."
+    },
+    {
+      "_key": "pt047",
+      "key": "promiseAuto",
+      "value": "We fix brakes, check engines and change oil, and call you before any extra work."
+    },
+    {
+      "_key": "pt048",
+      "key": "headlineHome",
+      "value": "Home services"
+    },
+    {
+      "_key": "pt049",
+      "key": "headlineBook",
+      "value": "Now booking"
+    },
+    {
+      "_key": "pt050",
+      "key": "headlineOrder",
+      "value": "Fresh this week"
+    },
+    {
+      "_key": "pt051",
+      "key": "headlineLocal",
+      "value": "Open for business"
+    },
+    {
+      "_key": "pt052",
+      "key": "headlineRoofing",
+      "value": "Roof checks and repairs"
+    },
+    {
+      "_key": "pt053",
+      "key": "headlinePlumbing",
+      "value": "Plumbing repairs"
+    },
+    {
+      "_key": "pt054",
+      "key": "headlineElectrical",
+      "value": "Electrical work"
+    },
+    {
+      "_key": "pt055",
+      "key": "headlineHvac",
+      "value": "Heating and cooling service"
+    },
+    {
+      "_key": "pt056",
+      "key": "headlineLandscaping",
+      "value": "Lawn and garden care"
+    },
+    {
+      "_key": "pt057",
+      "key": "headlineContractor",
+      "value": "Home remodeling"
+    },
+    {
+      "_key": "pt058",
+      "key": "headlinePainting",
+      "value": "House painting"
+    },
+    {
+      "_key": "pt059",
+      "key": "headlineCleaning",
+      "value": "House cleaning"
+    },
+    {
+      "_key": "pt060",
+      "key": "headlinePest",
+      "value": "Pest control"
+    },
+    {
+      "_key": "pt061",
+      "key": "headlineLocksmith",
+      "value": "Locks and lockouts"
+    },
+    {
+      "_key": "pt062",
+      "key": "headlineMoving",
+      "value": "Local moves"
+    },
+    {
+      "_key": "pt063",
+      "key": "headlineDentist",
+      "value": "Dental visits"
+    },
+    {
+      "_key": "pt064",
+      "key": "headlineSalon",
+      "value": "Hair appointments"
+    },
+    {
+      "_key": "pt065",
+      "key": "headlineBarber",
+      "value": "Haircuts"
+    },
+    {
+      "_key": "pt066",
+      "key": "headlineChiropractor",
+      "value": "Back and neck care"
+    },
+    {
+      "_key": "pt067",
+      "key": "headlineVet",
+      "value": "Pet care"
+    },
+    {
+      "_key": "pt068",
+      "key": "headlineGym",
+      "value": "Classes and coaching"
+    },
+    {
+      "_key": "pt069",
+      "key": "headlineLawyer",
+      "value": "Legal help"
+    },
+    {
+      "_key": "pt070",
+      "key": "headlineAccounting",
+      "value": "Tax and bookkeeping help"
+    },
+    {
+      "_key": "pt071",
+      "key": "headlineInsurance",
+      "value": "Insurance quotes"
+    },
+    {
+      "_key": "pt072",
+      "key": "headlineRealEstate",
+      "value": "Buying and selling homes"
+    },
+    {
+      "_key": "pt073",
+      "key": "headlineRestaurant",
+      "value": "Fresh from our kitchen"
+    },
+    {
+      "_key": "pt074",
+      "key": "headlineBakery",
+      "value": "Fresh baking"
+    },
+    {
+      "_key": "pt075",
+      "key": "headlineFlorist",
+      "value": "Flowers for every occasion"
+    },
+    {
+      "_key": "pt076",
+      "key": "headlineAuto",
+      "value": "Car repairs"
+    },
+    {
+      "_key": "g170",
+      "key": "fillDeal",
+      "value": "[what the deal is]"
+    },
+    {
+      "_key": "g171",
+      "key": "fillPlace",
+      "value": "[place]"
+    },
+    {
+      "_key": "g172",
+      "key": "townFallback",
+      "value": "the {zip} area"
+    },
+    {
+      "_key": "g173",
+      "key": "tradeFallback",
+      "value": "local business"
+    },
+    {
+      "_key": "h0",
+      "key": "heroTitle",
+      "value": "Google Post Generator"
+    },
+    {
+      "_key": "h1",
+      "key": "heroMark",
+      "value": "Post Generator"
+    },
+    {
+      "_key": "h2",
+      "key": "heroLead",
+      "value": "Three ready-to-post Google posts for your business: an update, an offer and an event, each built on a real Census fact about the homes in your ZIP Code."
+    },
+    {
+      "_key": "h3",
+      "key": "faqTitle",
+      "value": "Questions about Google posts"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s1",
+      "label": "Post types, fields and statuses: Google Business Profile Help 7342169",
+      "url": "https://support.google.com/business/answer/7342169"
+    },
+    {
+      "_key": "s2",
+      "label": "Posting steps and scheduling: Google Business Profile Help 7662907",
+      "url": "https://support.google.com/business/answer/7662907"
+    },
+    {
+      "_key": "s3",
+      "label": "Contact details and buttons: Google Business Profile Help 7213077",
+      "url": "https://support.google.com/business/answer/7213077"
+    },
+    {
+      "_key": "s4",
+      "label": "Prohibited content: Google Maps content policy 7400114",
+      "url": "https://support.google.com/contributionpolicy/answer/7400114"
+    },
+    {
+      "_key": "s5",
+      "label": "Ranking: Google Business Profile Help 7091",
+      "url": "https://support.google.com/business/answer/7091"
+    },
+    {
+      "_key": "s6",
+      "label": "Clicks per post: Sterling Sky, Google Posts study, 2023",
+      "url": "https://www.sterlingsky.ca/google-posts/"
+    },
+    {
+      "_key": "s7",
+      "label": "Keyword stuffing: Whitespark Local Search Ranking Factors 2026",
+      "url": "https://whitespark.ca/local-search-ranking-factors/"
+    },
+    {
+      "_key": "s8",
+      "label": "Homes in your ZIP Code: U.S. Census Bureau, American Community Survey 2020 to 2024 5-year estimates",
+      "url": "https://www.census.gov/programs-surveys/acs"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "faqWhatIsPost",
+      "_type": "faqItem",
+      "question": "What is a Google Business Profile post?",
+      "answer": "A short update you publish on your Google Business Profile, the free listing that shows your business on Google Search and Google Maps. Google offers three kinds of post: updates, offers and events. An update can carry a description, a photo or video, and a button that links to your website."
+    },
+    {
+      "_key": "faqWhereShown",
+      "_type": "faqItem",
+      "question": "Where do customers see my posts?",
+      "answer": "On your Business Profile in Google Search and Google Maps. On a phone they appear in the Updates or Overview tab; on a computer, in the From the owner section. Posts older than six months are archived unless you set a date range."
+    },
+    {
+      "_key": "faqWhyPost",
+      "_type": "faqItem",
+      "question": "Why should my business post at all?",
+      "answer": "Posts keep your profile current and give people who already found you one more reason to call. No test has shown that posts change where your profile ranks, and Google does not say they do, so write them for customers."
+    },
+    {
+      "_key": "faqWhyLocal",
+      "_type": "faqItem",
+      "question": "Why build a post on a local figure?",
+      "answer": "A post any business could run, such as \"Call us for all your plumbing needs,\" tells a customer nothing new. A post that says how old the homes in their own ZIP Code are speaks to their house, names its source, and gives them a reason to have it checked. Google also asks posts to avoid text that adds no value."
+    },
+    {
+      "_key": "faqHowOften",
+      "_type": "faqItem",
+      "question": "How often should I post?",
+      "answer": "Google sets no schedule. Posts older than six months are archived unless a date range is set, so post again well before then, and whenever you have news, an offer or an event. You can also schedule a post ahead of time or set one to repeat."
+    },
+    {
+      "_key": "faqHowPublish",
+      "_type": "faqItem",
+      "question": "How do I publish a draft?",
+      "answer": "Copy a draft here and replace the words in brackets. Open your Business Profile, select Posts, then Add post, and choose the same post type. Add the suggested button or a coupon code, paste the title and text, set any dates, add a photo of your own work, then select Post. Google shows it as Pending, Live or Not approved."
+    },
+    {
+      "_key": "faqCost",
+      "_type": "faqItem",
+      "question": "What does this cost?",
+      "answer": "Nothing. This tool is free."
+    },
+    {
+      "_key": "f1",
+      "_type": "faqItem",
+      "question": "Where do the figures come from?",
+      "answer": "From the U.S. Census Bureau's American Community Survey 5-year estimates for your ZIP Code area and its county. The source and the date it was retrieved are named under the drafts and listed under Sources."
+    },
+    {
+      "_key": "f2",
+      "_type": "faqItem",
+      "question": "Why does a draft leave the figure out?",
+      "answer": "A figure appears only when the Census Bureau published it for your ZIP Code area and the area has enough homes for the estimate to mean something. A share that rounds to none or all of the homes is left out too. Without a figure, the draft is still written, just without it."
+    },
+    {
+      "_key": "f3",
+      "_type": "faqItem",
+      "question": "Does this tool use artificial intelligence (AI) to write the drafts?",
+      "answer": "No. Every draft is a template written by our team and filled with the Census figures for your listing's ZIP Code. Your business name is sent to Google to find your listing; nothing else you type leaves your browser."
+    },
+    {
+      "_key": "f4",
+      "_type": "faqItem",
+      "question": "Can I post a draft exactly as it is?",
+      "answer": "You can, but it reads better in your own words. Google's guidance for posts asks you to avoid auto-generated content, so add something only your business would say."
+    }
+  ]
+}

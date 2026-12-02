@@ -1,0 +1,1213 @@
+{
+  "_id": "toolPage-service-area-page-planner",
+  "_type": "toolPage",
+  "title": "Service Area Page Planner",
+  "slug": {
+    "_type": "slug",
+    "current": "service-area-page-planner"
+  },
+  "tool": "town-page-planner",
+  "description": "Plan your service area pages: rank the Maryland ZIP areas you serve, skip ones you already cover, get a title and local fact for each.",
+  "copy": [
+    {
+      "_key": "c00",
+      "key": "heroEyebrow",
+      "value": "Free tool for home-service contractors"
+    },
+    {
+      "_key": "c01",
+      "key": "heroTitle",
+      "value": "Plan your local pages and see which to build first"
+    },
+    {
+      "_key": "c02",
+      "key": "heroMark",
+      "value": "build first"
+    },
+    {
+      "_key": "c03",
+      "key": "heroLead",
+      "value": "A local page is a page on your website about your work in one town, so people searching there find you. This tool ranks the ZIP areas you serve and gives each page its own local fact."
+    },
+    {
+      "_key": "c05",
+      "key": "formTitle",
+      "value": "Service Area Page Planner: see which local pages to build first"
+    },
+    {
+      "_key": "c06",
+      "key": "formLead",
+      "value": "A local page is a page on your site about your work in one place. We rank every ZIP Code in your county so you know where to start."
+    },
+    {
+      "_key": "c07",
+      "key": "noScript",
+      "value": "The plan below is for Frederick County. Turn on JavaScript to plan another county or check your website."
+    },
+    {
+      "_key": "c08",
+      "key": "countyLabel",
+      "value": "Which county do you work in?"
+    },
+    {
+      "_key": "c15",
+      "key": "tradeLabel",
+      "value": "What work do you do?"
+    },
+    {
+      "_key": "c16",
+      "key": "trade238220",
+      "value": "Plumbing and HVAC"
+    },
+    {
+      "_key": "c17",
+      "key": "trade238160",
+      "value": "Roofing"
+    },
+    {
+      "_key": "c18",
+      "key": "trade238210",
+      "value": "Electrical"
+    },
+    {
+      "_key": "c19",
+      "key": "titleTrade238220",
+      "value": "Plumbing and HVAC Services"
+    },
+    {
+      "_key": "c20",
+      "key": "titleTrade238160",
+      "value": "Roofing Services"
+    },
+    {
+      "_key": "c21",
+      "key": "titleTrade238210",
+      "value": "Electrician Services"
+    },
+    {
+      "_key": "ttrade236118",
+      "key": "trade236118",
+      "value": "Home remodeling"
+    },
+    {
+      "_key": "ttrade238320",
+      "key": "trade238320",
+      "value": "Painting"
+    },
+    {
+      "_key": "ttrade561730",
+      "key": "trade561730",
+      "value": "Landscaping and lawn care"
+    },
+    {
+      "_key": "ttrade561720",
+      "key": "trade561720",
+      "value": "Cleaning services"
+    },
+    {
+      "_key": "ttrade561710",
+      "key": "trade561710",
+      "value": "Pest control"
+    },
+    {
+      "_key": "ttrade561622",
+      "key": "trade561622",
+      "value": "Locksmith"
+    },
+    {
+      "_key": "ttrade484210",
+      "key": "trade484210",
+      "value": "Moving"
+    },
+    {
+      "_key": "ttrade621210",
+      "key": "trade621210",
+      "value": "Dentist"
+    },
+    {
+      "_key": "ttrade621310",
+      "key": "trade621310",
+      "value": "Chiropractor"
+    },
+    {
+      "_key": "ttrade541110",
+      "key": "trade541110",
+      "value": "Lawyer"
+    },
+    {
+      "_key": "ttrade5412",
+      "key": "trade5412",
+      "value": "Accounting and tax preparation"
+    },
+    {
+      "_key": "ttrade524210",
+      "key": "trade524210",
+      "value": "Insurance agency"
+    },
+    {
+      "_key": "ttrade531210",
+      "key": "trade531210",
+      "value": "Real estate"
+    },
+    {
+      "_key": "ttrade541940",
+      "key": "trade541940",
+      "value": "Veterinarian"
+    },
+    {
+      "_key": "ttrade722511",
+      "key": "trade722511",
+      "value": "Restaurant"
+    },
+    {
+      "_key": "ttrade812112",
+      "key": "trade812112",
+      "value": "Hair and beauty salon"
+    },
+    {
+      "_key": "ttrade812111",
+      "key": "trade812111",
+      "value": "Barber"
+    },
+    {
+      "_key": "ttrade811111",
+      "key": "trade811111",
+      "value": "Auto repair"
+    },
+    {
+      "_key": "ttrade311811",
+      "key": "trade311811",
+      "value": "Bakery"
+    },
+    {
+      "_key": "ttrade453110",
+      "key": "trade453110",
+      "value": "Florist"
+    },
+    {
+      "_key": "ttrade713940",
+      "key": "trade713940",
+      "value": "Gym and fitness"
+    },
+    {
+      "_key": "ttitleTrade236118",
+      "key": "titleTrade236118",
+      "value": "Home Remodeling Services"
+    },
+    {
+      "_key": "ttitleTrade238320",
+      "key": "titleTrade238320",
+      "value": "Painting Services"
+    },
+    {
+      "_key": "ttitleTrade561730",
+      "key": "titleTrade561730",
+      "value": "Landscaping Services"
+    },
+    {
+      "_key": "ttitleTrade561720",
+      "key": "titleTrade561720",
+      "value": "Cleaning Services"
+    },
+    {
+      "_key": "ttitleTrade561710",
+      "key": "titleTrade561710",
+      "value": "Pest Control Services"
+    },
+    {
+      "_key": "ttitleTrade561622",
+      "key": "titleTrade561622",
+      "value": "Locksmith Services"
+    },
+    {
+      "_key": "ttitleTrade484210",
+      "key": "titleTrade484210",
+      "value": "Moving Services"
+    },
+    {
+      "_key": "ttitleTrade621210",
+      "key": "titleTrade621210",
+      "value": "Dental Care"
+    },
+    {
+      "_key": "ttitleTrade621310",
+      "key": "titleTrade621310",
+      "value": "Chiropractic Care"
+    },
+    {
+      "_key": "ttitleTrade541110",
+      "key": "titleTrade541110",
+      "value": "Legal Services"
+    },
+    {
+      "_key": "ttitleTrade5412",
+      "key": "titleTrade5412",
+      "value": "Accounting and Tax Services"
+    },
+    {
+      "_key": "ttitleTrade524210",
+      "key": "titleTrade524210",
+      "value": "Insurance Services"
+    },
+    {
+      "_key": "ttitleTrade531210",
+      "key": "titleTrade531210",
+      "value": "Real Estate Services"
+    },
+    {
+      "_key": "ttitleTrade541940",
+      "key": "titleTrade541940",
+      "value": "Veterinary Care"
+    },
+    {
+      "_key": "ttitleTrade722511",
+      "key": "titleTrade722511",
+      "value": "Restaurant"
+    },
+    {
+      "_key": "ttitleTrade812112",
+      "key": "titleTrade812112",
+      "value": "Hair and Beauty Salon"
+    },
+    {
+      "_key": "ttitleTrade812111",
+      "key": "titleTrade812111",
+      "value": "Barber Shop"
+    },
+    {
+      "_key": "ttitleTrade811111",
+      "key": "titleTrade811111",
+      "value": "Auto Repair"
+    },
+    {
+      "_key": "ttitleTrade311811",
+      "key": "titleTrade311811",
+      "value": "Bakery"
+    },
+    {
+      "_key": "ttitleTrade453110",
+      "key": "titleTrade453110",
+      "value": "Florist"
+    },
+    {
+      "_key": "ttitleTrade713940",
+      "key": "titleTrade713940",
+      "value": "Fitness Training"
+    },
+    {
+      "_key": "c22",
+      "key": "rankByLabel",
+      "value": "Put first the ZIP Codes with the most"
+    },
+    {
+      "_key": "c23",
+      "key": "rankPre1980",
+      "value": "homes built before 1980"
+    },
+    {
+      "_key": "c24",
+      "key": "rankUnits",
+      "value": "all homes"
+    },
+    {
+      "_key": "c25",
+      "key": "rankOwner",
+      "value": "owner-occupied homes"
+    },
+    {
+      "_key": "c26",
+      "key": "siteLabel",
+      "value": "Your website"
+    },
+    {
+      "_key": "c27",
+      "key": "siteHint",
+      "value": "Optional. We mark the ZIP Codes that already have a page."
+    },
+    {
+      "_key": "c28",
+      "key": "errSite",
+      "value": "Enter a website address, such as example.com."
+    },
+    {
+      "_key": "c29",
+      "key": "runLabel",
+      "value": "Plan my pages"
+    },
+    {
+      "_key": "c34",
+      "key": "planLoading",
+      "value": "Loading the figures for {county}."
+    },
+    {
+      "_key": "c35",
+      "key": "planError",
+      "value": "We could not load the figures for {county}. Try again in a moment."
+    },
+    {
+      "_key": "c36",
+      "key": "planEmpty",
+      "value": "None of these ZIP areas has a Census estimate to rank by. Try another area or measure."
+    },
+    {
+      "_key": "c37",
+      "key": "tierNow",
+      "value": "Build now"
+    },
+    {
+      "_key": "c38",
+      "key": "tierNext",
+      "value": "Next"
+    },
+    {
+      "_key": "c39",
+      "key": "tierLater",
+      "value": "Later"
+    },
+    {
+      "_key": "c43",
+      "key": "tierCount",
+      "value": "{count} ZIP areas"
+    },
+    {
+      "_key": "c75",
+      "key": "tierCountOne",
+      "value": "1 ZIP area"
+    },
+    {
+      "_key": "c45",
+      "key": "rankLabel",
+      "value": "#{rank}"
+    },
+    {
+      "_key": "c46",
+      "key": "zipLabel",
+      "value": "ZIP {zip}"
+    },
+    {
+      "_key": "c47",
+      "key": "metricPre1980",
+      "value": "{count} homes built before 1980"
+    },
+    {
+      "_key": "c48",
+      "key": "metricUnits",
+      "value": "{count} homes"
+    },
+    {
+      "_key": "c49",
+      "key": "metricOwner",
+      "value": "{count} owner-occupied homes"
+    },
+    {
+      "_key": "c50",
+      "key": "notePre1980",
+      "value": "{share} of its {homes} homes"
+    },
+    {
+      "_key": "c51",
+      "key": "noteOwner",
+      "value": "{share} of its occupied homes"
+    },
+    {
+      "_key": "c76",
+      "key": "noteSmall",
+      "value": "Only {homes} homes, fewer than the {min} needed to quote shares from the Census estimates."
+    },
+    {
+      "_key": "c77",
+      "key": "shareUnder",
+      "value": "under {share}"
+    },
+    {
+      "_key": "c78",
+      "key": "shareOver",
+      "value": "over {share}"
+    },
+    {
+      "_key": "c52",
+      "key": "factPre1980Share",
+      "value": "Page fact: {share} of homes here were built before 1980, against {countyShare} across {county}."
+    },
+    {
+      "_key": "c53",
+      "key": "factOwnerShare",
+      "value": "Page fact: {share} of occupied homes here are lived in by their owners, against {countyShare} across {county}."
+    },
+    {
+      "_key": "c54",
+      "key": "factSaleMedian",
+      "value": "Page fact: the median recorded home sale here since {since} was {median}, across {sales} sales. Each home counts only by its latest recorded transfer, so a property sold twice counts once, at its later price."
+    },
+    {
+      "_key": "c55",
+      "key": "factHomes",
+      "value": "Page fact: this ZIP area has {homes} homes."
+    },
+    {
+      "_key": "c56",
+      "key": "factNone",
+      "value": "No figure sets this ZIP area apart. Give its page a local detail of your own."
+    },
+    {
+      "_key": "c57",
+      "key": "titleLabel",
+      "value": "Suggested page title"
+    },
+    {
+      "_key": "c58",
+      "key": "titlePattern",
+      "value": "{trade} in {town}, MD {zip}"
+    },
+    {
+      "_key": "c59",
+      "key": "excludedMissing",
+      "value": "Left out: {count} ZIP areas with no Census estimate for this measure ({zips})."
+    },
+    {
+      "_key": "c79",
+      "key": "excludedMissingOne",
+      "value": "Left out: 1 ZIP area with no Census estimate for this measure ({zips})."
+    },
+    {
+      "_key": "c60",
+      "key": "excludedNoHomes",
+      "value": "Left out: {count} ZIP areas with no homes on record, such as post office box or campus ZIP Codes ({zips})."
+    },
+    {
+      "_key": "c80",
+      "key": "excludedNoHomesOne",
+      "value": "Left out: 1 ZIP area with no homes on record, such as a post office box or campus ZIP Code ({zips})."
+    },
+    {
+      "_key": "c81",
+      "key": "excludedZero",
+      "value": "Left out: {count} ZIP areas with no {measure} in the Census estimates ({zips})."
+    },
+    {
+      "_key": "c82",
+      "key": "excludedZeroOne",
+      "value": "Left out: 1 ZIP area with no {measure} in the Census estimates ({zips})."
+    },
+    {
+      "_key": "c61",
+      "key": "siteLoading",
+      "value": "Reading the sitemap of {site}."
+    },
+    {
+      "_key": "c62",
+      "key": "siteError",
+      "value": "We could not read {site}. Check the address and try again."
+    },
+    {
+      "_key": "c63",
+      "key": "siteNotFound",
+      "value": "We found no sitemap on {site}, so we cannot tell which pages it has."
+    },
+    {
+      "_key": "c64",
+      "key": "siteBadRequest",
+      "value": "We cannot check {site}. Enter your public website address."
+    },
+    {
+      "_key": "c65",
+      "key": "siteRateLimited",
+      "value": "Too many website checks from your connection. Try again in a few minutes."
+    },
+    {
+      "_key": "c67",
+      "key": "siteTruncated",
+      "value": "Your sitemap is large, so we read only part of it. Some pages may be missing from these results."
+    },
+    {
+      "_key": "c70",
+      "key": "adviceTitle",
+      "value": "Make every local page different"
+    },
+    {
+      "_key": "c71",
+      "key": "adviceBody",
+      "value": "Google's spam policies call pages built to rank for similar searches doorway abuse. Their examples include pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. A page that only swaps the town name on one template risks looking like that, so open each page with its own local fact and the work you do there."
+    },
+    {
+      "_key": "c72",
+      "key": "sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "c73",
+      "key": "fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "c74",
+      "key": "faqTitle",
+      "value": "Questions about local pages and the planner"
+    },
+    {
+      "_key": "s901",
+      "key": "formMark",
+      "value": "Service Area Page Planner:"
+    },
+    {
+      "_key": "s905",
+      "key": "rankBtnPre1980",
+      "value": "older homes"
+    },
+    {
+      "_key": "s906",
+      "key": "rankBtnUnits",
+      "value": "homes"
+    },
+    {
+      "_key": "s907",
+      "key": "rankBtnOwner",
+      "value": "homeowners"
+    },
+    {
+      "_key": "s908",
+      "key": "mapLabel",
+      "value": "{county} ZIP Codes shaded by build order"
+    },
+    {
+      "_key": "s909",
+      "key": "legendNone",
+      "value": "No homes on record"
+    },
+    {
+      "_key": "s910",
+      "key": "legendCount",
+      "value": "{label}: {count}"
+    },
+    {
+      "_key": "s911",
+      "key": "wygTitle",
+      "value": "What the Service Area Page Planner gives you"
+    },
+    {
+      "_key": "s912",
+      "key": "wygMark",
+      "value": "gives you"
+    },
+    {
+      "_key": "s913",
+      "key": "wygLead",
+      "value": "A build order for your local pages, and a title and local fact for each one."
+    },
+    {
+      "_key": "s914",
+      "key": "wygMapTitle",
+      "value": "Which local pages to build first"
+    },
+    {
+      "_key": "s915",
+      "key": "wygMapText",
+      "value": "ZIP Codes with the most older homes come first."
+    },
+    {
+      "_key": "s916",
+      "key": "wygTiersTitle",
+      "value": "Now, next and later"
+    },
+    {
+      "_key": "s917",
+      "key": "wygTiersText",
+      "value": "Towns grouped so you can build a few at a time."
+    },
+    {
+      "_key": "s918",
+      "key": "wygPageTitle",
+      "value": "A head start on every page"
+    },
+    {
+      "_key": "s919",
+      "key": "wygPageText",
+      "value": "A title and a Census fact only that town has."
+    },
+    {
+      "_key": "s920",
+      "key": "wygTitleLabel",
+      "value": "Page title"
+    },
+    {
+      "_key": "s921",
+      "key": "wygFactLabel",
+      "value": "Local fact to lead with"
+    },
+    {
+      "_key": "s922",
+      "key": "planTitleN",
+      "value": "Build these {count} pages now"
+    },
+    {
+      "_key": "s923",
+      "key": "planMarkN",
+      "value": "{count} pages"
+    },
+    {
+      "_key": "s924",
+      "key": "planTitleOne",
+      "value": "Build this page now"
+    },
+    {
+      "_key": "s925",
+      "key": "planMarkOne",
+      "value": "this page"
+    },
+    {
+      "_key": "s926",
+      "key": "planLead",
+      "value": "{total} ZIP Codes in {area}, split into thirds by {measure}."
+    },
+    {
+      "_key": "s927",
+      "key": "planListTitle",
+      "value": "Build now, most {measure} first"
+    },
+    {
+      "_key": "s928",
+      "key": "pagesTitle",
+      "value": "A title and a local fact for each page"
+    },
+    {
+      "_key": "s929",
+      "key": "pagesMark",
+      "value": "a local fact"
+    },
+    {
+      "_key": "s930",
+      "key": "pagesLead",
+      "value": "Your first pages, with whether your site already has one."
+    },
+    {
+      "_key": "s931",
+      "key": "pageOnSite",
+      "value": "On your site"
+    },
+    {
+      "_key": "s932",
+      "key": "pageNoSite",
+      "value": "No page yet"
+    },
+    {
+      "_key": "s933",
+      "key": "adviceMark",
+      "value": "different"
+    },
+    {
+      "_key": "s934",
+      "key": "adviceBarsTitle",
+      "value": "Share of homes built before 1980, your Build now pages"
+    },
+    {
+      "_key": "s935",
+      "key": "adviceCounty",
+      "value": "{county} as a whole: {share}."
+    },
+    {
+      "_key": "em01",
+      "key": "emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "em02",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "em03",
+      "key": "emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "em04",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "em05",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "em06",
+      "key": "emailMore",
+      "value": "See the full results: {link}"
+    },
+    {
+      "_key": "em07",
+      "key": "emailTitle",
+      "value": "Email me my local page plan"
+    },
+    {
+      "_key": "em08",
+      "key": "emailLead",
+      "value": "Your ZIP Codes in build order, with a page title and a local fact for each, in your inbox."
+    },
+    {
+      "_key": "em09",
+      "key": "emailButton",
+      "value": "Email me my local page plan"
+    },
+    {
+      "_key": "em10",
+      "key": "emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with your plan addressed to you."
+    },
+    {
+      "_key": "em11",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your plan."
+    },
+    {
+      "_key": "em12",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with your plan."
+    },
+    {
+      "_key": "em13",
+      "key": "emailSubject",
+      "value": "Local page plan for {name}"
+    },
+    {
+      "_key": "em14",
+      "key": "emailSubjectBlank",
+      "value": "Your local page plan"
+    },
+    {
+      "_key": "c83",
+      "key": "lpBenTitle",
+      "value": "What a real local page does for you"
+    },
+    {
+      "_key": "c84",
+      "key": "lpBenMark",
+      "value": "real local page"
+    },
+    {
+      "_key": "c85",
+      "key": "lpBenLead",
+      "value": "A local page shows people in one place that you work there, with proof."
+    },
+    {
+      "_key": "c86",
+      "key": "lpBenCustTitle",
+      "value": "For customers"
+    },
+    {
+      "_key": "c87",
+      "key": "lpBenCustText",
+      "value": "It answers the two things they search for: do you work here, and what have you done here. That is the people-first content Google asks for."
+    },
+    {
+      "_key": "c88",
+      "key": "lpBenCustSource",
+      "value": "Source: Google Search Central, creating helpful, people-first content (updated Oct 5, 2026)."
+    },
+    {
+      "_key": "c89",
+      "key": "lpBenSearchTitle",
+      "value": "For local search"
+    },
+    {
+      "_key": "c90",
+      "key": "lpBenSearchText",
+      "value": "It may help you show up in that place. Local search experts report this in Whitespark's 2026 Local Search Ranking Factors survey of 47 experts."
+    },
+    {
+      "_key": "c91",
+      "key": "lpBenSearchNote",
+      "value": "That is expert experience, not a measured test. Google lists relevance, distance and prominence as local ranking factors and does not name local pages."
+    },
+    {
+      "_key": "c92",
+      "key": "lpRiskTitle",
+      "value": "What gets a local page ignored"
+    },
+    {
+      "_key": "c93",
+      "key": "lpRiskMark",
+      "value": "ignored"
+    },
+    {
+      "_key": "c94",
+      "key": "lpRiskLead",
+      "value": "Google treats copied local pages as spam. Sites that break the rule can rank lower or drop out of results."
+    },
+    {
+      "_key": "c95",
+      "key": "lpRiskPolicy",
+      "value": "Google spam policies, doorway abuse"
+    },
+    {
+      "_key": "c96",
+      "key": "lpRiskQuote1",
+      "value": "Having multiple domain names or pages targeted at specific regions or cities that funnel users to one page"
+    },
+    {
+      "_key": "c97",
+      "key": "lpRiskQuote2",
+      "value": "Creating substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy"
+    },
+    {
+      "_key": "c98",
+      "key": "lpRiskSource",
+      "value": "Google Search Central, spam policies (updated Nov 23, 2026). Scaled content abuse in the same policy covers many pages made by template or AI that add no value."
+    },
+    {
+      "_key": "c99",
+      "key": "lpRiskListTitle",
+      "value": "The patterns that trigger it"
+    },
+    {
+      "_key": "c100",
+      "key": "lpRisk1",
+      "value": "The same page with the place name swapped"
+    },
+    {
+      "_key": "c101",
+      "key": "lpRisk2",
+      "value": "Pages for places you don't actually serve"
+    },
+    {
+      "_key": "c102",
+      "key": "lpRisk3",
+      "value": "Dozens of pages made at once, by template or AI, with nothing new on each"
+    },
+    {
+      "_key": "c103",
+      "key": "lpRisk4",
+      "value": "An office address nobody works at, to look local"
+    },
+    {
+      "_key": "c104",
+      "key": "lpRisk5",
+      "value": "Text written to hit a word count"
+    },
+    {
+      "_key": "c105",
+      "key": "lpCmpTitle",
+      "value": "A real local page, and a copy Google ignores"
+    },
+    {
+      "_key": "c106",
+      "key": "lpCmpMark",
+      "value": "real local page"
+    },
+    {
+      "_key": "c107",
+      "key": "lpCmpLead",
+      "value": "Same business, same service. One page is about the place. The other is a template with the name swapped."
+    },
+    {
+      "_key": "c108",
+      "key": "lpCmpGoodUrl",
+      "value": "yoursite.com/roofing-thurmont-md"
+    },
+    {
+      "_key": "c109",
+      "key": "lpCmpGoodTag",
+      "value": "A real local page"
+    },
+    {
+      "_key": "c110",
+      "key": "lpCmpGoodH",
+      "value": "Roof repair in Thurmont"
+    },
+    {
+      "_key": "c111",
+      "key": "lpCmpGoodFact",
+      "value": "{share} of Thurmont homes were built before 1980, more than the {countyShare} across Frederick County."
+    },
+    {
+      "_key": "c112",
+      "key": "lpCmpGoodPhoto",
+      "value": "Your photo of a roof you replaced in Thurmont"
+    },
+    {
+      "_key": "c113",
+      "key": "lpCmpGoodJobsLabel",
+      "value": "Recent Thurmont jobs:"
+    },
+    {
+      "_key": "c114",
+      "key": "lpCmpGoodJobs",
+      "value": "slate repair near Main St, a full replacement after the June storm."
+    },
+    {
+      "_key": "c115",
+      "key": "lpCmpGoodReviewLabel",
+      "value": "From a Thurmont customer:"
+    },
+    {
+      "_key": "c116",
+      "key": "lpCmpGoodReview",
+      "value": "a real review that mentions the town."
+    },
+    {
+      "_key": "c117",
+      "key": "lpCmpBadUrl",
+      "value": "yoursite.com/roofing-middletown-md"
+    },
+    {
+      "_key": "c118",
+      "key": "lpCmpBadTag",
+      "value": "A doorway copy"
+    },
+    {
+      "_key": "c119",
+      "key": "lpCmpBadH",
+      "value": "Roof repair in {place}"
+    },
+    {
+      "_key": "c120",
+      "key": "lpCmpBadText",
+      "value": "We are the best roofers in {place}. Our {place} roofing team offers quality roof repair to {place} homeowners."
+    },
+    {
+      "_key": "c121",
+      "key": "lpCmpBadRepeat",
+      "value": "The same text is on the {placeA} page, the {placeB} page and 25 more."
+    },
+    {
+      "_key": "c122",
+      "key": "lpCmpPlace",
+      "value": "Middletown"
+    },
+    {
+      "_key": "c123",
+      "key": "lpCmpPlaceA",
+      "value": "Brunswick"
+    },
+    {
+      "_key": "c124",
+      "key": "lpCmpPlaceB",
+      "value": "Walkersville"
+    },
+    {
+      "_key": "c125",
+      "key": "lpCmpLegendGood",
+      "value": "About the place: its own fact, photo, jobs, review"
+    },
+    {
+      "_key": "c126",
+      "key": "lpCmpLegendBad",
+      "value": "Name swapped into the same text"
+    },
+    {
+      "_key": "c127",
+      "key": "lpCmpNote",
+      "value": "Thurmont figures: Census ACS 2020 to 2024 5-year estimates. Example page."
+    },
+    {
+      "_key": "c128",
+      "key": "lpDoTitle",
+      "value": "Build local pages the right way"
+    },
+    {
+      "_key": "c129",
+      "key": "lpDoMark",
+      "value": "the right way"
+    },
+    {
+      "_key": "c130",
+      "key": "lpDoLead",
+      "value": "Each step uses what this planner gives you."
+    },
+    {
+      "_key": "c131",
+      "key": "lpDoLabel",
+      "value": "Do"
+    },
+    {
+      "_key": "c132",
+      "key": "lpDo1",
+      "value": "Build the top-ranked places first."
+    },
+    {
+      "_key": "c133",
+      "key": "lpDo1Text",
+      "value": "The planner ranks every ZIP Code in your county. Start at the top, not with every ZIP Code."
+    },
+    {
+      "_key": "c134",
+      "key": "lpDo2",
+      "value": "Lead with the place's own fact."
+    },
+    {
+      "_key": "c135",
+      "key": "lpDo2Text",
+      "value": "The planner gives one for each place: its homes and how old they are."
+    },
+    {
+      "_key": "c136",
+      "key": "lpDo3",
+      "value": "Add proof from that place."
+    },
+    {
+      "_key": "c137",
+      "key": "lpDo3Text",
+      "value": "Your own job photos, jobs you did there, reviews that mention it."
+    },
+    {
+      "_key": "c138",
+      "key": "lpDo4",
+      "value": "Match your Google service areas."
+    },
+    {
+      "_key": "c139",
+      "key": "lpDo4Text",
+      "value": "Only places in your Business Profile service area: up to 20, within about 2 hours' drive."
+    },
+    {
+      "_key": "c140",
+      "key": "lpDontLabel",
+      "value": "Don't"
+    },
+    {
+      "_key": "c141",
+      "key": "lpDont1",
+      "value": "Copy a page and change the place name."
+    },
+    {
+      "_key": "c142",
+      "key": "lpDont2",
+      "value": "Make a page for a place you don't serve."
+    },
+    {
+      "_key": "c143",
+      "key": "lpDont3",
+      "value": "Write to a word count. Google says it has no preferred length."
+    },
+    {
+      "_key": "c144",
+      "key": "lpDont4",
+      "value": "List an office address nobody works at."
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s00",
+      "label": "Google Search Central: spam policies, doorway abuse",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#doorways"
+    },
+    {
+      "_key": "s01",
+      "label": "Google Search Central: spam policies, scaled content abuse",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#scaled-content"
+    },
+    {
+      "_key": "s02",
+      "label": "Google Search Central: spam policies, keyword stuffing",
+      "url": "https://developers.google.com/search/docs/essentials/spam-policies#keyword-stuffing"
+    },
+    {
+      "_key": "s03",
+      "label": "Google: How Search works, ranking results",
+      "url": "https://www.google.com/search/howsearchworks/how-search-works/ranking-results/"
+    },
+    {
+      "_key": "s04",
+      "label": "Google Search Central: SEO starter guide",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide"
+    },
+    {
+      "_key": "s05",
+      "label": "U.S. Census Bureau: ZIP Code Tabulation Areas (ZCTAs)",
+      "url": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html"
+    },
+    {
+      "_key": "s06",
+      "label": "Google Search Central: creating helpful, reliable, people-first content",
+      "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+    },
+    {
+      "_key": "s07",
+      "label": "Google Business Profile Help: manage your service areas",
+      "url": "https://support.google.com/business/answer/9157481"
+    },
+    {
+      "_key": "s08",
+      "label": "Google Business Profile Help: guidelines for representing your business",
+      "url": "https://support.google.com/business/answer/3038177"
+    },
+    {
+      "_key": "s09",
+      "label": "Google Business Profile Help: tips to improve your local ranking",
+      "url": "https://support.google.com/business/answer/7091"
+    },
+    {
+      "_key": "s10",
+      "label": "Whitespark: 2026 Local Search Ranking Factors (expert survey)",
+      "url": "https://whitespark.ca/local-search-ranking-factors/"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "whatIsTownPage",
+      "_type": "faqItem",
+      "question": "What is a local page?",
+      "answer": "A local page, also called a service-area or location page, is a page on your website about your work in one town or ZIP area: the services you offer there, jobs you have done there and how to reach you. You build one for each town you serve, each at its own address on your site."
+    },
+    {
+      "_key": "whyBuildTownPages",
+      "_type": "faqItem",
+      "question": "Why build a page for each town?",
+      "answer": "When someone searches for your trade with a town name, Google looks for pages that match the search. Google says the most basic sign that a page is relevant is that it contains the same words as the search. A page about your work in one town gives Google and the reader that match. One page that lists every town you serve does not, and Google's spam policies count blocks of text listing the cities a page is trying to rank for as keyword stuffing."
+    },
+    {
+      "_key": "whyEachDifferent",
+      "_type": "faqItem",
+      "question": "Why must each local page be different?",
+      "answer": "Google's spam policies treat many near-identical pages made to rank for similar searches as spam. Doorway abuse includes pages targeted at specific regions or cities that funnel visitors to one page, and substantially similar pages that are closer to search results than a clearly defined, browseable hierarchy. Scaled content abuse is many pages generated mainly to manipulate search rankings, with little value to readers. Pages that only swap the town name can fall under both, so give each page its own local fact and your own work there. The planner gives you the fact."
+    },
+    {
+      "_key": "howManyPages",
+      "_type": "faqItem",
+      "question": "How many local pages should I build?",
+      "answer": "One for each town or ZIP area you actually serve and can write something true and specific about. Do not build pages for places you do not work. Start with the Build now group, then Next, then Later, and use the website check to skip ZIP areas that already have a page."
+    },
+    {
+      "_key": "whatIsZipArea",
+      "_type": "faqItem",
+      "question": "What is a ZIP area?",
+      "answer": "A ZIP area is the Census Bureau's ZIP Code Tabulation Area (ZCTA): its map of the land a Postal Service ZIP Code roughly covers, drawn so it can publish Census figures by ZIP Code. Not every ZIP Code has a ZCTA, which is why a few of yours may have no figures."
+    },
+    {
+      "_key": "whatToDoNext",
+      "_type": "faqItem",
+      "question": "What do I do with the plan?",
+      "answer": "Build a page for each Build now ZIP area that has no page yet. Use the suggested title, open with the page fact, then add your own detail, such as jobs you have done there and the neighborhoods you cover. Link each new page from another page on your site, such as your service-area or contact page: Google finds pages mainly through links from pages it has already crawled."
+    },
+    {
+      "_key": "f00",
+      "_type": "faqItem",
+      "question": "What do Build now, Next and Later mean?",
+      "answer": "They are the order to build your pages in. ZIP areas are ranked by the measure you pick, most first. Build now is the top third, the places with the most of the homes you ranked by, so build those pages first. Next is the middle third and Later is the last third; build them once the first pages are live. When the ZIP areas do not divide evenly, the earlier groups take the extra, and ZIP areas with the same figure stay in the same group. Ties in order go to the ZIP area with more homes, then the lower ZIP Code."
+    },
+    {
+      "_key": "f01",
+      "_type": "faqItem",
+      "question": "Which measure should I rank by?",
+      "answer": "Pick the one that fits your work: homes built before 1980 for repair and replacement work on older houses, owner-occupied homes when the owner decides on the job, or all homes for the size of each market."
+    },
+    {
+      "_key": "f02",
+      "_type": "faqItem",
+      "question": "Why are some ZIP areas left out?",
+      "answer": "A ZIP area is left out when the Census Bureau published no estimate for the measure, when it has none of the homes you rank by, or when it has no homes on record, as with some post office box and campus ZIP Codes. The plan lists every ZIP area it left out. ZIP areas with very few homes stay in the plan, but their shares are not quoted, since the estimates for them are too uncertain."
+    },
+    {
+      "_key": "f03",
+      "_type": "faqItem",
+      "question": "Which ZIP areas count as part of a county?",
+      "answer": "Each ZIP area belongs to the county that holds most of its land, using the Census Bureau's 2020 ZIP Code Tabulation Area (ZCTA) to county file. Not every ZIP Code has a ZCTA, so some ZIP Codes are not in it. A ZIP area that only touches a county is planned with its main county; list it yourself to include it."
+    },
+    {
+      "_key": "f04",
+      "_type": "faqItem",
+      "question": "How does the website check work?",
+      "answer": "We read the sitemap your site publishes and look for page addresses, or image, news or video titles in your sitemap, that carry each ZIP Code. A page that names a town but not its ZIP Code is not counted, so check the ZIP areas marked as missing before you build."
+    }
+  ]
+}

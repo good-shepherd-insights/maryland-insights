@@ -1,0 +1,2448 @@
+{
+  "_id": "toolPage-local-seo-gbp-audit",
+  "_type": "toolPage",
+  "title": "Local SEO / GBP Audit",
+  "slug": {
+    "_type": "slug",
+    "current": "local-seo-gbp-audit"
+  },
+  "tool": "local-seo-checks",
+  "description": "Free local SEO and Google Business Profile audit for Maryland businesses: Maps rank and local pages by ZIP Code, profile checks, rival firms, review QR.",
+  "copy": [
+    {
+      "_key": "c000",
+      "key": "heroEyebrow",
+      "value": "Free local SEO tool for Maryland businesses"
+    },
+    {
+      "_key": "c001",
+      "key": "heroTitle",
+      "value": "Check your Google Business Profile and where it ranks."
+    },
+    {
+      "_key": "c002",
+      "key": "heroMark",
+      "value": "where it ranks"
+    },
+    {
+      "_key": "c003",
+      "key": "heroLead",
+      "value": "Your Google Business Profile is the free listing that puts you on Google Maps, where nearby customers choose who to call. See what to fix, where you rank in each ZIP Code and get a review link."
+    },
+    {
+      "_key": "g000",
+      "key": "formTitle",
+      "value": "Local SEO / GBP Audit: see where customers find you, ZIP Code by ZIP Code"
+    },
+    {
+      "_key": "g001",
+      "key": "formMark",
+      "value": "Local SEO / GBP Audit"
+    },
+    {
+      "_key": "g932",
+      "key": "formTitlePicked",
+      "value": "Local SEO / GBP Audit for {business}"
+    },
+    {
+      "_key": "g002",
+      "key": "formLead",
+      "value": "Checks your Google Business Profile, your Maps position and your website's town pages in every ZIP Code you serve, with the homes and rival firms in each, plus a review link and QR code."
+    },
+    {
+      "_key": "g003",
+      "key": "noScript",
+      "value": "This scan runs in your browser and needs JavaScript."
+    },
+    {
+      "_key": "g004",
+      "key": "businessLabel",
+      "value": "Business name"
+    },
+    {
+      "_key": "g901",
+      "key": "businessPlaceholder",
+      "value": "Ames HVAC Services"
+    },
+    {
+      "_key": "g006",
+      "key": "suggestionsLabel",
+      "value": "Matching Google Business Profiles"
+    },
+    {
+      "_key": "g007",
+      "key": "businessSearching",
+      "value": "Searching Maryland Businesses"
+    },
+    {
+      "_key": "g008",
+      "key": "businessNone",
+      "value": "No match — keep typing manually"
+    },
+    {
+      "_key": "g009",
+      "key": "businessError",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "g010",
+      "key": "businessUnavailable",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "g011",
+      "key": "businessRateLimited",
+      "value": "Too many searches. Please try again in a few minutes."
+    },
+    {
+      "_key": "g012",
+      "key": "businessRequired",
+      "value": "Pick your business from the list first."
+    },
+    {
+      "_key": "g013",
+      "key": "businessChange",
+      "value": "Change business"
+    },
+    {
+      "_key": "g930",
+      "key": "notListed",
+      "value": "Business not listed?"
+    },
+    {
+      "_key": "g931",
+      "key": "notYours",
+      "value": "Not your business listing?"
+    },
+    {
+      "_key": "g014",
+      "key": "businessPicked",
+      "value": "{name}"
+    },
+    {
+      "_key": "g015",
+      "key": "phraseLabel",
+      "value": "Google search keyword"
+    },
+    {
+      "_key": "g016",
+      "key": "phraseHint",
+      "value": "Tap one, or type your own."
+    },
+    {
+      "_key": "g902",
+      "key": "phraseHintTrade",
+      "value": "Picked for {trade}. Tap one, or type your own."
+    },
+    {
+      "_key": "g903",
+      "key": "phraseOwn",
+      "value": "Your own search words"
+    },
+    {
+      "_key": "g017",
+      "key": "phraseRequired",
+      "value": "Enter a search phrase of {min} to {max} characters."
+    },
+    {
+      "_key": "g018",
+      "key": "runButton",
+      "value": "Run the audit"
+    },
+    {
+      "_key": "g933",
+      "key": "runButtonPicked",
+      "value": "Audit {business}"
+    },
+    {
+      "_key": "g019",
+      "key": "runBusy",
+      "value": "Checking…"
+    },
+    {
+      "_key": "g020",
+      "key": "zipsLabel",
+      "value": "ZIP Codes to search"
+    },
+    {
+      "_key": "g021",
+      "key": "zipsTitle",
+      "value": "{count} ZIP Codes near you"
+    },
+    {
+      "_key": "g022",
+      "key": "zipsTitleOne",
+      "value": "1 ZIP Code near you"
+    },
+    {
+      "_key": "g023",
+      "key": "zipsNote",
+      "value": "in {county}, filled in from your Google profile: your ZIP Code and the ones around it. We search “{phrase}” from the middle of each gold one and look for a page about each on your site. Tap to add or remove, up to {max}."
+    },
+    {
+      "_key": "g024",
+      "key": "zipsNoteNoPhrase",
+      "value": "in {county}, filled in from your Google profile: your ZIP Code and the ones around it. We search your keyword from the middle of each gold one and look for a page about each on your site. Tap to add or remove, up to {max}."
+    },
+    {
+      "_key": "g025",
+      "key": "zipsNoteArea",
+      "value": "in {county}, filled in from where your Google profile puts you on the map. We search your keyword from the middle of each gold one and look for a page about each on your site. Tap to add or remove, up to {max}."
+    },
+    {
+      "_key": "g026",
+      "key": "zipsAllTitle",
+      "value": "All {count} ZIP Codes"
+    },
+    {
+      "_key": "g027",
+      "key": "zipsAllNote",
+      "value": "in {county}. We search your phrase from the middle of each one."
+    },
+    {
+      "_key": "g028",
+      "key": "zipsAll",
+      "value": "Check all {count} instead"
+    },
+    {
+      "_key": "g029",
+      "key": "zipsNear",
+      "value": "Check only the {count} near you"
+    },
+    {
+      "_key": "g030",
+      "key": "zipsMax",
+      "value": "You can pick up to {max} ZIP Codes. Turn one off to add another."
+    },
+    {
+      "_key": "g031",
+      "key": "zipsNone",
+      "value": "Pick at least one ZIP Code."
+    },
+    {
+      "_key": "g032",
+      "key": "zipsNoArea",
+      "value": "Your Google listing is not in a Maryland county, so there are no ZIP Codes to fill in. The audit still checks your profile."
+    },
+    {
+      "_key": "g033",
+      "key": "zipsLoading",
+      "value": "Finding the ZIP Codes near you."
+    },
+    {
+      "_key": "g034",
+      "key": "zipsFailed",
+      "value": "The ZIP Code map did not load. Reload the page to try again."
+    },
+    {
+      "_key": "g910",
+      "key": "zipsHidden",
+      "value": "Your Google listing hides its address, so pick your county, then tap the ZIP Codes you serve."
+    },
+    {
+      "_key": "g911",
+      "key": "zipsPickTitle",
+      "value": "Pick your ZIP Codes"
+    },
+    {
+      "_key": "g912",
+      "key": "zipsPicked",
+      "value": "{count} ZIP Codes picked"
+    },
+    {
+      "_key": "g920",
+      "key": "zipsPickedOne",
+      "value": "1 ZIP Code picked"
+    },
+    {
+      "_key": "g913",
+      "key": "zipsPickNote",
+      "value": "in {county}. Tap the ones you serve. We search your phrase from the middle of each gold one."
+    },
+    {
+      "_key": "g914",
+      "key": "countyLabel",
+      "value": "Your county"
+    },
+    {
+      "_key": "g915",
+      "key": "countyChoose",
+      "value": "Choose a county"
+    },
+    {
+      "_key": "g035",
+      "key": "scanLoading",
+      "value": "Checking your profile and searching “{phrase}” from each ZIP Code area. This can take a few seconds."
+    },
+    {
+      "_key": "g036",
+      "key": "scanError",
+      "value": "The scan did not finish. {reason}"
+    },
+    {
+      "_key": "g037",
+      "key": "error.badRequest",
+      "value": "Check the ZIP Codes: each must be a Maryland ZIP Code."
+    },
+    {
+      "_key": "g038",
+      "key": "error.notFound",
+      "value": "Google could not find that profile. Search for it again and pick it from the list."
+    },
+    {
+      "_key": "g039",
+      "key": "error.rateLimited",
+      "value": "You have run several audits in a short time. Wait a few minutes and try again."
+    },
+    {
+      "_key": "g040",
+      "key": "error.upstreamFailed",
+      "value": "Google did not answer. Try again in a minute."
+    },
+    {
+      "_key": "g041",
+      "key": "error.notConfigured",
+      "value": "The audit is switched off on this site right now."
+    },
+    {
+      "_key": "g042",
+      "key": "error.network",
+      "value": "Your connection dropped before the answer came back. Try again."
+    },
+    {
+      "_key": "g043",
+      "key": "nameMissing",
+      "value": "Your listing"
+    },
+    {
+      "_key": "g044",
+      "key": "overTitle",
+      "value": "{name} is in the Maps top {top} in"
+    },
+    {
+      "_key": "g045",
+      "key": "overMark",
+      "value": "{found} of {checked} ZIP Codes"
+    },
+    {
+      "_key": "g046",
+      "key": "overMarkOne",
+      "value": "{found} of 1 ZIP Code"
+    },
+    {
+      "_key": "g047",
+      "key": "overTitleNoRank",
+      "value": "{name} on Google"
+    },
+    {
+      "_key": "g048",
+      "key": "overLead",
+      "value": "Searched for “{phrase}” from the middle of each of the {count} ZIP Codes you picked."
+    },
+    {
+      "_key": "g049",
+      "key": "overLeadOne",
+      "value": "Searched for “{phrase}” from the middle of the ZIP Code you picked."
+    },
+    {
+      "_key": "g050",
+      "key": "overLeadCounty",
+      "value": "Searched for “{phrase}” from the middle of each of the {count} ZIP Codes in {county}."
+    },
+    {
+      "_key": "g051",
+      "key": "overFailed",
+      "value": "Google did not answer for {failed} of them. Run the audit again later to fill them in."
+    },
+    {
+      "_key": "g052",
+      "key": "overTilesLabel",
+      "value": "Your Maps position by ZIP Code, best first"
+    },
+    {
+      "_key": "g053",
+      "key": "tileNone",
+      "value": "No"
+    },
+    {
+      "_key": "g054",
+      "key": "tileNoneNote",
+      "value": "not in the top {depth}"
+    },
+    {
+      "_key": "g055",
+      "key": "tileFailed",
+      "value": "No answer"
+    },
+    {
+      "_key": "g056",
+      "key": "legendTop",
+      "value": "Top {top}: the map box on Google"
+    },
+    {
+      "_key": "g057",
+      "key": "legendMid",
+      "value": "Position {from} to {depth}"
+    },
+    {
+      "_key": "g058",
+      "key": "legendNone",
+      "value": "Not in the top {depth}"
+    },
+    {
+      "_key": "g059",
+      "key": "reviewsStat",
+      "value": "{count} Google reviews"
+    },
+    {
+      "_key": "g060",
+      "key": "reviewsStatOne",
+      "value": "1 Google review"
+    },
+    {
+      "_key": "g061",
+      "key": "reviewsStatNone",
+      "value": "No Google reviews yet"
+    },
+    {
+      "_key": "g062",
+      "key": "ratingLabel",
+      "value": "Rated {rating} out of 5"
+    },
+    {
+      "_key": "g063",
+      "key": "checksStat",
+      "value": "{passed} of {total}"
+    },
+    {
+      "_key": "g064",
+      "key": "checksStatLabel",
+      "value": "profile checks passed"
+    },
+    {
+      "_key": "g065",
+      "key": "townsStat",
+      "value": "{found} of {total}"
+    },
+    {
+      "_key": "g066",
+      "key": "townsStatLabel",
+      "value": "towns have a page on your site"
+    },
+    {
+      "_key": "g900",
+      "key": "townsStatLabelOne",
+      "value": "town has a page on your site"
+    },
+    {
+      "_key": "g067",
+      "key": "townsHave",
+      "value": "{list} do."
+    },
+    {
+      "_key": "g068",
+      "key": "townsHaveOne",
+      "value": "{list} does."
+    },
+    {
+      "_key": "g069",
+      "key": "townsMissing",
+      "value": "{list} do not."
+    },
+    {
+      "_key": "g070",
+      "key": "townsMissingOne",
+      "value": "{list} does not."
+    },
+    {
+      "_key": "g071",
+      "key": "townsStatNoSite",
+      "value": "No website on your Google listing"
+    },
+    {
+      "_key": "g072",
+      "key": "townsStatUnread",
+      "value": "Your site’s pages could not be read"
+    },
+    {
+      "_key": "g073",
+      "key": "townsStatLoading",
+      "value": "Reading your site’s pages"
+    },
+    {
+      "_key": "g074",
+      "key": "listAnd",
+      "value": "and"
+    },
+    {
+      "_key": "g075",
+      "key": "checksTitle",
+      "value": "What customers see when they find you"
+    },
+    {
+      "_key": "g076",
+      "key": "checksMark",
+      "value": "when they find you"
+    },
+    {
+      "_key": "g077",
+      "key": "checksLead",
+      "value": "Every check comes from your public Google listing."
+    },
+    {
+      "_key": "g078",
+      "key": "state.pass",
+      "value": "Passed"
+    },
+    {
+      "_key": "g079",
+      "key": "state.fail",
+      "value": "Needs a fix"
+    },
+    {
+      "_key": "g080",
+      "key": "cardCall",
+      "value": "Call"
+    },
+    {
+      "_key": "g081",
+      "key": "cardDirections",
+      "value": "Directions"
+    },
+    {
+      "_key": "g082",
+      "key": "cardReview",
+      "value": "Write a review"
+    },
+    {
+      "_key": "g083",
+      "key": "cardPhotos",
+      "value": "Photos on the listing"
+    },
+    {
+      "_key": "g084",
+      "key": "cardHoursNone",
+      "value": "No hours listed"
+    },
+    {
+      "_key": "g904",
+      "key": "photoCredit",
+      "value": "Photos:"
+    },
+    {
+      "_key": "g085",
+      "key": "check.status.title",
+      "value": "Open for business"
+    },
+    {
+      "_key": "g086",
+      "key": "check.status.pass",
+      "value": "Operational"
+    },
+    {
+      "_key": "g087",
+      "key": "check.status.failTemporary",
+      "value": "Temporarily closed. If you are open, update your profile."
+    },
+    {
+      "_key": "g088",
+      "key": "check.status.failPermanent",
+      "value": "Permanently closed. If you are open, update your profile."
+    },
+    {
+      "_key": "g089",
+      "key": "check.status.failFuture",
+      "value": "Opening in the future."
+    },
+    {
+      "_key": "g090",
+      "key": "check.status.failUnknown",
+      "value": "Google gives no status."
+    },
+    {
+      "_key": "g091",
+      "key": "check.category.title",
+      "value": "Main category"
+    },
+    {
+      "_key": "g092",
+      "key": "check.category.pass",
+      "value": "{type}"
+    },
+    {
+      "_key": "g093",
+      "key": "check.category.passNoLabel",
+      "value": "Set"
+    },
+    {
+      "_key": "g094",
+      "key": "check.category.fail",
+      "value": "No category set. Pick the one that best describes your business."
+    },
+    {
+      "_key": "g095",
+      "key": "check.hours.title",
+      "value": "Opening hours"
+    },
+    {
+      "_key": "g096",
+      "key": "check.hours.pass",
+      "value": "Listed"
+    },
+    {
+      "_key": "g097",
+      "key": "check.hours.fail",
+      "value": "No hours listed. Add them so customers know when to call."
+    },
+    {
+      "_key": "g098",
+      "key": "check.photos.title",
+      "value": "Photos"
+    },
+    {
+      "_key": "g099",
+      "key": "check.photos.pass",
+      "value": "{count}"
+    },
+    {
+      "_key": "g100",
+      "key": "check.photos.passOne",
+      "value": "1"
+    },
+    {
+      "_key": "g101",
+      "key": "check.photos.passMax",
+      "value": "{count} or more"
+    },
+    {
+      "_key": "g102",
+      "key": "check.photos.fail",
+      "value": "None yet. Add photos of your business and your work."
+    },
+    {
+      "_key": "g103",
+      "key": "check.website.title",
+      "value": "Website"
+    },
+    {
+      "_key": "g104",
+      "key": "check.website.pass",
+      "value": "{host}"
+    },
+    {
+      "_key": "g105",
+      "key": "check.website.fail",
+      "value": "No website linked."
+    },
+    {
+      "_key": "g106",
+      "key": "check.reviews.title",
+      "value": "Reviews"
+    },
+    {
+      "_key": "g107",
+      "key": "check.reviews.pass",
+      "value": "{count}, rated {rating}"
+    },
+    {
+      "_key": "g108",
+      "key": "check.reviews.passNoRating",
+      "value": "{count}"
+    },
+    {
+      "_key": "g109",
+      "key": "check.reviews.passOne",
+      "value": "1, rated {rating}"
+    },
+    {
+      "_key": "g110",
+      "key": "check.reviews.passNoRatingOne",
+      "value": "1"
+    },
+    {
+      "_key": "g111",
+      "key": "check.reviews.fail",
+      "value": "None yet. Send your review link below to recent customers."
+    },
+    {
+      "_key": "g112",
+      "key": "check.reviewLink.title",
+      "value": "Review link"
+    },
+    {
+      "_key": "g113",
+      "key": "check.reviewLink.pass",
+      "value": "Ready to share"
+    },
+    {
+      "_key": "g114",
+      "key": "check.reviewLink.fail",
+      "value": "Google gives no review link for this listing."
+    },
+    {
+      "_key": "g115",
+      "key": "check.serviceArea.title",
+      "value": "Service area"
+    },
+    {
+      "_key": "g116",
+      "key": "check.serviceArea.area",
+      "value": "Address hidden. Google shows the areas you serve."
+    },
+    {
+      "_key": "g117",
+      "key": "check.serviceArea.storefront",
+      "value": "Shows your street address. If you also visit customers, add the areas you serve."
+    },
+    {
+      "_key": "g118",
+      "key": "check.posts.title",
+      "value": "Recent posts"
+    },
+    {
+      "_key": "g119",
+      "key": "check.posts.pass",
+      "value": "Last post {date}"
+    },
+    {
+      "_key": "g120",
+      "key": "check.posts.fail",
+      "value": "Last post {date}. None in the last {days} days."
+    },
+    {
+      "_key": "g121",
+      "key": "check.posts.failNever",
+      "value": "No posts on your listing yet."
+    },
+    {
+      "_key": "g122",
+      "key": "check.replies.title",
+      "value": "Replies to reviews"
+    },
+    {
+      "_key": "g123",
+      "key": "check.replies.pass",
+      "value": "Replied to all {read} of your latest reviews"
+    },
+    {
+      "_key": "g124",
+      "key": "check.replies.fail",
+      "value": "Replied to {replied} of your {read} latest reviews"
+    },
+    {
+      "_key": "g125",
+      "key": "rankTitle",
+      "value": "Where you show on Maps for"
+    },
+    {
+      "_key": "g126",
+      "key": "rankMark",
+      "value": "“{phrase}”"
+    },
+    {
+      "_key": "g127",
+      "key": "rankLead",
+      "value": "Shaded by whether you are on Google Maps and have a page on your site there. Each tag is your Maps position from the middle of that ZIP Code."
+    },
+    {
+      "_key": "g128",
+      "key": "rankNoArea",
+      "value": "We could not tell which county your business is in, so there was nowhere to search from. Pick the ZIP Codes you serve above and run the audit again."
+    },
+    {
+      "_key": "g129",
+      "key": "mapLabel",
+      "value": "Map of {county} ZIP Codes coloured by {name}’s Google Maps position"
+    },
+    {
+      "_key": "g130",
+      "key": "mapTop",
+      "value": "Top {top}: Google’s map box"
+    },
+    {
+      "_key": "g131",
+      "key": "mapNear",
+      "value": "{from} to {near}"
+    },
+    {
+      "_key": "g132",
+      "key": "mapDeep",
+      "value": "{from} to {depth}"
+    },
+    {
+      "_key": "g133",
+      "key": "mapNone",
+      "value": "Not in the top {depth} (–)"
+    },
+    {
+      "_key": "g134",
+      "key": "mapOff",
+      "value": "Not searched"
+    },
+    {
+      "_key": "g135",
+      "key": "mapFailed",
+      "value": "No answer from Google (?)"
+    },
+    {
+      "_key": "g136",
+      "key": "mapCounty",
+      "value": "{county} line"
+    },
+    {
+      "_key": "g137",
+      "key": "listTitle",
+      "value": "Best to worst"
+    },
+    {
+      "_key": "g138",
+      "key": "listHomes",
+      "value": "{count} homes"
+    },
+    {
+      "_key": "g139",
+      "key": "listHomesNone",
+      "value": "No home count"
+    },
+    {
+      "_key": "g140",
+      "key": "listFailed",
+      "value": "No answer"
+    },
+    {
+      "_key": "g141",
+      "key": "listNoneNote",
+      "value": "– means not in Google’s top {depth}."
+    },
+    {
+      "_key": "g142",
+      "key": "townsTitle",
+      "value": "{found} of {total} towns"
+    },
+    {
+      "_key": "g143",
+      "key": "townsMark",
+      "value": "have a page on your site"
+    },
+    {
+      "_key": "g144",
+      "key": "townsTitleOne",
+      "value": "{found} of 1 town"
+    },
+    {
+      "_key": "g145",
+      "key": "townsMarkOne",
+      "value": "has a page on your site"
+    },
+    {
+      "_key": "g146",
+      "key": "townsLead",
+      "value": "Read from your sitemap. The ones without a page follow your site's own address pattern."
+    },
+    {
+      "_key": "g147",
+      "key": "townNone",
+      "value": "No page yet"
+    },
+    {
+      "_key": "g148",
+      "key": "townSuggest",
+      "value": "A page here could be {url}"
+    },
+    {
+      "_key": "g149",
+      "key": "townsNoSite",
+      "value": "No website on your Google listing or in the form, so there are no town pages to check. Add your website to your Business Profile, or type it in the form above."
+    },
+    {
+      "_key": "g150",
+      "key": "townsNoSitemap",
+      "value": "We could not find a sitemap on {site}, so we could not list its pages."
+    },
+    {
+      "_key": "g151",
+      "key": "townsFailed",
+      "value": "{site} did not answer. Run the audit again later."
+    },
+    {
+      "_key": "g152",
+      "key": "townsLoading",
+      "value": "Reading the pages on {site}."
+    },
+    {
+      "_key": "g153",
+      "key": "reviewTitle",
+      "value": "Put your review code where customers pay"
+    },
+    {
+      "_key": "g154",
+      "key": "reviewMark",
+      "value": "where customers pay"
+    },
+    {
+      "_key": "g155",
+      "key": "reviewLead",
+      "value": "On the counter, the invoice or the truck. One scan opens your Google review box."
+    },
+    {
+      "_key": "g156",
+      "key": "signTitle",
+      "value": "Leave us a Google review"
+    },
+    {
+      "_key": "g157",
+      "key": "reviewLinkLabel",
+      "value": "Review link"
+    },
+    {
+      "_key": "g158",
+      "key": "copyButton",
+      "value": "Copy link"
+    },
+    {
+      "_key": "g159",
+      "key": "reviewOpen",
+      "value": "Open the review box"
+    },
+    {
+      "_key": "g160",
+      "key": "newTab",
+      "value": "(opens in a new tab)"
+    },
+    {
+      "_key": "g161",
+      "key": "reviewTest",
+      "value": "Scan the code with your phone to test it before you print."
+    },
+    {
+      "_key": "g162",
+      "key": "copyDone",
+      "value": "Link copied."
+    },
+    {
+      "_key": "g163",
+      "key": "copyFailed",
+      "value": "Your browser blocked copying. The link is selected: copy it with your keyboard."
+    },
+    {
+      "_key": "g164",
+      "key": "qrLabel",
+      "value": "QR (quick response) code that opens the Google review box for {name}"
+    },
+    {
+      "_key": "g165",
+      "key": "qrTooLong",
+      "value": "This link is too long to draw as a QR code here. Share the link instead."
+    },
+    {
+      "_key": "g166",
+      "key": "reviewMissing",
+      "value": "Google gives no review link for this profile, so there is nothing to share yet."
+    },
+    {
+      "_key": "g167",
+      "key": "sourcesLabel",
+      "value": "Sources."
+    },
+    {
+      "_key": "g168",
+      "key": "srcProfile",
+      "value": "Profile and Maps position:"
+    },
+    {
+      "_key": "g169",
+      "key": "srcProfileText",
+      "value": "Google Places API, read live when you run the audit, {date}."
+    },
+    {
+      "_key": "g170",
+      "key": "srcProfileTextLater",
+      "value": "Google Places API, read live when you run the audit."
+    },
+    {
+      "_key": "g173",
+      "key": "srcHomes",
+      "value": "Homes:"
+    },
+    {
+      "_key": "g174",
+      "key": "srcHomesText",
+      "value": "{name}."
+    },
+    {
+      "_key": "g175",
+      "key": "srcPages",
+      "value": "Pages on your site:"
+    },
+    {
+      "_key": "g176",
+      "key": "srcPagesText",
+      "value": "your sitemap, read when you run the audit."
+    },
+    {
+      "_key": "g177",
+      "key": "srcMap",
+      "value": "Map:"
+    },
+    {
+      "_key": "g178",
+      "key": "srcMapText",
+      "value": "U.S. Census Bureau TIGERweb ZIP Code areas and counties; town names from GeoNames (CC BY 4.0)."
+    },
+    {
+      "_key": "c117",
+      "key": "faqTitle",
+      "value": "Questions about Google Business Profiles and these checks"
+    },
+    {
+      "_key": "g934",
+      "key": "formAfterHint",
+      "value": "Your website, trade, Google search keyword and nearest ZIP Codes fill in from your Google profile once you pick it."
+    },
+    {
+      "_key": "g935",
+      "key": "exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "g936",
+      "key": "heroMapLabel",
+      "value": "Example: Maps position in each ZIP Code near a business in Frederick County"
+    },
+    {
+      "_key": "g937",
+      "key": "wygTitle",
+      "value": "What the Local SEO / GBP Audit shows you"
+    },
+    {
+      "_key": "g938",
+      "key": "wygMark",
+      "value": "shows you"
+    },
+    {
+      "_key": "g939",
+      "key": "wygLead",
+      "value": "Your Google profile, your Maps position and your website, checked in every ZIP Code you serve."
+    },
+    {
+      "_key": "g940",
+      "key": "wygMapTitle",
+      "value": "Every ZIP Code, on Maps and on your site"
+    },
+    {
+      "_key": "g941",
+      "key": "wygMapText",
+      "value": "Gold where you have both, red where you have neither, with your Maps position on each."
+    },
+    {
+      "_key": "g942",
+      "key": "wygChecksTitle",
+      "value": "Your Google profile, checked"
+    },
+    {
+      "_key": "g943",
+      "key": "wygChecksText",
+      "value": "What customers see when they find you, with what to fix."
+    },
+    {
+      "_key": "g944",
+      "key": "wygRatingTitle",
+      "value": "Your rating and a review code"
+    },
+    {
+      "_key": "g945",
+      "key": "wygRatingText",
+      "value": "Print the code or send the link the day a job is done."
+    },
+    {
+      "_key": "g946",
+      "key": "wygReviews",
+      "value": "52 Google reviews"
+    },
+    {
+      "_key": "g947",
+      "key": "wygCheck1",
+      "value": "Open for business"
+    },
+    {
+      "_key": "g948",
+      "key": "wygCheck2",
+      "value": "Category set"
+    },
+    {
+      "_key": "g949",
+      "key": "wygCheck3",
+      "value": "Opening hours listed"
+    },
+    {
+      "_key": "g950",
+      "key": "wygCheck4",
+      "value": "Photos on the profile"
+    },
+    {
+      "_key": "g951",
+      "key": "wygCheck5",
+      "value": "Website linked"
+    },
+    {
+      "_key": "g952",
+      "key": "wygCheck6",
+      "value": "Has Google reviews"
+    },
+    {
+      "_key": "g953",
+      "key": "wygCheck7",
+      "value": "Review link ready"
+    },
+    {
+      "_key": "g954",
+      "key": "wygCheck8",
+      "value": "Service area shown"
+    },
+    {
+      "_key": "g955",
+      "key": "bandTop",
+      "value": "Top 3"
+    },
+    {
+      "_key": "g956",
+      "key": "bandNear",
+      "value": "4 to 10"
+    },
+    {
+      "_key": "g957",
+      "key": "bandDeep",
+      "value": "11 to 20"
+    },
+    {
+      "_key": "g958",
+      "key": "bandNone",
+      "value": "Not in top 20"
+    },
+    {
+      "_key": "g990",
+      "key": "exTagNone",
+      "value": "{town}: not in top 20"
+    },
+    {
+      "_key": "g991",
+      "key": "mapPlace",
+      "value": "{county}, Maryland"
+    },
+    {
+      "_key": "em01",
+      "key": "emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "em02",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "em03",
+      "key": "emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "em04",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "em05",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "em06",
+      "key": "emailMore",
+      "value": "See the full results: {link}"
+    },
+    {
+      "_key": "em07",
+      "key": "emailTitle",
+      "value": "Email me this audit"
+    },
+    {
+      "_key": "em08",
+      "key": "emailLead",
+      "value": "We send the map, the checklist and the ZIP Codes to fix first to your inbox."
+    },
+    {
+      "_key": "em09",
+      "key": "emailButton",
+      "value": "Email me this audit"
+    },
+    {
+      "_key": "em10",
+      "key": "emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with your audit addressed to you."
+    },
+    {
+      "_key": "em11",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your audit."
+    },
+    {
+      "_key": "em12",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with your audit."
+    },
+    {
+      "_key": "em13",
+      "key": "emailSubject",
+      "value": "Local SEO / GBP Audit for {name}"
+    },
+    {
+      "_key": "em14",
+      "key": "emailSubjectBlank",
+      "value": "Your Google Profile Audit"
+    },
+    {
+      "_key": "m001",
+      "key": "va.heroEyebrow",
+      "value": "Free tool for Maryland home-service contractors"
+    },
+    {
+      "_key": "m002",
+      "key": "va.heroTitle",
+      "value": "Find the ZIP Codes where customers can't find you"
+    },
+    {
+      "_key": "m003",
+      "key": "va.heroMark",
+      "value": "customers can't find you"
+    },
+    {
+      "_key": "m004",
+      "key": "va.heroLead",
+      "value": "This audit checks whether you show up in Google's map results and on your own website for each Maryland ZIP Code you serve. Where you don't, homeowners searching there see other firms and call them instead."
+    },
+    {
+      "_key": "m005",
+      "key": "va.formTitle",
+      "value": "Local SEO Audit: find the ZIP Codes where customers can't find you"
+    },
+    {
+      "_key": "m006",
+      "key": "va.formLead",
+      "value": "We check Google Maps and your own website in every ZIP Code you serve."
+    },
+    {
+      "_key": "m007",
+      "key": "va.noScript",
+      "value": "This audit runs in your browser. Turn on JavaScript to use it."
+    },
+    {
+      "_key": "m008",
+      "key": "va.listingLabel",
+      "value": "Business name"
+    },
+    {
+      "_key": "m009",
+      "key": "va.listingListLabel",
+      "value": "Matching businesses"
+    },
+    {
+      "_key": "m010",
+      "key": "va.listingSearching",
+      "value": "Searching Maryland Businesses"
+    },
+    {
+      "_key": "m011",
+      "key": "va.listingNone",
+      "value": "No match — keep typing manually"
+    },
+    {
+      "_key": "m012",
+      "key": "va.listingError",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "m013",
+      "key": "va.listingUnavailable",
+      "value": "Search is unavailable. Please try again."
+    },
+    {
+      "_key": "m014",
+      "key": "va.listingRateLimited",
+      "value": "Too many searches. Please try again in a few minutes."
+    },
+    {
+      "_key": "m015",
+      "key": "va.listingDetailsError",
+      "value": "We could not read that profile's details, so add your website yourself."
+    },
+    {
+      "_key": "m016",
+      "key": "va.listingPicked",
+      "value": "Auditing: {name}"
+    },
+    {
+      "_key": "m017",
+      "key": "va.listingChange",
+      "value": "Change business"
+    },
+    {
+      "_key": "m018",
+      "key": "va.errListing",
+      "value": "Pick your business from the list to run the audit."
+    },
+    {
+      "_key": "m019",
+      "key": "va.siteLabel",
+      "value": "Your website"
+    },
+    {
+      "_key": "m020",
+      "key": "va.siteHint",
+      "value": "Filled in from your Google profile. We read only its sitemap, the list of pages a site publishes."
+    },
+    {
+      "_key": "m021",
+      "key": "va.tradeLabel",
+      "value": "Your trade"
+    },
+    {
+      "_key": "m022",
+      "key": "va.trade238220",
+      "value": "Plumbing, heating and air conditioning"
+    },
+    {
+      "_key": "m023",
+      "key": "va.trade238160",
+      "value": "Roofing"
+    },
+    {
+      "_key": "m024",
+      "key": "va.trade238210",
+      "value": "Electrical"
+    },
+    {
+      "_key": "m025",
+      "key": "va.phrase238220",
+      "value": "hvac contractor"
+    },
+    {
+      "_key": "m026",
+      "key": "va.phrase238160",
+      "value": "roofing contractor"
+    },
+    {
+      "_key": "m027",
+      "key": "va.phrase238210",
+      "value": "electrician"
+    },
+    {
+      "_key": "m028",
+      "key": "va.trade236118",
+      "value": "Home remodeling"
+    },
+    {
+      "_key": "m029",
+      "key": "va.trade238320",
+      "value": "Painting"
+    },
+    {
+      "_key": "m030",
+      "key": "va.trade561730",
+      "value": "Landscaping"
+    },
+    {
+      "_key": "m031",
+      "key": "va.trade561720",
+      "value": "Cleaning"
+    },
+    {
+      "_key": "m032",
+      "key": "va.trade561710",
+      "value": "Pest control"
+    },
+    {
+      "_key": "m033",
+      "key": "va.trade561622",
+      "value": "Locksmith"
+    },
+    {
+      "_key": "m034",
+      "key": "va.trade484210",
+      "value": "Moving"
+    },
+    {
+      "_key": "m035",
+      "key": "va.trade621210",
+      "value": "Dental"
+    },
+    {
+      "_key": "m036",
+      "key": "va.trade621310",
+      "value": "Chiropractic"
+    },
+    {
+      "_key": "m037",
+      "key": "va.trade541110",
+      "value": "Law"
+    },
+    {
+      "_key": "m038",
+      "key": "va.trade5412",
+      "value": "Accounting and tax"
+    },
+    {
+      "_key": "m039",
+      "key": "va.trade524210",
+      "value": "Insurance"
+    },
+    {
+      "_key": "m040",
+      "key": "va.trade531210",
+      "value": "Real estate"
+    },
+    {
+      "_key": "m041",
+      "key": "va.trade541940",
+      "value": "Veterinary"
+    },
+    {
+      "_key": "m042",
+      "key": "va.trade722511",
+      "value": "Restaurant"
+    },
+    {
+      "_key": "m043",
+      "key": "va.trade812112",
+      "value": "Beauty salon"
+    },
+    {
+      "_key": "m044",
+      "key": "va.trade812111",
+      "value": "Barber"
+    },
+    {
+      "_key": "m045",
+      "key": "va.trade811111",
+      "value": "Auto repair"
+    },
+    {
+      "_key": "m046",
+      "key": "va.trade311811",
+      "value": "Bakery"
+    },
+    {
+      "_key": "m047",
+      "key": "va.trade453110",
+      "value": "Florist"
+    },
+    {
+      "_key": "m048",
+      "key": "va.trade713940",
+      "value": "Fitness"
+    },
+    {
+      "_key": "m049",
+      "key": "va.phrase236118",
+      "value": "home remodeling"
+    },
+    {
+      "_key": "m050",
+      "key": "va.phrase238320",
+      "value": "house painter"
+    },
+    {
+      "_key": "m051",
+      "key": "va.phrase561730",
+      "value": "landscaping"
+    },
+    {
+      "_key": "m052",
+      "key": "va.phrase561720",
+      "value": "house cleaning"
+    },
+    {
+      "_key": "m053",
+      "key": "va.phrase561710",
+      "value": "pest control"
+    },
+    {
+      "_key": "m054",
+      "key": "va.phrase561622",
+      "value": "locksmith"
+    },
+    {
+      "_key": "m055",
+      "key": "va.phrase484210",
+      "value": "movers"
+    },
+    {
+      "_key": "m056",
+      "key": "va.phrase621210",
+      "value": "dentist"
+    },
+    {
+      "_key": "m057",
+      "key": "va.phrase621310",
+      "value": "chiropractor"
+    },
+    {
+      "_key": "m058",
+      "key": "va.phrase541110",
+      "value": "lawyer"
+    },
+    {
+      "_key": "m059",
+      "key": "va.phrase5412",
+      "value": "accountant"
+    },
+    {
+      "_key": "m060",
+      "key": "va.phrase524210",
+      "value": "insurance agent"
+    },
+    {
+      "_key": "m061",
+      "key": "va.phrase531210",
+      "value": "real estate agent"
+    },
+    {
+      "_key": "m062",
+      "key": "va.phrase541940",
+      "value": "veterinarian"
+    },
+    {
+      "_key": "m063",
+      "key": "va.phrase722511",
+      "value": "restaurant"
+    },
+    {
+      "_key": "m064",
+      "key": "va.phrase812112",
+      "value": "hair salon"
+    },
+    {
+      "_key": "m065",
+      "key": "va.phrase812111",
+      "value": "barber"
+    },
+    {
+      "_key": "m066",
+      "key": "va.phrase811111",
+      "value": "auto repair"
+    },
+    {
+      "_key": "m067",
+      "key": "va.phrase311811",
+      "value": "bakery"
+    },
+    {
+      "_key": "m068",
+      "key": "va.phrase453110",
+      "value": "florist"
+    },
+    {
+      "_key": "m069",
+      "key": "va.phrase713940",
+      "value": "gym"
+    },
+    {
+      "_key": "m070",
+      "key": "va.zipsLabel",
+      "value": "ZIP Codes you serve"
+    },
+    {
+      "_key": "m071",
+      "key": "va.runLabel",
+      "value": "Run audit"
+    },
+    {
+      "_key": "m072",
+      "key": "va.runBusy",
+      "value": "Running the audit…"
+    },
+    {
+      "_key": "m073",
+      "key": "va.auditLoading",
+      "value": "Running the audit. Each part of the results fills in as it finishes."
+    },
+    {
+      "_key": "m074",
+      "key": "va.auditDone",
+      "value": "Audit finished. The results are below."
+    },
+    {
+      "_key": "m075",
+      "key": "va.errZipsEmpty",
+      "value": "List at least one ZIP Code you serve."
+    },
+    {
+      "_key": "m076",
+      "key": "va.errZipsInvalid",
+      "value": "ZIP Codes are five digits each. Check the list and try again."
+    },
+    {
+      "_key": "m077",
+      "key": "va.errZipsTooMany",
+      "value": "List {max} ZIP Codes or fewer."
+    },
+    {
+      "_key": "m078",
+      "key": "va.errZipsUnknown",
+      "value": "We have no Maryland figures for these ZIP Codes: {zips}. Check them and try again."
+    },
+    {
+      "_key": "m079",
+      "key": "va.errSite",
+      "value": "That does not look like a website address. Try something like example.com."
+    },
+    {
+      "_key": "m080",
+      "key": "va.noSite",
+      "value": "No website on your Google profile or in the form, so pages on your site were not checked."
+    },
+    {
+      "_key": "m081",
+      "key": "va.scanLoading",
+      "value": "Checking your profile and searching Google from each ZIP Code…"
+    },
+    {
+      "_key": "m082",
+      "key": "va.scanError",
+      "value": "Google did not answer for your profile. Try again in a few minutes."
+    },
+    {
+      "_key": "m083",
+      "key": "va.scanRateLimited",
+      "value": "Too many audits from your connection. Wait a few minutes and try again."
+    },
+    {
+      "_key": "m084",
+      "key": "va.scanNotConfigured",
+      "value": "Profile checks are not available right now. Your website and market figures are below."
+    },
+    {
+      "_key": "m085",
+      "key": "va.scanNotFound",
+      "value": "Google could not find that profile. Pick it again from the search list."
+    },
+    {
+      "_key": "m086",
+      "key": "va.scanBadRequest",
+      "value": "The profile check could not run with these details. Pick your profile again and check the ZIP Codes."
+    },
+    {
+      "_key": "m087",
+      "key": "va.siteLoading",
+      "value": "Reading the sitemap of {site}…"
+    },
+    {
+      "_key": "m088",
+      "key": "va.siteError",
+      "value": "We could not reach {site}. Check the address and try again."
+    },
+    {
+      "_key": "m089",
+      "key": "va.siteNotFound",
+      "value": "{site} has no sitemap we could read, so we cannot see its pages. A sitemap is the list of pages a site gives search engines."
+    },
+    {
+      "_key": "m090",
+      "key": "va.siteBadRequest",
+      "value": "We cannot read {site}. Check that it is your public website address."
+    },
+    {
+      "_key": "m091",
+      "key": "va.siteRateLimited",
+      "value": "Too many site checks from your connection. Wait a few minutes and try again."
+    },
+    {
+      "_key": "m092",
+      "key": "va.marketTitle",
+      "value": "The homes and rival firms in your ZIP Codes"
+    },
+    {
+      "_key": "m093",
+      "key": "va.marketLoading",
+      "value": "Loading figures for {county}…"
+    },
+    {
+      "_key": "m094",
+      "key": "va.marketError",
+      "value": "The figures for {county} did not load. Run the audit again."
+    },
+    {
+      "_key": "m095",
+      "key": "va.statHomes",
+      "value": "homes in your ZIP Codes"
+    },
+    {
+      "_key": "m096",
+      "key": "va.statPre1980",
+      "value": "built before 1980"
+    },
+    {
+      "_key": "m097",
+      "key": "va.statOwner",
+      "value": "lived in by their owners"
+    },
+    {
+      "_key": "m098",
+      "key": "va.statFirms",
+      "value": "{trade} firms based here"
+    },
+    {
+      "_key": "m099",
+      "key": "va.statMissing",
+      "value": "No estimate"
+    },
+    {
+      "_key": "m100",
+      "key": "va.sumPartial",
+      "value": "ZIP Codes left out of the home totals because the Census Bureau publishes no estimate for them: {count}."
+    },
+    {
+      "_key": "m101",
+      "key": "va.firmsPartial",
+      "value": "The Census Bureau publishes a ZIP Code's count of business locations (establishments) only when it has 3 or more, so the total is a floor. ZIP Codes with no published count (0 to 2 locations each): {count}."
+    },
+    {
+      "_key": "m102",
+      "key": "va.barsTitle",
+      "value": "Homes built before 1980, by ZIP Code"
+    },
+    {
+      "_key": "m103",
+      "key": "va.tableTitle",
+      "value": "Every ZIP Code, side by side"
+    },
+    {
+      "_key": "m104",
+      "key": "va.colZip",
+      "value": "ZIP Code"
+    },
+    {
+      "_key": "m105",
+      "key": "va.colRank",
+      "value": "Maps position"
+    },
+    {
+      "_key": "m106",
+      "key": "va.colPage",
+      "value": "Page on your site"
+    },
+    {
+      "_key": "m107",
+      "key": "va.colHomes",
+      "value": "Homes"
+    },
+    {
+      "_key": "m108",
+      "key": "va.colPre1980",
+      "value": "Built before 1980"
+    },
+    {
+      "_key": "m109",
+      "key": "va.colOwner",
+      "value": "Owner-occupied"
+    },
+    {
+      "_key": "m110",
+      "key": "va.colFirms",
+      "value": "Firms in your trade"
+    },
+    {
+      "_key": "m111",
+      "key": "va.cellMissing",
+      "value": "No estimate"
+    },
+    {
+      "_key": "m112",
+      "key": "va.cellLoading",
+      "value": "Checking…"
+    },
+    {
+      "_key": "m113",
+      "key": "va.cellFailed",
+      "value": "Did not load"
+    },
+    {
+      "_key": "m114",
+      "key": "va.firmsNone",
+      "value": "Fewer than 3"
+    },
+    {
+      "_key": "m115",
+      "key": "va.rankAt",
+      "value": "#{rank}"
+    },
+    {
+      "_key": "m116",
+      "key": "va.rankNone",
+      "value": "Not in top 20"
+    },
+    {
+      "_key": "m117",
+      "key": "va.rankFailed",
+      "value": "Not checked"
+    },
+    {
+      "_key": "m118",
+      "key": "va.pageNone",
+      "value": "No"
+    },
+    {
+      "_key": "m119",
+      "key": "va.pageFailed",
+      "value": "Not checked"
+    },
+    {
+      "_key": "m120",
+      "key": "va.ctaTitle",
+      "value": "We can fix the gaps this audit finds"
+    },
+    {
+      "_key": "m121",
+      "key": "va.ctaLabel",
+      "value": "Talk to us"
+    },
+    {
+      "_key": "m122",
+      "key": "va.ctaHref",
+      "value": "/contact"
+    },
+    {
+      "_key": "m123",
+      "key": "va.sourcesLabel",
+      "value": "Sources"
+    },
+    {
+      "_key": "m124",
+      "key": "va.fetched",
+      "value": "retrieved {date}"
+    },
+    {
+      "_key": "m125",
+      "key": "va.faqTitle",
+      "value": "Questions about the audit"
+    },
+    {
+      "_key": "m126",
+      "key": "va.formMark",
+      "value": "Local SEO Audit:"
+    },
+    {
+      "_key": "m127",
+      "key": "va.formTitlePicked",
+      "value": "Local SEO Audit for {business}"
+    },
+    {
+      "_key": "m128",
+      "key": "va.formAfterHint",
+      "value": "Your website, trade and nearest ZIP Codes fill in from your Google profile once you pick it."
+    },
+    {
+      "_key": "m129",
+      "key": "va.listingPlaceholder",
+      "value": "Ames HVAC Services"
+    },
+    {
+      "_key": "m130",
+      "key": "va.notListed",
+      "value": "Business not listed?"
+    },
+    {
+      "_key": "m131",
+      "key": "va.notYours",
+      "value": "Not your business listing?"
+    },
+    {
+      "_key": "m132",
+      "key": "va.zipsAutoHint",
+      "value": "The {count} ZIP Codes nearest your business, from your Google profile. Add or remove any, up to {max}."
+    },
+    {
+      "_key": "m133",
+      "key": "va.runPicked",
+      "value": "Audit {business}"
+    },
+    {
+      "_key": "m134",
+      "key": "va.exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "m135",
+      "key": "va.heroMapLabel",
+      "value": "Example result: Frederick County ZIP Codes shaded by where a business shows up"
+    },
+    {
+      "_key": "m136",
+      "key": "va.legendBoth",
+      "value": "On Maps and on your site"
+    },
+    {
+      "_key": "m137",
+      "key": "va.legendMaps",
+      "value": "On Maps, no page on your site"
+    },
+    {
+      "_key": "m138",
+      "key": "va.legendPage",
+      "value": "Page on your site, not on Maps"
+    },
+    {
+      "_key": "m139",
+      "key": "va.legendNone",
+      "value": "Missing from both"
+    },
+    {
+      "_key": "m140",
+      "key": "va.legendOff",
+      "value": "Not checked"
+    },
+    {
+      "_key": "m141",
+      "key": "va.legendCount",
+      "value": "{label}: {count}"
+    },
+    {
+      "_key": "m142",
+      "key": "va.wygTitle",
+      "value": "What the Local SEO Audit shows you"
+    },
+    {
+      "_key": "m143",
+      "key": "va.wygMark",
+      "value": "shows you"
+    },
+    {
+      "_key": "m144",
+      "key": "va.wygLead",
+      "value": "Google Maps and your own website, checked in every ZIP Code you serve."
+    },
+    {
+      "_key": "m145",
+      "key": "va.wygMapTitle",
+      "value": "Each ZIP Code, on Maps and on your site"
+    },
+    {
+      "_key": "m146",
+      "key": "va.wygMapText",
+      "value": "Gold where you have both, red where you have neither."
+    },
+    {
+      "_key": "m147",
+      "key": "va.wygMissTitle",
+      "value": "The homes you are missing"
+    },
+    {
+      "_key": "m148",
+      "key": "va.wygMissText",
+      "value": "Census homes in each ZIP Code where customers can't find you."
+    },
+    {
+      "_key": "m149",
+      "key": "va.wygMissLabel",
+      "value": "homes in ZIP Codes where you are missing from both"
+    },
+    {
+      "_key": "m150",
+      "key": "va.wygRowsTitle",
+      "value": "Every ZIP Code side by side"
+    },
+    {
+      "_key": "m151",
+      "key": "va.wygRowsText",
+      "value": "Your Maps position, your page and the homes there."
+    },
+    {
+      "_key": "m152",
+      "key": "va.colMapsShort",
+      "value": "Maps"
+    },
+    {
+      "_key": "m153",
+      "key": "va.colPageShort",
+      "value": "Page"
+    },
+    {
+      "_key": "m154",
+      "key": "va.yes",
+      "value": "Yes"
+    },
+    {
+      "_key": "m155",
+      "key": "va.no",
+      "value": "No"
+    },
+    {
+      "_key": "m156",
+      "key": "va.gapsTitle",
+      "value": "You're missing from Maps and your site in {missing} of {total} ZIP Codes"
+    },
+    {
+      "_key": "m157",
+      "key": "va.gapsMark",
+      "value": "{missing} of {total} ZIP Codes"
+    },
+    {
+      "_key": "m158",
+      "key": "va.gapsTitleNone",
+      "value": "You show up on Maps or your site in all {total} ZIP Codes"
+    },
+    {
+      "_key": "m159",
+      "key": "va.gapsMarkNone",
+      "value": "all {total} ZIP Codes"
+    },
+    {
+      "_key": "m160",
+      "key": "va.gapsLead",
+      "value": "Each ZIP Code shows your Google Maps position, shaded by whether your website has a page about it."
+    },
+    {
+      "_key": "m161",
+      "key": "va.gapsMapLabel",
+      "value": "Map of your ZIP Codes by where you show up"
+    },
+    {
+      "_key": "m162",
+      "key": "va.gapsOutside",
+      "value": "{list} are outside {county}, so they are in the table below and not on this map."
+    },
+    {
+      "_key": "m163",
+      "key": "va.tableMark",
+      "value": "side by side"
+    },
+    {
+      "_key": "m164",
+      "key": "va.tableLead",
+      "value": "Your Maps position and your website next to the homes and rival firms in each ZIP Code."
+    },
+    {
+      "_key": "m165",
+      "key": "va.marketMark",
+      "value": "rival firms"
+    },
+    {
+      "_key": "m166",
+      "key": "va.statPre1980Note",
+      "value": "{count} homes"
+    },
+    {
+      "_key": "m167",
+      "key": "va.statFirmsNote",
+      "value": "ZIP Codes with 3 or more"
+    },
+    {
+      "_key": "m168",
+      "key": "va.ctaMark",
+      "value": "fix the gaps"
+    },
+    {
+      "_key": "m169",
+      "key": "va.ctaLine",
+      "value": "Pages for the ZIP Codes you are missing, and a Google profile set up to rank there."
+    },
+    {
+      "_key": "m170",
+      "key": "va.statFirmsUnpublished",
+      "value": "Fewer than 3"
+    },
+    {
+      "_key": "m171",
+      "key": "va.tagNone",
+      "value": "{town}: not in top 20"
+    },
+    {
+      "_key": "m172",
+      "key": "va.emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "m173",
+      "key": "va.emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "m174",
+      "key": "va.emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "m175",
+      "key": "va.emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "m176",
+      "key": "va.emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "m177",
+      "key": "va.emailMore",
+      "value": "See the full results: {link}"
+    },
+    {
+      "_key": "m178",
+      "key": "va.emailTitle",
+      "value": "Email me this audit"
+    },
+    {
+      "_key": "m179",
+      "key": "va.emailLead",
+      "value": "Your ZIP Codes, where you show up on Maps and on your site, and what to fix first, in your inbox."
+    },
+    {
+      "_key": "m180",
+      "key": "va.emailButton",
+      "value": "Email me this audit"
+    },
+    {
+      "_key": "m181",
+      "key": "va.emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with your audit addressed to you."
+    },
+    {
+      "_key": "m182",
+      "key": "va.leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your audit."
+    },
+    {
+      "_key": "m183",
+      "key": "va.leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with your audit."
+    },
+    {
+      "_key": "m184",
+      "key": "va.emailSubject",
+      "value": "Local SEO Audit for {name}"
+    },
+    {
+      "_key": "m185",
+      "key": "va.emailSubjectBlank",
+      "value": "Your Local SEO Audit"
+    },
+    {
+      "_key": "m186",
+      "key": "formPickedLead",
+      "value": "Check the details we filled in, then run the audit."
+    },
+    {
+      "_key": "m187",
+      "key": "tradeHint",
+      "value": "From your Google category. Sets the rival firms we count."
+    },
+    {
+      "_key": "m188",
+      "key": "wygRowsTitle",
+      "value": "What to fix first"
+    },
+    {
+      "_key": "m189",
+      "key": "wygRowsText",
+      "value": "Your Maps position, your page and the homes in each ZIP Code."
+    },
+    {
+      "_key": "m190",
+      "key": "overGapTitle",
+      "value": "{name} is missing from Maps and its site in"
+    },
+    {
+      "_key": "m191",
+      "key": "overGapMark",
+      "value": "{missing} of {total} ZIP Codes"
+    },
+    {
+      "_key": "m192",
+      "key": "overGapNoneTitle",
+      "value": "{name} shows up on Maps or its site in"
+    },
+    {
+      "_key": "m193",
+      "key": "overGapNoneMark",
+      "value": "all {total} ZIP Codes"
+    },
+    {
+      "_key": "m194",
+      "key": "overGapLead",
+      "value": "Where customers can find you now, and where they can't."
+    },
+    {
+      "_key": "m195",
+      "key": "statMiss",
+      "value": "{missing} of {total}"
+    },
+    {
+      "_key": "m196",
+      "key": "statMissLabel",
+      "value": "ZIP Codes where you're missing from Maps and your site"
+    },
+    {
+      "_key": "m197",
+      "key": "statMissHomes",
+      "value": "{count} homes"
+    },
+    {
+      "_key": "m198",
+      "key": "statTop",
+      "value": "{found} of {checked}"
+    },
+    {
+      "_key": "m199",
+      "key": "statTopLabel",
+      "value": "ZIP Codes where you're in the Maps top {top}"
+    },
+    {
+      "_key": "m200",
+      "key": "statPages",
+      "value": "{found} of {total}"
+    },
+    {
+      "_key": "m201",
+      "key": "statPagesLabel",
+      "value": "ZIP Codes with a page on your site"
+    },
+    {
+      "_key": "m202",
+      "key": "statPagesNone",
+      "value": "No site read"
+    },
+    {
+      "_key": "m203",
+      "key": "statHomesAll",
+      "value": "homes in your {total} ZIP Codes"
+    },
+    {
+      "_key": "m204",
+      "key": "statLoading",
+      "value": "…"
+    },
+    {
+      "_key": "m205",
+      "key": "mapTitle",
+      "value": "Where you show up in"
+    },
+    {
+      "_key": "m206",
+      "key": "mapMark",
+      "value": "each ZIP Code"
+    },
+    {
+      "_key": "m207",
+      "key": "mapFor",
+      "value": "for “{phrase}”"
+    },
+    {
+      "_key": "m208",
+      "key": "tableTitle",
+      "value": "Every ZIP Code, what to fix first"
+    },
+    {
+      "_key": "m209",
+      "key": "tableMark",
+      "value": "what to fix first"
+    },
+    {
+      "_key": "m210",
+      "key": "tableLead",
+      "value": "Missing from both comes first, biggest first, then the ZIP Codes missing a page or a Maps place. Homes and rival firms show where a fix is worth most."
+    },
+    {
+      "_key": "m211",
+      "key": "colFirmsTrade",
+      "value": "{trade} firms"
+    },
+    {
+      "_key": "m212",
+      "key": "firmsNote",
+      "value": "The Census Bureau publishes a ZIP Code's firm count only when it has 3 or more."
+    },
+    {
+      "_key": "m213",
+      "key": "srcFirms",
+      "value": "Rival firms:"
+    },
+    {
+      "_key": "m214",
+      "key": "srcFirmsText",
+      "value": "{name}."
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s1",
+      "label": "Google Business Profile Help: Tips to improve your local ranking on Google",
+      "url": "https://support.google.com/business/answer/7091"
+    },
+    {
+      "_key": "s2",
+      "label": "Google Business Profile Help: Guidelines for representing your business on Google",
+      "url": "https://support.google.com/business/answer/3038177"
+    },
+    {
+      "_key": "s3",
+      "label": "Google Business Profile Help: Manage your service areas",
+      "url": "https://support.google.com/business/answer/9157481"
+    },
+    {
+      "_key": "s4",
+      "label": "Google Business Profile Help: Manage customer reviews",
+      "url": "https://support.google.com/business/answer/3474050"
+    },
+    {
+      "_key": "s5",
+      "label": "Google Places API: the Place resource and its fields",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places"
+    },
+    {
+      "_key": "s6",
+      "label": "Google Places API: Text Search",
+      "url": "https://developers.google.com/maps/documentation/places/web-service/text-search"
+    },
+    {
+      "_key": "s7",
+      "label": "Google Business Profile APIs: every request needs the owner's OAuth sign-in",
+      "url": "https://developers.google.com/my-business/content/implement-oauth"
+    },
+    {
+      "_key": "s8",
+      "label": "Google Business Profile Help: About Business Profile",
+      "url": "https://support.google.com/business/answer/7039811"
+    },
+    {
+      "_key": "s9",
+      "label": "Google Business Profile Help: Create a Google link or QR code to request reviews",
+      "url": "https://support.google.com/business/answer/16816815"
+    },
+    {
+      "_key": "s10",
+      "label": "Google Business Profile Help: Tips to get more Google reviews",
+      "url": "https://support.google.com/business/answer/7035772"
+    },
+    {
+      "_key": "s11",
+      "label": "sitemaps.org: the Sitemaps protocol (sitemap index files and the robots.txt Sitemap line)",
+      "url": "https://www.sitemaps.org/protocol.html"
+    },
+    {
+      "_key": "s12",
+      "label": "Google Search Central: image sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps"
+    },
+    {
+      "_key": "s13",
+      "label": "Google Search Central: news sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap"
+    },
+    {
+      "_key": "s14",
+      "label": "Google Search Central: video sitemaps",
+      "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps"
+    },
+    {
+      "_key": "s15",
+      "label": "U.S. Census Bureau: County Business Patterns frequently asked questions (3-establishment publishing rule)",
+      "url": "https://www.census.gov/programs-surveys/cbp/about/faqs.html"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "whatItChecks",
+      "_type": "faqItem",
+      "question": "What does this audit check?",
+      "answer": "For each Maryland ZIP Code you serve, it checks your Google Business Profile, where you show up in Google's map results when someone searches for your trade from that ZIP Code, and whether your website has a page about it (an area or town page). It also shows how many homes and how many businesses in your trade are in each ZIP Code, from U.S. Census Bureau figures, and gives you a review link and QR code. Showing up on Maps and on your own site in a ZIP Code is what this page calls being found there."
+    },
+    {
+      "_key": "whatIsProfile",
+      "_type": "faqItem",
+      "question": "What is a Google Business Profile?",
+      "answer": "It is the free listing Google shows for your business on Google Maps and in Search: your hours, phone number, website, location, photos and reviews. Google lets you manage it at no charge. Look up your business name on Google to see yours."
+    },
+    {
+      "_key": "whatIsLocalSeo",
+      "_type": "faqItem",
+      "question": "What does local SEO mean?",
+      "answer": "Search engine optimization (SEO) is the work of helping your business show up when people search online. Local SEO is the same work for searches with a place in mind, such as someone in Towson searching “plumber”. On Google, those searches show Business Profiles on the map."
+    },
+    {
+      "_key": "whyMapPosition",
+      "_type": "faqItem",
+      "question": "Why does my position on the map matter?",
+      "answer": "When someone searches for a service near them, Google shows local results on Maps and Search, each with a phone number, website and reviews. Customers choose from the businesses they see there. If you sit low in the list, or are missing, in a ZIP Code area, those customers are more likely to call someone else. If your website has no page for their town, a customer who does find you sees no sign that you work there."
+    },
+    {
+      "_key": "howGoogleRanks",
+      "_type": "faqItem",
+      "question": "How does Google decide who shows up in the map results?",
+      "answer": "Google says it ranks local results on three things: relevance (how well your profile matches the search), distance (how far you are from the person searching) and prominence (how well known you are, based partly on how many reviews you have and how many websites link to you). Google also says complete, accurate profile details help, more reviews and positive ratings can help, and there is no way to pay for a better local ranking."
+    },
+    {
+      "_key": "whyRankDiffers",
+      "_type": "faqItem",
+      "question": "Why is my rank different in each ZIP Code area?",
+      "answer": "Google ranks local results on three things: relevance (how well your profile matches the search), distance (how far your business is from the person searching) and prominence (how well known your business is, including how many reviews you have). Distance is measured from the searcher, so the same search can rank you differently in each part of your county. For each ZIP Code we search Google's business listings for your keyword, weighted toward the middle of that ZIP Code, and note where your business appears in the first 20 results."
+    },
+    {
+      "_key": "f2",
+      "_type": "faqItem",
+      "question": "Why is my position different when I search on my phone?",
+      "answer": "Google ranks local results mainly on relevance, distance and how well known a business is, and distance is measured from the person searching. Your own phone, location and history change what you see, so each ZIP Code here is one sample: a search weighted toward the middle of that ZIP Code. Positions in Google Maps can differ."
+    },
+    {
+      "_key": "whyEachCheck",
+      "_type": "faqItem",
+      "question": "Why does each profile check matter?",
+      "answer": "Each check is part of your profile that Google asks you to keep complete and accurate. The category and service area tell Google which searches and places to match you to. Hours, photos, reviews and the website link help customers choose you, and Google counts reviews toward local ranking. Replying to reviews shows customers you value their feedback."
+    },
+    {
+      "_key": "howToImprove",
+      "_type": "faqItem",
+      "question": "How do I improve my position?",
+      "answer": "Google’s own advice: verify your business, keep your information complete and up to date, add photos, and respond to reviews. More reviews and positive ratings can also help. The checks on this page show which of these your profile is missing."
+    },
+    {
+      "_key": "whatFirst",
+      "_type": "faqItem",
+      "question": "What should I fix first?",
+      "answer": "Start with your Google Business Profile, because it is the listing Google shows in the map results: fix every check marked as needing a fix. Then go down the ZIP Code table, which puts the ZIP Codes where you are missing from both Maps and your site first. Where you rank low or are not found, a complete profile and more reviews are the steps Google itself names; distance also counts, so ZIP Codes far from your business may stay lower. Where a ZIP Code has many homes but no page on your site, build a page for that town or ZIP Code. Use the home and rival-firm counts to decide which to do first."
+    },
+    {
+      "_key": "f01",
+      "_type": "faqItem",
+      "question": "How do you find my town pages?",
+      "answer": "We read your site's robots.txt file (which can point search engines to your sitemap) and its sitemap files, the lists of pages a site publishes for search engines, including any sitemap index. A ZIP Code counts as covered when its five digits are a word in a page's address, or in a news, video or image title your sitemap gives for the page, using Google's sitemap extensions (Google no longer documents image titles, but we still read them). Your county and its towns count when their names are. Pages your sitemaps leave out are not seen."
+    },
+    {
+      "_key": "f04",
+      "_type": "faqItem",
+      "question": "Where do the homes and rival firm figures come from?",
+      "answer": "Homes, homes built before 1980 and owner-occupied homes are U.S. Census Bureau American Community Survey (ACS) estimates for each ZIP Code area. Business location counts are the Census Bureau's County Business Patterns establishment counts for your trade. The sources are listed under the tool."
+    },
+    {
+      "_key": "reviewLinkUse",
+      "_type": "faqItem",
+      "question": "What do I do with the review link and QR code?",
+      "answer": "The link opens Google’s review box for your profile. A QR (quick response) code is the same link as a square pattern that a phone camera can open. Text the link after a job, add it to receipts and thank-you emails, or print the code for your counter. Google prohibits offering discounts or free goods in exchange for reviews."
+    },
+    {
+      "_key": "f3",
+      "_type": "faqItem",
+      "question": "Can I pay Google for a better local ranking?",
+      "answer": "No. Google says there is no way to request or pay for a better local ranking. Complete, accurate information, reviews and replies are what Google points to instead."
+    },
+    {
+      "_key": "whatCosts",
+      "_type": "faqItem",
+      "question": "Does the audit cost anything?",
+      "answer": "No. It is free, and you do not need to sign in to Google or to our site to run it."
+    },
+    {
+      "_key": "f4",
+      "_type": "faqItem",
+      "question": "Do you store my business or my search?",
+      "answer": "No. The audit reads Google's public listing and your sitemap when you run it and shows the answer on this page. If you ask us to email you the audit, we save your email address so Maryland Insights can follow up."
+    }
+  ]
+}

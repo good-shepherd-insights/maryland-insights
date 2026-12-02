@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-local-news-planner",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "Local News Planner",
+  "description": "Make a one-page news release for your Maryland business and see which local papers, county offices and Patch pages to send it to. Free.",
+  "tag": "Marketing",
+  "link": "/tools/local-news-planner"
+}

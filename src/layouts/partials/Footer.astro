@@ -1,7 +1,7 @@
 ---
 import Logo from "@/components/Logo.astro";
 import NewsletterScript from "@/components/NewsletterScript.astro";
-import { getHomePage, getHomeRedesign, getSiteSettings } from "@/lib/sanity/queries";
+import { getHomePage, getHomeRedesign, getSiteSettings, getToolsPage } from "@/lib/sanity/queries";
 import { homeCopy } from "@/lib/home/copy";
 import { markdownify } from "@/lib/utils/textConverter";
 import FlagBand from "@/components/home/FlagBand.astro";
@@ -18,7 +18,14 @@ const features: Link[] = (home?.features?.features ?? []).map((f: any) => ({ nam
 const footerLinks: Link[] = (settings?.footerColumns ?? []).flatMap((c: any) => (c.links ?? []).map((l: any) => ({ name: l.label, url: l.href }))).filter(ok);
 const extra: Link[] = (settings?.navLinks ?? []).filter((l: any) => l.href === "/integrations").map((l: any) => ({ name: l.label, url: l.href }));
 const company = [...footerLinks, ...extra.filter((l) => !footerLinks.some((f) => f.url === l.url))];
-const columns = [["Services", services], ["Features", features], ["Company", company]] as [string, Link[]][];
+// The free tools on this site, in the /tools page's own order, after a link to the /tools page itself.
+const toolsPage = await getToolsPage();
+const onSiteTools: Link[] = (toolsPage?.grid?.tools ?? [])
+  .filter((t: any) => typeof t?.link === "string" && t.link.startsWith("/tools/"))
+  .map((t: any) => ({ name: t.title, url: t.link }))
+  .filter(ok);
+const tools: Link[] = onSiteTools.length ? [{ name: "All tools", url: "/tools" }, ...onSiteTools].filter(ok) : [];
+const columns = [["Services", services], ["Features", features], ["Company", company], ["Tools", tools]] as [string, Link[]][];
 const names: Record<string, string> = { instagram: "Instagram", x: "X", linkedin: "LinkedIn" };
 const year = (t: string) => t.replace("{year}", String(new Date().getFullYear()));
 ---

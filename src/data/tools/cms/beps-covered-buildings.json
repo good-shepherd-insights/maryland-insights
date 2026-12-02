@@ -1,0 +1,1348 @@
+{
+  "_id": "toolPage-beps-covered-buildings",
+  "_type": "toolPage",
+  "title": "BEPS Covered Building Check",
+  "slug": {
+    "_type": "slug",
+    "current": "beps-covered-buildings"
+  },
+  "tool": "beps-buildings",
+  "description": "Check if your Maryland building is on the BEPS covered buildings list, see its deadlines and 2030 limits, estimate the fee, and find funding.",
+  "copy": [
+    {
+      "_key": "c000",
+      "key": "heroTitle",
+      "value": "BEPS Covered Building Check: is your Maryland building covered, and what's due?"
+    },
+    {
+      "_key": "c001",
+      "key": "heroLead",
+      "value": "Check a Maryland building against the BEPS covered buildings list, see its deadlines and emissions limits, the fee if it misses them, and the money open to help."
+    },
+    {
+      "_key": "c002",
+      "key": "formTitle",
+      "value": "BEPS Covered Building Check: is your Maryland building covered, and what's due?"
+    },
+    {
+      "_key": "c003",
+      "key": "formMark",
+      "value": "BEPS Covered Building Check:"
+    },
+    {
+      "_key": "c004",
+      "key": "formLead",
+      "value": "Maryland's Building Energy Performance Standards, from a 2022 law, cover commercial, apartment and State-owned buildings of 35,000 square feet or more. Owners report energy use every June 1, keep on-site fossil fuel emissions under a limit from 2030, and reach net zero direct emissions by 2040. All-electric buildings already meet the State limits."
+    },
+    {
+      "_key": "c005",
+      "key": "addrLabel",
+      "value": "Building address"
+    },
+    {
+      "_key": "c006",
+      "key": "addrHint",
+      "value": "Start typing the street address. We check it against the state's list."
+    },
+    {
+      "_key": "c007",
+      "key": "addrPlaceholder",
+      "value": "7211 Bank Ct, Frederick"
+    },
+    {
+      "_key": "c008",
+      "key": "listLabel",
+      "value": "Buildings on the state's list"
+    },
+    {
+      "_key": "c009",
+      "key": "checkButton",
+      "value": "Check my building"
+    },
+    {
+      "_key": "c010",
+      "key": "formNote",
+      "value": "Free. Nothing to sign in to. Built on the state's estimated list of covered buildings (Maryland Department of the Environment)."
+    },
+    {
+      "_key": "c011",
+      "key": "noScript",
+      "value": "This tool needs JavaScript to search the state's list. The deadlines, fees and funding below still apply."
+    },
+    {
+      "_key": "c012",
+      "key": "searching",
+      "value": "Searching the state's list…"
+    },
+    {
+      "_key": "c013",
+      "key": "noMatches",
+      "value": "No building on the state's list matches that yet. Keep typing, or try the street name alone."
+    },
+    {
+      "_key": "c014",
+      "key": "searchError",
+      "value": "The search isn't working right now. Please try again."
+    },
+    {
+      "_key": "c015",
+      "key": "rateLimited",
+      "value": "Too many searches. Please try again in a few minutes."
+    },
+    {
+      "_key": "c016",
+      "key": "pickOne",
+      "value": "Pick your building from the list, then press Check my building."
+    },
+    {
+      "_key": "c017",
+      "key": "matchCount",
+      "value": "{count} buildings match. Pick yours."
+    },
+    {
+      "_key": "c018",
+      "key": "strip1Big",
+      "value": "Every June 1"
+    },
+    {
+      "_key": "c019",
+      "key": "strip1",
+      "value": "Report last year's energy use"
+    },
+    {
+      "_key": "c020",
+      "key": "strip2Big",
+      "value": "2026"
+    },
+    {
+      "_key": "c021",
+      "key": "strip2",
+      "value": "First verified report and a $100 fee"
+    },
+    {
+      "_key": "c022",
+      "key": "strip3Big",
+      "value": "2030"
+    },
+    {
+      "_key": "c023",
+      "key": "strip3",
+      "value": "Direct emissions limit by building type"
+    },
+    {
+      "_key": "c024",
+      "key": "strip4Big",
+      "value": "2040"
+    },
+    {
+      "_key": "c025",
+      "key": "strip4",
+      "value": "Net zero direct emissions"
+    },
+    {
+      "_key": "c026",
+      "key": "exampleTag",
+      "value": "Example results"
+    },
+    {
+      "_key": "c027",
+      "key": "resCoveredMark",
+      "value": "Likely covered:"
+    },
+    {
+      "_key": "c028",
+      "key": "resCoveredRest",
+      "value": " this building is on the state's list"
+    },
+    {
+      "_key": "c029",
+      "key": "resExcludedMark",
+      "value": "Likely excluded:"
+    },
+    {
+      "_key": "c030",
+      "key": "resExcludedRest",
+      "value": " the law leaves this use out"
+    },
+    {
+      "_key": "c031",
+      "key": "resMontMark",
+      "value": "Montgomery County:"
+    },
+    {
+      "_key": "c032",
+      "key": "resMontRest",
+      "value": " the county's own program applies"
+    },
+    {
+      "_key": "c033",
+      "key": "resSmallMark",
+      "value": "Listed under 35,000 sq ft:"
+    },
+    {
+      "_key": "c034",
+      "key": "resSmallRest",
+      "value": " check the real floor area"
+    },
+    {
+      "_key": "c035",
+      "key": "resNoneMark",
+      "value": "Not on the list:"
+    },
+    {
+      "_key": "c036",
+      "key": "resNoneRest",
+      "value": " the rules may still apply"
+    },
+    {
+      "_key": "c037",
+      "key": "resLead",
+      "value": "Here is what the state has on file, and why it counts."
+    },
+    {
+      "_key": "c038",
+      "key": "noneText",
+      "value": "No building on the state's list matches “{query}”. The list is an estimate, so a missing building can still be covered. The rules apply if it is 35,000 sq ft or more and a covered use: search the List of Buildings in MDE's BEPS portal, and ask MDE to add it if it's missing."
+    },
+    {
+      "_key": "c039",
+      "key": "recMatch",
+      "value": "Match on the state's list"
+    },
+    {
+      "_key": "c040",
+      "key": "recUse",
+      "value": "Use, as the state estimates it"
+    },
+    {
+      "_key": "c041",
+      "key": "recArea",
+      "value": "Floor area, estimated"
+    },
+    {
+      "_key": "c042",
+      "key": "recUbid",
+      "value": "Building ID (UBID)"
+    },
+    {
+      "_key": "c043",
+      "key": "recNotListed",
+      "value": "Not listed"
+    },
+    {
+      "_key": "c044",
+      "key": "recRule",
+      "value": "35,000 sq ft rule"
+    },
+    {
+      "_key": "c045",
+      "key": "recListed",
+      "value": "{sqft} sq ft listed"
+    },
+    {
+      "_key": "c046",
+      "key": "chkSizeOver",
+      "value": "Over 35,000 square feet"
+    },
+    {
+      "_key": "c047",
+      "key": "chkSizeUnder",
+      "value": "Under 35,000 square feet as listed"
+    },
+    {
+      "_key": "c048",
+      "key": "chkSizeNone",
+      "value": "No floor area listed"
+    },
+    {
+      "_key": "c049",
+      "key": "chkSizeText",
+      "value": "The rule counts gross floor area, not parking. The state's figure is an estimate."
+    },
+    {
+      "_key": "c050",
+      "key": "chkUseCovered",
+      "value": "{use} is a covered use"
+    },
+    {
+      "_key": "c051",
+      "key": "chkUseCoveredText",
+      "value": "Not one of the excluded uses: K-12 school, hospital, manufacturing, agricultural, individually historic-designated or federal."
+    },
+    {
+      "_key": "c052",
+      "key": "chkUseExempt",
+      "value": "{use} reports, with no emissions limit"
+    },
+    {
+      "_key": "c053",
+      "key": "chkUseExemptText",
+      "value": "The rules set no emissions limit for this use, but a covered building still reports every June 1."
+    },
+    {
+      "_key": "c054",
+      "key": "chkUseExcluded",
+      "value": "{use} is excluded by law"
+    },
+    {
+      "_key": "c055",
+      "key": "excl.school",
+      "value": "K-12 schools are excluded by the 2022 law."
+    },
+    {
+      "_key": "c056",
+      "key": "excl.hospital",
+      "value": "Hospitals are excluded since October 1, 2025, under HB 49."
+    },
+    {
+      "_key": "c057",
+      "key": "excl.manufacturing",
+      "value": "Manufacturing buildings are excluded by the 2022 law."
+    },
+    {
+      "_key": "c058",
+      "key": "excl.agricultural",
+      "value": "Agricultural buildings are excluded by the 2022 law."
+    },
+    {
+      "_key": "c059",
+      "key": "chkUseUnknown",
+      "value": "The state lists no use for this building"
+    },
+    {
+      "_key": "c060",
+      "key": "chkUseUnknownText",
+      "value": "Coverage depends on the real use. Excluded uses: K-12 school, hospital, manufacturing, agricultural, individually historic-designated or federal."
+    },
+    {
+      "_key": "c061",
+      "key": "chkUseNoRow",
+      "value": "{use} has no row in the limits table"
+    },
+    {
+      "_key": "c062",
+      "key": "chkUseNoRowText",
+      "value": "The rules give no limit under this name. MDE's compliance tool sets the limit by the building's Portfolio Manager use."
+    },
+    {
+      "_key": "c063",
+      "key": "chkCountyOut",
+      "value": "Outside Montgomery County"
+    },
+    {
+      "_key": "c064",
+      "key": "chkCountyOutText",
+      "value": "So the State program applies. Montgomery County buildings follow the county's own program."
+    },
+    {
+      "_key": "c065",
+      "key": "chkCountyIn",
+      "value": "In Montgomery County"
+    },
+    {
+      "_key": "c066",
+      "key": "chkCountyInText",
+      "value": "The county's own program applies instead: from 25,000 sq ft, energy use targets rather than emissions, and first deadlines in 2028. The State program is waived there."
+    },
+    {
+      "_key": "c067",
+      "key": "chkConfirm",
+      "value": "Confirm it with MDE"
+    },
+    {
+      "_key": "c068",
+      "key": "chkConfirmText",
+      "value": "The state's list is an estimate. Owners confirm coverage in the List of Buildings search in MDE's BEPS portal, using the Building ID above."
+    },
+    {
+      "_key": "c069",
+      "key": "flagSize",
+      "value": "{sqft} sq ft looks wrong"
+    },
+    {
+      "_key": "c070",
+      "key": "flagSizeText",
+      "value": "That is larger than a believable single building. We show it as listed instead of trusting it: use your own figure."
+    },
+    {
+      "_key": "c071",
+      "key": "mapLabel",
+      "value": "Map of {county}, Maryland, with {address} marked"
+    },
+    {
+      "_key": "c072",
+      "key": "otherTitle",
+      "value": "Other answers you might see"
+    },
+    {
+      "_key": "c073",
+      "key": "other1",
+      "value": "Excluded by law"
+    },
+    {
+      "_key": "c074",
+      "key": "other1Text",
+      "value": "K-12 schools, hospitals (since October 2025), manufacturing, agricultural, individually historic-designated and federal buildings. We say which and why; colleges are not excluded."
+    },
+    {
+      "_key": "c075",
+      "key": "other2",
+      "value": "Montgomery County"
+    },
+    {
+      "_key": "c076",
+      "key": "other2Text",
+      "value": "Buildings there follow the county program instead: from 25,000 sq ft, energy use targets rather than emissions, and first deadlines in 2028."
+    },
+    {
+      "_key": "c077",
+      "key": "other3",
+      "value": "Not on the list"
+    },
+    {
+      "_key": "c078",
+      "key": "other3Text",
+      "value": "The rules still apply if the building is 35,000 sq ft or more and a covered use. Search the List of Buildings in MDE's BEPS portal and ask MDE to add it."
+    },
+    {
+      "_key": "c079",
+      "key": "other4",
+      "value": "Odd figures"
+    },
+    {
+      "_key": "c080",
+      "key": "other4Text",
+      "value": "Some state figures are impossible, like 61 million sq ft. We show them as listed and flag them instead of trusting them."
+    },
+    {
+      "_key": "c081",
+      "key": "dueTitle",
+      "value": "What's due for {address}, and when"
+    },
+    {
+      "_key": "c082",
+      "key": "dueMark",
+      "value": "and when"
+    },
+    {
+      "_key": "c083",
+      "key": "dueLead",
+      "value": "{use} limits from the state's rules, sized to this building's listed floor area."
+    },
+    {
+      "_key": "c084",
+      "key": "dueLeadNoLimit",
+      "value": "Limits are set by use. This building's use has no limit row we can apply, so the limit steps below are general."
+    },
+    {
+      "_key": "c085",
+      "key": "t1Date",
+      "value": "June 1, every year"
+    },
+    {
+      "_key": "c086",
+      "key": "t1Title",
+      "value": "Report last year's energy use"
+    },
+    {
+      "_key": "c087",
+      "key": "t1Text",
+      "value": "Enter it in ENERGY STAR Portfolio Manager and submit it to MDE. Next due June 1, 2027, for 2026 data, with no verification that year."
+    },
+    {
+      "_key": "c088",
+      "key": "t2Date",
+      "value": "Every June 1 from 2026"
+    },
+    {
+      "_key": "c089",
+      "key": "t2Title",
+      "value": "Pay the $100 reporting fee"
+    },
+    {
+      "_key": "c090",
+      "key": "t2Text",
+      "value": "Per building. From 2027 it rises with inflation."
+    },
+    {
+      "_key": "c091",
+      "key": "t3Date",
+      "value": "2026, 2031, 2036, 2041"
+    },
+    {
+      "_key": "c092",
+      "key": "t3Title",
+      "value": "Have the report verified"
+    },
+    {
+      "_key": "c093",
+      "key": "t3Text",
+      "value": "An outside credentialed professional checks the report in these years, and a new building's first report."
+    },
+    {
+      "_key": "c094",
+      "key": "t4Date",
+      "value": "2030 to 2034"
+    },
+    {
+      "_key": "c095",
+      "key": "t4Title",
+      "value": "Stay under {kg} kg CO2e per sq ft"
+    },
+    {
+      "_key": "c096",
+      "key": "t4Text",
+      "value": "For this building that is {tons} metric tons a year of on-site fuel emissions."
+    },
+    {
+      "_key": "c097",
+      "key": "t5Date",
+      "value": "2035 to 2039"
+    },
+    {
+      "_key": "c098",
+      "key": "t5Title",
+      "value": "Stay under {kg} kg CO2e per sq ft"
+    },
+    {
+      "_key": "c099",
+      "key": "t5Text",
+      "value": "About {tons} metric tons a year for this building."
+    },
+    {
+      "_key": "c100",
+      "key": "t45Generic",
+      "value": "Stay under the limit for the building's use"
+    },
+    {
+      "_key": "c101",
+      "key": "t4GenericText",
+      "value": "Each use has its own limit in the rules, in kg CO2e per square foot. Pick the use in the cost section below to see it."
+    },
+    {
+      "_key": "c102",
+      "key": "t5GenericText",
+      "value": "Half the 2030 limit for every use that has one."
+    },
+    {
+      "_key": "c103",
+      "key": "t6Date",
+      "value": "2040 on"
+    },
+    {
+      "_key": "c104",
+      "key": "t6Title",
+      "value": "Net zero direct emissions"
+    },
+    {
+      "_key": "c105",
+      "key": "t6Text",
+      "value": "Zero for every building type that has a limit. Any on-site fuel emissions are charged per ton."
+    },
+    {
+      "_key": "c106",
+      "key": "noteFuel",
+      "value": "Only on-site fuel counts"
+    },
+    {
+      "_key": "c107",
+      "key": "noteFuelText",
+      "value": "The limit covers gas or oil burned in the building, in boilers, furnaces or kitchens. Electricity is not counted, so an all-electric building already meets the State limits."
+    },
+    {
+      "_key": "c108",
+      "key": "noteExempt",
+      "value": "One-year exemptions"
+    },
+    {
+      "_key": "c109",
+      "key": "noteExemptText",
+      "value": "Owners can apply if the building was in financial distress, empty the whole year, or demolished that year."
+    },
+    {
+      "_key": "c110",
+      "key": "noteChange",
+      "value": "What may change"
+    },
+    {
+      "_key": "c111",
+      "key": "noteChangeText",
+      "value": "MDE owes the legislature a cost-benefit report by December 31, 2026, and is expected to propose energy use standards in 2027. Those would reach all-electric buildings too. None are set yet."
+    },
+    {
+      "_key": "c112",
+      "key": "costTitle",
+      "value": "What it could cost if emissions stay the same"
+    },
+    {
+      "_key": "c113",
+      "key": "costMark",
+      "value": "could cost"
+    },
+    {
+      "_key": "c114",
+      "key": "costLead",
+      "value": "Enter your building's direct emissions and see the fee the rules set, year by year."
+    },
+    {
+      "_key": "c115",
+      "key": "useLabel",
+      "value": "Building use"
+    },
+    {
+      "_key": "c116",
+      "key": "useHint",
+      "value": "Filled in from the state's list. Change it if it's wrong."
+    },
+    {
+      "_key": "c117",
+      "key": "usePick",
+      "value": "Pick the building's use"
+    },
+    {
+      "_key": "c118",
+      "key": "areaLabel",
+      "value": "Gross floor area, sq ft"
+    },
+    {
+      "_key": "c119",
+      "key": "areaHint",
+      "value": "Use your own figure from Portfolio Manager if you have it."
+    },
+    {
+      "_key": "c120",
+      "key": "emisLabel",
+      "value": "Direct emissions a year, metric tons CO2e"
+    },
+    {
+      "_key": "c121",
+      "key": "emisHint",
+      "value": "From your Portfolio Manager report: on-site fuel only."
+    },
+    {
+      "_key": "c122",
+      "key": "costButton",
+      "value": "Show my cost"
+    },
+    {
+      "_key": "c123",
+      "key": "useError",
+      "value": "Pick the building's use."
+    },
+    {
+      "_key": "c124",
+      "key": "areaError",
+      "value": "Enter the floor area in square feet, like 65000."
+    },
+    {
+      "_key": "c125",
+      "key": "emisError",
+      "value": "Enter the emissions in metric tons, like 40. Enter 0 for an all-electric building."
+    },
+    {
+      "_key": "c126",
+      "key": "outLimit",
+      "value": "Your 2030 limit"
+    },
+    {
+      "_key": "c127",
+      "key": "outLimitSub",
+      "value": "{kg} kg per sq ft"
+    },
+    {
+      "_key": "c128",
+      "key": "outOver",
+      "value": "Over the limit"
+    },
+    {
+      "_key": "c129",
+      "key": "outOverSub",
+      "value": "Every ton over is charged"
+    },
+    {
+      "_key": "c130",
+      "key": "outUnder",
+      "value": "Under the 2030 limit"
+    },
+    {
+      "_key": "c131",
+      "key": "outUnderSub",
+      "value": "No fee in 2030 at this level"
+    },
+    {
+      "_key": "c132",
+      "key": "outFee",
+      "value": "Estimated fee in 2030"
+    },
+    {
+      "_key": "c133",
+      "key": "outFeeSub",
+      "value": "At $230 a ton, 2020 dollars"
+    },
+    {
+      "_key": "c134",
+      "key": "tons",
+      "value": "{tons} t"
+    },
+    {
+      "_key": "c135",
+      "key": "chartTitle",
+      "value": "The yearly fee if nothing changes"
+    },
+    {
+      "_key": "c136",
+      "key": "chartSub",
+      "value": "$230 a ton in 2030, up $4 a year to $270 in 2040. The limit halves in 2035 and reaches zero in 2040."
+    },
+    {
+      "_key": "c137",
+      "key": "chartAlt",
+      "value": "Estimated fee each year from 2030 to 2040: {list}"
+    },
+    {
+      "_key": "c138",
+      "key": "costNote",
+      "value": "Fee rates are in 2020 dollars and are adjusted for inflation. Affordable housing providers can ask MDE for a reduced fee each year from 2031. The $100 reporting fee is separate."
+    },
+    {
+      "_key": "c139",
+      "key": "moneyTitle",
+      "value": "Money and help for {county} buildings"
+    },
+    {
+      "_key": "c140",
+      "key": "moneyMark",
+      "value": "Money and help"
+    },
+    {
+      "_key": "c141",
+      "key": "moneyLead",
+      "value": "Picked for this building's county. Checked December 1, 2026."
+    },
+    {
+      "_key": "c142",
+      "key": "colHelp",
+      "value": "Help"
+    },
+    {
+      "_key": "c143",
+      "key": "colGives",
+      "value": "What it gives"
+    },
+    {
+      "_key": "c144",
+      "key": "colWho",
+      "value": "Who qualifies"
+    },
+    {
+      "_key": "c145",
+      "key": "colStatus",
+      "value": "Status"
+    },
+    {
+      "_key": "c146",
+      "key": "colNext",
+      "value": "Next step"
+    },
+    {
+      "_key": "c147",
+      "key": "st.open",
+      "value": "Open until {date}"
+    },
+    {
+      "_key": "c148",
+      "key": "st.closing",
+      "value": "Closing {date}"
+    },
+    {
+      "_key": "c149",
+      "key": "st.closed",
+      "value": "Closed {date}"
+    },
+    {
+      "_key": "c150",
+      "key": "st.notLaunched",
+      "value": "Not launched"
+    },
+    {
+      "_key": "c151",
+      "key": "st.rolling",
+      "value": "Rolling"
+    },
+    {
+      "_key": "c152",
+      "key": "m.grant.name",
+      "value": "State grant for covered buildings"
+    },
+    {
+      "_key": "c153",
+      "key": "m.grant.sub",
+      "value": "Maryland Energy Administration, Commercial & Community Buildings Grant (FY27)"
+    },
+    {
+      "_key": "c154",
+      "key": "m.grant.gives",
+      "value": "About $48 million for commercial buildings, part of about $104 million. Efficiency, electrification, renewables and storage."
+    },
+    {
+      "_key": "c155",
+      "key": "m.grant.who",
+      "value": "BEPS-covered buildings and other commercial buildings, for-profit and nonprofit. Applicants must accept MEA's fossil fuel policy."
+    },
+    {
+      "_key": "c156",
+      "key": "m.grant.next",
+      "value": "Apply in the My MEA Portal by 3 PM Eastern, December 9, 2026."
+    },
+    {
+      "_key": "c157",
+      "key": "m.grant.after",
+      "value": "This round closed December 9, 2026. Watch MEA for the next round."
+    },
+    {
+      "_key": "c158",
+      "key": "m.empower.name",
+      "value": "Utility rebates"
+    },
+    {
+      "_key": "c159",
+      "key": "m.empower.sub",
+      "value": "EmPOWER Maryland business programs"
+    },
+    {
+      "_key": "c160",
+      "key": "m.empower.gives",
+      "value": "Rebates for lighting, HVAC, controls and more. BGE pays up to 50% of retrofit cost."
+    },
+    {
+      "_key": "c161",
+      "key": "m.empower.who",
+      "value": "Business customers of BGE, Pepco, Delmarva Power, Potomac Edison and SMECO."
+    },
+    {
+      "_key": "c162",
+      "key": "m.empower.next",
+      "value": "This cycle ends December 31, 2026. 2027 amounts wait on a Public Service Commission order."
+    },
+    {
+      "_key": "c163",
+      "key": "m.empower.after",
+      "value": "The 2024 to 2026 cycle ended December 31, 2026. Check your utility for 2027 programs."
+    },
+    {
+      "_key": "c164",
+      "key": "m.pace.name",
+      "value": "Financing"
+    },
+    {
+      "_key": "c165",
+      "key": "m.pace.sub",
+      "value": "C-PACE (MD-PACE)"
+    },
+    {
+      "_key": "c166",
+      "key": "m.pace.gives",
+      "value": "Long-term financing for efficiency and clean energy, repaid through the property tax bill."
+    },
+    {
+      "_key": "c167",
+      "key": "m.pace.in",
+      "value": "{county} takes part through the Maryland Clean Energy Center."
+    },
+    {
+      "_key": "c168",
+      "key": "m.pace.own",
+      "value": "{county} runs its own C-PACE program."
+    },
+    {
+      "_key": "c169",
+      "key": "m.pace.none",
+      "value": "Not offered in {county} as of December 1, 2026."
+    },
+    {
+      "_key": "c170",
+      "key": "m.pace.status",
+      "value": "By county"
+    },
+    {
+      "_key": "c171",
+      "key": "m.pace.next",
+      "value": "Ask the Maryland Clean Energy Center, or your county's program."
+    },
+    {
+      "_key": "c172",
+      "key": "m.meeha.name",
+      "value": "Affordable apartments"
+    },
+    {
+      "_key": "c173",
+      "key": "m.meeha.sub",
+      "value": "MEEHA, Department of Housing and Community Development"
+    },
+    {
+      "_key": "c174",
+      "key": "m.meeha.gives",
+      "value": "Grants or 0% deferred loans for efficiency, electrification and solar. The BEPS Affordable Housing Roadmap (August 2026) routes compliance work here."
+    },
+    {
+      "_key": "c175",
+      "key": "m.meeha.who",
+      "value": "Multifamily rentals where at least 20% of households earn 80% of area median income or less, for 5 years."
+    },
+    {
+      "_key": "c176",
+      "key": "m.meeha.next",
+      "value": "Rolling applications this cycle. 2027 funding depends on the same PSC order."
+    },
+    {
+      "_key": "c177",
+      "key": "m.assist.name",
+      "value": "Free one-on-one help"
+    },
+    {
+      "_key": "c178",
+      "key": "m.assist.sub",
+      "value": "MEA BEPS Technical Assistance"
+    },
+    {
+      "_key": "c179",
+      "key": "m.assist.gives",
+      "value": "Help with benchmarking and a multi-year plan to meet the 2030, 2035 and 2040 limits."
+    },
+    {
+      "_key": "c180",
+      "key": "m.assist.who",
+      "value": "Owners of BEPS-covered buildings."
+    },
+    {
+      "_key": "c181",
+      "key": "m.assist.next",
+      "value": "A vendor was picked in October 2026. Pre-registration is open; no start date yet."
+    },
+    {
+      "_key": "c182",
+      "key": "m.federal.name",
+      "value": "Federal tax breaks"
+    },
+    {
+      "_key": "c183",
+      "key": "m.federal.sub",
+      "value": "179D deduction, 45L and 48E credits"
+    },
+    {
+      "_key": "c184",
+      "key": "m.federal.gives",
+      "value": "179D is gone for projects that start construction after June 30, 2026. 45L ended for homes acquired after June 30, 2026."
+    },
+    {
+      "_key": "c185",
+      "key": "m.federal.who",
+      "value": "Solar and wind under 48E needed construction started by July 4, 2026, or must be in service by December 31, 2027."
+    },
+    {
+      "_key": "c186",
+      "key": "m.federal.next",
+      "value": "Only projects already started in time still qualify. The 48E window is per tax advisers; ask yours."
+    },
+    {
+      "_key": "c187",
+      "key": "moneyNote",
+      "value": "Programs change often. Each row shows its status on the date you view this page, and the page shows when the facts were checked so it never looks newer than it is."
+    },
+    {
+      "_key": "c188",
+      "key": "helpTitle",
+      "value": "Who can help, and with what"
+    },
+    {
+      "_key": "c189",
+      "key": "helpMark",
+      "value": "Who can help"
+    },
+    {
+      "_key": "c190",
+      "key": "verifyTitle",
+      "value": "Who can verify your report"
+    },
+    {
+      "_key": "c191",
+      "key": "v1",
+      "value": "Professional engineer (PE)"
+    },
+    {
+      "_key": "c192",
+      "key": "v2",
+      "value": "Licensed architect"
+    },
+    {
+      "_key": "c193",
+      "key": "v3",
+      "value": "Certified Energy Manager or Auditor (CEM, CEA)"
+    },
+    {
+      "_key": "c194",
+      "key": "v4",
+      "value": "Building Energy Assessment Professional (BEAP)"
+    },
+    {
+      "_key": "c195",
+      "key": "v5",
+      "value": "Added January 2026: BPI Multifamily Building Analyst, ASHRAE Certified Decarbonization Professional, Energy Management Professional, LEED AP O+M"
+    },
+    {
+      "_key": "c196",
+      "key": "verifyNote",
+      "value": "From a summary of MDE's Benchmarking Guide v2.0. Confirm the current list in the guide."
+    },
+    {
+      "_key": "c197",
+      "key": "notOwn",
+      "value": "Not your own staff"
+    },
+    {
+      "_key": "c198",
+      "key": "notOwnText",
+      "value": "The verifier can't work for the owner or manager, whatever their credentials."
+    },
+    {
+      "_key": "c199",
+      "key": "noVisit",
+      "value": "No site visit needed"
+    },
+    {
+      "_key": "c200",
+      "key": "noVisitText",
+      "value": "They check the building details and energy data in Portfolio Manager against your records, then sign the checklist."
+    },
+    {
+      "_key": "c201",
+      "key": "workTitle",
+      "value": "Work that cuts on-site emissions"
+    },
+    {
+      "_key": "c202",
+      "key": "workLead",
+      "value": "The measures MDE itself recommends."
+    },
+    {
+      "_key": "c203",
+      "key": "w1",
+      "value": "Retro-commissioning"
+    },
+    {
+      "_key": "c204",
+      "key": "w1Text",
+      "value": "A low-cost tune-up of the systems you already have."
+    },
+    {
+      "_key": "c205",
+      "key": "w2",
+      "value": "LED lighting and controls"
+    },
+    {
+      "_key": "c206",
+      "key": "w2Text",
+      "value": "Less energy, and controls that switch things off."
+    },
+    {
+      "_key": "c207",
+      "key": "w3",
+      "value": "Heat pumps"
+    },
+    {
+      "_key": "c208",
+      "key": "w3Text",
+      "value": "MDE says they use 2 to 3 times less energy than electric resistance heat."
+    },
+    {
+      "_key": "c209",
+      "key": "w4",
+      "value": "Weatherization"
+    },
+    {
+      "_key": "c210",
+      "key": "w4Text",
+      "value": "Seal and insulate so heating and cooling do less work."
+    },
+    {
+      "_key": "c211",
+      "key": "w5",
+      "value": "Induction cooking, heat-pump laundry"
+    },
+    {
+      "_key": "c212",
+      "key": "w5Text",
+      "value": "Swap gas appliances that burn fuel on site."
+    },
+    {
+      "_key": "c213",
+      "key": "w6",
+      "value": "Energy audit"
+    },
+    {
+      "_key": "c214",
+      "key": "w6Text",
+      "value": "Find which of these pays back first for your building."
+    },
+    {
+      "_key": "c215",
+      "key": "sourcesLabel",
+      "value": "Sources."
+    },
+    {
+      "_key": "c216",
+      "key": "checked",
+      "value": "Checked December 1, 2026."
+    },
+    {
+      "_key": "c217",
+      "key": "faqTitle",
+      "value": "Questions about BEPS"
+    },
+    {
+      "_key": "c218",
+      "key": "resUnknownMark",
+      "value": "On the state's list:"
+    },
+    {
+      "_key": "c219",
+      "key": "resUnknownRest",
+      "value": " the state doesn't list its use"
+    },
+    {
+      "_key": "c220",
+      "key": "dueTitleGeneric",
+      "value": "What's due for a covered building, and when"
+    },
+    {
+      "_key": "c221",
+      "key": "dueLeadExempt",
+      "value": "{use} has no emissions limit in the rules, but a covered building still reports every June 1 and pays the fee."
+    },
+    {
+      "_key": "c222",
+      "key": "dueLeadExcluded",
+      "value": "This use is excluded by law. These steps apply only if MDE says the building is covered after all."
+    },
+    {
+      "_key": "c223",
+      "key": "dueLeadMont",
+      "value": "Montgomery County buildings follow the county's program, with its own targets and dates. These are the State steps, for comparison."
+    },
+    {
+      "_key": "c224",
+      "key": "dueLeadNoSize",
+      "value": "Limits are set per square foot, and this building's listed floor area can't be trusted. Enter your own figure in the cost section below."
+    },
+    {
+      "_key": "c225",
+      "key": "dueLeadNone",
+      "value": "These are the State steps for any covered building."
+    },
+    {
+      "_key": "c226",
+      "key": "moneyTitleGeneric",
+      "value": "Money and help for Maryland buildings"
+    },
+    {
+      "_key": "c227",
+      "key": "m.pace.any",
+      "value": "Offered through the Maryland Clean Energy Center in 17 jurisdictions; Montgomery and Prince George's run their own. Not yet in Calvert, St. Mary's, Somerset or Worcester."
+    },
+    {
+      "_key": "em01",
+      "key": "emailLabel",
+      "value": "Your email"
+    },
+    {
+      "_key": "em02",
+      "key": "emailPlaceholder",
+      "value": "you@yourbusiness.com"
+    },
+    {
+      "_key": "em03",
+      "key": "emailMark",
+      "value": "Email me"
+    },
+    {
+      "_key": "em04",
+      "key": "emailPrivacy",
+      "value": "Privacy policy"
+    },
+    {
+      "_key": "em05",
+      "key": "emailError",
+      "value": "Enter an email address like you@yourbusiness.com."
+    },
+    {
+      "_key": "em06",
+      "key": "emailMore",
+      "value": "See the full results: {link}"
+    },
+    {
+      "_key": "em07",
+      "key": "emailTitle",
+      "value": "Email me my building's BEPS deadlines"
+    },
+    {
+      "_key": "em08",
+      "key": "emailLead",
+      "value": "Your building's coverage, what's due and when, its limits and the funding open now, in your inbox."
+    },
+    {
+      "_key": "em09",
+      "key": "emailButton",
+      "value": "Email me my building's BEPS deadlines"
+    },
+    {
+      "_key": "em10",
+      "key": "emailNote",
+      "value": "We save your email so Maryland Insights can follow up, then your email app opens with your deadlines addressed to you."
+    },
+    {
+      "_key": "em11",
+      "key": "leadSaved",
+      "value": "Your email is saved. Maryland Insights may follow up about your deadlines."
+    },
+    {
+      "_key": "em12",
+      "key": "leadFailed",
+      "value": "We could not save your email just now. Your email app still opens with your deadlines."
+    },
+    {
+      "_key": "em13",
+      "key": "emailSubject",
+      "value": "BEPS deadlines for {name}"
+    },
+    {
+      "_key": "em14",
+      "key": "emailSubjectBlank",
+      "value": "Your BEPS deadlines"
+    }
+  ],
+  "sources": [
+    {
+      "_key": "s0",
+      "label": "COMAR 26.28: Building Energy Performance Standards (effective Dec 23, 2024; fee rule Mar 30, 2026)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28/index.full.html"
+    },
+    {
+      "_key": "s1",
+      "label": "COMAR 26.28.03.02: Performance standards, Table 1 (limits by use)",
+      "url": "https://regs.maryland.gov/us/md/exec/comar/26.28.03.02"
+    },
+    {
+      "_key": "s2",
+      "label": "Department of Legislative Services: HB 49 (Chapter 844 of 2025) fiscal and policy note",
+      "url": "https://www.mgaleg.maryland.gov/2025RS/fnotes/bil_0009/hb0049.pdf"
+    },
+    {
+      "_key": "s3",
+      "label": "MDE: BEPS Covered Buildings, an estimate (opendata.maryland.gov, rows updated Jul 6, 2026)",
+      "url": "https://opendata.maryland.gov/d/b6vg-xryq"
+    },
+    {
+      "_key": "s16",
+      "label": "MDE BEPS Portal: List of Buildings (search by address or Building ID, no login)",
+      "url": "https://mdbeps.mde.state.md.us/"
+    },
+    {
+      "_key": "s4",
+      "label": "MDE: Clean Buildings and BEPS",
+      "url": "https://mde.maryland.gov/programs/air/ClimateChange/Pages/BEPS.aspx"
+    },
+    {
+      "_key": "s5",
+      "label": "Building Innovation Hub: Maryland BEPS third-party verification requirements (summary of MDE's Benchmarking Guide v2.0)",
+      "url": "https://buildinginnovationhub.org/resource/maryland-beps-third-party-verification-requirements-and-rfp-explainer/"
+    },
+    {
+      "_key": "s6",
+      "label": "Montgomery County DEP: Covered buildings and deadlines",
+      "url": "https://www.montgomerycountymd.gov/department-environmental-protection/energy/energy-commercial-multifamily/covered-buildings-deadlines"
+    },
+    {
+      "_key": "s7",
+      "label": "Maryland Energy Administration: Commercial & Community Buildings Grant Program",
+      "url": "https://energy.maryland.gov/Pages/Commercial&CommunityBuildingsGrantProgram.aspx"
+    },
+    {
+      "_key": "s8",
+      "label": "BGE: Energy Solutions for Business",
+      "url": "https://bgesmartenergy.com/business/business-programs/energy-solutions-business"
+    },
+    {
+      "_key": "s9",
+      "label": "Public Service Commission: EmPOWER Maryland",
+      "url": "https://psc.maryland.gov/regulated-utilities/electricity/energy-efficiency-and-empower-maryland/"
+    },
+    {
+      "_key": "s10",
+      "label": "Maryland Energy Administration: C-PACE financing resources",
+      "url": "https://energy.maryland.gov/business/Pages/CPACE-Financing-Resources.aspx"
+    },
+    {
+      "_key": "s11",
+      "label": "Maryland Clean Energy Center: MD-PACE participating localities",
+      "url": "https://mdcleanenergy.org/programs/participating-localities/"
+    },
+    {
+      "_key": "s12",
+      "label": "DHCD: MEEHA EmPOWER program",
+      "url": "https://dhcd.maryland.gov/energy-home-repair/energy-efficiency-multifamily-properties/meeha-empower-program"
+    },
+    {
+      "_key": "s13",
+      "label": "DHCD news release, Aug 11, 2026: BEPS Affordable Housing Roadmap",
+      "url": "https://news.maryland.gov/dhcd/2026/08/11/state-of-maryland-launches-new-process-to-ensure-energy-efficiency-in-affordable-housing-communities/"
+    },
+    {
+      "_key": "s14",
+      "label": "Maryland Energy Administration: BEPS Technical Assistance",
+      "url": "https://energy.maryland.gov/Pages/BEPSTechnicalAssistance.aspx"
+    },
+    {
+      "_key": "s15",
+      "label": "IRS: FAQs on Public Law 119-21 changes to 179D and 45L",
+      "url": "https://www.irs.gov/newsroom/faqs-for-modification-of-sections-25C-25D-25E-30C-30D-45L-45W-and-179D-under-public-law-119-21-139-stat-72-july-4-2025-commonly-known-as-the-one-big-beautiful-bill-act-obbb"
+    }
+  ],
+  "faqs": [
+    {
+      "_key": "fq0",
+      "_type": "faqItem",
+      "question": "What is BEPS?",
+      "answer": "Maryland's Building Energy Performance Standards, set by the Climate Solutions Now Act of 2022 and run by the Maryland Department of the Environment (MDE). Owners of covered buildings report energy use every June 1 and, from 2030, keep direct emissions from fuel burned on site under a limit set for each building use, reaching net zero direct emissions in 2040."
+    },
+    {
+      "_key": "fq1",
+      "_type": "faqItem",
+      "question": "Which buildings are covered?",
+      "answer": "Commercial, multifamily and State-owned buildings of 35,000 square feet or more of gross floor area, not counting parking. K-12 schools, manufacturing, agricultural and individually historic-designated buildings are excluded by law, hospitals since October 1, 2025, and federal buildings by the regulations. Colleges are covered. Montgomery County buildings follow the county's own program instead."
+    },
+    {
+      "_key": "fq2",
+      "_type": "faqItem",
+      "question": "Is the state's list the official list?",
+      "answer": "No. MDE's public list is an estimate built from property records, and some figures on it are wrong. Owners confirm coverage in the List of Buildings search in MDE's BEPS portal, using the building's Unique Building ID (UBID). A building missing from the list is still covered if it meets the rules."
+    },
+    {
+      "_key": "fq3",
+      "_type": "faqItem",
+      "question": "Does an all-electric building have to do anything?",
+      "answer": "It still reports every June 1 and pays the reporting fee, but it already meets the State emissions limits, because only fuel burned on site counts. MDE is expected to propose energy use standards in 2027, which would also reach all-electric buildings; none are set yet."
+    },
+    {
+      "_key": "fq4",
+      "_type": "faqItem",
+      "question": "What happens if a building goes over its limit?",
+      "answer": "From 2030 the owner pays an alternative compliance fee of $230 for each metric ton over the limit, rising $4 a year, in 2020 dollars adjusted for inflation. Affordable housing providers can ask for a reduced fee each year from 2031."
+    },
+    {
+      "_key": "fq5",
+      "_type": "faqItem",
+      "question": "Who can verify a report?",
+      "answer": "An outside professional with a credential MDE accepts, such as a professional engineer, licensed architect, Certified Energy Manager or Auditor, or Building Energy Assessment Professional; MDE added more credentials in January 2026. The verifier can't be the owner's or manager's own staff, and no site visit is required."
+    }
+  ]
+}

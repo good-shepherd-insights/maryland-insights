@@ -10,6 +10,7 @@ Files:
 | `<slug>.card.json` | That tool's card on the `/tools` page: one `integration` document (shape in `tools-grid-cards.json`). |
 | `seo-site-default.json` | The entry to append to `seo-site.defaults` for `docType: "toolPage"`. Goes live together with the `ROUTES` line (load step 4), never alone. |
 | `tools-grid-cards.json` | How the cards are attached to the live `toolsGrid` document. |
+| `seo-overrides.json` | One `pageSeo` document per tool page (`seo-toolPage-<slug>`): the search title, led by the tool's main search phrase, used exactly as written (at most 60 characters). The page's own `title` is the tool's name, which also names its `WebApplication` structured data. Load these with the tool pages. |
 
 ## Load order
 
@@ -166,3 +167,7 @@ Figures never go in copy: they come from `src/lib/tools/data.ts` or a live API. 
 - County data in the browser: give your tool root `aria-busy="false"`, then `watchCountyData(root, { onData, status })` from `src/lib/tools/client.ts`. It starts with a shared `?county=` link, never repeats a county, ignores an earlier county that answers late, and drives the `ToolStatus` loading and error states (their copy may use `{county}`, the county's name). Prerendered figures for the default county are dimmed while the picked one loads; StatRow and BarList keep fixed row heights so the swap does not shift the page.
 - ZIPs in `/tools/data/<fips>.json` include every ZIP with land in the county. `partial: true` marks one whose land is mostly in another county (`county` names it); show it as such, or filter with `zips.filter((z) => !z.partial)`. A ZIP's `sales` median and count cover the whole ZIP Code, every county's sales included; `sales.jurs` names the county that recorded most of them, which for a few border ZIPs is not `county`.
 - Derived figures have one rule each, in `src/lib/tools/measures.ts` (browser-safe; `data.ts` re-exports it): `pre1980Share`, `ownerShare`, `firmsFor`, and `formatIncome`, the only way to print a median income (it honours the Census Bureau's top and bottom codes). Script helpers for table cells, field errors and the clipboard are `cell`, `setFieldError` and `copyText` in `client.ts`; copy helpers (`tradeKey`, `pick`, `docName`, `copyList`, `copyLink`) are in `content.ts`.
+
+## Structured data
+
+The `toolPage` entry in `seo-site-default.json` includes `schemaWebApplication` (`applicationCategory: BusinessApplication`): each tool page publishes a free `WebApplication` (price 0, `isAccessibleForFree`, published by the organization), named by the page's own title. If the live `seo-site` already has a `toolPage` entry, add that one item to its `jsonLd` list when the tool pages load. No ratings or reviews are ever added.

@@ -1,180 +1,757 @@
 ---
-// Local SEO checks: the visitor picks their Google listing (the site's /api/business-lookup
-// autocomplete) and a search phrase, then one scan (/api/tool-scan) returns the listing audit,
-// the review link and where the listing ranks for the phrase from each ZIP area. Every word comes
-// from the toolPage document; every figure from the scan or src/lib/tools/data.ts.
+// Local SEO / GBP Audit (tool folder local-seo-checks): the Google Profile Audit with the Local SEO
+// Audit folded in, built to the owner's approved merged boards GPAM-01 to GPAM-12. One business lookup
+// (website, trade, keyword and nearest ZIP Codes fill in from the Google listing), then: overview, the
+// profile checklist, one map shaded by where the business shows up (on Maps and on its site), the ZIP
+// table in fix-first order, the market (homes and rival firms), town pages, review link and QR, email,
+// the next step, sources and FAQs. Live parts: /api/tool-scan (Google Places: profile checks, review
+// link, Maps position per ZIP Code; shown with the Google Maps logo, never cached), /api/tool-sitepages
+// (the site's pages, from its sitemap) and /tools/data/<fips>.json (Census homes, County Business
+// Patterns firms). Every word is toolPage copy; the Local SEO Audit's words keep their keys under "va.".
+// Logic in src/lib/tools/local-seo-checks/ and src/lib/tools/visibility-audit/. Icons: Phosphor Icons
+// (fill), MIT License (icons.ts).
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
+import GoogleMaps from "@/components/tools/shared/GoogleMapsAttribution.astro";
 import ListingPicker from "@/components/tools/shared/ListingPicker.astro";
-import ScrollTable from "@/components/tools/shared/ScrollTable.astro";
-import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { copy, docName, type ToolProps as Props } from "@/lib/tools/content";
-import { COPY_KEYS, COPY_TOKENS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
-import { RANK_TOP, SCAN_LIMITS, ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
-import { fill, tokensOf } from "@/lib/tools/text";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import MapLegend from "@/components/tools/shared/MapLegend.astro";
+import { titleCase } from "@/lib/tools/map-labels";
+import zipNames from "@/data/tools/zip-names.json";
+import { copy, copyLink, docName, type ToolProps as Props } from "@/lib/tools/content";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { COPY_KEYS, COPY_TOKENS, MARKS, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
+import { fixFirst, gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
+import { RANK_NEAR, RANK_TOP, SCAN_LIMITS } from "@/lib/tools/scan-query";
+import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
+import { sources } from "@/lib/tools/sources";
+import { DEFAULT_TRADE, counties, industries, zipByCode, zips } from "@/lib/tools/data";
+import { formatNumber } from "@/lib/tools/format";
+import { fill } from "@/lib/tools/text";
+import { zipIndex } from "@/lib/tools/visibility-audit/audit";
+import { COPY_KEYS as VA_KEYS, COPY_TOKENS as VA_TOKENS, scriptCopy, tradeCopyKeys, tradeKey, type VisibilityCopy } from "@/lib/tools/visibility-audit/copy";
 
 const { doc } = Astro.props as Props;
 const t = copy(doc, COPY_KEYS, { tokens: COPY_TOKENS }) as ScanCopy;
-// The top band's size is a constant: copy names it with {top}, never with a written number.
-for (const k of ["rankSummary", "rankSummaryOne", "rankLegend"] as const) {
-  if (!tokensOf(t[k]).includes("top")) throw new Error(`${docName(doc)}: copy "${k}" must name the top band with {top} (it is ${RANK_TOP}), not a written number.`);
+for (const [title, mark] of MARKS) {
+  if (!t[title].includes(t[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${t[mark]}") must be words of "${title}" ("${t[title]}").`);
 }
-const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: SCAN_LIMITS.maxZips, depth: SCAN_LIMITS.depth };
+// The Local SEO Audit's words, every key kept under "va." (trades, legend, table, market, call to action).
+const trades = Object.keys(industries);
+const vaKeys = [...VA_KEYS, ...tradeCopyKeys(trades)];
+const vaRaw = copy(doc, vaKeys.map((k) => `va.${k}`), { tokens: Object.fromEntries(vaKeys.map((k) => [`va.${k}`, VA_TOKENS[k] ?? []])) }) as Record<string, string>;
+const v = Object.fromEntries(vaKeys.map((k) => [k, vaRaw[`va.${k}`]])) as VisibilityCopy;
+for (const [title, mark] of [["marketTitle", "marketMark"], ["ctaTitle", "ctaMark"]] as const) {
+  if (!v[title].includes(v[mark])) throw new Error(`${docName(doc)}: copy "va.${mark}" ("${v[mark]}") must be words of "va.${title}" ("${v[title]}").`);
+}
+const ctaHref = copyLink(doc, "va.ctaHref", { allowPath: true });
+const form = markParts(t.formTitle, t.formMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+const tableH = markParts(t.tableTitle, t.tableMark);
+const marketH = markParts(v.marketTitle, v.marketMark);
+const ctaH = markParts(v.ctaTitle, v.ctaMark);
+const tradeOptions = trades.map((naics) => ({ naics, label: v[tradeKey(naics)] })).sort((a, b) => a.label.localeCompare(b.label));
+
+// The explainer's example (boards GPAM-01 and GPAM-02): real Frederick County ZIP Code shapes and
+// Census homes, with an example business's Maps positions and pages, tagged "Example results".
+const EX: Record<string, [number | null, boolean]> = {
+  "21703": [2, true], "21714": [null, true], "21716": [null, false], "21717": [null, false],
+  "21718": [null, false], "21755": [1, false], "21758": [3, false], "21769": [15, true],
+};
+const GAP_COLOR: Record<Gap, string> = { both: "var(--gold)", maps: "var(--gpa-near)", page: "var(--white)", none: "var(--gpa-none)", off: "var(--gpa-off)" };
+const GAP_LABEL: Record<Gap, string> = { both: v.legendBoth, maps: v.legendMaps, page: v.legendPage, none: v.legendNone, off: v.legendOff };
+const exGap = (zip: string): Gap => gapOf({ zip, ok: true, rank: EX[zip][0] } as never, EX[zip][1] ? 1 : 0);
+const exFills = Object.fromEntries(Object.keys(EX).map((z) => [z, GAP_COLOR[exGap(z)]]));
+const exTown = (zip: string) => titleCase((zipNames as { data: Record<string, string> }).data[zip] ?? "");
+const exTags = Object.entries(EX).map(([zip, [r]]) => (r === null ? { zip, text: fill(v.tagNone, { town: exTown(zip) }), short: exTown(zip) } : { zip, text: `#${r} ${exTown(zip)}`, short: `#${r}` }));
+const exCounts = gapCounts(Object.keys(EX).map(exGap));
+const gapKey = (["both", "maps", "page", "none"] as Gap[]).map((g) => ({ color: GAP_COLOR[g], label: fill(v.legendCount, { label: GAP_LABEL[g], count: exCounts[g] }) }));
+const homesOf = (z: string) => zipByCode(z)?.homes?.units ?? 0;
+const n = (x: number) => formatNumber(x) ?? String(x);
+const exRows = fixFirst(Object.keys(EX).map((zip) => ({ zip, homes: homesOf(zip) })), exGap).slice(0, 4);
+const wygChecks = [t.wygCheck1, t.wygCheck2, t.wygCheck3, t.wygCheck4, t.wygCheck5, t.wygCheck6];
+const checksH = markParts(t.checksTitle, t.checksMark);
+const reviewH = markParts(t.reviewTitle, t.reviewMark);
+const depth = SCAN_LIMITS.depth;
+const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: SCAN_LIMITS.maxZips, depth, top: RANK_TOP, near: RANK_NEAR };
+const homesSource = sources.homes;
+const firmsSource = sources.firms;
+const stars = [1, 2, 3, 4, 5];
+const em = toolEmailWords(doc);
+const props = {
+  copy: t,
+  va: scriptCopy(v),
+  limits,
+  icons: { checkCircle: ICONS.checkCircle, warningCircle: ICONS.warningCircle, star: ICONS.star, camera: ICONS.camera, mapPin: ICONS.mapPin },
+  index: zipIndex(zips),
+  countyNames: Object.fromEntries(counties.map((c) => [c.fips, c.name])),
+};
 ---
 
-<div class="lsc" data-lsc aria-busy="false">
-  <section class="tl-sec" aria-labelledby="lsc-form-h">
-    <div class="hp-in tl-stack">
-      <div>
-        <p class="sp-eyebrow">{t.formEyebrow}</p>
-        <h2 class="sp-h2" id="lsc-form-h">{t.formTitle}</h2>
-      </div>
-      <p class="tl-lead">{t.formIntro}</p>
+<div class="gpa rd" data-gpa aria-busy="false">
+  <!-- GPAM-01 Hero: the tool's name, what it does, the business lookup; an example map beside it until a business is picked -->
+  <section class="gpa-sec gpa-hero" aria-labelledby="gpa-form-h">
+    <div class="hp-in gpa-hero-grid" data-gpa-hero-grid>
+    <div class="gpa-hero-main">
+      <h1 class="gpa-h2 gpa-h1 gpa-h1-big" id="gpa-form-h" data-gpa-form-title>{form.before}<mark>{form.mark}</mark>{form.after}</h1>
+      <p class="gpa-lead" data-gpa-form-lead>{t.formLead}</p>
+      <p class="gpa-lead" hidden data-gpa-picked-lead>{t.formPickedLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
 
-      <form class="tl-form" novalidate data-lsc-form aria-labelledby="lsc-form-h">
-        <ListingPicker
-          id="lsc-business"
-          label={t.businessLabel}
-          hint={t.businessHint}
-          listLabel={t.suggestionsLabel}
-          copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
-        />
-
-        <div class="tl-field">
-          <label class="tl-label" for="lsc-phrase">{t.phraseLabel}</label>
-          <p class="tl-note" id="lsc-phrase-hint">{t.phraseHint}</p>
-          <input class="tl-input" id="lsc-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="lsc-phrase-hint lsc-phrase-err" data-lsc-phrase />
-          <p class="tl-err" id="lsc-phrase-err" data-lsc-err="phrase"></p>
-        </div>
-
-        <div class="tl-field">
-          <label class="tl-label" for="lsc-zips">{t.zipsLabel}</label>
-          <p class="tl-note" id="lsc-zips-hint">{fill(t.zipsHint, { max: limits.zips })}</p>
-          <input class="tl-input" id="lsc-zips" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="lsc-zips-hint lsc-zips-err" data-lsc-zips />
-          <p class="tl-err" id="lsc-zips-err" data-lsc-err="zips"></p>
-        </div>
-
-        <div class="hp-btns"><button type="submit" class="hp-btn hp-btn-ink" data-lsc-run>{t.runButton}</button></div>
-        <ToolStatus id="lsc-status" class="tl-status-show" messages={{ loading: t.scanLoading, error: t.scanError }} />
-      </form>
-    </div>
-  </section>
-
-  <div class="lsc-results tl-results" hidden data-lsc-results>
-    <section class="tl-sec hp-sand" aria-labelledby="lsc-result-h">
-      <div class="hp-in tl-stack">
-        <div>
-          <p class="sp-eyebrow">{t.resultEyebrow}</p>
-          <h2 class="sp-h2" id="lsc-result-h" tabindex="-1" data-lsc-name></h2>
-          <p class="tl-note" data-lsc-address></p>
-        </div>
-        <div class="tl-panel">
-          <h3 class="sp-label">{t.auditTitle}</h3>
-          <p>{t.auditIntro}</p>
-          <p class="tl-line" data-lsc-audit-summary></p>
-          <ul class="lsc-checks" data-lsc-checks></ul>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-sec" aria-labelledby="lsc-rank-h">
-      <div class="hp-in tl-stack">
-        <div>
-          <h2 class="sp-h2" id="lsc-rank-h">{t.rankTitle}</h2>
-          <p class="tl-lead">{t.rankIntro}</p>
-        </div>
-        <p class="tl-status" data-state="missing" hidden data-lsc-no-area>{t.rankNoArea}</p>
-        <div data-lsc-rank>
-          <p class="tl-line" data-lsc-rank-summary></p>
-          <p class="tl-note" data-lsc-rank-area></p>
-          <p class="tl-note" hidden data-lsc-rank-failed></p>
-          <p class="lsc-legend"><span class="lsc-swatch" aria-hidden="true"></span>{fill(t.rankLegend, { top: RANK_TOP })}</p>
-          <ScrollTable labelledby="lsc-caption">
-            <table class="tl-table lsc-rank">
-              <caption id="lsc-caption" data-lsc-caption></caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t["table.zip"]}</th>
-                  <th scope="col">{t["table.county"]}</th>
-                  <th scope="col" class="tl-num">{t["table.households"]}</th>
-                  <th scope="col" class="tl-num">{t["table.rank"]}</th>
-                </tr>
-              </thead>
-              <tbody data-lsc-rows></tbody>
-            </table>
-          </ScrollTable>
-          <p class="tl-note">{t.rankHow}</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="tl-sec hp-ink" aria-labelledby="lsc-review-h">
-      <div class="hp-in tl-two">
-        <div class="tl-stack">
-          <h2 class="sp-h2" id="lsc-review-h">{t.reviewTitle}</h2>
-          <p class="tl-lead">{t.reviewIntro}</p>
-          <p class="tl-status" data-state="missing" hidden data-lsc-review-missing>{t.reviewMissing}</p>
-          <div class="tl-field" data-lsc-review>
-            <label class="tl-label" for="lsc-review-link">{t.reviewLinkLabel}</label>
-            <input class="tl-input" id="lsc-review-link" type="text" readonly data-lsc-review-link />
-            <div class="hp-btns">
-              <button type="button" class="hp-btn hp-btn-gold" data-lsc-copy>{t.copyButton}</button>
-              <a class="hp-btn hp-btn-line" href="#" rel="noopener" target="_blank" data-lsc-review-open>{t.reviewOpen}</a>
-            </div>
-            <p class="lsc-copied" role="status" aria-live="polite" data-lsc-copied></p>
+      <form class="gpa-form" novalidate data-gpa-form aria-labelledby="gpa-form-h">
+        <div class="gpa-form-main">
+          <ListingPicker
+            id="gpa-business"
+            label={t.businessLabel}
+            listLabel={t.suggestionsLabel}
+            change={t.businessChange}
+            placeholder={t.businessPlaceholder}
+            copy={{ searching: t.businessSearching, none: t.businessNone, error: t.businessError, picked: t.businessPicked, unavailable: t.businessUnavailable, rateLimited: t.businessRateLimited }}
+          />
+          <GoogleMaps class="gpa-gmp gpa-gmp-picker" />
+          <p class="gpa-not-listed" hidden data-gpa-not-listed>{t.notListed}</p>
+          <p class="gpa-note gpa-after-hint" data-gpa-after-hint>{t.formAfterHint}</p>
+          <!-- GPAM-01b After the pick: website, trade and keyword filled in from the listing, all editable -->
+          <div class="gpa-after" hidden data-gpa-after>
+          <div class="tl-field">
+            <label class="gpa-label" for="gpa-site">{v.siteLabel}</label>
+            <p class="gpa-phrase-hint" id="gpa-site-hint">{v.siteHint}</p>
+            <input class="tl-input gpa-input" id="gpa-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="gpa-site-hint gpa-site-err" data-gpa-site />
+            <p class="tl-err" id="gpa-site-err" data-gpa-site-err></p>
+          </div>
+          <div class="tl-field">
+            <label class="gpa-label" for="gpa-trade">{v.tradeLabel}</label>
+            <p class="gpa-phrase-hint" id="gpa-trade-hint">{t.tradeHint}</p>
+            <select class="tl-input gpa-input" id="gpa-trade" name="trade" aria-describedby="gpa-trade-hint" data-gpa-trade>
+              {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === DEFAULT_TRADE}>{o.label}</option>)}
+            </select>
+          </div>
+          <div class="tl-field gpa-phrase-field">
+            <p class="gpa-label gpa-phrase-q" id="gpa-phrase-q">{t.phraseLabel}</p>
+            <p class="gpa-phrase-hint" id="gpa-phrase-hint" data-gpa-phrase-hint>{t.phraseHint}</p>
+            <div class="gpa-picks" role="group" aria-labelledby="gpa-phrase-q" hidden data-gpa-picks></div>
+            <label class="gpa-sr" for="gpa-phrase">{t.phraseOwn}</label>
+            <input class="tl-input gpa-input" id="gpa-phrase" type="text" autocomplete="off" maxlength={limits.max} aria-describedby="gpa-phrase-q gpa-phrase-hint gpa-phrase-err" data-gpa-phrase />
+            <p class="tl-err" id="gpa-phrase-err" data-gpa-err="phrase"></p>
+          </div>
           </div>
         </div>
-        <figure class="lsc-qr" data-lsc-qr-wrap>
-          <div class="lsc-qr-box" data-lsc-qr></div>
-          <figcaption class="tl-note" data-lsc-qr-caption>{t.qrCaption}</figcaption>
-        </figure>
-      </div>
-    </section>
-  </div>
 
-  <section class="tl-sec-s">
-    <div class="hp-in tl-stack">
-      <p class="tl-note" hidden data-lsc-live></p>
-      <SourceLine label={t.sourcesLabel} used={["places", "homes"]} refs={doc.sources} fetched={t.sourcesFetched} />
+        <div class="gpa-zips" hidden data-gpa-zips>
+          <p class="gpa-zips-h" data-gpa-zips-title></p>
+          <p class="gpa-zips-note" data-gpa-zips-note></p>
+          <div class="gpa-county" hidden data-gpa-county-wrap>
+            <label class="gpa-label" for="gpa-county">{t.countyLabel}</label>
+            <select class="tl-input gpa-input" id="gpa-county" data-gpa-county>
+              <option value="">{t.countyChoose}</option>
+              {counties.map((c) => <option value={c.fips}>{c.name}</option>)}
+            </select>
+          </div>
+          <div class="gpa-zip-grid" role="group" aria-label={t.zipsLabel} aria-describedby="gpa-zips-err" data-gpa-zip-grid></div>
+          <p class="tl-err" id="gpa-zips-err" role="status" aria-live="polite" data-gpa-zips-err></p>
+          <button type="button" class="gpa-link" hidden data-gpa-zips-mode></button>
+        </div>
+
+        <!-- After the ZIP Codes on a phone, so they are seen before the audit runs; beside them on a wide screen. -->
+        <div class="gpa-actions" hidden data-gpa-actions>
+          <button type="submit" class="gpa-btn gpa-btn-ink" data-gpa-run>{t.runButton}</button>
+          <button type="button" class="gpa-link gpa-not-yours" data-gpa-not-yours>{t.notYours}</button>
+          <ToolStatus id="gpa-status" class="tl-status-show" messages={{ loading: t.scanLoading, error: t.scanError }} />
+        </div>
+      </form>
+    </div>
+    <div class="gpa-hero-side" data-gpa-hero-side>
+      <div class="gpa-ex-panel">
+        <p class="gpa-ex-tag">{t.exampleTag}</p>
+        <div class="gpa-ex-map"><ZipMap fips="021" fills={exFills} tags={exTags} width={520} label={t.heroMapLabel} /></div>
+        <MapLegend items={gapKey} />
+      </div>
+    </div>
     </div>
   </section>
 
-  <ToolProps name="lsc" value={{ copy: t, limits }} />
+  <!-- GPAM-02 What you get -->
+  <section class="gpa-sec gpa-wyg" aria-labelledby="gpa-wyg-h" data-gpa-wyg>
+    <div class="hp-in">
+      <h2 class="gpa-h2 gpa-h1" id="gpa-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="gpa-lead">{t.wygLead}</p>
+      <p class="gpa-ex-tag gpa-ex-tag-top">{t.exampleTag}</p>
+      <div class="gpa-wyg-grid">
+        <figure class="gpa-wyg-item gpa-wyg-big">
+          <div class="gpa-wyg-box">
+            <ZipMap fips="021" fills={exFills} tags={exTags} width={600} label={t.heroMapLabel} />
+            <MapLegend items={gapKey} />
+          </div>
+          <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
+        </figure>
+        <div class="gpa-wyg-stack">
+          <figure class="gpa-wyg-item">
+            <div class="gpa-wyg-box">
+              <ul class="gpa-wyg-checks">
+                {wygChecks.map((c) => <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d={ICONS.checkCircle} /></svg>{c}</li>)}
+              </ul>
+            </div>
+            <figcaption><strong>{t.wygChecksTitle}</strong><span>{t.wygChecksText}</span></figcaption>
+          </figure>
+          <figure class="gpa-wyg-item">
+            <div class="gpa-wyg-box">
+              <table class="rd-table">
+                <thead><tr><th scope="col">{v.colZip}</th><th scope="col">{v.colMapsShort}</th><th scope="col">{v.colPageShort}</th><th scope="col" class="rd-num">{v.colHomes}</th></tr></thead>
+                <tbody>
+                  {exRows.map((r) => (
+                    <tr><td><strong>{r.zip}</strong> <span class="gpa-tbl-town">{exTown(r.zip)}</span></td><td>{EX[r.zip][0] === null ? v.rankNone : fill(v.rankAt, { rank: EX[r.zip][0] as number })}</td><td>{EX[r.zip][1] ? v.yes : v.no}</td><td class="rd-num">{n(r.homes ?? 0)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <figcaption><strong>{t.wygRowsTitle}</strong><span>{t.wygRowsText}</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gpa-results tl-results" hidden data-gpa-results>
+    <!-- GPAM-03 Overview -->
+    <section class="gpa-sec gpa-sand" aria-labelledby="gpa-over-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-over-h" tabindex="-1" data-gpa-over-title></h2>
+        <p class="gpa-lead">{t.overGapLead}</p>
+        <p class="gpa-note" hidden data-gpa-over-failed></p>
+        <div class="gpa-ostats">
+          <div class="gpa-stat gpa-stat-lead">
+            <p class="gpa-stat-n" data-gpa-stat="miss"></p>
+            <p class="gpa-strong">{t.statMissLabel}</p>
+            <p class="gpa-note" data-gpa-stat-sub="miss"></p>
+          </div>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-stat="top"></p>
+            <p class="gpa-strong">{fill(t.statTopLabel, { top: RANK_TOP })}</p>
+            <GoogleMaps class="gpa-gmp" />
+          </div>
+          <div class="gpa-stat">
+            <div class="gpa-rating">
+              <span class="gpa-rating-n" data-gpa-rating></span>
+              <span class="gpa-stars" role="img" data-gpa-stars>
+                {stars.map(() => <svg viewBox="0 0 256 256" aria-hidden="true"><path d={ICONS.star} /></svg>)}
+              </span>
+            </div>
+            <p class="gpa-strong" data-gpa-reviews></p>
+            <GoogleMaps class="gpa-gmp" />
+          </div>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-checks-n></p>
+            <p class="gpa-strong">{t.checksStatLabel}</p>
+            <div class="gpa-bar" data-gpa-checks-bar aria-hidden="true"></div>
+          </div>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-stat="pages"></p>
+            <p class="gpa-strong">{t.statPagesLabel}</p>
+          </div>
+          <div class="gpa-stat">
+            <p class="gpa-stat-n" data-gpa-stat="homes"></p>
+            <p class="gpa-strong" data-gpa-homes-label></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GPAM-04 Profile checklist (unchanged) -->
+    <section class="gpa-sec" aria-labelledby="gpa-checks-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-checks-h">{checksH.before}<mark>{checksH.mark}</mark>{checksH.after}</h2>
+        <p class="gpa-lead">{t.checksLead}</p>
+        <div class="gpa-checks-wrap">
+          <div>
+          <div class="gpa-card">
+            <div aria-hidden="true">
+            <div class="gpa-card-photos" data-gpa-card-photos></div>
+            <p class="gpa-card-name" data-gpa-card-name></p>
+            <div class="gpa-card-rating" data-gpa-card-rating></div>
+            <p class="gpa-card-type" data-gpa-card-type></p>
+            <div class="gpa-card-lines">
+              <p><svg viewBox="0 0 256 256"><path d={ICONS.clock} /></svg><span data-gpa-card-hours></span></p>
+              <p><svg viewBox="0 0 256 256"><path d={ICONS.globe} /></svg><span data-gpa-card-site></span></p>
+              <p><svg viewBox="0 0 256 256"><path d={ICONS.mapPin} /></svg><span data-gpa-card-town></span></p>
+            </div>
+            <div class="gpa-card-btns"><span>{t.cardCall}</span><span>{t.cardDirections}</span><span>{t.cardReview}</span></div>
+            </div>
+            <div class="gpa-card-foot">
+              <p class="gpa-note gpa-credit" hidden data-gpa-credit></p>
+              <GoogleMaps class="gpa-gmp" />
+            </div>
+          </div>
+          </div>
+          <div>
+            <ul class="gpa-checks" data-gpa-checks></ul>
+            <GoogleMaps class="gpa-gmp" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GPAM-05 The one map: shaded by where you show up, each ZIP Code's Maps position and town on it -->
+    <section class="gpa-sec" aria-labelledby="gpa-rank-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-rank-h" data-gpa-rank-title></h2>
+        <p class="gpa-lead">{t.rankLead}</p>
+        <ToolStatus live={false} messages={{ loading: v.siteLoading, error: v.siteError, empty: v.noSite }} id="gpa-site-status" />
+        <p class="tl-status" data-state="missing" hidden data-gpa-no-area>{t.rankNoArea}</p>
+        <div class="gpa-map-box gpa-gap-map" data-gpa-rank>
+          <div class="gpa-map" data-gpa-map></div>
+          <p class="gpa-note" data-gpa-outside></p>
+          <ul class="mkey" data-gpa-legend></ul>
+          <div class="gpa-map-foot"><GoogleMaps class="gpa-gmp" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GPAM-06 Every ZIP Code, what to fix first -->
+    <section class="gpa-sec" aria-labelledby="gpa-table-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-table-h">{tableH.before}<mark>{tableH.mark}</mark>{tableH.after}</h2>
+        <p class="gpa-lead">{t.tableLead}</p>
+        <div class="rd-table-wrap" role="region" tabindex="0" aria-labelledby="gpa-table-h">
+          <table class="rd-table">
+            <thead>
+              <tr>
+                <th scope="col">{v.colZip}</th>
+                <th scope="col"><span class="gpa-sr">{v.legendBoth}</span></th>
+                <th scope="col" class="rd-num">{v.colRank}</th>
+                <th scope="col">{v.colPage}</th>
+                <th scope="col" class="rd-num">{v.colHomes}</th>
+                <th scope="col" class="rd-num">{v.colPre1980}</th>
+                <th scope="col" class="rd-num">{v.colOwner}</th>
+                <th scope="col" class="rd-num" data-gpa-col-firms>{v.colFirms}</th>
+              </tr>
+            </thead>
+            <tbody data-gpa-rows></tbody>
+          </table>
+        </div>
+        <p class="gpa-note">{t.firmsNote}</p>
+        <GoogleMaps class="gpa-gmp" />
+      </div>
+    </section>
+
+    <!-- GPAM-07 Market: the homes and rival firms in your ZIP Codes -->
+    <section class="gpa-sec gpa-cream" aria-labelledby="gpa-market-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-market-h">{marketH.before}<mark>{marketH.mark}</mark>{marketH.after}</h2>
+        <ToolStatus live={false} messages={{ loading: v.marketLoading, error: v.marketError }} id="gpa-market-status" />
+        <div class="rd-stats">
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="homes"></span><span class="rd-stat-l">{v.statHomes}</span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="pre1980"></span><span class="rd-stat-l">{v.statPre1980}</span><span class="rd-stat-note" data-gpa-mnote="pre1980"></span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="owner"></span><span class="rd-stat-l">{v.statOwner}</span></div>
+          <div class="rd-stat"><span class="rd-stat-n" data-gpa-mstat="firms"></span><span class="rd-stat-l" data-gpa-firms-label></span><span class="rd-stat-note">{v.statFirmsNote}</span></div>
+        </div>
+        <p class="gpa-note" hidden data-gpa-partial></p>
+        <p class="gpa-note" hidden data-gpa-firms-partial></p>
+        <h3 class="rd-h3">{v.barsTitle}</h3>
+        <ul class="rd-bars" data-gpa-bars></ul>
+      </div>
+    </section>
+
+    <!-- GPAM-08 Town pages -->
+    <section class="gpa-sec" aria-labelledby="gpa-towns-h" data-gpa-towns-sec>
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-towns-h" data-gpa-towns-title></h2>
+        <p class="gpa-lead" data-gpa-towns-lead>{t.townsLead}</p>
+        <p class="gpa-note" role="status" aria-live="polite" data-gpa-towns-msg></p>
+        <ul class="gpa-towns" data-gpa-towns></ul>
+      </div>
+    </section>
+
+    <!-- GPAM-09 Review link and QR code (unchanged) -->
+    <section class="gpa-sec gpa-sand" aria-labelledby="gpa-review-h">
+      <div class="hp-in">
+        <h2 class="gpa-h2" id="gpa-review-h">{reviewH.before}<mark>{reviewH.mark}</mark>{reviewH.after}</h2>
+        <p class="gpa-lead">{t.reviewLead}</p>
+        <p class="tl-status" data-state="missing" hidden data-gpa-review-missing>{t.reviewMissing}</p>
+        <div class="gpa-review" data-gpa-review>
+          <div class="gpa-sign-wrap">
+            <figure class="gpa-sign">
+              <p class="gpa-sign-h">{t.signTitle}</p>
+              <div class="gpa-qr" data-gpa-qr></div>
+              <figcaption>
+                <span class="gpa-strong" data-gpa-sign-name></span>
+                <span class="gpa-sign-stars" aria-hidden="true">{stars.map(() => <svg viewBox="0 0 256 256"><path d={ICONS.star} /></svg>)}</span>
+                <GoogleMaps class="gpa-gmp" />
+              </figcaption>
+            </figure>
+          </div>
+          <div class="gpa-review-side">
+            <label class="gpa-label" for="gpa-review-link">{t.reviewLinkLabel}</label>
+            <input class="tl-input gpa-input" id="gpa-review-link" type="text" readonly data-gpa-review-link />
+            <GoogleMaps class="gpa-gmp gpa-gmp-tight" />
+            <button type="button" class="gpa-btn gpa-btn-ink" data-gpa-copy>{t.copyButton}</button>
+            <a class="gpa-btn gpa-btn-line" href="#" rel="noopener" target="_blank" data-gpa-review-open>{t.reviewOpen} <span class="gpa-sr">{t.newTab}</span></a>
+            <p class="gpa-note" data-gpa-qr-note>{t.reviewTest}</p>
+            <p class="gpa-note" role="status" aria-live="polite" data-gpa-copied></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GPAM-10 Email me this audit: inside the results, so it shows once an audit has run. -->
+    <ToolEmail tool="local-seo-gbp-audit" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} sand={false} />
+  </div>
+
+  <!-- GPAM-11 The next step, then the sources -->
+  <section class="rd-ink rd-cta gpa-cta" aria-labelledby="gpa-cta-h">
+    <div class="hp-in">
+      <h2 class="gpa-h2" id="gpa-cta-h">{ctaH.before}<mark>{ctaH.mark}</mark>{ctaH.after}</h2>
+      <p class="gpa-lead">{v.ctaLine}</p>
+      <a class="gpa-btn gpa-btn-gold" href={ctaHref}>{v.ctaLabel}</a>
+    </div>
+  </section>
+  <section class="gpa-sec gpa-sec-s gpa-src" aria-label={t.sourcesLabel}>
+    <div class="hp-in">
+      <p class="gpa-sources">
+        <strong class="gpa-ink">{t.sourcesLabel}</strong>
+        <span><strong>{t.srcProfile}</strong> <span data-gpa-src-date>{t.srcProfileTextLater}</span></span>
+        <span><strong>{t.srcPages}</strong> {t.srcPagesText}</span>
+        <span><strong>{t.srcHomes}</strong> <a href={homesSource.urls[0]} rel="noopener">{fill(t.srcHomesText, { name: homesSource.name })}</a></span>
+        <span><strong>{t.srcFirms}</strong> <a href={firmsSource.urls[0]} rel="noopener">{fill(t.srcFirmsText, { name: firmsSource.name })}</a></span>
+        <span><strong>{t.srcMap}</strong> {t.srcMapText}</span>
+      </p>
+    </div>
+  </section>
+
+  <ToolProps name="gpa" value={props} />
 </div>
 
 <style is:global>
-  /* Global so script-built rows are styled too; every selector is under .lsc (this tool only). */
-  .lsc .lsc-copied:empty { display:none; }
-  .lsc .lsc-checks { display:grid; border-top:2px solid var(--ink); }
-  .lsc .lsc-checks li { display:grid; grid-template-columns:minmax(0,1fr); gap:4px 16px; padding:16px 0; border-bottom:1px solid var(--line); }
-  .lsc .lsc-check-t { font-weight:700; font-size:18px; }
-  .lsc .lsc-rank td:last-child { font-weight:700; }
-  .lsc .lsc-rank tr[data-band="top3"] td:last-child span, .lsc .lsc-swatch { background:var(--gold); padding:0 .3em; }
-  .lsc .lsc-rank tr:is([data-band="none"], [data-band="failed"]) td:last-child { color:var(--mut); font-weight:600; }
-  .lsc .lsc-legend { display:flex; align-items:center; gap:10px; font-size:15px; color:var(--mut); }
-  .lsc .lsc-swatch { display:inline-block; width:1.6em; height:1.1em; padding:0; border:1px solid var(--ink); }
-  .lsc .lsc-home { display:inline-block; margin-left:.5em; font-size:13px; font-weight:700; border:2px solid var(--ink); padding:2px 6px; }
-  .lsc .lsc-qr { margin:0; display:grid; gap:12px; justify-items:start; align-content:start; }
-  .lsc .lsc-qr-box svg { display:block; width:min(100%, 280px); height:auto; background:var(--white); color:var(--ink); }
-  .lsc .lsc-qr-box .lsc-qr-bg { fill:var(--white); }
+  /* Global so script-built rows are styled too; every selector is under .gpa (this tool only). Colours
+     are the site's .hp tokens; the map's tints are mixed from them. */
+  .gpa { --zmap-off:color-mix(in srgb, var(--sand) 70%, var(--line)); --gpa-near:color-mix(in srgb, var(--gold) 30%, var(--white)); --gpa-none:color-mix(in srgb, var(--red) 50%, var(--white)); --gpa-off:color-mix(in srgb, var(--sand) 70%, var(--line)); --gpa-off-line:color-mix(in srgb, var(--line) 60%, var(--mut)); }
+  .gpa .gpa-sec { padding-block:clamp(36px,6vw,72px); }
+  .gpa .gpa-sec-s { padding-block:0 56px; }
+  /* The form is the page's hero (board GPA-00 B): it clears the fixed header (76px phone, 100px desktop), then 56px or 112px. */
+  .gpa .gpa-hero { padding-top:calc(76px + 56px); }
+  .gpa .gpa-sand { background:var(--sand); }
+  .gpa :is(h2, .gpa-h2) { scroll-margin-top:120px; }
+  .gpa .gpa-h2 { margin:0; font:800 clamp(34px,4.6vw,56px)/1.04 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .gpa .gpa-h2:focus { outline:none; }
+  /* The h1's gold highlight: lines tall enough that a highlighted line never touches the next. */
+  .gpa .gpa-h1 { line-height:1.3; }
+  .gpa .gpa-after { display:grid; gap:22px; }
+  .gpa .gpa-after[hidden], .gpa .gpa-not-listed[hidden] { display:none; }
+  .gpa .gpa-not-listed { margin:-12px 0 0; font-size:15px; font-weight:600; color:var(--ink); }
+  .gpa .gpa-actions { display:grid; gap:14px; }
+  .gpa .gpa-actions[hidden] { display:none; }
+  .gpa .gpa-not-yours { margin-top:0; justify-self:start; font-size:15px; }
+  .gpa .gpa-h1 { overflow-wrap:break-word; max-width:100%; }
+  .gpa .gpa-lead { margin:14px 0 0; font-size:clamp(17px,1.6vw,19px); color:var(--mut); max-width:640px; }
+  .gpa .gpa-note { margin:6px 0 0; font-size:15px; color:var(--mut); }
+  .gpa .gpa-note:empty { display:none; }
+  .gpa .gpa-strong { font-weight:700; }
+  .gpa .gpa-ink { color:var(--ink); }
+  .gpa .gpa-label { display:block; font-weight:700; margin-bottom:8px; }
+  .gpa .gpa-small-h { margin:28px 0 8px; font-size:14px; font-weight:700; }
+  .gpa .gpa-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .gpa svg path { fill:currentColor; }
+
+  /* buttons */
+  .gpa .gpa-btn { display:flex; align-items:center; justify-content:center; gap:10px; min-height:56px; padding:0 24px; box-sizing:border-box; border:2px solid var(--ink); font:700 17px/1.2 inherit; cursor:pointer; width:100%; text-decoration:none; }
+  .gpa .gpa-btn-ink { background:var(--ink); color:var(--white); }
+  .gpa .gpa-btn-line { background:var(--white); color:var(--ink); }
+  .gpa .gpa-btn:hover { background:var(--red); border-color:var(--red); color:var(--white); }
+  .gpa .gpa-btn[aria-disabled="true"] { opacity:.6; cursor:progress; }
+  .gpa .gpa-link { background:none; border:0; padding:0; margin-top:14px; font:700 17px/1.4 inherit; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .gpa .gpa-link:hover { color:var(--red); }
+  .gpa .gpa-input { min-height:56px; border:2px solid var(--ink); border-radius:0; }
+
+  /* form (GPA-00 B) */
+  .gpa .gpa-form { margin-top:clamp(24px,3vw,36px); display:grid; grid-template-columns:minmax(0,1fr); gap:24px 48px; align-items:start; }
+  .gpa .gpa-form-main { display:grid; gap:22px; }
+  .gpa .gpa-form .tl-listing .tl-label { font-weight:700; }
+  .gpa .gpa-form .tl-listing .tl-input { min-height:56px; border:2px solid var(--ink); border-radius:0; }
+  .gpa .tl-listing:has([data-listing-picked]:not([hidden])) :is(.tl-combo, .tl-note) { display:none; }
+  .gpa .tl-combo-picked { border:2px solid var(--ink); background:var(--white); padding:14px; display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:12px; align-items:center; }
+  .gpa .tl-combo-picked > svg { width:26px; height:26px; display:block; }
+  .gpa .tl-combo-picked .tl-combo-name { margin:0; font-weight:700; }
+  .gpa .gpa-picked-addr { display:block; font-size:14px; font-weight:400; color:var(--mut); }
+  .gpa .tl-combo-picked .hp-btn { all:unset; font-size:15px; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .gpa .tl-combo-picked .hp-btn:hover { color:var(--red); }
+  .gpa .tl-combo-picked .hp-btn:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  @media (max-width:599px) {
+    .gpa .tl-combo-picked { grid-template-columns:28px minmax(0,1fr); }
+    .gpa .tl-combo-picked .hp-btn { grid-column:2; justify-self:start; }
+  }
+  .gpa .gpa-phrase-q { margin:0 0 4px; }
+  .gpa .gpa-phrase-hint { margin:0 0 10px; font-size:14px; color:var(--mut); }
+  .gpa .gpa-picks { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .gpa .gpa-picks[hidden] { display:none; }
+  .gpa .gpa-pick { min-height:44px; padding:0 14px; box-sizing:border-box; border:2px solid var(--ink); border-radius:0; background:var(--white); color:var(--ink); font:700 15px/1.2 inherit; cursor:pointer; }
+  .gpa .gpa-pick[aria-pressed="true"] { background:var(--gold); }
+  .gpa .gpa-pick:hover { border-color:var(--red); }
+  .gpa .gpa-pick:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .gpa .gpa-zips { background:var(--sand); padding:clamp(18px,2.4vw,28px); }
+  .gpa .gpa-zips-h { margin:0; font:800 clamp(30px,3.2vw,40px)/1 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-zips-note { margin:6px 0 16px; color:var(--mut); }
+  .gpa .gpa-zips-note:empty { display:none; }
+  .gpa .gpa-county { margin-bottom:16px; }
+  .gpa .gpa-county[hidden] { display:none; }
+  .gpa .gpa-zip-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+  .gpa .gpa-zip { min-height:36px; border:1px solid var(--line); background:var(--white); color:var(--mut); font:500 13px/1 inherit; cursor:pointer; padding:6px 0; }
+  .gpa .gpa-zip[aria-pressed="true"] { border:2px solid var(--ink); background:var(--gold); color:var(--ink); font-weight:700; }
+  .gpa .gpa-zip:focus-visible { outline:3px solid var(--ink); outline-offset:1px; }
+  .gpa .gpa-zip:hover { border-color:var(--ink); }
+
+  /* overview (GPA-01 A) */
+  .gpa .gpa-tiles { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .gpa .gpa-tile { background:var(--white); border:2px solid var(--ink); padding:12px 12px 10px; box-sizing:border-box; min-height:128px; display:flex; flex-direction:column; justify-content:space-between; }
+  .gpa .gpa-tile.is-top { background:var(--gold); }
+  .gpa .gpa-tile.is-none, .gpa .gpa-tile.is-failed { border:2px dashed var(--red); }
+  .gpa .gpa-tile.is-failed { border-color:var(--mut); }
+  .gpa .gpa-tile-zip { display:block; font-weight:700; font-size:15px; }
+  .gpa .gpa-tile-town { display:block; font-size:13px; color:var(--mut); }
+  .gpa .gpa-tile-n { display:block; font:800 44px/1 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-tile.is-none .gpa-tile-n { font-size:22px; color:var(--red); }
+  .gpa .gpa-tile.is-failed .gpa-tile-n { font-size:22px; color:var(--mut); }
+  .gpa .gpa-tile-sub { display:block; font-size:13px; font-weight:700; color:var(--red); }
+  .gpa .gpa-tile.is-failed .gpa-tile-sub { color:var(--mut); }
+  .gpa .gpa-legend { margin:12px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:14px; color:var(--mut); }
+  .gpa .gpa-legend li { display:flex; gap:8px; align-items:center; }
+  .gpa .gpa-legend li[hidden] { display:none; }
+  .gpa .gpa-key { width:18px; height:14px; border:2px solid var(--ink); background:var(--white); flex:none; }
+  .gpa .gpa-key.is-top { background:var(--gold); }
+  .gpa .gpa-key.is-none { border:2px dashed var(--red); }
+  .gpa .gpa-map-legend .gpa-key { border-width:1.5px; width:20px; }
+  .gpa .gpa-key.is-near { background:var(--gpa-near); }
+  .gpa .gpa-key.is-none-fill { background:var(--gpa-none); }
+  .gpa .gpa-key.is-failed { background:var(--white); border-style:dashed; border-color:var(--mut); }
+  .gpa .gpa-key.is-off { background:var(--gpa-off); border-color:var(--gpa-off-line); }
+  .gpa .gpa-key-line { width:22px; border-top:3px dashed var(--ink); }
+  .gpa .gpa-key-pin { width:18px; height:18px; color:var(--red); }
+  .gpa .gpa-stats { margin-top:40px; padding-top:28px; border-top:2px solid var(--ink); display:grid; grid-template-columns:minmax(0,1fr); gap:32px 48px; align-items:start; }
+  .gpa .gpa-rating { display:flex; align-items:flex-end; gap:14px; }
+  .gpa .gpa-rating-n { font:800 clamp(72px,7.5vw,96px)/.9 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-stars { display:flex; gap:2px; }
+  .gpa .gpa-stars svg { width:26px; height:26px; color:var(--ink); }
+  .gpa .gpa-stars svg.is-off { color:var(--line); }
+  .gpa .gpa-stat p { margin:8px 0 0; }
+  .gpa .gpa-stat .gpa-stat-line { margin:0 0 10px; }
+  .gpa .gpa-stat-n { font:800 36px/1.1 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-bar { display:flex; gap:4px; }
+  .gpa .gpa-bar span { flex:1; height:18px; box-sizing:border-box; background:var(--ink); }
+  .gpa .gpa-bar span.is-fail { background:var(--white); border:2px dashed var(--red); }
+
+  /* checklist (GPA-02 A) */
+  .gpa .gpa-checks-wrap { margin-top:36px; display:grid; grid-template-columns:minmax(0,1fr); gap:32px 56px; align-items:start; }
+  .gpa .gpa-card { background:var(--white); border:2px solid var(--ink); padding:clamp(18px,2vw,24px); }
+  .gpa .gpa-card-photos { display:flex; gap:6px; }
+  .gpa .gpa-card-photos span { flex:1; height:64px; background:var(--sand); display:flex; align-items:center; justify-content:center; color:var(--mut); }
+  .gpa .gpa-card-photos span.is-empty { background:var(--white); border:2px dashed var(--line); box-sizing:border-box; }
+  .gpa .gpa-card-photos svg { width:20px; height:20px; }
+  .gpa .gpa-card-photos img { display:block; width:100%; height:100%; object-fit:cover; }
+  .gpa .gpa-card-photos span.has-img { background:var(--line); overflow:hidden; }
+  .gpa .gpa-credit { margin:12px 0 0; font-size:13px; }
+  /* Google Maps attribution: left-aligned under the Google content it covers (clear space is in the component). */
+  .gpa .gpa-gmp { margin-left:-10px; }
+  .gpa .gpa-gmp-tight { margin-top:-12px; }
+  .gpa .gpa-gmp-picker { margin-top:-22px; justify-self:start; }
+  .gpa .gpa-card-foot { margin-top:4px; }
+  .gpa .gpa-map-box { border:2px solid var(--ink); background:var(--white); }
+  .gpa .gpa-map-box .gpa-map { border:0; }
+  .gpa .gpa-map-foot { border-top:1px solid var(--line); padding:0 0 0 12px; }
+  .gpa .gpa-map-foot .gpa-gmp { margin-left:-10px; }
+  .gpa .gpa-sign figcaption .gpa-gmp { margin:0; }
+  .gpa .gpa-credit a { color:inherit; }
+  .gpa .gpa-card-name { margin:16px 0 0; font-size:clamp(22px,2vw,26px); font-weight:700; line-height:1.2; }
+  .gpa .gpa-card-rating { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .gpa .gpa-card-rating:empty { display:none; }
+  .gpa .gpa-card-rating b { font-weight:700; }
+  .gpa .gpa-card-rating svg { width:16px; height:16px; }
+  .gpa .gpa-card-rating svg.is-off { color:var(--line); }
+  .gpa .gpa-card-rating i { font-style:normal; color:var(--mut); }
+  .gpa .gpa-card-type { margin:2px 0 0; color:var(--mut); }
+  .gpa .gpa-card-type:empty { display:none; }
+  .gpa .gpa-card-lines { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; display:grid; gap:8px; font-size:15px; }
+  .gpa .gpa-card-lines p[hidden] { display:none; }
+  .gpa .gpa-card-lines p { margin:0; display:flex; gap:10px; align-items:center; overflow-wrap:anywhere; }
+  .gpa .gpa-card-lines svg { width:18px; height:18px; flex:none; color:var(--mut); }
+  .gpa .gpa-card-btns { margin-top:14px; display:flex; gap:8px; }
+  .gpa .gpa-card-btns span { flex:1; display:flex; align-items:center; justify-content:center; border:2px solid var(--ink); text-align:center; padding:8px 4px; font-size:clamp(12px,3.4vw,14px); font-weight:700; line-height:1.2; }
+  .gpa .gpa-checks { margin:0; padding:0; list-style:none; border-top:2px solid var(--ink); }
+  .gpa .gpa-checks li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:12px; padding:12px 0; border-bottom:1px solid var(--line); align-items:start; }
+  .gpa .gpa-checks svg { width:26px; height:26px; display:block; color:var(--ink); }
+  .gpa .gpa-checks li.is-fail svg { color:var(--red); }
+  .gpa .gpa-checks p { margin:0; }
+  .gpa .gpa-check-t { font-weight:700; }
+  .gpa .gpa-check-r { font-size:15px; color:var(--mut); overflow-wrap:anywhere; }
+  .gpa .gpa-checks li.is-fail .gpa-check-r { color:var(--ink); }
+
+  /* rank (GPA-03 A) */
+  .gpa .gpa-rank { margin-top:32px; display:grid; grid-template-columns:minmax(0,1fr); gap:32px 48px; align-items:start; }
+  .gpa .gpa-rank[hidden] { display:none; }
+  .gpa .gpa-map { border:2px solid var(--ink); background:var(--white); }
+  .gpa .gpa-map svg { display:block; width:100%; height:auto; }
+  .gpa .gpa-map .zmap-head { padding:10px 12px 0; }
+  .gpa .gpa-map .z { stroke:var(--ink); stroke-width:1.5; fill-rule:evenodd; }
+  .gpa .gpa-map .z.is-top { fill:var(--gold); }
+  .gpa .gpa-map .z.is-near { fill:var(--gpa-near); }
+  .gpa .gpa-map .z.is-deep { fill:var(--white); }
+  .gpa .gpa-map .z.is-none { fill:var(--gpa-none); }
+  .gpa .gpa-map .z.is-failed { fill:var(--white); stroke-dasharray:4 3; }
+  .gpa .gpa-map .z.is-off { fill:var(--gpa-off); stroke:var(--gpa-off-line); stroke-width:1; }
+  .gpa .gpa-map .county { fill:none; stroke:var(--ink); stroke-width:3; stroke-dasharray:9 6; }
+  .gpa .gpa-map .tag rect { fill:var(--white); stroke:var(--ink); stroke-width:1.5; }
+  .gpa .gpa-map .tag .n { font:800 22px var(--disp); fill:var(--ink); text-anchor:middle; }
+  .gpa .gpa-map .tag .n.is-none { fill:var(--red); }
+  .gpa .gpa-map .tag .n.is-failed { fill:var(--mut); }
+  .gpa .gpa-map .tag .zc { font:600 10px Inter, sans-serif; fill:var(--mut); text-anchor:middle; }
+  .gpa .gpa-map .pin path { fill:var(--red); }
+  .gpa .gpa-map .pin-name { font:700 13px Inter, sans-serif; fill:var(--ink); paint-order:stroke; stroke:var(--white); stroke-width:4; }
+  .gpa .gpa-list-h { margin:0 0 6px; }
+  .gpa .gpa-rank-list { margin:0; padding:0; list-style:none; border-top:2px solid var(--ink); }
+  .gpa .gpa-rank-list li { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .gpa .gpa-rank-n { font:800 24px/1 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-rank-list li.is-none .gpa-rank-n { color:var(--red); }
+  .gpa .gpa-rank-list li.is-failed .gpa-rank-n { color:var(--mut); font-size:15px; font-family:inherit; font-weight:700; letter-spacing:0; }
+  .gpa .gpa-rank-zip { color:var(--mut); }
+  .gpa .gpa-rank-homes { font-size:14px; color:var(--mut); text-align:right; }
+
+  /* town pages (GPA-04 A) */
+  .gpa .gpa-towns { margin:32px 0 0; padding:0; list-style:none; border-top:2px solid var(--ink); }
+  .gpa .gpa-towns:empty { display:none; }
+  .gpa .gpa-towns li { display:grid; grid-template-columns:28px minmax(0,1fr); gap:4px 16px; align-items:center; padding:16px 0; border-bottom:1px solid var(--line); }
+  .gpa .gpa-towns li.is-missing { background:var(--cream); }
+  .gpa .gpa-towns svg { width:26px; height:26px; display:block; color:var(--ink); grid-row:span 3; align-self:start; }
+  .gpa .gpa-towns li.is-missing svg { color:var(--red); }
+  .gpa .gpa-town-name { font-size:19px; font-weight:700; }
+  .gpa .gpa-town-zips { color:var(--mut); }
+  .gpa .gpa-towns a { font-weight:600; color:var(--ink); overflow-wrap:anywhere; }
+  .gpa .gpa-towns a:hover { color:var(--red); }
+  .gpa .gpa-town-none { display:block; color:var(--red); font-weight:700; }
+  .gpa .gpa-town-hint { display:block; font-size:15px; color:var(--mut); overflow-wrap:anywhere; }
+
+  /* review (GPA-05 A) */
+  .gpa .gpa-review { margin-top:40px; display:grid; grid-template-columns:minmax(0,1fr); gap:40px 64px; align-items:center; }
+  .gpa .gpa-review[hidden] { display:none; }
+  .gpa .gpa-sign-wrap { padding:12px 8px 24px; }
+  .gpa .gpa-sign { margin:0 auto; background:var(--white); border:2px solid var(--ink); outline:2px solid var(--ink); outline-offset:8px; padding:clamp(24px,3vw,36px) clamp(20px,2.6vw,32px); text-align:center; max-width:360px; }
+  .gpa .gpa-sign-h { margin:0; font:800 clamp(28px,2.8vw,34px)/1.05 var(--disp); letter-spacing:-.035em; text-wrap:balance; }
+  .gpa .gpa-qr { margin:20px auto 0; width:min(220px,100%); }
+  .gpa .gpa-qr svg { display:block; width:100%; height:auto; background:var(--white); color:var(--ink); }
+  .gpa .gpa-qr .qr-bg { fill:var(--white); }
+  .gpa .gpa-sign figcaption { margin-top:14px; display:grid; gap:4px; justify-items:center; }
+  .gpa .gpa-sign-stars { display:flex; gap:2px; }
+  .gpa .gpa-sign-stars svg { width:18px; height:18px; }
+  .gpa .gpa-review-side { display:grid; gap:12px; }
+  .gpa .gpa-review-side .gpa-label { margin-bottom:-4px; }
+  .gpa .gpa-review-side .gpa-input { overflow:hidden; text-overflow:ellipsis; }
+
+  /* sources (GPA-06 A) */
+  .gpa .gpa-sources { margin:0; font-size:15px; color:var(--mut); line-height:1.7; border-top:2px solid var(--ink); padding-top:16px; }
+  .gpa .gpa-sources > span[hidden] { display:none; }
+  .gpa .gpa-sources a { color:inherit; overflow-wrap:anywhere; }
+  .gpa .gpa-sources a:hover { color:var(--red); }
+
+  /* hero A + what you get A */
+  .gpa .gpa-hero-grid { display:grid; gap:36px; }
+  .gpa .gpa-h1-big { font-size:clamp(40px,5.6vw,72px); }
+  .gpa .gpa-after-hint { margin:0; }
+  .gpa .gpa-after-hint[hidden], .gpa .gpa-hero-side[hidden], .gpa .gpa-wyg[hidden] { display:none; }
+  .gpa .gpa-ex-panel { background:var(--sand); padding:18px; }
+  .gpa .gpa-ex-tag { display:inline-block; margin:0 0 12px; padding:3px 9px; background:var(--red); color:var(--white); font-size:13px; font-weight:700; }
+  .gpa .gpa-ex-tag-top { margin-top:14px; }
+  .gpa .gpa-ex-map { border:2px solid var(--ink); background:var(--white); padding:10px; }
+  .gpa .gpa-wyg { border-top:2px solid var(--ink); }
+  .gpa .gpa-wyg-grid { display:grid; gap:28px; margin-top:24px; }
+  .gpa .gpa-wyg-stack { display:grid; gap:28px; }
+  .gpa .gpa-wyg-item { margin:0; }
+  .gpa .gpa-wyg-box { border:2px solid var(--ink); background:var(--white); padding:16px; }
+  .gpa .gpa-wyg-item figcaption { margin-top:10px; font-size:15px; }
+  .gpa .gpa-wyg-item figcaption strong { display:block; }
+  .gpa .gpa-wyg-item figcaption span { display:block; color:var(--mut); }
+  .gpa .gpa-wyg-checks { list-style:none; margin:0; padding:0; font-size:15px; }
+  .gpa .gpa-wyg-checks li { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .gpa .gpa-wyg-checks svg { width:22px; height:22px; flex:none; color:var(--ink); }
+  .gpa .gpa-wyg-rating { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; }
+  .gpa .gpa-wyg-n { display:block; font:800 clamp(44px,5vw,56px)/1 var(--disp); letter-spacing:-.035em; }
+  .gpa .gpa-wyg-stars { display:flex; gap:2px; margin:6px 0; }
+  .gpa .gpa-wyg-stars svg { width:22px; height:22px; color:var(--gold); }
+  .gpa .gpa-wyg-qr { width:clamp(104px,12vw,120px); height:auto; display:block; }
   @media (min-width:768px) {
-    .lsc .lsc-checks li { grid-template-columns:9em minmax(0,1fr); }
-    .lsc .lsc-checks li > :not(.tl-state) { grid-column:2; }
-    .lsc .lsc-checks .tl-state { grid-row:1 / span 3; }
+    .gpa .gpa-zip-grid { grid-template-columns:repeat(7,minmax(0,1fr)); }
+    .gpa .gpa-tiles { grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); }
+    .gpa .gpa-stats { grid-template-columns:300px minmax(0,1fr) minmax(0,1fr); }
+    .gpa .gpa-towns li { grid-template-columns:28px 220px 260px minmax(0,1fr); }
+    .gpa .gpa-towns svg { grid-row:auto; align-self:center; }
+  }
+  @media (min-width:64rem) {
+    .gpa .gpa-hero { padding-top:calc(100px + 112px); }
+  }
+  @media (min-width:1024px) {
+    .gpa .gpa-hero-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; align-items:start; }
+    .gpa .gpa-hero-grid.is-picked { grid-template-columns:minmax(0,1fr); }
+    .gpa .gpa-hero-grid.is-picked .gpa-h1-big { font-size:clamp(40px,4.6vw,56px); }
+    .gpa .gpa-hero-grid:not(.is-picked) .gpa-form { grid-template-columns:minmax(0,1fr); }
+    .gpa .gpa-wyg-grid { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:40px; align-items:start; }
+    .gpa .gpa-form { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-rows:auto auto; }
+    .gpa .gpa-form-main { grid-column:1; grid-row:1; }
+    .gpa .gpa-zips { grid-column:2; grid-row:1 / span 2; }
+    .gpa .gpa-actions { grid-column:1; grid-row:2; align-self:start; }
+    .gpa .gpa-checks-wrap { grid-template-columns:440px minmax(0,1fr); }
+    .gpa .gpa-rank { grid-template-columns:minmax(0,760fr) minmax(0,420fr); }
+    .gpa .gpa-review { grid-template-columns:minmax(0,1fr) 420px; }
+  }
+  /* Merged sections (boards GPAM-03, -05, -06, -07, -11). */
+  .gpa .gpa-cream { background:var(--cream); }
+  .gpa .gpa-ostats { margin-top:32px; display:grid; grid-template-columns:minmax(0,1fr); gap:24px 32px; }
+  .gpa .gpa-ostats .gpa-stat { border-top:2px solid var(--ink); padding-top:14px; }
+  .gpa .gpa-ostats .gpa-stat-n { margin:0; }
+  .gpa .gpa-ostats .gpa-strong { margin:6px 0 0; }
+  .gpa .gpa-stat-lead .gpa-stat-n { font-size:clamp(40px,5vw,56px); }
+  .gpa .gpa-gap-map { margin-top:24px; }
+  .gpa .gpa-gap-map .mkey { margin-top:14px; }
+  .gpa .gpa-tbl-town { display:block; font-size:13px; font-weight:400; color:var(--mut); }
+  .gpa .gpa-tbl-sw { display:inline-block; vertical-align:middle; }
+  .gpa .gpa-cta { padding-block:clamp(40px,6vw,72px); }
+  .gpa .gpa-cta .gpa-lead { color:var(--sand); }
+  .gpa .gpa-btn-gold { display:inline-flex; margin-top:24px; padding:0 28px; background:var(--gold); color:var(--ink); border:2px solid var(--gold); }
+  .gpa .gpa-src { padding-top:40px; }
+  @media (min-width:720px) {
+    .gpa .gpa-ostats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (min-width:1024px) {
+    .gpa .gpa-gap-map { max-width:760px; }
   }
 </style>
 
+
 <script>
-  import { cell, copyText, getJson, latestOnly, readProps, setFieldError, setStatus } from "@/lib/tools/client";
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
+  import { copyText, getJson, latestOnly, loadCounty, readProps, setFieldError, setStatus, type CountyPayload, type FetchCode } from "@/lib/tools/client";
   import { formatDate, formatNumber } from "@/lib/tools/format";
-  import { auditCounts, checkView, errorReason, rankAreaText, rankText, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
-  import { bindListingPicker } from "@/lib/tools/listing";
+  import { bindListingPicker, type ListingDetails } from "@/lib/tools/listing";
   import { encodeQr, qrPath } from "@/lib/tools/local-seo-checks/qr";
-  import { normalizePhrase, parseZipList, rankBand, rankSummary, scanPath, type ScanResult } from "@/lib/tools/scan-query";
+  import { auditCounts, checkView, errorReason, rankCounts, type ScanCopy } from "@/lib/tools/local-seo-checks/view";
+  import { NEAR_COUNT, countyZips, geoPath, hoursSummary, joinNames, markParts, pickNearZips, readGeo, shortUrl, suggestTownUrl, type GeoFile, type GeoZip } from "@/lib/tools/local-seo-checks/zips";
+  import { loadState, zipMapFigure } from "@/lib/tools/map-dom";
+  import { titleCase, type StateOutline } from "@/lib/tools/map-labels";
+  import { fixFirst, gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
+  import { countiesFor, isPlatformHost, marketRows, pagesOf, rankByZip, unpublishedFirms, type MarketRow, type ZipIndex } from "@/lib/tools/visibility-audit/audit";
+  import { tradeKey, type ScriptCopy as VaCopy } from "@/lib/tools/visibility-audit/copy";
+  import { naicsFor, phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
+  import { normalizePhrase, rankBand, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
+  import { sitePagesPath, siteHost, webUrl, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
 
-  type Props = { copy: ScanCopy; limits: { min: number; max: number; zips: number; depth: number } };
+  type Icons = Record<"checkCircle" | "warningCircle" | "star" | "camera" | "mapPin", string>;
+  type Props = {
+    copy: ScanCopy;
+    va: VaCopy;
+    limits: { min: number; max: number; zips: number; depth: number; top: number; near: number };
+    icons: Icons;
+    index: ZipIndex;
+    countyNames: Record<string, string>;
+  };
   const SVG = "http://www.w3.org/2000/svg";
 
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -183,184 +760,933 @@ const limits = { min: SCAN_LIMITS.phraseMin, max: SCAN_LIMITS.phraseMax, zips: S
     if (text !== undefined) node.textContent = text;
     return node;
   }
+  function svgEl<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}): SVGElementTagNameMap[K] {
+    const node = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    return node;
+  }
+  function icon(d: string, className?: string): SVGSVGElement {
+    const s = svgEl("svg", { viewBox: "0 0 256 256", "aria-hidden": "true" });
+    if (className) s.setAttribute("class", className);
+    s.append(svgEl("path", { d }));
+    return s;
+  }
+  /** A heading's words with its highlighted part in <mark>. */
+  function setMarked(node: HTMLElement, title: string, mark: string): void {
+    const p = markParts(title, mark);
+    const m = el("mark", "", p.mark);
+    node.replaceChildren(p.before, ...(p.mark ? [m] : []), p.after);
+  }
+  const nn = (v: number) => formatNumber(v) ?? String(v);
+
+  const geoCache = new Map<string, Promise<GeoFile | null>>();
+  function loadGeo(fips: string): Promise<GeoFile | null> {
+    if (!geoCache.has(fips)) {
+      geoCache.set(
+        fips,
+        fetch(geoPath(fips)).then(
+          (r) => (r.ok ? r.json().then(readGeo, () => null) : null),
+          () => null,
+        ),
+      );
+    }
+    return geoCache.get(fips) as Promise<GeoFile | null>;
+  }
 
   function start(root: HTMLElement) {
-    if (root.dataset.lscReady) return;
-    root.dataset.lscReady = "1";
-    const { copy: t, limits } = readProps<Props>(root, "lsc");
+    if (root.dataset.gpaReady) return;
+    root.dataset.gpaReady = "1";
+    const { copy: t, va, limits, icons, index, countyNames } = readProps<Props>(root, "gpa");
     const q = <T extends Element>(sel: string) => root.querySelector<T>(sel) as T;
-    const form = q<HTMLFormElement>("[data-lsc-form]");
-    const phrase = q<HTMLInputElement>("[data-lsc-phrase]");
-    const zips = q<HTMLInputElement>("[data-lsc-zips]");
-    const status = q<HTMLElement>("#lsc-status");
-    const run = q<HTMLButtonElement>("[data-lsc-run]");
-    const results = q<HTMLElement>("[data-lsc-results]");
+    const form = q<HTMLFormElement>("[data-gpa-form]");
+    const phrase = q<HTMLInputElement>("[data-gpa-phrase]");
+    const status = q<HTMLElement>("#gpa-status");
+    const run = q<HTMLButtonElement>("[data-gpa-run]");
+    const results = q<HTMLElement>("[data-gpa-results]");
 
-    /* ---------- field errors ---------- */
-    const setError = (field: "phrase" | "zips", text: string) => setFieldError({ phrase, zips }[field], q<HTMLElement>(`[data-lsc-err="${field}"]`), text);
+    const setPhraseError = (text: string) => setFieldError(phrase, q<HTMLElement>('[data-gpa-err="phrase"]'), text);
+
+    /* ---------- the ZIP Codes near the listing (GPA-00 B) ---------- */
+    const zipsBox = q<HTMLElement>("[data-gpa-zips]");
+    const zipGrid = q<HTMLElement>("[data-gpa-zip-grid]");
+    const zipsTitle = q<HTMLElement>("[data-gpa-zips-title]");
+    const zipsNote = q<HTMLElement>("[data-gpa-zips-note]");
+    const zipsErr = q<HTMLElement>("[data-gpa-zips-err]");
+    const zipsMode = q<HTMLButtonElement>("[data-gpa-zips-mode]");
+    const countyWrap = q<HTMLElement>("[data-gpa-county-wrap]");
+    const countySelect = q<HTMLSelectElement>("[data-gpa-county]");
+    type Area = { geo: GeoFile; offered: GeoZip[]; near: string[]; picked: Set<string>; all: boolean; byLocation: boolean; chosen: boolean } | null;
+    let area: Area = null;
+    let areaTurn = 0;
+
+    const countyName = (geo: GeoFile) => geo.county.name;
+    const renderZips = () => {
+      if (!area) return;
+      const { geo, offered, picked, all } = area;
+      const words = normalizePhrase(phrase.value);
+      if (area.chosen && !all) {
+        zipsTitle.textContent = picked.size === 0 ? t.zipsPickTitle : picked.size === 1 ? t.zipsPickedOne : fill(t.zipsPicked, { count: picked.size });
+        zipsNote.textContent = fill(t.zipsPickNote, { county: countyName(geo) });
+      } else if (all) {
+        zipsTitle.textContent = fill(t.zipsAllTitle, { count: offered.length });
+        zipsNote.textContent = fill(t.zipsAllNote, { county: countyName(geo) });
+      } else {
+        zipsTitle.textContent = picked.size === 1 ? t.zipsTitleOne : fill(t.zipsTitle, { count: picked.size });
+        zipsNote.textContent = area.byLocation
+          ? fill(t.zipsNoteArea, { county: countyName(geo), max: limits.zips })
+          : words
+            ? fill(t.zipsNote, { county: countyName(geo), phrase: words, max: limits.zips })
+            : fill(t.zipsNoteNoPhrase, { county: countyName(geo), max: limits.zips });
+      }
+      for (const b of zipGrid.querySelectorAll<HTMLButtonElement>("button[data-zip]")) b.setAttribute("aria-pressed", String(all || picked.has(b.dataset.zip as string)));
+      zipsMode.hidden = offered.length <= area.near.length || (area.chosen && all);
+      zipsMode.textContent = all ? fill(t.zipsNear, { count: area.near.length }) : fill(t.zipsAll, { count: offered.length });
+    };
+    const showZipsMessage = (text: string, askCounty = false) => {
+      area = null;
+      zipsBox.hidden = false;
+      countyWrap.hidden = !askCounty;
+      zipsTitle.textContent = "";
+      zipsNote.textContent = text;
+      zipGrid.replaceChildren();
+      zipsErr.textContent = "";
+      zipsMode.hidden = true;
+    };
+    /** Show a county's ZIP Codes: the ones near the listing gold, or none yet when the owner chose the county. */
+    const showCounty = async (fips: string, home: { zip: string | null; location: { lat: number; lng: number } | null } | null) => {
+      const turn = ++areaTurn;
+      showZipsMessage(t.zipsLoading, !home);
+      if (!home) countySelect.value = fips;
+      const geo = await loadGeo(fips);
+      if (turn !== areaTurn) return;
+      if (!geo) return showZipsMessage(t.zipsFailed, !home);
+      const offered = countyZips(geo);
+      const own = home?.zip && offered.some((z) => z.zip === home.zip) ? home.zip : null;
+      const near = home ? pickNearZips(offered, { zip: own, location: home.location }, Math.min(NEAR_COUNT, limits.zips)) : [];
+      area = { geo, offered, near, picked: new Set(near), all: false, byLocation: !own, chosen: !home };
+      zipGrid.replaceChildren(
+        ...offered.map((z) => {
+          const b = el("button", "gpa-zip", z.zip);
+          b.type = "button";
+          b.dataset.zip = z.zip;
+          if (z.name) b.title = z.name;
+          return b;
+        }),
+      );
+      zipsErr.textContent = "";
+      zipsBox.hidden = false;
+      countyWrap.hidden = !area.chosen;
+      renderZips();
+    };
+    const fillArea = (d: ListingDetails | null) => {
+      if (d?.countyFips) return showCounty(d.countyFips, { zip: d.zip ?? null, location: d.location ?? null });
+      areaTurn++;
+      // Google gives a listing that hides its address no point at all: the owner picks the county.
+      if (d?.serviceAreaOnly) return showZipsMessage(t.zipsHidden, true);
+      showZipsMessage(t.zipsNoArea);
+    };
+    countySelect.addEventListener("change", () => {
+      if (countySelect.value) void showCounty(countySelect.value, null);
+    });
+    zipGrid.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button[data-zip]");
+      if (!b || !area) return;
+      const zip = b.dataset.zip as string;
+      if (area.all) {
+        area.all = false;
+        area.picked = new Set([zip]);
+      } else if (area.picked.has(zip)) area.picked.delete(zip);
+      else if (area.picked.size >= limits.zips) {
+        zipsErr.textContent = fill(t.zipsMax, { max: limits.zips });
+        return;
+      } else area.picked.add(zip);
+      zipsErr.textContent = "";
+      renderZips();
+    });
+    zipsMode.addEventListener("click", () => {
+      if (!area) return;
+      area.all = !area.all;
+      if (!area.all) area.picked = new Set(area.near);
+      zipsErr.textContent = "";
+      renderZips();
+    });
+    phrase.addEventListener("input", renderZips);
+
+    /* ---------- search phrases suggested from the listing's trade ---------- */
+    const picks = q<HTMLElement>("[data-gpa-picks]");
+    const phraseHint = q<HTMLElement>("[data-gpa-phrase-hint]");
+    const markPick = () => {
+      const now = phrase.value.trim().toLowerCase();
+      picks.querySelectorAll<HTMLButtonElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === now)));
+    };
+    const showPicks = (d: ListingDetails | null) => {
+      const options = d ? phrasesFor(d.primaryType ?? null, d.category ?? null) : [];
+      const trade = d ? tradePlural(d.category ?? null) : null;
+      phraseHint.textContent = options.length && trade ? fill(t.phraseHintTrade, { trade }) : t.phraseHint;
+      picks.replaceChildren(
+        ...options.map((o) => {
+          const b = el("button", "gpa-pick", o);
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          return b;
+        }),
+      );
+      picks.hidden = options.length === 0;
+      if (options.length && !phrase.value.trim()) phrase.value = options[0];
+      markPick();
+      renderZips();
+    };
+    picks.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button.gpa-pick");
+      if (!b) return;
+      phrase.value = b.textContent ?? "";
+      setPhraseError("");
+      markPick();
+      renderZips();
+    });
+    phrase.addEventListener("input", markPick);
 
     /* ---------- the listing (shared picker over /api/business-lookup) ---------- */
-    const picker = bindListingPicker(q<HTMLElement>("[data-tool-listing]"));
+    const listingWrap = q<HTMLElement>("[data-tool-listing]");
+    const pickedBox = listingWrap.querySelector<HTMLElement>("[data-listing-picked]");
+    pickedBox?.prepend(icon(icons.checkCircle));
+    const pickedName = listingWrap.querySelector<HTMLElement>("[data-listing-picked-name]");
+    const pickedAddr = el("span", "gpa-picked-addr");
+    const after = q<HTMLElement>("[data-gpa-after]");
+    const actions = q<HTMLElement>("[data-gpa-actions]");
+    const formTitle = q<HTMLElement>("[data-gpa-form-title]");
+    const heroGrid = q<HTMLElement>("[data-gpa-hero-grid]");
+    const heroSide = q<HTMLElement>("[data-gpa-hero-side]");
+    const afterHint = q<HTMLElement>("[data-gpa-after-hint]");
+    const notListed = q<HTMLElement>("[data-gpa-not-listed]");
+    const listInput = listingWrap.querySelector<HTMLInputElement>("[data-listing-input]")!;
+    const listBox = listingWrap.querySelector<HTMLElement>("[data-listing-list]")!;
+    let chosenName = "";
+    const formLead = q<HTMLElement>("[data-gpa-form-lead]");
+    const pickedLead = q<HTMLElement>("[data-gpa-picked-lead]");
+    const siteInput = q<HTMLInputElement>("[data-gpa-site]");
+    const siteErr = q<HTMLElement>("[data-gpa-site-err]");
+    const tradeSelect = q<HTMLSelectElement>("[data-gpa-trade]");
+    // The website and trade fill in from the listing unless the visitor changed them; a platform page
+    // (Facebook, Linktree...) is not their own site.
+    let autoSite: string | null = null;
+    const fillSiteAndTrade = (d: ListingDetails | null) => {
+      const host = siteHost(d?.website ?? null);
+      const now = siteInput.value.trim();
+      if (now === "" || (autoSite !== null && now === autoSite)) {
+        if (host && !isPlatformHost(host)) {
+          siteInput.value = host;
+          autoSite = host;
+        } else if (autoSite !== null) {
+          siteInput.value = "";
+          autoSite = null;
+        }
+      }
+      // The trade, from the same Google type and category words that suggest the keywords.
+      const naics = d ? naicsFor(d.primaryType ?? null, d.category ?? null) : null;
+      if (naics && [...tradeSelect.options].some((o) => o.value === naics)) tradeSelect.value = naics;
+    };
+    const setFormTitle = (name: string | null) => {
+      if (!name) return setMarked(formTitle, t.formTitle, t.formMark);
+      const title = fill(t.formTitlePicked, { business: name });
+      setMarked(formTitle, title, name);
+    };
+    // Like the Local SEO page's lookup: "Business not listed?" after 5 seconds of typing with no match.
+    let notListedTimer: ReturnType<typeof setTimeout> | undefined;
+    listInput.addEventListener("input", () => {
+      clearTimeout(notListedTimer);
+      notListed.hidden = true;
+      notListedTimer = setTimeout(() => {
+        const noMatch = listBox.hidden || listBox.children.length === 0;
+        notListed.hidden = !(noMatch && after.hidden && listInput.value.trim().length >= 3);
+      }, 5000);
+    });
+    const picker = bindListingPicker(listingWrap, {
+      onPick: (choice) => {
+        clearTimeout(notListedTimer);
+        notListed.hidden = true;
+        chosenName = choice.name;
+        setFormTitle(choice.name);
+        heroGrid.classList.add("is-picked");
+        heroSide.hidden = true;
+        afterHint.hidden = true;
+        formLead.hidden = true;
+        pickedLead.hidden = false;
+        after.hidden = false;
+        actions.hidden = false;
+        run.textContent = fill(t.runButtonPicked, { business: choice.name });
+        pickedAddr.textContent = choice.detail;
+        if (pickedName) {
+          pickedName.textContent = choice.name;
+          pickedName.append(pickedAddr);
+        }
+        showZipsMessage(t.zipsLoading);
+      },
+      onDetails: (d) => {
+        if (d?.address) pickedAddr.textContent = d.address;
+        showPicks(d);
+        fillSiteAndTrade(d);
+        void fillArea(d);
+      },
+      onClear: () => {
+        chosenName = "";
+        setFormTitle(null);
+        heroGrid.classList.remove("is-picked");
+        heroSide.hidden = false;
+        afterHint.hidden = false;
+        formLead.hidden = false;
+        pickedLead.hidden = true;
+        if (autoSite !== null && siteInput.value.trim() === autoSite) siteInput.value = "";
+        autoSite = null;
+        setFieldError(siteInput, siteErr, "");
+        after.hidden = true;
+        actions.hidden = true;
+        run.textContent = t.runButton;
+        areaTurn++;
+        area = null;
+        zipsBox.hidden = true;
+        picks.replaceChildren();
+        picks.hidden = true;
+        phraseHint.textContent = t.phraseHint;
+      },
+    });
+
+    q<HTMLButtonElement>("[data-gpa-not-yours]").addEventListener("click", () => {
+      picker.clear();
+      picker.focus();
+    });
 
     /* ---------- results ---------- */
-    const renderAudit = (r: ScanResult) => {
+    type Side<T> = { state: "skipped" | "loading" | "error"; data?: undefined } | { state: "done"; data: T };
+    const COLORS: Record<Gap, string> = { both: "var(--gold)", maps: "var(--gpa-near)", page: "var(--white)", none: "var(--gpa-none)", off: "var(--gpa-off)" };
+    const GAP_LABEL: Record<Gap, string> = { both: va.legendBoth, maps: va.legendMaps, page: va.legendPage, none: va.legendNone, off: va.legendOff };
+    const SITE_ERROR_KEY: Partial<Record<FetchCode, keyof VaCopy>> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
+    const siteStatus = q<HTMLElement>("#gpa-site-status");
+    const marketStatus = q<HTMLElement>("#gpa-market-status");
+
+    let lastScan: ScanResult | null = null;
+    let lastGeo: GeoFile | null = null;
+    let lastName = "";
+    let scanSide: Side<ScanResult> = { state: "skipped" };
+    let pages: Side<SitePagesResult> = { state: "skipped" };
+    let pagesByZip = new Map<string, string[]>();
+    let market: Side<{ rows: MarketRow[]; payloads: CountyPayload[] }> = { state: "skipped" };
+    let auditZips: string[] = [];
+    let auditSite: string | null = null;
+    let naics = tradeSelect.value;
+    let runTurn = 0;
+    const loading = () => [scanSide, pages, market].some((side) => side.state === "loading");
+
+    // Email me this audit: the overview, checks, map heading, ZIP table, town pages and review link on screen.
+    wireToolEmail({
+      tool: "local-seo-gbp-audit",
+      name: () => lastName,
+      body: () => {
+        const review = q<HTMLInputElement>("[data-gpa-review-link]")?.value ?? "";
+        const label = q<HTMLElement>('label[for="gpa-review-link"]')?.textContent?.trim() ?? "";
+        const page = window.location.origin + window.location.pathname;
+        return summaryOf([
+          q<HTMLElement>("[data-gpa-over-title]"), q<HTMLElement>("#gpa-checks-h"), q<HTMLElement>("[data-gpa-checks]"),
+          q<HTMLElement>("#gpa-rank-h"), q<HTMLElement>('section[aria-labelledby="gpa-table-h"]'), q<HTMLElement>("[data-gpa-towns-sec]"),
+        ], review ? `${label}\n${review}\n\n${page}` : page);
+      },
+    });
+
+    const townOf = (zip: string) => {
+      const name = lastGeo?.zips.find((z) => z.zip === zip)?.name;
+      return name ? titleCase(name) : "";
+    };
+    const tradeLabel = () => va[tradeKey(naics) as keyof VaCopy] ?? "";
+    // "Roofing" to "roofing", "Plumbing and HVAC" to "plumbing and HVAC" (an acronym stays as written).
+    const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+    const pct = (a: number | null, b: number | null) => (a === null || !b ? null : Math.round((100 * a) / b));
+    const gap = (zip: string): Gap => (scanSide.state === "done" ? gapOf(rankByZip(scanSide.data.rank.points).get(zip), pagesByZip.get(zip)?.length ?? 0) : "off");
+    const homesByZip = () => {
+      const out = new Map<string, CountyPayload["zips"][number]>();
+      if (market.state === "done") for (const p of market.data.payloads) for (const z of p.zips) if (!out.has(z.zip) || !z.partial) out.set(z.zip, z);
+      return out;
+    };
+    const starsInto = (wrap: Element, rating: number | null) => {
+      const on = rating === null ? 0 : Math.round(rating);
+      wrap.querySelectorAll("svg").forEach((s, i) => s.classList.toggle("is-off", i >= on));
+    };
+    const statText = (key: string, text: string) => {
+      const node = q<HTMLElement>(`[data-gpa-stat="${key}"]`);
+      if (node) node.textContent = text;
+    };
+
+    /* GPAM-03 overview: the gaps first, then Maps top 3, rating, checks, pages and homes */
+    const renderOverview = () => {
+      const title = q<HTMLElement>("[data-gpa-over-title]");
+      const total = nn(auditZips.length);
+      const counts = gapCounts(auditZips.map(gap));
+      if (scanSide.state !== "done") title.textContent = lastName;
+      else if (counts.none > 0) {
+        const mark = fill(t.overGapMark, { missing: nn(counts.none), total });
+        setMarked(title, `${fill(t.overGapTitle, { name: lastName })} ${mark}`, mark);
+      } else {
+        const mark = fill(t.overGapNoneMark, { total });
+        setMarked(title, `${fill(t.overGapNoneTitle, { name: lastName })} ${mark}`, mark);
+      }
+      const homes = homesByZip();
+      statText("miss", scanSide.state === "done" ? fill(t.statMiss, { missing: nn(counts.none), total }) : t.statLoading);
+      const missHomes = auditZips.filter((z) => gap(z) === "none").reduce((sum, z) => sum + (homes.get(z)?.homes?.units ?? 0), 0);
+      q<HTMLElement>('[data-gpa-stat-sub="miss"]').textContent = market.state === "done" && counts.none > 0 ? fill(t.statMissHomes, { count: nn(missHomes) }) : "";
+      const failed = q<HTMLElement>("[data-gpa-over-failed]");
+      if (scanSide.state === "done") {
+        const rc = rankCounts(scanSide.data.rank.points, limits.top);
+        statText("top", fill(t.statTop, { found: nn(rc.top3), checked: nn(rc.checked) }));
+        failed.hidden = rc.failed === 0;
+        failed.textContent = rc.failed ? fill(t.overFailed, { failed: nn(rc.failed) }) : "";
+      } else {
+        statText("top", t.statLoading);
+        failed.hidden = true;
+      }
+      const withPage = auditZips.filter((z) => (pagesByZip.get(z)?.length ?? 0) > 0).length;
+      statText("pages", pages.state === "done" ? fill(t.statPages, { found: nn(withPage), total }) : pages.state === "loading" ? t.statLoading : t.statPagesNone);
+      const units = auditZips.map((z) => homes.get(z)?.homes?.units).filter((x): x is number => typeof x === "number");
+      statText("homes", market.state === "done" ? (units.length ? nn(units.reduce((a, b) => a + b, 0)) : va.statMissing) : t.statLoading);
+      q<HTMLElement>("[data-gpa-homes-label]").textContent = fill(t.statHomesAll, { total });
+    };
+    /** Rating, reviews and checks: from the scan alone. */
+    const renderProfileStats = (r: ScanResult) => {
+      const reviews = r.checks.find((c) => c.id === "reviews");
+      const count = reviews?.id === "reviews" ? reviews.count : 0;
+      const rating = reviews?.id === "reviews" ? reviews.rating : null;
+      q<HTMLElement>("[data-gpa-rating]").textContent = rating !== null ? (formatNumber(rating, 1) ?? "") : "";
+      const starsWrap = q<HTMLElement>("[data-gpa-stars]");
+      starsWrap.hidden = rating === null;
+      starsWrap.setAttribute("aria-label", rating !== null ? fill(t.ratingLabel, { rating: formatNumber(rating, 1) ?? "" }) : "");
+      starsInto(starsWrap, rating);
+      q<HTMLElement>("[data-gpa-reviews]").textContent = count === 0 ? t.reviewsStatNone : count === 1 ? t.reviewsStatOne : fill(t.reviewsStat, { count: nn(count) });
       const counts = auditCounts(r.checks);
-      q<HTMLElement>("[data-lsc-audit-summary]").textContent = fill(t.auditSummary, { passed: formatNumber(counts.passed) ?? "", total: formatNumber(counts.total) ?? "" });
-      q<HTMLElement>("[data-lsc-checks]").replaceChildren(
+      q<HTMLElement>("[data-gpa-checks-n]").textContent = fill(t.checksStat, { passed: nn(counts.passed), total: nn(counts.total) });
+      q<HTMLElement>("[data-gpa-checks-bar]").replaceChildren(...r.checks.map((c) => el("span", c.state === "pass" ? "" : "is-fail")));
+    };
+
+    const cardTown = (address: string | null) => {
+      if (!address) return "";
+      const parts = address.split(",").map((s) => s.trim());
+      const at = parts.findIndex((s) => /^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/.test(s));
+      return at > 0 ? `${parts[at - 1]}, ${parts[at].slice(0, 2)}` : (parts[0] ?? "");
+    };
+
+    const renderChecklist = (r: ScanResult, name: string) => {
+      const get = <I extends Check["id"]>(id: I) => r.checks.find((c) => c.id === id) as Extract<Check, { id: I }> | undefined;
+      const photos = get("photos");
+      const shown = r.place.photos ?? [];
+      const n = photos ? Math.min(photos.count, 4) : 0;
+      const tiles = (n > 0 ? Array.from({ length: Math.max(n, shown.length) }, () => icon(icons.camera)) : [icon(icons.camera)]).map((s) => {
+        const tile = el("span", n > 0 ? "" : "is-empty");
+        tile.append(s);
+        return tile;
+      });
+      q<HTMLElement>("[data-gpa-card-photos]").replaceChildren(...tiles);
+      const credit = q<HTMLElement>("[data-gpa-credit]");
+      credit.replaceChildren();
+      credit.hidden = true;
+      if (shown.length > 0) {
+        const params = new URLSearchParams({ place: r.place.id });
+        for (const p of shown) params.append("n", p.name);
+        void getJson(`/api/place-photos?${params}`).then((res) => {
+          if (!res.ok || lastScan !== r) return;
+          const uris = Array.isArray(res.body.uris) ? (res.body.uris as Array<string | null>) : [];
+          uris.forEach((uri, i) => {
+            if (!uri || !tiles[i]) return;
+            const img = el("img");
+            img.src = uri;
+            img.alt = "";
+            img.loading = "lazy";
+            img.referrerPolicy = "no-referrer";
+            tiles[i].className = "has-img";
+            tiles[i].replaceChildren(img);
+          });
+          // Google requires each photo's author attributions wherever the photo shows.
+          const people = new Map<string, string | null>();
+          shown.forEach((p, i) => uris[i] && p.attributions.forEach((x) => people.set(x.name, x.uri)));
+          if (people.size === 0) return;
+          credit.append(`${t.photoCredit} `);
+          [...people].forEach(([who, uri], i) => {
+            if (i > 0) credit.append(", ");
+            if (uri) {
+              const a = el("a", "", who);
+              a.href = uri;
+              a.rel = "noopener nofollow";
+              a.target = "_blank";
+              credit.append(a);
+            } else credit.append(who);
+          });
+          credit.hidden = false;
+        });
+      }
+      q<HTMLElement>("[data-gpa-card-name]").textContent = name;
+      const reviews = get("reviews");
+      const rating = q<HTMLElement>("[data-gpa-card-rating]");
+      rating.replaceChildren();
+      if (reviews && reviews.count > 0) {
+        rating.append(el("b", "", reviews.rating !== null ? (formatNumber(reviews.rating, 1) ?? "") : ""));
+        for (let i = 0; i < 5; i++) rating.append(icon(icons.star, i < Math.round(reviews.rating ?? 0) ? "" : "is-off"));
+        rating.append(el("i", "", `(${nn(reviews.count)})`));
+      }
+      const category = get("category");
+      q<HTMLElement>("[data-gpa-card-type]").textContent = category?.label ?? "";
+      const hours = get("hours");
+      q<HTMLElement>("[data-gpa-card-hours]").textContent = hours?.state === "pass" ? (hoursSummary(hours.days)?.split("; ")[0] ?? t["check.hours.pass"]) : t.cardHoursNone;
+      const site = get("website");
+      q<HTMLElement>("[data-gpa-card-site]").textContent = site?.host ?? t["check.website.fail"];
+      const town = q<HTMLElement>("[data-gpa-card-town]");
+      town.textContent = cardTown(r.place.address) || (r.place.county && lastGeo ? countyName(lastGeo) : "");
+      town.parentElement!.hidden = !town.textContent;
+      q<HTMLElement>("[data-gpa-checks]").replaceChildren(
         ...r.checks.map((check) => {
           const v = checkView(check, t);
-          const li = el("li");
+          const li = el("li", check.state === "pass" ? "is-pass" : "is-fail");
           li.dataset.check = v.id;
-          const state = el("span", "tl-state", v.stateLabel);
-          state.dataset.state = v.state;
-          li.append(state, el("p", "lsc-check-t", v.title), el("p", "", v.result), el("p", "tl-note", v.rule));
+          const text = el("div");
+          const title = el("p", "gpa-check-t", v.title);
+          title.append(el("span", "gpa-sr", ` (${v.stateLabel})`));
+          text.append(title, el("p", "gpa-check-r", v.result));
+          li.append(icon(check.state === "pass" ? icons.checkCircle : icons.warningCircle), text);
           return li;
         }),
       );
     };
 
-    const renderRank = (r: ScanResult) => {
-      const { rank } = r;
-      const none = rank.area === null || rank.points.length === 0;
-      q<HTMLElement>("[data-lsc-no-area]").hidden = !none;
-      q<HTMLElement>("[data-lsc-rank]").hidden = none;
-      if (none) return;
-      const sum = rankSummary(rank.points);
-      q<HTMLElement>("[data-lsc-rank-summary]").textContent = fill(sum.checked === 1 ? t.rankSummaryOne : t.rankSummary, {
-        found: formatNumber(sum.found) ?? "",
-        checked: formatNumber(sum.checked) ?? "",
-        top3: formatNumber(sum.top3) ?? "",
-        top: formatNumber(sum.top) ?? "",
-        phrase: rank.phrase,
+    /* GPAM-05 the one map: each ZIP Code shaded by where you show up, its Maps position and town on it */
+    const mapBox = q<HTMLElement>("[data-gpa-map]");
+    let mapState: StateOutline | null = null;
+    void loadState().then((st) => {
+      mapState = st;
+      if (lastScan) drawMap();
+    });
+    let mapWidth = 0;
+    const drawMap = () => {
+      const geo = lastGeo;
+      const legend = q<HTMLElement>("[data-gpa-legend]");
+      const outside = q<HTMLElement>("[data-gpa-outside]");
+      if (!geo || scanSide.state !== "done" || scanSide.data.rank.points.length === 0) {
+        mapBox.replaceChildren();
+        legend.replaceChildren();
+        outside.textContent = "";
+        return;
+      }
+      const r = scanSide.data;
+      const width = Math.max(280, Math.round(mapBox.clientWidth || 760));
+      mapWidth = width;
+      const ranks = rankByZip(r.rank.points);
+      const tags = auditZips.flatMap((zip) => {
+        const point = ranks.get(zip);
+        if (!point || rankBand(point) === "failed") return [];
+        const town = townOf(zip);
+        if (point.rank === null) return [{ zip, text: town ? fill(va.tagNone, { town }) : va.rankNone, short: town || va.rankNone }];
+        const short = fill(va.rankAt, { rank: nn(point.rank) });
+        return [{ zip, text: town ? `${short} ${town}` : short, short }];
       });
-      q<HTMLElement>("[data-lsc-rank-area]").textContent = rankAreaText(rank, t);
-      const failed = q<HTMLElement>("[data-lsc-rank-failed]");
-      failed.hidden = sum.failed === 0;
-      failed.textContent = sum.failed ? fill(t.rankFailedNote, { failed: formatNumber(sum.failed) ?? "" }) : "";
-      q<HTMLElement>("[data-lsc-caption]").textContent = fill(t["table.caption"], { phrase: rank.phrase });
-      q<HTMLElement>("[data-lsc-rows]").replaceChildren(
-        ...rank.points.map((p) => {
+      const fills = Object.fromEntries(auditZips.map((z) => [z, COLORS[gap(z)]]));
+      const loc = r.place.location;
+      const pin = loc ? { lat: loc.lat, lng: loc.lng, name: lastName } : null;
+      const county = countyNames[geo.county.fips] ?? geo.county.name;
+      mapBox.replaceChildren(zipMapFigure(geo, mapState, { fills, tags, pin, width, title: fill(t.mapPlace, { county: countyName(geo) }), label: fill(t.mapLabel, { county, name: lastName }) }));
+      const off = auditZips.filter((z) => !geo.zips.some((s) => s.zip === z));
+      outside.textContent = off.length ? fill(va.gapsOutside, { list: off.join(", "), county }) : "";
+      const counts = gapCounts(auditZips.map(gap));
+      legend.replaceChildren(
+        ...(["both", "maps", "page", "none", "off"] as Gap[])
+          .filter((g) => g !== "off" || counts.off > 0)
+          .map((g) => {
+            const li = el("li");
+            const sw = el("span", "mkey-sw");
+            sw.style.background = COLORS[g];
+            sw.setAttribute("aria-hidden", "true");
+            li.append(sw, fill(va.legendCount, { label: GAP_LABEL[g], count: nn(counts[g]) }));
+            return li;
+          }),
+      );
+    };
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (lastScan && Math.abs((mapBox.clientWidth || 0) - mapWidth) > 40) drawMap();
+      }, 150);
+    });
+    const renderMapHead = (r: ScanResult) => {
+      const none = r.rank.area === null || r.rank.points.length === 0;
+      setMarked(q<HTMLElement>("[data-gpa-rank-title]"), `${t.mapTitle} ${t.mapMark} ${fill(t.mapFor, { phrase: r.rank.phrase })}`, t.mapMark);
+      q<HTMLElement>("[data-gpa-no-area]").hidden = !none;
+      q<HTMLElement>("[data-gpa-rank]").hidden = none;
+    };
+
+    /* GPAM-06 every ZIP Code, in fix-first order */
+    const td = (text: string, num = false) => {
+      const cell = el("td", num ? "rd-num" : "");
+      cell.textContent = text;
+      return cell;
+    };
+    const drawTable = () => {
+      const body = q<HTMLElement>("[data-gpa-rows]");
+      q<HTMLElement>("[data-gpa-col-firms]").textContent = fill(t.colFirmsTrade, { trade: tradeLabel() });
+      const ranks = scanSide.state === "done" ? rankByZip(scanSide.data.rank.points) : null;
+      const homes = homesByZip();
+      const rows: MarketRow[] = market.state === "done" ? market.data.rows : auditZips.map((zip) => ({ zip, county: "", homes: null, pre1980: null, owner: null, firms: null }) as MarketRow);
+      const marketText = (x: string | null) => (market.state === "loading" ? va.cellLoading : market.state === "error" ? va.cellFailed : (x ?? va.cellMissing));
+      const share = (a: number | null | undefined, b: number | null | undefined) => {
+        const p = pct(a ?? null, b ?? null);
+        return p === null ? null : `${p}%`;
+      };
+      body.replaceChildren(
+        ...fixFirst(rows, gap).map((row) => {
           const tr = el("tr");
-          tr.dataset.band = rankBand(p);
-          const zip = cell(p.zip, { tag: "th" });
-          if (p.zip === r.place.zip) zip.append(el("span", "lsc-home", t["table.home"]));
-          const hh = cell(formatNumber(p.households), { missing: t.householdsMissing, num: true });
-          const rankCell = cell("", { num: true });
-          rankCell.append(el("span", "", rankText(p, rank.depth, t)));
-          tr.append(zip, cell(p.countyName), hh, rankCell);
+          const th = el("th");
+          th.scope = "row";
+          th.append(el("strong", "", row.zip));
+          const town = townOf(row.zip);
+          if (town) th.append(el("span", "gpa-tbl-town", town));
+          const g = gap(row.zip);
+          const swCell = el("td");
+          const sw = el("span", "mkey-sw gpa-tbl-sw");
+          sw.style.background = COLORS[g];
+          swCell.append(sw, el("span", "gpa-sr", GAP_LABEL[g]));
+          let rank: string;
+          if (!ranks) rank = scanSide.state === "loading" ? va.cellLoading : va.rankFailed;
+          else {
+            const point = ranks.get(row.zip);
+            const band = point ? rankBand(point) : "failed";
+            rank = band === "failed" ? va.rankFailed : band === "none" ? va.rankNone : fill(va.rankAt, { rank: nn(point!.rank as number) });
+          }
+          const page = el("td");
+          const href = webUrl(pagesByZip.get(row.zip)?.[0] ?? "");
+          if (href) {
+            const a = el("a", "", va.yes);
+            a.href = href;
+            a.rel = "nofollow noopener noreferrer";
+            a.title = shortUrl(href);
+            page.append(a);
+          } else page.textContent = pages.state === "done" || pages.state === "skipped" ? va.pageNone : pages.state === "loading" ? va.cellLoading : va.pageFailed;
+          const z = homes.get(row.zip)?.homes;
+          tr.append(
+            th,
+            swCell,
+            td(rank, true),
+            page,
+            td(marketText(row.homes === null ? null : nn(row.homes)), true),
+            td(marketText(share(z?.pre1980, z?.builtTotal)), true),
+            td(marketText(share(z?.owner, z?.occupied)), true),
+            td(market.state === "done" ? (row.firms === null ? va.firmsNone : nn(row.firms)) : marketText(null), true),
+          );
           return tr;
+        }),
+      );
+    };
+
+    /* GPAM-07 the homes and rival firms in your ZIP Codes */
+    const drawMarket = () => {
+      const set = (key: string, text: string) => {
+        const node = q<HTMLElement>(`[data-gpa-mstat="${key}"]`);
+        if (node) node.textContent = text;
+      };
+      q<HTMLElement>("[data-gpa-firms-label]").textContent = fill(va.statFirms, { trade: lowerFirst(tradeLabel()) });
+      const preNote = q<HTMLElement>('[data-gpa-mnote="pre1980"]');
+      const partial = q<HTMLElement>("[data-gpa-partial]");
+      const firmsNote = q<HTMLElement>("[data-gpa-firms-partial]");
+      const bars = q<HTMLElement>("[data-gpa-bars]");
+      if (market.state !== "done") {
+        for (const k of ["homes", "pre1980", "owner", "firms"]) set(k, market.state === "loading" ? t.statLoading : va.statMissing);
+        preNote.textContent = "";
+        partial.hidden = true;
+        firmsNote.hidden = true;
+        bars.replaceChildren();
+        return;
+      }
+      const byZip = homesByZip();
+      const hs = auditZips.map((z) => byZip.get(z)?.homes ?? null);
+      const sum = (take: (h: NonNullable<(typeof hs)[number]>) => number | null) => {
+        const known = hs.filter((h): h is NonNullable<typeof h> => h !== null).map(take).filter((x): x is number => typeof x === "number");
+        return known.length ? known.reduce((a, b) => a + b, 0) : null;
+      };
+      const units = sum((h) => h.units);
+      const pre1980 = sum((h) => h.pre1980);
+      const built = sum((h) => h.builtTotal);
+      const owner = sum((h) => h.owner);
+      const occupied = sum((h) => h.occupied);
+      const firms = market.data.rows.map((r) => r.firms).filter((x): x is number => x !== null);
+      set("homes", units === null ? va.statMissing : nn(units));
+      const preShare = pct(pre1980, built);
+      set("pre1980", preShare === null ? va.statMissing : `${preShare}%`);
+      preNote.textContent = pre1980 === null ? "" : fill(va.statPre1980Note, { count: nn(pre1980) });
+      const ownShare = pct(owner, occupied);
+      set("owner", ownShare === null ? va.statMissing : `${ownShare}%`);
+      set("firms", firms.length ? nn(firms.reduce((a, b) => a + b, 0)) : va.statFirmsUnpublished);
+      const missing = hs.filter((h) => h === null || h.units === null).length;
+      partial.hidden = missing === 0;
+      partial.textContent = missing ? fill(va.sumPartial, { count: nn(missing) }) : "";
+      const unpublished = unpublishedFirms(market.data.rows);
+      firmsNote.hidden = unpublished === 0;
+      firmsNote.textContent = unpublished ? fill(va.firmsPartial, { count: nn(unpublished) }) : "";
+      const rowsWithPre = market.data.rows.filter((r) => r.pre1980 !== null).sort((a, b) => (b.pre1980 as number) - (a.pre1980 as number));
+      const top = rowsWithPre[0]?.pre1980 ?? 1;
+      bars.replaceChildren(
+        ...rowsWithPre.map((r, i) => {
+          const li = el("li", i === 0 ? "is-hi" : "");
+          const label = el("span", "rd-bar-l");
+          label.append(el("strong", "", r.zip));
+          const town = townOf(r.zip);
+          if (town) label.append(el("small", "", town));
+          const bar = el("span", "rd-bar");
+          const fillEl = el("span");
+          fillEl.style.width = `${Math.max(1.5, (100 * (r.pre1980 as number)) / (top || 1)).toFixed(1)}%`;
+          bar.append(fillEl);
+          li.append(label, bar, el("span", "rd-bar-v", nn(r.pre1980 as number)));
+          return li;
         }),
       );
     };
 
     const renderReview = (r: ScanResult, name: string) => {
       const has = !!r.reviewUri;
-      q<HTMLElement>("[data-lsc-review-missing]").hidden = has;
-      q<HTMLElement>("[data-lsc-review]").hidden = !has;
-      q<HTMLElement>("[data-lsc-qr-wrap]").hidden = !has;
-      q<HTMLElement>("[data-lsc-copied]").textContent = "";
+      q<HTMLElement>("[data-gpa-review-missing]").hidden = has;
+      q<HTMLElement>("[data-gpa-review]").hidden = !has;
+      q<HTMLElement>("[data-gpa-copied]").textContent = "";
       if (!r.reviewUri) return;
-      q<HTMLInputElement>("[data-lsc-review-link]").value = r.reviewUri;
-      q<HTMLAnchorElement>("[data-lsc-review-open]").href = r.reviewUri;
-      const box = q<HTMLElement>("[data-lsc-qr]");
-      const caption = q<HTMLElement>("[data-lsc-qr-caption]");
+      q<HTMLInputElement>("[data-gpa-review-link]").value = r.reviewUri;
+      q<HTMLAnchorElement>("[data-gpa-review-open]").href = r.reviewUri;
+      q<HTMLElement>("[data-gpa-sign-name]").textContent = name;
+      const box = q<HTMLElement>("[data-gpa-qr]");
+      const note = q<HTMLElement>("[data-gpa-qr-note]");
       const code = encodeQr(r.reviewUri);
       if (!code) {
         box.replaceChildren();
-        caption.textContent = t.qrTooLong;
+        note.textContent = t.qrTooLong;
         return;
       }
       const border = 4;
       const side = code.size + border * 2;
-      const svg = document.createElementNS(SVG, "svg");
-      svg.setAttribute("viewBox", `0 0 ${side} ${side}`);
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", fill(t.qrLabel, { name }));
-      svg.setAttribute("shape-rendering", "crispEdges");
-      const bg = document.createElementNS(SVG, "rect");
-      bg.setAttribute("width", String(side));
-      bg.setAttribute("height", String(side));
-      bg.setAttribute("class", "lsc-qr-bg");
-      const path = document.createElementNS(SVG, "path");
-      path.setAttribute("d", qrPath(code, border));
-      path.setAttribute("fill", "currentColor");
-      svg.append(bg, path);
+      const svg = svgEl("svg", { viewBox: `0 0 ${side} ${side}`, role: "img", "aria-label": fill(t.qrLabel, { name }), "shape-rendering": "crispEdges" });
+      svg.append(svgEl("rect", { width: side, height: side, class: "qr-bg" }), svgEl("path", { d: qrPath(code, border) }));
       box.replaceChildren(svg);
-      caption.textContent = t.qrCaption;
+      note.textContent = t.reviewTest;
     };
 
-    const render = (r: ScanResult) => {
-      const name = r.place.name ?? picker.choice?.name ?? t.nameMissing;
-      q<HTMLElement>("[data-lsc-name]").textContent = fill(t.resultTitle, { name });
-      q<HTMLElement>("[data-lsc-address]").textContent = r.place.address ?? "";
-      renderAudit(r);
-      renderRank(r);
-      renderReview(r, name);
-      const live = q<HTMLElement>("[data-lsc-live]");
-      live.textContent = fill(t.liveSource, { date: formatDate(new Date()) ?? "" });
-      live.hidden = false;
-      results.hidden = false;
-      q<HTMLElement>("[data-lsc-name]").focus();
+    /* GPAM-08 town pages, from the website in the form (filled in from the Google listing) */
+    const townsSec = q<HTMLElement>("[data-gpa-towns-sec]");
+    const townsMsg = q<HTMLElement>("[data-gpa-towns-msg]");
+    const townsList = q<HTMLElement>("[data-gpa-towns]");
+    const townsTitle = q<HTMLElement>("[data-gpa-towns-title]");
+    const townsLead = q<HTMLElement>("[data-gpa-towns-lead]");
+    /** A state with no towns to list (loading, no website, unreadable site): its words as the heading. */
+    const townsState = (heading: string) => {
+      townsSec.hidden = false;
+      townsTitle.textContent = heading;
+      townsLead.hidden = true;
+      townsMsg.textContent = "";
+      townsList.replaceChildren();
+    };
+    const renderTowns = (towns: TownMatch[]) => {
+      townsSec.hidden = false;
+      const found = towns.filter((x) => x.pages.length > 0);
+      const missing = towns.filter((x) => x.pages.length === 0);
+      const total = towns.length;
+      const title = total === 1 ? fill(t.townsTitleOne, { found: nn(found.length) }) : fill(t.townsTitle, { found: nn(found.length), total: nn(total) });
+      const mark = total === 1 ? t.townsMarkOne : t.townsMark;
+      setMarked(townsTitle, `${title} ${mark}`, mark);
+      townsLead.hidden = false;
+      const and = t.listAnd;
+      townsMsg.textContent = [
+        found.length ? fill(found.length === 1 ? t.townsHaveOne : t.townsHave, { list: joinNames(found.map((x) => x.name), and) }) : "",
+        missing.length ? fill(missing.length === 1 ? t.townsMissingOne : t.townsMissing, { list: joinNames(missing.map((x) => x.name), and) }) : "",
+      ].filter(Boolean).join(" ");
+      const examples = found.map((x) => ({ name: x.name, url: x.pages[0] }));
+      townsList.replaceChildren(
+        ...towns.map((town) => {
+          const has = town.pages.length > 0;
+          const li = el("li", has ? "is-found" : "is-missing");
+          li.append(icon(has ? icons.checkCircle : icons.warningCircle), el("strong", "gpa-town-name", town.name), el("span", "gpa-town-zips", town.zips.join(", ")));
+          const right = el("div");
+          if (has) {
+            const a = el("a", "", shortUrl(town.pages[0]));
+            a.href = town.pages[0];
+            a.rel = "noopener";
+            right.append(a);
+          } else {
+            right.append(el("span", "gpa-town-none", t.townNone));
+            const url = suggestTownUrl(examples, town.name);
+            if (url) right.append(el("span", "gpa-town-hint", fill(t.townSuggest, { url })));
+          }
+          li.append(right);
+          return li;
+        }),
+      );
+    };
+    let pagesError: unknown = null;
+    const drawTowns = () => {
+      if (!auditSite) return townsState(t.townsNoSite);
+      if (pages.state === "loading") return townsState(fill(t.townsLoading, { site: auditSite }));
+      if (pages.state === "error") return townsState(pagesError === "not-found" ? fill(t.townsNoSitemap, { site: auditSite }) : fill(t.townsFailed, { site: auditSite }));
+      if (pages.state !== "done") return;
+      const towns = pages.data.towns ?? [];
+      if (towns.length === 0) {
+        townsSec.hidden = true;
+        return;
+      }
+      renderTowns(towns);
     };
 
-    q<HTMLButtonElement>("[data-lsc-copy]").addEventListener("click", async () => {
-      const input = q<HTMLInputElement>("[data-lsc-review-link]");
-      const note = q<HTMLElement>("[data-lsc-copied]");
+    q<HTMLButtonElement>("[data-gpa-copy]").addEventListener("click", async () => {
+      const input = q<HTMLInputElement>("[data-gpa-review-link]");
+      const note = q<HTMLElement>("[data-gpa-copied]");
       const done = await copyText(input.value);
       if (!done) input.select();
       note.textContent = done ? t.copyDone : t.copyFailed;
     });
 
-    /* ---------- the scan ---------- */
-    const scan = latestOnly(async (path: string): Promise<ScanResult> => {
+    /* ---------- the audit: the scan, the site's pages and the market, side by side ---------- */
+    let running = false;
+    let wasBusy = false;
+    const setRunning = (on: boolean) => {
+      running = on;
+      root.setAttribute("aria-busy", String(on));
+      run.setAttribute("aria-busy", String(on));
+      if (on) run.setAttribute("aria-disabled", "true");
+      else run.removeAttribute("aria-disabled");
+      run.textContent = on ? t.runBusy : chosenName ? fill(t.runButtonPicked, { business: chosenName }) : t.runButton;
+    };
+    const draw = () => {
+      renderOverview();
+      drawMap();
+      drawTable();
+      drawMarket();
+      drawTowns();
+      const busy = loading();
+      results.setAttribute("aria-busy", String(busy));
+      if (wasBusy && !busy) setRunning(false);
+      wasBusy = busy;
+    };
+
+    const scanOnce = latestOnly(async (path: string): Promise<ScanResult> => {
       const r = await getJson(path);
       if (!r.ok) throw r.code;
       return r.body as unknown as ScanResult;
     });
 
-    let running = false;
-    const setRunning = (on: boolean) => {
-      running = on;
-      // aria-disabled, not disabled: the button keeps focus, and a second submit is ignored while one runs.
-      run.setAttribute("aria-busy", String(on));
-      if (on) run.setAttribute("aria-disabled", "true");
-      else run.removeAttribute("aria-disabled");
-      run.textContent = on ? t.runBusy : t.runButton;
+    const runAudit = (path: string, words: string, county: string | null) => {
+      const mine = ++runTurn;
+      const current = () => mine === runTurn;
+      const fips = countiesFor(auditZips, index);
+      const main = county ?? fips[0] ?? null;
+      const nameValues = { county: main ? (countyNames[main] ?? main) : "" };
+      setStatus(status, "loading", { phrase: words });
+      setRunning(true);
+      wasBusy = true;
+
+      // The map's county: the one holding most of the chosen ZIP Codes.
+      lastGeo = null;
+      if (main) void loadGeo(main).then((g) => {
+        if (!current()) return;
+        lastGeo = g;
+        draw();
+      });
+
+      scanSide = { state: "loading" };
+      scanOnce(path).then(
+        (result) => {
+          if (!result || !current()) return;
+          setStatus(status, "idle");
+          scanSide = { state: "done", data: result };
+          lastScan = result;
+          lastName = result.place.name ?? picker.choice?.name ?? t.nameMissing;
+          renderProfileStats(result);
+          renderChecklist(result, lastName);
+          renderReview(result, lastName);
+          renderMapHead(result);
+          q<HTMLElement>("[data-gpa-src-date]").textContent = fill(t.srcProfileText, { date: formatDate(new Date()) ?? "" });
+          draw();
+          const title = q<HTMLElement>("[data-gpa-over-title]");
+          title.focus({ preventScroll: true });
+          title.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+        (code: unknown) => {
+          if (!current()) return;
+          scanSide = { state: "error" };
+          setStatus(status, "error", { reason: errorReason(code, t) });
+          draw();
+        },
+      );
+
+      pagesByZip = new Map();
+      pagesError = null;
+      if (auditSite) {
+        const site = auditSite;
+        pages = { state: "loading" };
+        setStatus(siteStatus, "loading", { site });
+        getJson(sitePagesPath({ site, zips: county ? null : auditZips, county })).then((r) => {
+          if (!current()) return;
+          if (r.ok) {
+            const data = r.body as unknown as SitePagesResult;
+            pages = { state: "done", data };
+            // A ZIP Code has a page when a page names it, or names its postal town (the town pages section).
+            pagesByZip = new Map(pagesOf(data).byZip);
+            for (const town of data.towns ?? []) if (town.pages.length) for (const z of town.zips) if (!pagesByZip.get(z)?.length) pagesByZip.set(z, town.pages);
+            setStatus(siteStatus, "idle");
+          } else {
+            pages = { state: "error" };
+            pagesError = r.code;
+            setStatus(siteStatus, "error", { site }, va[SITE_ERROR_KEY[r.code] ?? "siteError"]);
+          }
+          draw();
+        });
+      } else {
+        pages = { state: "skipped" };
+        setStatus(siteStatus, "empty");
+      }
+
+      market = { state: "loading" };
+      setStatus(marketStatus, "loading", nameValues);
+      Promise.all(fips.map((f) => loadCounty(f))).then(
+        (payloads) => {
+          if (!current()) return;
+          market = { state: "done", data: { rows: marketRows(auditZips, payloads, naics), payloads } };
+          setStatus(marketStatus, "idle");
+          draw();
+        },
+        () => {
+          if (!current()) return;
+          market = { state: "error" };
+          setStatus(marketStatus, "error", nameValues);
+          draw();
+        },
+      );
+      draw();
     };
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (running) return;
       const words = normalizePhrase(phrase.value);
-      const list = parseZipList(zips.value);
       const choice = picker.choice;
       picker.setError(choice ? "" : t.businessRequired);
-      setError("phrase", words ? "" : fill(t.phraseRequired, { min: limits.min, max: limits.max }));
-      setError("zips", list.ok ? "" : list.error === "too-many" ? fill(t.zipsTooMany, { max: limits.zips }) : t.zipsInvalid);
-      const first = !choice ? picker : !words ? phrase : !list.ok ? zips : null;
-      if (first || !choice || !words || !list.ok) {
-        first?.focus();
-        return;
-      }
-      const path = scanPath({ place: choice.placeId, phrase: words, zips: list.zips.length ? list.zips : null, county: null });
-      setStatus(status, "loading", { phrase: words });
-      setRunning(true);
-      scan(path).then(
-        (result) => {
-          if (!result) return;
-          setStatus(status, "idle");
-          setRunning(false);
-          render(result);
-        },
-        (code: unknown) => {
-          setRunning(false);
-          setStatus(status, "error", { reason: errorReason(code, t) });
-        },
-      );
+      setPhraseError(words ? "" : fill(t.phraseRequired, { min: limits.min, max: limits.max }));
+      const noZips = (!!area && !area.all && area.picked.size === 0) || (!area && !countyWrap.hidden);
+      zipsErr.textContent = noZips ? t.zipsNone : "";
+      const rawSite = siteInput.value.trim();
+      const host = rawSite ? siteHost(rawSite) : null;
+      const siteMsg = rawSite && !host ? va.errSite : "";
+      setFieldError(siteInput, siteErr, siteMsg);
+      if (!choice) return picker.focus();
+      if (siteMsg) return siteInput.focus();
+      if (!words) return phrase.focus();
+      if (noZips) return (zipGrid.querySelector<HTMLButtonElement>("button") ?? countySelect).focus();
+      const zips = area && !area.all ? [...area.picked].sort() : null;
+      const county = area?.all ? area.geo.county.fips : null;
+      auditZips = zips ?? (area ? area.offered.map((z) => z.zip) : []);
+      auditSite = host;
+      naics = tradeSelect.value;
+      lastName = choice!.name;
+      results.hidden = false;
+      runAudit(scanPath({ place: choice!.placeId, phrase: words, zips, county }), words, county);
     });
   }
 
   document.addEventListener("astro:page-load", () => {
-    document.querySelectorAll<HTMLElement>("[data-lsc]").forEach(start);
+    document.querySelectorAll<HTMLElement>("[data-gpa]").forEach(start);
   });
 </script>

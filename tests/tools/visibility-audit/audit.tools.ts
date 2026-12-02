@@ -96,18 +96,16 @@ describe("market", () => {
 });
 
 const scan = (over: Partial<ScanResult> = {}): ScanResult => ({
-  place: { id: "ChIJ123456789", name: "Acme", address: null, zip: "21701", county: "021", mapsUri: null },
+  place: { id: "ChIJ123456789", name: "Acme", address: null, zip: "21701", county: "021", mapsUri: null, website: null, location: null, photos: [] },
   checks: [
     { id: "status", state: "pass", detail: null },
     { id: "category", state: "pass", label: "HVAC contractor" },
-    { id: "hours", state: "fail" },
+    { id: "hours", state: "fail", days: [] },
     { id: "photos", state: "pass", count: 4, capped: false },
     { id: "website", state: "pass", host: "acme.com" },
     { id: "reviews", state: "pass", count: 37, rating: 4.6 },
     { id: "reviewLink", state: "fail" },
-    { id: "serviceArea", state: "signin" },
-    { id: "posts", state: "signin" },
-    { id: "replies", state: "signin" },
+    { id: "serviceArea", state: "pass", kind: "storefront" },
   ],
   reviewUri: null,
   rank: {
@@ -129,7 +127,7 @@ const scan = (over: Partial<ScanResult> = {}): ScanResult => ({
 
 describe("visibility", () => {
   it("counts public checks passed, averages found ranks and reads reviews", () => {
-    expect(visibilityOf(scan())).toEqual({ checksPassed: 5, checksTotal: 7, avgRank: 3.5, found: 2, checked: 3, failed: 1, depth: 20, reviews: 37, rating: 4.6 });
+    expect(visibilityOf(scan())).toEqual({ checksPassed: 6, checksTotal: 8, avgRank: 3.5, found: 2, checked: 3, failed: 1, depth: 20, reviews: 37, rating: 4.6 });
   });
   it("has no average when the listing was found nowhere", () => {
     const s = scan();

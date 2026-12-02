@@ -17,7 +17,11 @@ function normalizeLead(body: Record<string, unknown>) {
   return clean;
 }
 
-/** Validate a lead and store its email on an audit report. */
+/**
+ * Validate a lead and store it as an Audit Report in the CRM: the email and the readable name of the
+ * page or tool that sent it (../../lib/crm/auditService). Those are the object's only two fields, so a
+ * business name the form may also send is accepted but not forwarded.
+ */
 export async function POST({ request }: { request: Request }) {
   const contentType = request.headers.get("content-type") ?? "";
   const parsed: unknown = contentType.includes("application/json")
@@ -37,8 +41,7 @@ export async function POST({ request }: { request: Request }) {
 
   const email = (lead.email ?? "").toLowerCase();
   const service = auditServiceFromSlug(lead.service ?? "");
-  const businessName = lead.businessName || lead.business || "";
-  if (!emailPattern.test(email) || !service || !businessName) {
+  if (!emailPattern.test(email) || !service) {
     return new Response(null, { status: 400 });
   }
 
@@ -56,7 +59,6 @@ export async function POST({ request }: { request: Request }) {
       body: JSON.stringify({
         email: [email],
         service,
-        businessName,
       }),
       signal: AbortSignal.timeout(CRM_TIMEOUT_MS),
     });

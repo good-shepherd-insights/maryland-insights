@@ -84,7 +84,7 @@ describe("GET /api/tool-scan: requests to Google", () => {
     expect(call.headers["X-Goog-Api-Key"]).toBe("test-key");
     expect(call.headers["X-Goog-FieldMask"]).toBe(DETAILS_FIELD_MASK);
     const fields = DETAILS_FIELD_MASK.split(",");
-    for (const f of ["googleMapsLinks.writeAReviewUri", "regularOpeningHours.periods", "businessStatus", "rating", "userRatingCount", "websiteUri", "photos.name", "primaryType"]) expect(fields).toContain(f);
+    for (const f of ["googleMapsLinks.writeAReviewUri", "regularOpeningHours.periods", "businessStatus", "rating", "userRatingCount", "websiteUri", "photos.name", "primaryType", "location", "pureServiceAreaBusiness"]) expect(fields).toContain(f);
     // Nothing the audit does not read (reviews text, phone, atmosphere fields).
     for (const f of fields) expect(f).not.toMatch(/^(reviews|nationalPhoneNumber|editorialSummary|priceLevel)/);
   });
@@ -151,14 +151,17 @@ describe("GET /api/tool-scan: rank math", () => {
     expect(r.checks.length).toBeGreaterThan(0);
   });
 
-  it("caches a complete scan for a day, a partly failed one briefly, and errors never", async () => {
+  it("never lets a scan be cached (Google Places content), so the same scan twice asks Google twice", async () => {
     const ok = await get(q(base));
-    expect(ok.headers.get("Cache-Control")).toContain("s-maxage=86400");
+    expect(ok.headers.get("Cache-Control")).toBe("no-store");
+    const before = detailCalls().length;
+    await get(q(base));
+    expect(detailCalls().length).toBe(before + 1);
     const c21044 = zipByCode("21044")!.center![0];
     searchStatus = (lat) => (lat === c21044 ? 500 : 200);
     const partial = await get(q(base));
     expect(partial.status).toBe(200);
-    expect(partial.headers.get("Cache-Control")).toContain("s-maxage=300");
+    expect(partial.headers.get("Cache-Control")).toBe("no-store");
     const r = (await bodyOf(partial)) as ScanResult;
     expect(r.rank.points.find((p) => p.zip === "21044")).toMatchObject({ ok: false, rank: null });
     expect(rankBand(r.rank.points.find((p) => p.zip === "21044")!)).toBe("failed");
@@ -229,22 +232,38 @@ describe("GET /api/tool-scan: refusals", () => {
 describe("audit", () => {
   const check = (place: object, id: string) => auditOf(place).find((c) => c.id === id) as any;
 
-  it("a complete listing passes every public check; sign-in checks are never guessed", () => {
+  it("a complete listing passes every check it can read; posts and replies are left out without a listing read", () => {
     const checks = auditOf(howardPlace);
     expect(checks.filter((c) => c.state === "fail")).toEqual([]);
-    expect(checks.filter((c) => c.state === "signin").map((c) => c.id)).toEqual(["serviceArea", "posts", "replies"]);
+    expect(checks.map((c) => c.id)).toEqual(["status", "category", "hours", "photos", "website", "reviews", "reviewLink", "serviceArea"]);
     expect(check(howardPlace, "photos")).toEqual({ id: "photos", state: "pass", count: 10, capped: true });
     expect(check(howardPlace, "reviews")).toEqual({ id: "reviews", state: "pass", count: 58, rating: 4.7 });
     expect(check(howardPlace, "website")).toMatchObject({ host: "ames-hvac.example" });
     expect(check(howardPlace, "category")).toMatchObject({ label: "HVAC contractor" });
   });
 
-  it("an empty listing fails each public check", () => {
+  it("an empty listing fails each check it can read", () => {
     const checks = auditOf({});
     expect(checks.filter((c) => c.state === "fail").map((c) => c.id)).toEqual(["status", "category", "hours", "photos", "website", "reviews", "reviewLink"]);
     expect(check({}, "status").detail).toBe("unknown");
     expect(check({}, "reviews").rating).toBeNull();
   });
+
+  it("says how the listing is set up, from Google's pureServiceAreaBusiness", () => {
+    expect(check({ pureServiceAreaBusiness: true }, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "service-area" });
+    expect(check({ pureServiceAreaBusiness: false }, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "storefront" });
+    expect(check({}, "serviceArea")).toEqual({ id: "serviceArea", state: "pass", kind: "storefront" });
+  });
+
+  it("counts the Maps category label as a category when Google gives no type code", () => {
+    expect(check({ googleMapsTypeLabel: { text: "Lighting Contractor" } }, "category")).toEqual({ id: "category", state: "pass", label: "Lighting Contractor" });
+    expect(check({ primaryType: "roofing_contractor", primaryTypeDisplayName: { text: "Roofing Contractor" } }, "category")).toEqual({ id: "category", state: "pass", label: "Roofing Contractor" });
+  });
+
+  it("keeps Google's opening-hours lines for the summary", () => {
+    expect(check({ regularOpeningHours: { weekdayDescriptions: ["Monday: 7:00 AM – 5:00 PM", 42, ""] } }, "hours")).toEqual({ id: "hours", state: "pass", days: ["Monday: 7:00 AM – 5:00 PM"] });
+  });
+
 
   it("names the closed status", () => {
     expect(check({ businessStatus: "CLOSED_TEMPORARILY" }, "status").detail).toBe("temporary");

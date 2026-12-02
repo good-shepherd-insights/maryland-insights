@@ -126,26 +126,28 @@ describe("render", () => {
     const text = textOf(html);
     const d = doc();
     const words = (k: string) => d.copy.find((c) => c.key === k)!.value;
-    for (const k of ["deadlinesTitle", "dueDate", "extensionDate", "extensionText", "missedPoint1", "forfeitedStep2", "missedTitle", "standingStep1", "forfeitedStep1", "lookupTitle", "lookupButton", "extensionButton"]) expect(text).toContain(words(k));
+    expect(html).toMatch(/<h1[^>]*id="ard-h"[^>]*><mark>Annual Report Deadlines:<\/mark>/);
+    for (const k of ["ev2Date", "ev2", "ev6", "wygTitle", "extTitle", "extStep1", "missedTitle", "ladder4Text", "lookupTitle", "status2", "lookupButton", "extensionButton", "standingButton"]) expect(text).toContain(words(k));
     expect(html).toContain(`href="${words("lookupHref")}"`);
     expect(html).toContain(`href="${words("extensionHref")}"`);
-    expect(html).not.toMatch(/<form|type="search"/);
+    // The only form is the "Email me my filing dates" section; there is no standing lookup form.
+    expect(html).not.toMatch(/type="search"/);
+    expect(html.match(/<form/g)).toHaveLength(1);
+    expect(html).toMatch(/<form[^>]*data-te-form/);
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
-  it("prerenders the default county's rates and towns, and embeds the copy for the script", async () => {
+  it("prerenders Frederick County's rates and towns, and embeds the copy for the script", async () => {
     const html = await renderTool(SLUG);
     const text = textOf(html);
-    const first = county("001");
-    expect(text).toContain("Personal property tax in Allegany County");
+    const first = county("021");
+    expect(text).toContain("Personal property tax in Frederick County");
     expect(text).toContain(formatRate(first.tax!.personal.county)!);
     for (const town of first.towns) expect(text).toContain(town.jurisdiction);
     expect(html).toContain('data-tool-props="ard-tax"');
     expect(html).toMatch(/data-ard-tax[^>]*aria-busy="false"|aria-busy="false"[^>]*data-ard-tax/);
     expect(html).toContain('data-msg-loading="Loading the rates for {county}"');
     expect(html).toContain(`data-msg-missing="SDAT's {year} table has no row for {county}, so no rate is shown."`);
-    expect(html).toMatch(/role="region"[^>]*aria-labelledby="ard-towns-cap"|aria-labelledby="ard-towns-cap"[^>]*role="region"/);
-    expect(html).toMatch(/<caption id="ard-towns-cap"/);
     expect(html).not.toMatch(/data-state="missing" data-ard/);
   });
 

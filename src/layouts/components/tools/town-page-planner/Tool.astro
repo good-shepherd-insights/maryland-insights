@@ -1,491 +1,540 @@
 ---
-// Tool 08: town page planner. The visitor picks a county (or lists ZIPs), a trade and what to rank
-// by; ZIP areas are ranked into Build now / Next / Later (src/lib/tools/town-page-planner/planner.ts), each card with
-// the figure that sets its page apart and a page title from the copy. With a website, the shared
-// /api/tool-sitepages route marks the ZIPs that already have a page. Every word is the toolPage's
-// Sanity copy; every figure comes from /tools/data/<fips>.json (prerendered for the first county).
+// Service Area Page Planner (tool folder town-page-planner), built to the owner's approved boards in
+// page order: SAP-01 Hero A (the tool's name, the form, and the county's ZIP Codes on a real map shaded
+// by build order), SAP-01b What you get A, SAP-02 Plan A, SAP-03 Pages A, SAP-04 Advice A and SAP-05
+// Sources A. ZIP Codes are ranked into Build now / Next / Later (src/lib/tools/town-page-planner/planner.ts);
+// with a website, the shared /api/tool-sitepages route marks the ZIP Codes that already have a page.
+// Maps: Census ZIP Code shapes (public/tools/geo). Every word is the toolPage's copy; every figure comes
+// from /tools/data/<fips>.json (prerendered for Frederick County).
 import CountyPicker from "@/components/tools/shared/CountyPicker.astro";
+import ToolEmail from "@/components/tools/shared/ToolEmail.astro";
+import { toolEmailWords } from "@/lib/tools/email-copy";
+import MapLegend from "@/components/tools/shared/MapLegend.astro";
 import SourceLine from "@/components/tools/shared/SourceLine.astro";
 import ToolProps from "@/components/tools/shared/ToolProps.astro";
 import ToolStatus from "@/components/tools/shared/ToolStatus.astro";
-import { copy, pick, type ToolProps as Props } from "@/lib/tools/content";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import LocalPages from "./LocalPages.astro";
+import { copy, docName, pick, type ToolProps as Props } from "@/lib/tools/content";
 import { countyPayload } from "@/lib/tools/county";
 import { DEFAULT_TRADE, counties, industries, sources, zips } from "@/lib/tools/data";
-import { formatDate } from "@/lib/tools/format";
-import { ZIP_LIST_MAX_CHARS } from "@/lib/tools/scan-query";
+import { formatDate, formatNumber } from "@/lib/tools/format";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { markParts } from "@/lib/tools/local-seo-checks/zips";
+import { pre1980Share } from "@/lib/tools/measures";
 import { SITE_MAX_CHARS } from "@/lib/tools/sitepages";
 import { fill } from "@/lib/tools/text";
-import {
-  MAX_ZIPS,
-  RANK_BY,
-  VIEW_TEMPLATES,
-  countyInputs,
-  planView,
-  rankZips,
-  titleTradeKey,
-  tradeKey,
-  zipCounties,
-  type RankBy,
-  type Tier,
-  type ViewContext,
-  type ViewCopy,
-} from "@/lib/tools/town-page-planner/planner";
+import { RANK_BY, VIEW_TEMPLATES, countyInputs, planView, rankZips, titleTradeKey, tradeKey, zipCounties, type RankBy, type Tier, type ViewContext, type ViewCopy } from "@/lib/tools/town-page-planner/planner";
+import zipNames from "@/data/tools/zip-names.json";
 
 const { doc } = Astro.props as Props;
 
 const trades = Object.keys(industries).sort();
 const rankKey: Record<RankBy, string> = { pre1980: "rankPre1980", units: "rankUnits", owner: "rankOwner" };
-const tierKey: Record<Tier, { title: string; note: string }> = {
-  now: { title: "tierNow", note: "tierNowNote" },
-  next: { title: "tierNext", note: "tierNextNote" },
-  later: { title: "tierLater", note: "tierLaterNote" },
-};
+const rankBtnKey: Record<RankBy, string> = { pre1980: "rankBtnPre1980", units: "rankBtnUnits", owner: "rankBtnOwner" };
+const tierKey: Record<Tier, string> = { now: "tierNow", next: "tierNext", later: "tierLater" };
+
+// Local pages sections (LocalPages.astro): every lp* copy key.
+const LP_KEYS = [
+  "lpBenTitle", "lpBenMark", "lpBenLead", "lpBenCustTitle", "lpBenCustText", "lpBenCustSource", "lpBenSearchTitle", "lpBenSearchText", "lpBenSearchNote",
+  "lpRiskTitle", "lpRiskMark", "lpRiskLead", "lpRiskPolicy", "lpRiskQuote1", "lpRiskQuote2", "lpRiskSource", "lpRiskListTitle", "lpRisk1", "lpRisk2", "lpRisk3", "lpRisk4", "lpRisk5",
+  "lpCmpTitle", "lpCmpMark", "lpCmpLead", "lpCmpGoodUrl", "lpCmpGoodTag", "lpCmpGoodH", "lpCmpGoodPhoto", "lpCmpGoodJobsLabel", "lpCmpGoodJobs", "lpCmpGoodReviewLabel", "lpCmpGoodReview",
+  "lpCmpBadUrl", "lpCmpBadTag", "lpCmpPlace", "lpCmpPlaceA", "lpCmpPlaceB", "lpCmpLegendGood", "lpCmpLegendBad", "lpCmpNote",
+  "lpDoTitle", "lpDoMark", "lpDoLead", "lpDoLabel", "lpDo1", "lpDo1Text", "lpDo2", "lpDo2Text", "lpDo3", "lpDo3Text", "lpDo4", "lpDo4Text",
+  "lpDontLabel", "lpDont1", "lpDont2", "lpDont3", "lpDont4",
+] as const;
 
 const PLAIN = [
-  "formEyebrow", "formTitle", "formLead", "noScript",
-  "countyLabel", "countyHint", "zipsLabel", "tradeLabel", "rankByLabel", "siteLabel", "siteHint", "runLabel",
-  "errZipsInvalid", "errSite",
-  "planEyebrow", "planTitle", "planEmpty",
-  "tierNow", "tierNext", "tierLater", "tierNowNote", "tierNextNote", "tierLaterNote", "tierEmpty",
-  "factNone", "titleLabel", "siteFound", "siteMissing", "siteRateLimited", "siteTruncated",
-  "adviceTitle", "adviceBody", "sourcesLabel",
-  ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
+  "formTitle", "formMark", "formLead", "noScript",
+  "countyLabel", "tradeLabel", "rankByLabel", "siteLabel", "siteHint", "runLabel", "errSite",
+  "planEmpty", "tierNow", "tierNext", "tierLater", "legendNone",
+  "wygTitle", "wygMark", "wygLead", "wygMapTitle", "wygMapText", "wygTiersTitle", "wygTiersText", "wygPageTitle", "wygPageText", "wygTitleLabel", "wygFactLabel",
+  "planTitleOne", "planMarkOne", "pagesTitle", "pagesMark", "pagesLead", "pageOnSite", "pageNoSite",
+  "factNone", "titleLabel", "siteRateLimited", "siteTruncated",
+  "adviceTitle", "adviceMark", "adviceBody", "adviceBarsTitle", "sourcesLabel",
+  ...Object.values(rankKey), ...Object.values(rankBtnKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
+  ...LP_KEYS,
 ] as const;
 const TEMPLATED = {
   ...VIEW_TEMPLATES,
-  zipsHint: ["max"],
-  errZipsTooMany: ["max"],
-  errZipsUnknown: ["zips"],
-  planFor: ["area", "trade", "measure"],
-  listArea: ["zips"],
+  mapLabel: ["county"],
+  legendCount: ["label", "count"],
+  planTitleN: ["count"],
+  planMarkN: ["count"],
+  planLead: ["total", "area", "measure"],
+  planListTitle: ["measure"],
+  adviceCounty: ["county", "share"],
   planLoading: ["county"],
   planError: ["county"],
   siteLoading: ["site"],
   siteError: ["site"],
   siteNotFound: ["site"],
   siteBadRequest: ["site"],
-  siteSummary: ["found", "total", "site"],
-  siteSummaryOne: ["total", "site"],
   fetched: ["date"],
+  lpCmpGoodFact: ["share", "countyShare"],
+  lpCmpBadH: ["place"],
+  lpCmpBadText: ["place"],
+  lpCmpBadRepeat: ["placeA", "placeB"],
 } as const;
 const t = copy(doc, [...PLAIN, ...(Object.keys(TEMPLATED) as Array<keyof typeof TEMPLATED>)], {
   tokens: { ...Object.fromEntries(PLAIN.map((k) => [k, []])), ...TEMPLATED },
 });
 const text = t as Record<string, string>;
+for (const [title, mark] of [["formTitle", "formMark"], ["wygTitle", "wygMark"], ["pagesTitle", "pagesMark"], ["adviceTitle", "adviceMark"]] as const) {
+  if (!text[title].includes(text[mark])) throw new Error(`${docName(doc)}: copy "${mark}" ("${text[mark]}") must be words of "${title}" ("${text[title]}").`);
+}
 const VIEW_KEYS = [...Object.keys(VIEW_TEMPLATES), "factNone"] as Array<keyof ViewCopy>;
 const viewCopy = pick(text, VIEW_KEYS) as ViewCopy;
+const towns = (zipNames as { data: Record<string, string> }).data;
 
 // When the sales records start, from the data set's own period ("Transfers from 2023-01-01").
 const salesStart = /\d{4}-\d{2}-\d{2}/.exec((sources.sales as { period?: string }).period ?? "")?.[0];
 const since = formatDate(salesStart, "month");
-if (!since) throw new Error("Town page planner: the sales data set names no start date.");
+if (!since) throw new Error("Service Area Page Planner: the sales data set names no start date.");
 
-// The prerendered plan: the picker's first county, the first trade, ranked by older homes.
-const firstCounty = counties[0].fips;
+// The prerendered plan: Frederick County, the default trade, ranked by older homes.
+const firstCounty = "021";
 const defaultTrade = DEFAULT_TRADE;
+// Every trade the firm data covers, as a dropdown sorted by its name.
+const tradeOptions = trades.map((naics) => ({ naics, label: text[tradeKey(naics)] })).sort((x, y) => x.label.localeCompare(y.label));
 const defaultBy: RankBy = "pre1980";
 const payload = countyPayload(firstCounty);
-const ctx: ViewContext = { trade: text[titleTradeKey(defaultTrade)], measure: text[rankKey[defaultBy]], since };
-const view = planView(rankZips(countyInputs(payload), defaultBy), ctx, viewCopy);
-const caption = fill(t.planFor, { area: payload.county.name, trade: text[tradeKey(defaultTrade)], measure: text[rankKey[defaultBy]] });
+const ctx: ViewContext = { trade: text[titleTradeKey(defaultTrade)], measure: text[rankKey[defaultBy]], since, towns };
+const plan = rankZips(countyInputs(payload), defaultBy);
+const view = planView(plan, ctx, viewCopy);
+const TIER_COLOR: Record<Tier, string> = { now: "var(--gold)", next: "var(--rd-pale)", later: "var(--white)" };
+const fills = Object.fromEntries(plan.ranked.map((z) => [z.zip, TIER_COLOR[z.tier]]));
+const nowRanked = plan.ranked.filter((z) => z.tier === "now");
+const nowLabels = Object.fromEntries(nowRanked.map((z) => [z.zip, String(z.rank)]));
+const counts = { now: nowRanked.length, next: plan.ranked.filter((z) => z.tier === "next").length, later: plan.ranked.filter((z) => z.tier === "later").length };
+const n = (v: number) => formatNumber(v) ?? String(v);
+const townOf = (zip: string) => towns[zip] ?? "";
+const tierLegend = (["now", "next", "later"] as Tier[]).map((tier) => ({ color: TIER_COLOR[tier], label: text[tierKey[tier]] }));
+const tierLegendCounts = [...(["now", "next", "later"] as Tier[]).map((tier) => ({ color: TIER_COLOR[tier], label: fill(t.legendCount, { label: text[tierKey[tier]], count: n(counts[tier]) }) })), { color: "var(--rd-off)", label: t.legendNone }];
+const planH = nowRanked.length === 1 ? { before: "", mark: "", after: "" } : markParts(fill(t.planTitleN, { count: n(nowRanked.length) }), fill(t.planMarkN, { count: n(nowRanked.length) }));
+const pct = (v: number | null) => (v === null ? null : `${Math.round(v)}%`);
+const countyShare = pct(pre1980Share(payload.county.homes, { exact: true }));
+const shareRows = nowRanked
+  .map((z) => ({ zip: z.zip, share: pre1980Share(z.homes, { exact: true }) }))
+  .filter((r): r is { zip: string; share: number } => r.share !== null)
+  .sort((a, b) => b.share - a.share);
+const nowCards = view.tiers[0].cards;
+const nowTowns = [...new Set(nowRanked.map((z) => townOf(z.zip)).filter(Boolean))];
+const nextTowns = [...new Set(plan.ranked.filter((z) => z.tier === "next").map((z) => townOf(z.zip)).filter((name) => name && !nowTowns.includes(name)))];
+// The local pages example (Thurmont, Frederick County) uses the same Census figures as the plan, and
+// only claims "more than the county" while that is true.
+const exZip = zips.find((z) => z.zip === "21788");
+const exCounty = counties.find((c) => c.fips === "021");
+const exShare = exZip ? pre1980Share(exZip.homes, { exact: true }) : null;
+const exCountyShare = exCounty ? pre1980Share(exCounty.homes, { exact: true }) : null;
+if (exShare === null || exCountyShare === null || Math.round(exShare) <= Math.round(exCountyShare)) {
+  throw new Error(`${docName(doc)}: the local pages example needs Thurmont (21788) to have a higher share of pre-1980 homes than Frederick County; the data no longer shows that, so change the example.`);
+}
+const formH = markParts(t.formTitle, t.formMark);
+const wygH = markParts(t.wygTitle, t.wygMark);
+const pagesH = markParts(t.pagesTitle, t.pagesMark);
+const adviceH = markParts(t.adviceTitle, t.adviceMark);
 
 // Words for the script: only the keys it reads. Templates stay templates; the script fills them.
 const scriptKeys = [
-  ...VIEW_KEYS, "titleLabel", "planFor", "listArea", "errZipsInvalid", "errZipsTooMany", "errZipsUnknown", "errSite",
-  "siteLoading", "siteError", "siteNotFound", "siteBadRequest", "siteRateLimited", "siteSummary", "siteSummaryOne", "siteFound", "siteMissing",
+  ...VIEW_KEYS, "titleLabel", "errSite", "tierNow", "tierNext", "tierLater", "legendNone", "legendCount", "mapLabel", "planEmpty",
+  "planTitleN", "planMarkN", "planTitleOne", "planMarkOne", "planLead", "planListTitle", "pageOnSite", "pageNoSite", "adviceCounty",
+  "siteLoading", "siteError", "siteNotFound", "siteBadRequest", "siteRateLimited",
   ...Object.values(rankKey), ...trades.map(tradeKey), ...trades.map(titleTradeKey),
 ];
-const props = {
-  copy: pick(text, scriptKeys),
-  index: zipCounties(zips),
-  max: MAX_ZIPS,
-  rankKey,
-  defaultBy,
-  since,
-};
+const props = { copy: pick(text, scriptKeys), index: zipCounties(zips), rankKey, defaultBy, defaultTrade, since, towns };
+const em = toolEmailWords(doc);
 ---
 
-<div class="pp" data-pp aria-busy="false">
-  <section class="tl-sec" aria-labelledby="pp-form-h">
-    <div class="hp-in tl-stack">
-      <div>
-        <p class="sp-eyebrow">{t.formEyebrow}</p>
-        <h2 class="sp-h2" id="pp-form-h">{t.formTitle}</h2>
-      </div>
-      <p class="tl-lead">{t.formLead}</p>
+<div class="pp rd" data-pp aria-busy="false">
+  <!-- SAP-01 Hero A -->
+  <section class="rd-hero" aria-labelledby="pp-form-h">
+    <div class="hp-in">
+      <h1 class="rd-h1" id="pp-form-h">{formH.before}<mark>{formH.mark}</mark>{formH.after}</h1>
+      <p class="rd-lead">{t.formLead}</p>
       <noscript><p class="tl-status" data-state="missing">{t.noScript}</p></noscript>
-
-      <form class="tl-form" novalidate data-pp-form aria-labelledby="pp-form-h">
-        <CountyPicker label={t.countyLabel} hint={t.countyHint} value={firstCounty} id="pp-county" />
-
-        <div class="tl-field">
-          <label class="tl-label" for="pp-zips">{t.zipsLabel}</label>
-          <p class="sp-small" id="pp-zips-hint">{fill(t.zipsHint, { max: MAX_ZIPS })}</p>
-          <input class="tl-input" id="pp-zips" name="zips" type="text" inputmode="text" autocomplete="off" maxlength={ZIP_LIST_MAX_CHARS} aria-describedby="pp-zips-hint pp-zips-err" data-pp-zips />
-          <p class="tl-err" id="pp-zips-err" data-pp-zips-err></p>
+      <div class="rd-two">
+        <form class="rd-form" novalidate data-pp-form aria-labelledby="pp-form-h">
+          <CountyPicker label={t.countyLabel} value={firstCounty} id="pp-county" />
+          <div class="tl-pick">
+            <label for="pp-trade">{t.tradeLabel}</label>
+            <select id="pp-trade" name="trade" data-pp-trade>
+              {tradeOptions.map((o) => <option value={o.naics} selected={o.naics === defaultTrade}>{o.label}</option>)}
+            </select>
+          </div>
+          <div class="rd-field" role="group" aria-labelledby="pp-by-l">
+            <p class="rd-label" id="pp-by-l">{t.rankByLabel}</p>
+            <div class="rd-opts" data-pp-by>
+              {RANK_BY.map((by) => <button type="button" class="rd-opt" aria-pressed={by === defaultBy ? "true" : "false"} data-value={by}>{text[rankBtnKey[by]]}</button>)}
+            </div>
+          </div>
+          <div class="rd-field">
+            <label class="rd-label" for="pp-site">{t.siteLabel}</label>
+            <p class="rd-hint" id="pp-site-hint">{t.siteHint}</p>
+            <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="pp-site-hint pp-site-err" data-pp-site />
+            <p class="tl-err" id="pp-site-err" data-pp-site-err></p>
+          </div>
+          <button type="submit" class="rd-btn pp-run">{t.runLabel}</button>
+          <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
+        </form>
+        <div>
+          <div class="rd-map" data-pp-hero-map><ZipMap fips={firstCounty} fills={fills} width={620} label={fill(t.mapLabel, { county: payload.county.name })} /></div>
+          <MapLegend items={tierLegend} />
         </div>
-
-        <div class="tl-pick">
-          <label for="pp-trade">{t.tradeLabel}</label>
-          <select id="pp-trade" name="trade" data-pp-trade>
-            {trades.map((naics) => <option value={naics} selected={naics === defaultTrade}>{text[tradeKey(naics)]}</option>)}
-          </select>
-        </div>
-
-        <fieldset class="tl-field pp-by" data-pp-by>
-          <legend class="tl-label">{t.rankByLabel}</legend>
-          {RANK_BY.map((by) => (
-            <label class="pp-radio">
-              <input type="radio" name="by" value={by} checked={by === defaultBy} />
-              <span>{text[rankKey[by]]}</span>
-            </label>
-          ))}
-        </fieldset>
-
-        <div class="tl-field">
-          <label class="tl-label" for="pp-site">{t.siteLabel}</label>
-          <p class="sp-small" id="pp-site-hint">{t.siteHint}</p>
-          <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="pp-site-hint pp-site-err" data-pp-site />
-          <p class="tl-err" id="pp-site-err" data-pp-site-err></p>
-        </div>
-
-        <button type="submit" class="hp-btn hp-btn-ink pp-run">{t.runLabel}</button>
-      </form>
+      </div>
     </div>
   </section>
 
-  <section class="tl-sec hp-sand" aria-labelledby="pp-plan-h">
-    <div class="hp-in tl-stack">
-      <div>
-        <p class="sp-eyebrow">{t.planEyebrow}</p>
-        <h2 class="sp-h2" id="pp-plan-h" tabindex="-1">{t.planTitle}</h2>
-      </div>
-      <p class="tl-line tl-results" data-pp-cap>{caption}</p>
-      <ToolStatus messages={{ loading: t.planLoading, error: t.planError, empty: t.planEmpty }} state={view.total === 0 ? "empty" : "idle"} id="pp-plan-status" />
-      <div class="pp-sitebox" aria-busy="false">
-        <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
-        <p class="tl-line pp-wait" data-pp-site-wait aria-hidden="true" hidden></p>
-      </div>
-      <p class="tl-line" data-pp-site-sum hidden></p>
-      <p class="tl-note" data-pp-truncated hidden>{t.siteTruncated}</p>
-
-      <div class="pp-tiers tl-results" data-pp-tiers>
-        {view.tiers.map((tier) => (
-          <section class="pp-tier" aria-labelledby={`pp-tier-${tier.tier}`} data-pp-tier={tier.tier}>
-            <h3 class="pp-tier-h" id={`pp-tier-${tier.tier}`}>{text[tierKey[tier.tier].title]}</h3>
-            <p class="tl-note">{text[tierKey[tier.tier].note]}</p>
-            <p class="pp-count" data-pp-count>{tier.count}</p>
-            <ul class="pp-cards" data-pp-cards data-empty={t.tierEmpty}>
-              {tier.cards.length === 0 && <li class="pp-empty tl-none">{t.tierEmpty}</li>}
-              {tier.cards.map((card) => (
-                <li class="pp-card" data-zip={card.zip}>
-                  <p class="pp-rank">{card.rank}</p>
-                  <h4 class="pp-zip">{card.label}</h4>
-                  <p class="pp-metric">{card.metric}</p>
-                  {card.note && <p class="pp-note tl-note">{card.note}</p>}
-                  <p class:list={["pp-fact", { "tl-none": card.factMissing }]}>{card.fact}</p>
-                  <p class="pp-title"><span class="pp-k">{t.titleLabel}</span> <span class="pp-t">{card.title}</span></p>
-                  <div class="pp-site" data-pp-site hidden></div>
-                </li>
+  <!-- SAP-01b What you get A: Frederick County's real plan for the default trade -->
+  <section class="rd-sec rd-rule" aria-labelledby="pp-wyg-h">
+    <div class="hp-in">
+      <h2 class="rd-h2 rd-h2-s" id="pp-wyg-h">{wygH.before}<mark>{wygH.mark}</mark>{wygH.after}</h2>
+      <p class="rd-lead">{t.wygLead}</p>
+      <div class="rd-wyg-grid">
+        <figure class="rd-fig">
+          <div class="rd-box">
+            <ZipMap fips={firstCounty} fills={fills} width={600} label={fill(t.mapLabel, { county: payload.county.name })} />
+            <MapLegend items={tierLegend} />
+          </div>
+          <figcaption><strong>{t.wygMapTitle}</strong><span>{t.wygMapText}</span></figcaption>
+        </figure>
+        <div class="rd-wyg-stack">
+          <figure class="rd-fig">
+            <div class="rd-box">
+              {([["now", nowTowns], ["next", nextTowns]] as const).map(([tier, list]) => (
+                <div class="pp-tierrow"><span class="pp-tierchip" style={`background:${TIER_COLOR[tier]}`}>{text[tierKey[tier]]}</span><span>{list.slice(0, 8).join(", ")}</span></div>
               ))}
-            </ul>
-          </section>
+            </div>
+            <figcaption><strong>{t.wygTiersTitle}</strong><span>{t.wygTiersText}</span></figcaption>
+          </figure>
+          {nowCards[0] && (
+            <figure class="rd-fig">
+              <div class="rd-box">
+                <span class="pp-k">{t.wygTitleLabel}</span>
+                <strong class="pp-wyg-title">{nowCards[0].title}</strong>
+                <span class="pp-k pp-k2">{t.wygFactLabel}</span>
+                <span>{nowCards[0].fact}</span>
+              </div>
+              <figcaption><strong>{t.wygPageTitle}</strong><span>{t.wygPageText}</span></figcaption>
+            </figure>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <LocalPages t={text} doc={doc} share={pct(exShare)!} countyShare={pct(exCountyShare)!} />
+
+  <!-- SAP-02 Plan A -->
+  <section class="rd-sec rd-sand" aria-labelledby="pp-plan-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="pp-plan-h" tabindex="-1" data-pp-plan-title>{nowRanked.length === 1 ? t.planTitleOne : <>{planH.before}<mark>{planH.mark}</mark>{planH.after}</>}</h2>
+      <p class="rd-lead" data-pp-plan-lead>{fill(t.planLead, { total: n(plan.ranked.length), area: payload.county.name, measure: text[rankKey[defaultBy]] })}</p>
+      <ToolStatus messages={{ loading: t.planLoading, error: t.planError, empty: t.planEmpty }} state={view.total === 0 ? "empty" : "idle"} id="pp-plan-status" />
+      <div class="pp-plan">
+        <div>
+          <div class="rd-map" data-pp-plan-map><ZipMap fips={firstCounty} fills={fills} labels={nowLabels} width={700} label={fill(t.mapLabel, { county: payload.county.name })} /></div>
+          <ul class="mkey" data-pp-plan-legend>
+            {tierLegendCounts.map((i) => <li><span class="mkey-sw" style={`background:${i.color}`} aria-hidden="true"></span>{i.label}</li>)}
+          </ul>
+          <div class="pp-notes" data-pp-notes>{view.notes.map((note) => <p class="rd-note">{note}</p>)}</div>
+        </div>
+        <div>
+          <p class="rd-strong pp-list-h" data-pp-list-h>{fill(t.planListTitle, { measure: text[rankKey[defaultBy]] })}</p>
+          <ol class="pp-now" data-pp-now>
+            {nowRanked.map((z) => <li data-zip={z.zip}><span class="pp-n">{z.rank}</span><span><strong>{townOf(z.zip)}</strong> {z.zip}</span><span class="pp-v">{n(z.value)}</span></li>)}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAP-03 Pages A -->
+  <section class="rd-sec" aria-labelledby="pp-pages-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="pp-pages-h">{pagesH.before}<mark>{pagesH.mark}</mark>{pagesH.after}</h2>
+      <p class="rd-lead">{t.pagesLead}</p>
+      <p class="rd-note" data-pp-truncated hidden>{t.siteTruncated}</p>
+      <ol class="pp-pages" data-pp-pages>
+        {nowCards.map((card, i) => (
+          <li class="pp-card" data-zip={card.zip}>
+            <span class="pp-pn">{i + 1}</span>
+            <div><strong class="pp-t">{card.title}</strong><span class="pp-k">{t.titleLabel}</span></div>
+            <span class:list={["pp-fact", { "pp-none": card.factMissing }]}>{card.fact}</span>
+            <span class="pp-site" data-pp-site hidden></span>
+          </li>
         ))}
-      </div>
-      <div class="pp-notes" data-pp-notes>
-        {view.notes.map((n) => <p class="tl-note">{n}</p>)}
-      </div>
+      </ol>
     </div>
   </section>
 
-  <section class="tl-sec hp-ink" aria-labelledby="pp-advice-h">
-    <div class="hp-in tl-stack">
-      <h2 class="sp-h2" id="pp-advice-h">{t.adviceTitle}</h2>
-      <p class="tl-lead">{t.adviceBody}</p>
+  <!-- Email me my local page plan: the county and trade on screen, saved as a lead and sent to the visitor's email app. -->
+  <ToolEmail tool="service-area-page-planner" copy={em.section} subject={em.subject} subjectBlank={em.subjectBlank} hidden={false} />
+
+  <!-- SAP-04 Advice A -->
+  <section class="rd-sec rd-cream" aria-labelledby="pp-advice-h">
+    <div class="hp-in">
+      <h2 class="rd-h2" id="pp-advice-h">{adviceH.before}<mark>{adviceH.mark}</mark>{adviceH.after}</h2>
+      <p class="rd-lead">{t.adviceBody}</p>
+      <h3 class="rd-h3">{t.adviceBarsTitle}</h3>
+      <ul class="rd-bars" data-pp-share-bars>
+        {shareRows.map((r, i) => (
+          <li class:list={{ "is-hi": i === 0 }}>
+            <span class="rd-bar-l"><strong>{townOf(r.zip) || r.zip}</strong><small>{r.zip}</small></span>
+            <span class="rd-bar"><span style={`width:${Math.max(1.5, r.share).toFixed(1)}%`}></span></span>
+            <span class="rd-bar-v">{pct(r.share)}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="rd-note" data-pp-county-share>{countyShare ? fill(t.adviceCounty, { county: payload.county.name, share: countyShare }) : ""}</p>
     </div>
   </section>
 
-  <section class="tl-sec-s">
-    <div class="hp-in tl-stack">
+  <!-- SAP-05 Sources A -->
+  <section class="rd-sec pp-src">
+    <div class="hp-in">
       <SourceLine label={t.sourcesLabel} used={["homes", "sales", "places"]} refs={doc.sources} fetched={t.fetched} />
     </div>
   </section>
   <ToolProps name="pp" value={props} />
+  <template data-pp-icons><svg class="rd-mark" viewBox="0 0 256 256" aria-hidden="true" data-icon="ok"><path fill="currentColor" d={ICONS.checkCircle} /></svg><svg class="rd-mark is-fail" viewBox="0 0 256 256" aria-hidden="true" data-icon="no"><path fill="currentColor" d={ICONS.warningCircle} /></svg></template>
 </div>
 
 <style is:global>
-  /* Global so script-built cards are styled too; every selector is under .pp (this tool only). */
-  .pp .pp-by { border:0; padding:0; margin:0; }
-  .pp .pp-by legend { padding:0 0 8px; }
-  .pp .pp-radio { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; font-weight:500; }
-  .pp .pp-radio input { appearance:none; width:22px; height:22px; margin:0; border:2px solid var(--ink); border-radius:0; background:var(--white); flex:none; }
-  .pp .pp-radio input:checked { background:var(--ink); box-shadow:inset 0 0 0 4px var(--white); }
-  .pp .pp-radio:has(input:checked) { font-weight:700; }
-  .pp .tl-line.pp-wait { font:600 17px/1.4 Inter,sans-serif; letter-spacing:0; }
-  .pp .pp-run { justify-self:start; }
-  .pp .pp-tiers { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
-  .pp .pp-tier { display:grid; gap:10px; align-content:start; border-top:2px solid var(--ink); padding-top:16px; }
-  .pp .pp-tier-h { font:800 28px/1.05 var(--disp); letter-spacing:-.03em; }
-  .pp [data-pp-tier="now"] .pp-tier-h { background:var(--gold); justify-self:start; padding:0 .16em; }
-  .pp .pp-count { font-weight:700; }
-  .pp .pp-cards { display:grid; gap:12px; }
-  .pp .pp-card { display:grid; gap:6px; background:var(--white); border:2px solid var(--ink); padding:16px; }
-  .pp .pp-rank { font-weight:700; font-size:14px; color:var(--mut); }
-  .pp .pp-zip { font:800 24px/1.1 var(--disp); letter-spacing:-.02em; }
-  .pp .pp-metric { font-weight:700; }
-  .pp .pp-fact { border-top:1px solid var(--line); padding-top:8px; }
-  .pp .pp-title { border-top:1px solid var(--line); padding-top:8px; font-size:15px; }
-  .pp .pp-k { display:block; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); }
-  .pp .pp-t { font-weight:600; }
-  .pp .pp-site { border-top:2px solid var(--ink); padding-top:8px; font-size:15px; font-weight:600; }
-  .pp .pp-site[data-found="false"] { color:var(--red); }
-  .pp .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; display:inline-flex; align-items:center; min-height:44px; font-weight:500; }
-  .pp .pp-empty { padding:12px 0; }
-  .pp .pp-notes { display:grid; gap:8px; }
-  .pp .pp-notes:empty { display:none; }
-  @media (min-width:900px) { .pp .pp-tiers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; } }
+  .pp .pp-tierrow { display:grid; grid-template-columns:110px minmax(0,1fr); gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .pp .pp-tierchip { border:2px solid var(--ink); padding:4px 8px; font-weight:800; text-align:center; align-self:start; }
+  .pp .pp-k { display:block; font-size:14px; color:var(--mut); }
+  .pp .pp-k2 { margin-top:12px; }
+  .pp .pp-wyg-title { display:block; font-size:19px; }
+  .pp .pp-plan { display:grid; gap:28px; margin-top:28px; }
+  .pp .pp-list-h { margin:0 0 6px; }
+  .pp .pp-now { list-style:none; margin:0; padding:0; }
+  .pp .pp-now li { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .pp .pp-n { font-weight:800; }
+  .pp .pp-v { font-variant-numeric:tabular-nums; }
+  .pp .pp-notes { display:grid; gap:6px; }
+  .pp .pp-pages { list-style:none; margin:20px 0 0; padding:0; }
+  .pp .pp-card { display:grid; grid-template-columns:28px minmax(0,1fr); gap:6px 14px; padding:16px 0; border-bottom:1px solid var(--line); align-items:start; }
+  .pp .pp-card > :is(.pp-fact, .pp-site) { grid-column:2; }
+  .pp .pp-pn { font:800 28px/1 var(--disp); }
+  .pp .pp-t { display:block; }
+  .pp .pp-fact { font-size:15px; }
+  .pp .pp-none { color:var(--mut); }
+  .pp .pp-site { display:flex; gap:6px; align-items:center; font-size:15px; font-weight:600; }
+  .pp .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; font-weight:500; }
+  .pp .pp-src { padding-block:40px 56px; }
+  .pp .tl-pick label { font-weight:700; }
+  .pp .tl-pick select { border:2px solid var(--ink); }
+  @media (min-width:1024px) {
+    .pp .pp-plan { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:48px; align-items:start; }
+    .pp .pp-card { grid-template-columns:40px minmax(0,1.2fr) minmax(0,1.4fr) 170px; }
+    .pp .pp-card > :is(.pp-fact, .pp-site) { grid-column:auto; }
+  }
 </style>
 
 <script>
-  import { COUNTY_EVENT, getJson, loadCounty, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { summaryOf, wireToolEmail } from "@/lib/tools/email-capture";
+  import { getJson, readProps, setFieldError, setStatus, watchCountyData, type CountyPayload } from "@/lib/tools/client";
+  import { formatNumber } from "@/lib/tools/format";
+  import { loadGeo, loadState, zipMapFigure } from "@/lib/tools/map-dom";
+  import { pre1980Share } from "@/lib/tools/measures";
   import { siteHost, sitePagesPath, webUrl, type SitePagesResult } from "@/lib/tools/sitepages";
   import { fill } from "@/lib/tools/text";
-  import {
-    checkZipList,
-    countyInputs,
-    isRankBy,
-    listInputs,
-    planView,
-    rankZips,
-    siteCoverage,
-    sitePagesByZip,
-    titleTradeKey,
-    tradeKey,
-    type CardView,
-    type PlanInput,
-    type RankBy,
-    type ViewCopy,
-    type ZipCounties,
-  } from "@/lib/tools/town-page-planner/planner";
+  import { countyInputs, isRankBy, planView, rankZips, sitePagesByZip, titleTradeKey, type PlanInput, type RankBy, type Tier, type ViewCopy, type ZipCounties } from "@/lib/tools/town-page-planner/planner";
 
-  type Props = { copy: Record<string, string>; index: ZipCounties; max: number; rankKey: Record<RankBy, string>; defaultBy: RankBy; since: string };
-  type Area = { key: string; label: string; inputs: PlanInput[]; query: { county: string } | { zips: string[] } };
+  type Props = { copy: Record<string, string>; index: ZipCounties; rankKey: Record<RankBy, string>; defaultBy: RankBy; defaultTrade: string; since: string; towns: Record<string, string> };
+  type Area = { key: string; fips: string; label: string; inputs: PlanInput[]; county: CountyPayload["county"] };
 
   const SITE_ERRORS: Record<string, string> = { "rate-limited": "siteRateLimited", "not-found": "siteNotFound", "bad-request": "siteBadRequest" };
-  /** Longest wait for the website check before showing its error. */
   const SITE_TIMEOUT_MS = 45_000;
+  const TIER_COLOR: Record<Tier, string> = { now: "var(--gold)", next: "var(--rd-pale)", later: "var(--white)" };
 
   function setup(root: HTMLElement): void {
     if (root.dataset.ppReady) return;
     root.dataset.ppReady = "1";
-    const { copy: c, index, max, rankKey, defaultBy, since } = readProps<Props>(root, "pp");
+    const { copy: c, rankKey, defaultBy, defaultTrade, since, towns } = readProps<Props>(root, "pp");
     const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
-    const form = $<HTMLFormElement>("[data-pp-form]");
-    const zipsField = $<HTMLInputElement>("[data-pp-zips]");
-    const zipsErr = $<HTMLElement>("[data-pp-zips-err]");
-    const tradeField = $<HTMLSelectElement>("[data-pp-trade]");
-    const siteField = $<HTMLInputElement>("[data-pp-site]");
+    const form = $<HTMLFormElement>("[data-pp-form]")!;
+    const siteInput = $<HTMLInputElement>("[data-pp-site]")!;
     const siteErr = $<HTMLElement>("[data-pp-site-err]");
     const planStatus = $<HTMLElement>("#pp-plan-status");
     const siteStatus = $<HTMLElement>("#pp-site-status");
-    const cap = $<HTMLElement>("[data-pp-cap]");
-    const sum = $<HTMLElement>("[data-pp-site-sum]");
-    const wait = $<HTMLElement>("[data-pp-site-wait]");
     const runButton = $<HTMLButtonElement>(".pp-run");
     const truncated = $<HTMLElement>("[data-pp-truncated]");
-    const notes = $<HTMLElement>("[data-pp-notes]");
-    if (!form || !zipsField || !tradeField || !siteField) return;
-    const zipsInput: HTMLInputElement = zipsField;
-    const tradeSelect: HTMLSelectElement = tradeField;
-    const siteInput: HTMLInputElement = siteField;
     const viewCopy = c as unknown as ViewCopy;
+    const icons = $<HTMLTemplateElement>("[data-pp-icons]")?.content;
+    const nn = (v: number) => formatNumber(v) ?? String(v);
+    const townOf = (zip: string) => towns[zip] ?? "";
 
-    let countyArea: Area | null = null;
-    let listArea: Area | null = null;
+    let area: Area | null = null;
     let site: { areaKey: string; host: string; result: SitePagesResult } | null = null;
     let siteRun = 0;
-    /** The site last checked successfully: checked again, by itself, when the area changes. */
     let siteWanted = false;
     let running = false;
-    let listRun = 0;
+    let mapTurn = 0;
+    let trade = defaultTrade;
+    let by: RankBy = defaultBy;
 
-    const area = () => listArea ?? countyArea;
-    const rankBy = (): RankBy => {
-      const v = root.querySelector<HTMLInputElement>('[data-pp-by] input[name="by"]:checked')?.value;
-      return isRankBy(v) ? v : defaultBy;
+    /** A group of option buttons: one pressed at a time. */
+    const options = (sel: string, onPick: (v: string) => void) => {
+      const group = $<HTMLElement>(sel);
+      group?.querySelectorAll<HTMLButtonElement>("button").forEach((b) =>
+        b.addEventListener("click", () => {
+          group.querySelectorAll("button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+          onPick(b.dataset.value ?? "");
+        }),
+      );
     };
-    const busy = (on: boolean) => root.setAttribute("aria-busy", String(on));
+    const tradeSelect = $<HTMLSelectElement>("[data-pp-trade]");
+    // Email me my local page plan: the ranked ZIP Codes and page ideas on screen.
+    wireToolEmail({
+      tool: "service-area-page-planner",
+      name: () => {
+        const county = $<HTMLSelectElement>("[data-tool-county] select")?.selectedOptions[0]?.textContent?.trim() ?? "";
+        const work = tradeSelect?.selectedOptions[0]?.textContent?.trim() ?? "";
+        return [work, county].filter(Boolean).join(", ");
+      },
+      body: () => summaryOf([$("[data-pp-plan-title]"), $("[data-pp-plan-lead]"), $("[data-pp-list-h]"), $("[data-pp-now]"), $("#pp-pages-h"), $("[data-pp-pages]")], window.location.origin + window.location.pathname),
+    });
+    tradeSelect?.addEventListener("change", () => {
+      trade = tradeSelect.value;
+      draw();
+    });
+    options("[data-pp-by]", (v) => {
+      if (isRankBy(v)) by = v;
+      draw();
+    });
 
-    function siteLine(card: HTMLElement, zip: string): void {
-      const box = card.querySelector<HTMLElement>("[data-pp-site]");
-      const a = area();
-      if (!box) return;
-      if (!site || !a || site.areaKey !== a.key) {
-        box.hidden = true;
-        box.replaceChildren();
-        return;
-      }
-      const pages = sitePagesByZip(site.result).get(zip) ?? [];
-      box.hidden = false;
-      box.dataset.found = String(pages.length > 0);
-      if (!pages.length) {
-        box.textContent = c.siteMissing;
-        return;
-      }
-      const label = document.createElement("span");
-      label.textContent = c.siteFound;
-      box.replaceChildren(label);
-      for (const url of pages) {
-        const href = webUrl(url);
-        if (!href) continue;
-        const link = document.createElement("a");
-        link.href = href;
-        link.rel = "noopener nofollow";
-        link.textContent = new URL(href).pathname;
-        box.append(" ", link);
-      }
-    }
+    const setMarked = (el: HTMLElement, text: string, mark: string) => {
+      const i = mark ? text.indexOf(mark) : -1;
+      if (i < 0) return void (el.textContent = text);
+      const m = document.createElement("mark");
+      m.textContent = mark;
+      el.replaceChildren(text.slice(0, i), m, text.slice(i + mark.length));
+    };
 
-    function cardEl(card: CardView): HTMLLIElement {
-      const li = document.createElement("li");
-      li.className = "pp-card";
-      li.dataset.zip = card.zip;
-      const p = (cls: string, text: string, tag = "p") => Object.assign(document.createElement(tag), { className: cls, textContent: text });
-      li.append(p("pp-rank", card.rank), p("pp-zip", card.label, "h4"), p("pp-metric", card.metric));
-      if (card.note) li.append(p("pp-note tl-note", card.note));
-      li.append(p(card.factMissing ? "pp-fact tl-none" : "pp-fact", card.fact));
-      const title = p("pp-title", "");
-      title.append(p("pp-k", c.titleLabel, "span"), " ", p("pp-t", card.title, "span"));
-      const siteBox = document.createElement("div");
-      siteBox.className = "pp-site";
-      siteBox.dataset.ppSite = "";
-      siteBox.hidden = true;
-      li.append(title, siteBox);
-      siteLine(li, card.zip);
-      return li;
-    }
-
-    /** Take the plan off the page, so a failed load never leaves another area's figures showing. */
-    function clearPlan(): void {
-      if (cap) cap.textContent = "";
-      root.querySelectorAll<HTMLElement>("[data-pp-tiers], [data-pp-notes]").forEach((el) => (el.hidden = true));
-      notes?.replaceChildren();
-      drawSiteSummary([]);
+    function drawMaps(fips: string, fills: Record<string, string>, labels: Record<string, string>, label: string): void {
+      const turn = ++mapTurn;
+      void Promise.all([loadGeo(fips), loadState()]).then(([geo, state]) => {
+        if (!geo || turn !== mapTurn) return;
+        $<HTMLElement>("[data-pp-hero-map]")?.replaceChildren(zipMapFigure(geo, state, { fills, label, width: 620 }));
+        $<HTMLElement>("[data-pp-plan-map]")?.replaceChildren(zipMapFigure(geo, state, { fills, labels, label, width: 700 }));
+      });
     }
 
     function draw(): void {
-      const a = area();
-      if (!a) return clearPlan();
-      root.querySelectorAll<HTMLElement>("[data-pp-tiers], [data-pp-notes]").forEach((el) => (el.hidden = false));
-      const by = rankBy();
-      const naics = tradeSelect.value;
-      const view = planView(rankZips(a.inputs, by), { trade: c[titleTradeKey(naics)], measure: c[rankKey[by]], since }, viewCopy);
-      if (cap) cap.textContent = fill(c.planFor, { area: a.label, trade: c[tradeKey(naics)], measure: c[rankKey[by]] });
-      for (const tier of view.tiers) {
-        const section = root.querySelector<HTMLElement>(`[data-pp-tier="${tier.tier}"]`);
-        const list = section?.querySelector<HTMLElement>("[data-pp-cards]");
-        const count = section?.querySelector<HTMLElement>("[data-pp-count]");
-        if (count) count.textContent = tier.count;
-        if (!list) continue;
-        list.replaceChildren(
-          ...(tier.cards.length
-            ? tier.cards.map(cardEl)
-            : [Object.assign(document.createElement("li"), { className: "pp-empty tl-none", textContent: list.dataset.empty ?? "" })]),
-        );
-      }
-      notes?.replaceChildren(...view.notes.map((n) => Object.assign(document.createElement("p"), { className: "tl-note", textContent: n })));
+      const a = area;
+      if (!a) return;
+      const plan = rankZips(a.inputs, by);
+      const measure = c[rankKey[by]];
+      const view = planView(plan, { trade: c[titleTradeKey(trade)], measure, since, towns }, viewCopy);
+      const now = plan.ranked.filter((z) => z.tier === "now");
+      const fills = Object.fromEntries(plan.ranked.map((z) => [z.zip, TIER_COLOR[z.tier]]));
+      drawMaps(a.fips, fills, Object.fromEntries(now.map((z) => [z.zip, String(z.rank)])), fill(c.mapLabel, { county: a.label }));
+
+      const title = $<HTMLElement>("[data-pp-plan-title]")!;
+      if (now.length === 1) setMarked(title, c.planTitleOne, c.planMarkOne);
+      else setMarked(title, fill(c.planTitleN, { count: nn(now.length) }), fill(c.planMarkN, { count: nn(now.length) }));
+      const lead = $<HTMLElement>("[data-pp-plan-lead]");
+      if (lead) lead.textContent = fill(c.planLead, { total: nn(plan.ranked.length), area: a.label, measure });
+      const listH = $<HTMLElement>("[data-pp-list-h]");
+      if (listH) listH.textContent = fill(c.planListTitle, { measure });
+
+      const counts: Record<Tier, number> = { now: 0, next: 0, later: 0 };
+      plan.ranked.forEach((z) => counts[z.tier]++);
+      const legend = $<HTMLElement>("[data-pp-plan-legend]");
+      legend?.replaceChildren(
+        ...[...(["now", "next", "later"] as Tier[]).map((tier) => [TIER_COLOR[tier], fill(c.legendCount, { label: c[`tier${tier[0].toUpperCase()}${tier.slice(1)}`], count: nn(counts[tier]) })]), ["var(--rd-off)", c.legendNone]].map(([color, label]) => {
+          const li = document.createElement("li");
+          const sw = Object.assign(document.createElement("span"), { className: "mkey-sw" });
+          sw.style.background = color;
+          sw.setAttribute("aria-hidden", "true");
+          li.append(sw, label);
+          return li;
+        }),
+      );
+      $<HTMLElement>("[data-pp-notes]")?.replaceChildren(...view.notes.map((note) => Object.assign(document.createElement("p"), { className: "rd-note", textContent: note })));
+      $<HTMLElement>("[data-pp-now]")?.replaceChildren(
+        ...now.map((z) => {
+          const li = document.createElement("li");
+          li.dataset.zip = z.zip;
+          const name = document.createElement("span");
+          name.append(Object.assign(document.createElement("strong"), { textContent: townOf(z.zip) }), ` ${z.zip}`);
+          li.append(Object.assign(document.createElement("span"), { className: "pp-n", textContent: String(z.rank) }), name, Object.assign(document.createElement("span"), { className: "pp-v", textContent: nn(z.value) }));
+          return li;
+        }),
+      );
+
+      const pages = site && site.areaKey === a.key ? sitePagesByZip(site.result) : null;
+      if (truncated) truncated.hidden = !(pages && site?.result.truncated);
+      $<HTMLElement>("[data-pp-pages]")?.replaceChildren(
+        ...view.tiers[0].cards.map((card, i) => {
+          const li = document.createElement("li");
+          li.className = "pp-card";
+          li.dataset.zip = card.zip;
+          const head = document.createElement("div");
+          head.append(Object.assign(document.createElement("strong"), { className: "pp-t", textContent: card.title }), Object.assign(document.createElement("span"), { className: "pp-k", textContent: c.titleLabel }));
+          li.append(Object.assign(document.createElement("span"), { className: "pp-pn", textContent: String(i + 1) }), head, Object.assign(document.createElement("span"), { className: card.factMissing ? "pp-fact pp-none" : "pp-fact", textContent: card.fact }));
+          if (pages) {
+            const found = pages.get(card.zip) ?? [];
+            const box = Object.assign(document.createElement("span"), { className: "pp-site" });
+            const icon = icons?.querySelector(`[data-icon="${found.length ? "ok" : "no"}"]`)?.cloneNode(true);
+            if (icon) box.append(icon);
+            const href = found.length ? webUrl(found[0]) : null;
+            if (href) {
+              const link = Object.assign(document.createElement("a"), { href, rel: "noopener nofollow", textContent: c.pageOnSite });
+              box.append(link);
+            } else box.append(c.pageNoSite);
+            li.append(box);
+          }
+          return li;
+        }),
+      );
+
+      const rows = now
+        .map((z) => ({ zip: z.zip, share: pre1980Share(z.homes, { exact: true }) }))
+        .filter((r): r is { zip: string; share: number } => r.share !== null)
+        .sort((x, y) => y.share - x.share);
+      $<HTMLElement>("[data-pp-share-bars]")?.replaceChildren(
+        ...rows.map((r, i) => {
+          const li = document.createElement("li");
+          if (i === 0) li.className = "is-hi";
+          const l = Object.assign(document.createElement("span"), { className: "rd-bar-l" });
+          l.append(Object.assign(document.createElement("strong"), { textContent: townOf(r.zip) || r.zip }), Object.assign(document.createElement("small"), { textContent: r.zip }));
+          const bar = Object.assign(document.createElement("span"), { className: "rd-bar" });
+          const f = document.createElement("span");
+          f.style.width = `${Math.max(1.5, r.share).toFixed(1)}%`;
+          bar.append(f);
+          li.append(l, bar, Object.assign(document.createElement("span"), { className: "rd-bar-v", textContent: `${Math.round(r.share)}%` }));
+          return li;
+        }),
+      );
+      const share = pre1980Share(a.county.homes);
+      const cs = $<HTMLElement>("[data-pp-county-share]");
+      if (cs) cs.textContent = share === null ? "" : fill(c.adviceCounty, { county: a.label, share: `${share}%` });
+
       if (view.total === 0) setStatus(planStatus, "empty");
       else if (planStatus?.dataset.state === "empty") setStatus(planStatus, "idle");
-      drawSiteSummary(view.tiers.flatMap((t) => t.cards.map((card) => card.zip)));
     }
 
-    function drawSiteSummary(planned: string[]): void {
-      const a = area();
-      const current = site && a && site.areaKey === a.key && planned.length ? site : null;
-      if (sum) {
-        const cov = current ? siteCoverage(planned, sitePagesByZip(current.result)) : null;
-        sum.hidden = !cov;
-        sum.textContent = cov && current ? fill(cov.found === 1 ? c.siteSummaryOne : c.siteSummary, { found: cov.found, total: cov.total, site: current.host }) : "";
-      }
-      if (truncated) truncated.hidden = !current?.result.truncated;
-    }
-
-    // County mode: follow the picker. A pick at once cancels any listed ZIPs (even one still
-    // loading) and hides the last county's plan until the new one arrives or fails.
-    root.addEventListener(COUNTY_EVENT, () => {
-      listRun++;
-      listArea = null;
-      countyArea = null;
-      zipsInput.value = "";
-      setFieldError(zipsInput, zipsErr, "");
-    });
-    watchCountyData(root, {
+    const watch = watchCountyData(root, {
       status: planStatus,
       onData: (data: CountyPayload) => {
-        countyArea = { key: `county:${data.county.fips}`, label: data.county.name, inputs: countyInputs(data), query: { county: data.county.fips } };
+        area = { key: `county:${data.county.fips}`, fips: data.county.fips, label: data.county.name, inputs: countyInputs(data), county: data.county };
         draw();
-        if (siteWanted && !listArea) void checkSite();
+        if (siteWanted) void checkSite();
       },
       onError: () => {
-        countyArea = null;
-        if (!listArea) clearPlan();
+        area = null;
       },
     });
+    // The prerendered county's figures, so the trade and ranking buttons work before any county pick.
+    watch.retry();
 
-    tradeSelect.addEventListener("change", draw);
-    root.querySelectorAll<HTMLInputElement>('[data-pp-by] input[name="by"]').forEach((r) => r.addEventListener("change", draw));
-
-    async function planList(value: string): Promise<boolean> {
-      const mine = ++listRun;
-      setFieldError(zipsInput, zipsErr, "");
-      if (!value.trim()) {
-        listArea = null;
-        draw();
-        return true;
-      }
-      const checked = checkZipList(value, index);
-      if (!checked.ok) {
-        const msg =
-          checked.error === "too-many" ? fill(c.errZipsTooMany, { max }) : checked.error === "unknown" ? fill(c.errZipsUnknown, { zips: checked.unknown.join(", ") }) : c.errZipsInvalid;
-        setFieldError(zipsInput, zipsErr, msg);
-        zipsInput.focus();
-        return false;
-      }
-      const label = fill(c.listArea, { zips: checked.zips.join(", ") });
-      setStatus(planStatus, "loading", { county: label });
-      busy(true);
-      try {
-        const payloads = await Promise.all(checked.counties.map((f) => loadCounty(f)));
-        if (mine !== listRun) return false;
-        listArea = { key: `zips:${checked.zips.join(",")}`, label, inputs: listInputs(checked.zips, payloads), query: { zips: checked.zips } };
-        setStatus(planStatus, "idle");
-        draw();
-        return true;
-      } catch {
-        if (mine !== listRun) return false;
-        listArea = null;
-        clearPlan();
-        setStatus(planStatus, "error", { county: label });
-        return false;
-      } finally {
-        if (mine === listRun) busy(false);
-      }
-    }
-
-    /** Show (or hide) a visible line while the sitemap is read; the status element announces it. */
-    function siteWaiting(text: string | null): void {
-      if (!wait) return;
-      wait.hidden = text === null;
-      wait.textContent = text ?? "";
-    }
-
-    /** Check the visitor's site against the current area. Returns false when the address is not valid. */
     async function checkSite(): Promise<boolean> {
-      // Every check starts clean: an earlier site's marks never stay beside a new error.
       const mine = ++siteRun;
       site = null;
       siteWanted = false;
-      siteWaiting(null);
       setFieldError(siteInput, siteErr, "");
       setStatus(siteStatus, "idle");
       draw();
@@ -496,15 +545,11 @@ const props = {
         setFieldError(siteInput, siteErr, c.errSite);
         return false;
       }
-      const a = area();
+      const a = area;
       if (!a) return true;
       setStatus(siteStatus, "loading", { site: host });
-      siteWaiting(fill(c.siteLoading, { site: host }));
-      const query = "county" in a.query ? { site: host, zips: null, county: a.query.county } : { site: host, zips: a.query.zips, county: null };
-      // The shared reader, as the visibility audit uses it; a check that takes too long counts as failed.
-      const r = await getJson(sitePagesPath(query), { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) }) });
+      const r = await getJson(sitePagesPath({ site: host, zips: null, county: a.fips }), { fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(SITE_TIMEOUT_MS) }) });
       if (mine !== siteRun) return true;
-      siteWaiting(null);
       const result = r.ok ? (r.body as unknown as SitePagesResult) : null;
       if (!result || !Array.isArray(result.zips)) {
         const key = r.ok ? undefined : SITE_ERRORS[r.code];
@@ -525,7 +570,6 @@ const props = {
       running = true;
       runButton?.setAttribute("aria-disabled", "true");
       try {
-        if (!(await planList(zipsInput.value))) return;
         if (!(await checkSite())) {
           siteInput.focus();
           return;

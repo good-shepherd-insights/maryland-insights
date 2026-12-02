@@ -5,6 +5,7 @@ import Questions from "@/components/pages/Questions.astro";
 import Base from "@/layouts/Base.astro";
 import { getSiteSettings, getToolsPage } from "@/lib/sanity/queries";
 import { markdownify } from "@/lib/utils/textConverter";
+import { ARCHIVED } from "@/lib/seo/pages.mjs";
 import "@/styles/home.css";
 import "@/styles/service.css";
 import "@/styles/pages.css";
@@ -13,17 +14,27 @@ const page = await getToolsPage();
 const settingsUi = (await getSiteSettings())?.ui ?? {};
 const header = page?.header ?? {};
 const grid = page?.grid ?? {};
-const tools = (grid.tools ?? []).filter((t: any) => t?.title);
+// Archived tools never show, even if the CMS grid still lists them (docs/ARCHIVE.md).
+const tools = (grid.tools ?? []).filter((t: any) => t?.title && !ARCHIVED.has(String(t.link ?? "").toLowerCase()));
 // What Maryland Business Online offers, from its own menus.
 const isDirectory = (t: any) => /^https:\/\/marylandbusiness\.online/.test(t?.link ?? "");
 const CATEGORIES = ["Active Life", "Automotive", "Beauty & Spas", "Education & Childcare", "Event Services", "Fitness", "Food & Drink", "Health & Medical", "Home Services", "Hotels & Travel", "Moving & Storage", "Nightlife", "Pets", "Professional Services", "Real Estate", "Restaurant", "Shopping"];
 const hasDirectory = tools.some(isDirectory);
+// The hero shows four free tools on this site (the audits, the news planner and housing data first), by their own card images, each linking to its tool.
 // Home page screenshots for tool cards, keyed by the tool's host.
 const SHOTS: Record<string, string> = {
   "marylandbusiness.online": "/images/tools/maryland-business-online.jpg",
   "seo-fundamentals.marylandinsights.com": "/images/tools/seo-fundamentals.jpg",
 };
 const hostOf = (t: any) => { try { return new URL(t?.link ?? "").host; } catch { return ""; } };
+// A free tool on this site shows its own card image (public/images/tools/<slug>.png) under its address.
+const onSiteShot = (t: any) => {
+  const slug = /^\/tools\/([a-z0-9-]+)$/.exec(t?.link ?? "")?.[1];
+  return slug ? { src: `/images/tools/${slug}.png`, label: `marylandinsights.com/tools/${slug}` } : null;
+};
+const HERO_FIRST = ["/tools/local-seo-gbp-audit", "/tools/local-news-planner", "/tools/beps-covered-buildings", "/tools/service-area-page-planner"];
+const onSite = tools.filter((t: any) => onSiteShot(t));
+const heroTools = [...HERO_FIRST.map((l) => onSite.find((t: any) => t.link === l)).filter(Boolean), ...onSite.filter((t: any) => !HERO_FIRST.includes(t.link))].slice(0, 4);
 // A tool on this site (/tools/<slug>) opens in the same tab; an external site opens in a new one.
 // The button words are the grid's {title} templates in Sanity.
 const isOnSite = (t: any) => typeof t?.link === "string" && t.link.startsWith("/");
@@ -38,7 +49,13 @@ const labelFor = (t: any) => {
 <Base {...page} title={header.title} meta_title={header.metaTitle} description={header.description} ui={settingsUi} seoId={page._id}>
   <div class="hp sp pg">
     <PageHero title={header.title} description={header.description}>
-      {hasDirectory && <div class="pg-shot"><p aria-hidden="true">marylandbusiness.online</p><img src="/images/tools/maryland-business-online.jpg" alt="The Maryland Business Online home page" width="1424" height="772" /></div>}
+      {heroTools.length > 0 && (
+        <ul class="pg-hero-tools">
+          {heroTools.map((t: any) => (
+            <li><a href={t.link}><img src={onSiteShot(t)!.src} alt={t.title} width="1200" height="630" /></a></li>
+          ))}
+        </ul>
+      )}
     </PageHero>
 
     <section class="pg-sec hp-cream">
@@ -49,10 +66,12 @@ const labelFor = (t: any) => {
         {tools.map((t: any) => (
           <div class="pg-tool">
             <h3>{t.title}</h3><p>{t.description}</p>
+            {/* The picture of the tool links to it too (kept out of the tab order: the button below is the named link). */}
+            {SHOTS[hostOf(t)] && <a class="pg-shot pg-shot-link" href={t.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><p>{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></a>}
+            {onSiteShot(t) && <a class="pg-shot pg-shot-link" href={t.link} tabindex="-1" aria-hidden="true"><p>{onSiteShot(t)!.label}</p><img src={onSiteShot(t)!.src} alt="" width="1200" height="630" loading="lazy" /></a>}
             {t.link && (isOnSite(t)
               ? <a class="hp-btn hp-btn-ink" href={t.link}>{labelFor(t)}</a>
               : <a class="hp-btn hp-btn-ink" href={t.link} target="_blank" rel="noopener noreferrer">{labelFor(t)}</a>)}
-            {SHOTS[hostOf(t)] && <div class="pg-shot"><p aria-hidden="true">{hostOf(t)}</p><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></div>}
           </div>
         ))}
       </div>

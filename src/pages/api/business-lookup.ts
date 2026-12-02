@@ -1,4 +1,5 @@
 import type { APIContext } from "astro";
+import { homeArea } from "@/lib/tools/home-area";
 
 export const prerender = false;
 
@@ -43,7 +44,7 @@ const NON_BUSINESS_TYPES = new Set([
   "political",
 ]);
 const DETAILS_FIELD_MASK =
-  "id,displayName.text,types,formattedAddress,nationalPhoneNumber,primaryType,primaryTypeDisplayName.text,googleMapsTypeLabel.text,rating,userRatingCount,addressComponents.longText,addressComponents.types,websiteUri,googleMapsUri,googleMapsLinks.placeUri,googleMapsLinks.reviewsUri,iconMaskBaseUri,iconBackgroundColor";
+  "id,displayName.text,types,formattedAddress,nationalPhoneNumber,primaryType,primaryTypeDisplayName.text,googleMapsTypeLabel.text,rating,userRatingCount,addressComponents.longText,addressComponents.shortText,addressComponents.types,websiteUri,location,pureServiceAreaBusiness,googleMapsUri,googleMapsLinks.placeUri,googleMapsLinks.reviewsUri,iconMaskBaseUri,iconBackgroundColor";
 
 const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{10,90}$/;
 // Google session tokens group one search's autocomplete calls with the details call that ends it, so the
@@ -86,7 +87,8 @@ const GOOGLE_TIMEOUT_MS = 5000;
 function json(status: number, payload: unknown): Response {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { "Content-Type": "application/json" },
+    // Google Places content may not be cached (Places API policies): no browser or CDN copy.
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 
@@ -125,7 +127,9 @@ type Place = {
   googleMapsTypeLabel?: { text?: string };
   rating?: number;
   userRatingCount?: number;
-  addressComponents?: Array<{ longText?: string; types?: string[] }>;
+  addressComponents?: Array<{ longText?: string; shortText?: string; types?: string[] }>;
+  location?: { latitude?: number; longitude?: number };
+  pureServiceAreaBusiness?: boolean;
   websiteUri?: string;
   googleMapsUri?: string;
   googleMapsLinks?: {
@@ -247,6 +251,8 @@ async function handleDetails(apiKey: string, placeId: string, session: string | 
     (component) => Array.isArray(component.types) && component.types.includes("administrative_area_level_2"),
   );
   const mapsLinks = place.googleMapsLinks;
+  // For filling in the ZIP Codes to search: the listing's ZIP Code and county FIPS, and its map point.
+  const area = homeArea(place);
 
   // Whitelist only: pick each field explicitly and cap lengths; no raw Google data leaks through.
   return json(200, {
@@ -266,6 +272,12 @@ async function handleDetails(apiKey: string, placeId: string, session: string | 
     reviewCount: numberOr(place.userRatingCount),
     mapsUrl: cap(mapsLinks?.placeUri, 300) ?? cap(place.googleMapsUri, 300),
     reviewsUrl: cap(mapsLinks?.reviewsUri, 300),
+    zip: area.zip,
+    countyFips: area.county,
+    location: area.location ? { lat: Math.round(area.location.lat * 1e5) / 1e5, lng: Math.round(area.location.lng * 1e5) / 1e5 } : null,
+    serviceAreaOnly: place.pureServiceAreaBusiness === true,
+    // Google's own type code ("roofing_contractor"), for suggesting search phrases by trade.
+    primaryType: cap(place.primaryType, 60),
   });
 }
 

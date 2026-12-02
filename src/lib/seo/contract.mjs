@@ -100,6 +100,14 @@ export const JSON_LD_ITEMS = {
     fields: { enabled, image: { type: "path", description: "Leave empty to use the post's main image." } },
     required: [],
   },
+  schemaWebApplication: {
+    description: "A free tool that runs on this page. Name is the page's own title (the tool's name), description and address come from the page, and the publisher is always the organization. No ratings or reviews.",
+    fields: {
+      enabled,
+      applicationCategory: { type: "string", options: ["BusinessApplication", "ReferenceApplication", "UtilitiesApplication"], description: "BusinessApplication for tools a business uses; ReferenceApplication for look-ups." },
+    },
+    required: ["applicationCategory"],
+  },
   schemaFaq: {
     description: "Marks up FAQ items found in the page's own content. Only questions and answers visible on the page are published, so nothing is typed here.",
     fields: { enabled },

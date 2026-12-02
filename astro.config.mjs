@@ -56,7 +56,9 @@ export default defineConfig({
       ],
     },
   },
-  redirects: { "/sitemap.xml": { status: 301, destination: "/sitemap-index.xml" } },
+  redirects: {
+    "/sitemap.xml": { status: 301, destination: "/sitemap-index.xml" },
+  },
   integrations: [
     {
       name: "content-faults",

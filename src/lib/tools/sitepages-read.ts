@@ -15,9 +15,11 @@ import { homepage } from "@/lib/schemaCheck";
 import { isPrivate } from "@/lib/serverFacts";
 import { countyByFips, zipByCode, zipsInCounty, type Zip } from "./data";
 import { pool } from "./scan";
+import zipNamesFile from "@/data/tools/zip-names.json";
 import {
   SITEPAGES_LIMITS as L,
   matchPages,
+  matchTowns,
   parseSitePagesQuery,
   parseSitemap,
   robotsSitemaps,
@@ -25,6 +27,7 @@ import {
   townName,
   words,
   type PlaceArea,
+  type TownArea,
   type SitePagesQuery,
   type SitePagesResult,
   type SitemapEntry,
@@ -383,6 +386,21 @@ export function areasFor(zips: readonly Zip[]): { zips: ZipArea[]; places: Place
   return { zips: zips.map((z) => ({ zip: z.zip, county: z.county })), places };
 }
 
+const zipNames = (zipNamesFile as { data: Record<string, string | null> }).data;
+
+/** The postal towns of the ZIPs, in their order: ZIPs sharing a town name (and county) are grouped. */
+export function townsFor(zips: readonly Zip[]): TownArea[] {
+  const out: TownArea[] = [];
+  for (const z of zips) {
+    const name = zipNames[z.zip];
+    if (!name) continue;
+    const same = out.find((t) => t.county === z.county && words(t.name).join(" ") === words(name).join(" "));
+    if (same) same.zips.push(z.zip);
+    else out.push({ name, county: z.county, zips: [z.zip] });
+  }
+  return out;
+}
+
 /** `complete` is false when a cap, the time budget or a failing sitemap may have left pages out (cache it briefly). */
 export type SitePagesOutcome = { ok: true; result: SitePagesResult; complete: boolean } | { ok: false; error: "bad-request" | "not-found" | "upstream-failed" };
 
@@ -400,9 +418,10 @@ export async function runSitePages(query: SitePagesQuery, zips: readonly Zip[], 
   if (!read.ok) return { ok: false, error: read.error === "blocked" ? "bad-request" : read.error === "no-sitemap" ? "not-found" : "upstream-failed" };
   const areas = areasFor(zips);
   const matched = matchPages(read.entries, areas.zips, areas.places);
+  const towns = matchTowns(read.entries, townsFor(zips), areas.places.map((p) => p.name));
   return {
     ok: true,
     complete: read.complete !== false,
-    result: { site: query.site, sitemaps: read.sitemaps, pages: read.entries.length, truncated: read.truncated, zips: matched.zips, places: matched.places },
+    result: { site: query.site, sitemaps: read.sitemaps, pages: read.entries.length, truncated: read.truncated, zips: matched.zips, places: matched.places, towns },
   };
 }

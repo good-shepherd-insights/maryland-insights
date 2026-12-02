@@ -466,7 +466,7 @@ describe("harness", () => {
 describe("content for Sanity (src/data/tools/cms)", () => {
   const read = (f: string) => JSON.parse(readFileSync(path.join(CMS_DIR, f), "utf8"));
   const files = readdirSync(CMS_DIR).filter((f) => f.endsWith(".json"));
-  const pages = files.filter((f) => !f.endsWith(".card.json") && !["seo-site-default.json", "tools-grid-cards.json"].includes(f));
+  const pages = files.filter((f) => !f.endsWith(".card.json") && !["seo-site-default.json", "seo-overrides.json", "tools-grid-cards.json"].includes(f));
 
   it("has the seo-site default for toolPage, modelled on servicePage", () => {
     // toolPage joins ROUTES only once this entry is in Sanity (README load order); either state is valid.

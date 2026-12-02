@@ -30,6 +30,11 @@
         ]
       },
       {
+        "_key": "schemaWebApplication",
+        "_type": "schemaWebApplication",
+        "applicationCategory": "BusinessApplication"
+      },
+      {
         "_key": "schemaFaq",
         "_type": "schemaFaq"
       }

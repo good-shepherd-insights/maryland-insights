@@ -50,6 +50,12 @@ export function buildHead({ seo, route }, site) {
       datePublished: seo.datePublished, dateModified: seo.dateModified ?? seo.datePublished, inLanguage: lang,
       author: i.author ? { "@type": "Person", name: i.author } : { "@id": orgId }, publisher: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
     }),
+    schemaWebApplication: (i) => ({
+      "@type": "WebApplication", "@id": `${url}#app`, name: i.name, description: seo.description, url, applicationCategory: i.applicationCategory,
+      operatingSystem: "Any", browserRequirements: "Requires JavaScript", isAccessibleForFree: true, inLanguage: lang,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      publisher: { "@id": orgId }, provider: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
+    }),
     schemaFaq: (i) => ({
       "@type": "FAQPage", "@id": `${url}#faq`, isPartOf: { "@id": pageId },
       mainEntity: i.faqs.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),

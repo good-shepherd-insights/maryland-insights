@@ -35,8 +35,19 @@ export type ListingDetails = {
   address: string | null;
   county: string | null;
   website: string | null;
+  /** The listing's phone number and Google's type label ("Bakery"), as the endpoint returns them. */
+  phone?: string | null;
+  category?: string | null;
   rating: number | null;
   reviewCount: number | null;
+  /** The listing's Maryland ZIP Code (from its address) and county FIPS, and its map point; null when unknown. */
+  zip?: string | null;
+  countyFips?: string | null;
+  location?: { lat: number; lng: number } | null;
+  /** True when the listing hides its address and shows service areas instead. */
+  serviceAreaOnly?: boolean;
+  /** Google's primary type code ("roofing_contractor"), when it gives one. */
+  primaryType?: string | null;
 };
 /** Why a lookup failed, from the endpoint's status. "not-business" means the place is not a business. */
 export type LookupFailure = "rate-limited" | "not-configured" | "not-business" | "failed";
@@ -83,6 +94,12 @@ export function readSuggestions(body: unknown): ListingChoice[] {
     .map((s) => ({ placeId: s.placeId as string, name: s.name as string, detail: typeof s.detail === "string" ? s.detail : "" }));
 }
 
+function pointOf(v: unknown): { lat: number; lng: number } | null {
+  if (!v || typeof v !== "object") return null;
+  const { lat, lng } = v as { lat?: unknown; lng?: unknown };
+  return typeof lat === "number" && typeof lng === "number" && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+}
+
 /** The details answer, typed; null when it is not an object. */
 export function readDetails(body: unknown): ListingDetails | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return null;
@@ -93,8 +110,15 @@ export function readDetails(body: unknown): ListingDetails | null {
     address: text(b.address),
     county: text(b.county),
     website: text(b.website),
+    phone: text(b.phone),
+    category: text(b.category),
     rating: num(b.rating),
     reviewCount: num(b.reviewCount),
+    zip: typeof b.zip === "string" && /^\d{5}$/.test(b.zip) ? b.zip : null,
+    countyFips: typeof b.countyFips === "string" && /^\d{3}$/.test(b.countyFips) ? b.countyFips : null,
+    location: pointOf(b.location),
+    serviceAreaOnly: b.serviceAreaOnly === true,
+    primaryType: typeof b.primaryType === "string" && /^[a-z_]{2,60}$/.test(b.primaryType) ? b.primaryType : null,
   };
 }
 

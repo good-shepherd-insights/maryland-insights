@@ -1,0 +1,7 @@
+# MBE Goal Calculator (archived 2026-12-01)
+
+Archived by the owner: the right version is a bigger tool, kept for later.
+
+- Research: `/home/dev/Projects/mi-research/reports/Maryland MBE program for businesses.md` (notes in `research_notes/Maryland MBE program for businesses/`).
+- Planned rebuild: an MBE bid-plan checker. The bidder uploads the solicitation PDF; the tool reads the MBE goal and subgoals from its Key Information Summary Sheet, the bidder adds each planned MBE firm (role, dollars, certification group), and the tool applies the counting rules (dealers 60%, brokers fees only, MBE prime self-performance up to 50% of the goal and one subgoal, 30% commercially useful function presumption, dual certification computed both ways), shows pass/fail and dollars short, links to the State directory search (reCAPTCHA, no API), lists the 2026 DGS Attachment D forms and deadlines, keeps a good-faith-effort log, and emails the plan (lead → /api/lead, service "MBE Goal Calculator").
+- Restore: move `component/` back to `src/layouts/components/tools/mbe-goal-calculator/`, `lib/` to `src/lib/tools/mbe-goal-calculator/`, `tests/` to `tests/tools/mbe-goal-calculator/`, the two JSON files to `src/data/tools/cms/`, `image/` to `public/images/tools/`, and re-add the id to `src/lib/crm/auditService.ts`. The current calculator has 24 known problems (see the report's fix table) — rebuild, don't restore as is.

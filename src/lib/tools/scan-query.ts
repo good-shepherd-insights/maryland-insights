@@ -104,27 +104,38 @@ export function scanPath(query: ScanQuery, base = "/api/tool-scan"): string {
 
 /* ---------- the answer ---------- */
 
-/** Audit checks read from the public listing. */
-export const DATA_CHECKS = ["status", "category", "hours", "photos", "website", "reviews", "reviewLink"] as const;
+/** Audit checks read from the public listing through Google's Places API. */
+export const DATA_CHECKS = ["status", "category", "hours", "photos", "website", "reviews", "reviewLink", "serviceArea"] as const;
 /**
- * Checks the scan cannot make: the facts are public on the listing, but the Places API does not return them;
- * only Google's Business Profile APIs do, with the owner's sign-in.
+ * Checks the Places API cannot answer (posts and replies to reviews). No data source is wired for
+ * them, so the scan never returns them; the view keeps their copy for when one is. The scan never
+ * asks the visitor to check something by hand.
  */
-export const SIGNIN_CHECKS = ["serviceArea", "posts", "replies"] as const;
-export type CheckId = (typeof DATA_CHECKS)[number] | (typeof SIGNIN_CHECKS)[number];
+export const LISTING_CHECKS = ["posts", "replies"] as const;
+/** @deprecated The old name of LISTING_CHECKS, kept for tools that list every check's copy key. */
+export const SIGNIN_CHECKS = LISTING_CHECKS;
+export type CheckId = (typeof DATA_CHECKS)[number] | (typeof LISTING_CHECKS)[number];
 
 /** Why the status check failed: Google's businessStatus, or none given. */
 export type StatusDetail = "temporary" | "permanent" | "future" | "unknown";
 
+/** How the listing is set up: visiting customers (address hidden) or a storefront address. */
+export type ListingKind = "service-area" | "storefront";
+
+/** Days a post may be old and still count as recent. */
+export const POST_RECENT_DAYS = 30;
+
 export type Check =
   | { id: "status"; state: "pass" | "fail"; detail: StatusDetail | null }
   | { id: "category"; state: "pass" | "fail"; label: string | null }
-  | { id: "hours"; state: "pass" | "fail" }
+  | { id: "hours"; state: "pass" | "fail"; days: string[] }
   | { id: "photos"; state: "pass" | "fail"; count: number; capped: boolean }
   | { id: "website"; state: "pass" | "fail"; host: string | null }
   | { id: "reviews"; state: "pass" | "fail"; count: number; rating: number | null }
   | { id: "reviewLink"; state: "pass" | "fail" }
-  | { id: (typeof SIGNIN_CHECKS)[number]; state: "signin" };
+  | { id: "serviceArea"; state: "pass"; kind: ListingKind }
+  | { id: "posts"; state: "pass" | "fail"; latest: string | null; count: number }
+  | { id: "replies"; state: "pass" | "fail"; replied: number; read: number };
 
 export type RankPoint = {
   zip: string;
@@ -148,6 +159,12 @@ export type ScanResult = {
     zip: string | null;
     county: string | null;
     mapsUri: string | null;
+    /** The listing's website as Google has it (full address), for reading its town pages. */
+    website: string | null;
+    /** Where Google puts the listing on the map, for the pin; null when it gives no point. */
+    location: { lat: number; lng: number } | null;
+    /** Up to four of the listing's photos: Google's photo name and the attributions Google requires shown with it. */
+    photos: Array<{ name: string; attributions: Array<{ name: string; uri: string | null }> }>;
   };
   checks: Check[];
   /** Google's "write a review" link for the listing. */
@@ -195,8 +212,7 @@ export function rankSummary(points: readonly RankPoint[]): { checked: number; fo
   };
 }
 
-/** Passed checks out of those the public listing can answer (the "signin" ones are left out). */
+/** Passed checks out of those the scan made. */
 export function auditCounts(checks: readonly Check[]): { passed: number; total: number } {
-  const data = checks.filter((c) => c.state !== "signin");
-  return { passed: data.filter((c) => c.state === "pass").length, total: data.length };
+  return { passed: checks.filter((c) => c.state === "pass").length, total: checks.length };
 }

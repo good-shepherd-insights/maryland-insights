@@ -1,0 +1,16 @@
+---
+// A map key: a square swatch per colour, then its words.
+type Props = { items: { color: string; label: string }[]; class?: string };
+const { items, class: extra } = Astro.props as Props;
+---
+
+<ul class:list={["mkey", extra]}>
+  {items.map((i) => <li><span class="mkey-sw" style={`background:${i.color}`} aria-hidden="true"></span>{i.label}</li>)}
+</ul>
+
+<style is:global>
+  /* .hp resets ul margins to 0 (home.css); this rule must outrank it or the key sits against the map. */
+  .mkey, .hp .mkey { list-style:none; margin:16px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px 18px; font-size:14px; }
+  .mkey li { display:inline-flex; align-items:center; gap:8px; }
+  .mkey-sw { width:18px; height:18px; border:2px solid var(--ink); box-sizing:border-box; flex:none; }
+</style>

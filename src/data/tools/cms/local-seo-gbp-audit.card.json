@@ -1,0 +1,10 @@
+{
+  "_id": "integration-tool-local-seo-gbp-audit",
+  "_type": "integration",
+  "kind": "tool",
+  "featured": true,
+  "title": "Local SEO / GBP Audit",
+  "description": "See where you show up on Google Maps and your own website in each ZIP Code you serve, what to fix on your Google profile, and get a review QR code.",
+  "tag": "Audit",
+  "link": "/tools/local-seo-gbp-audit"
+}
