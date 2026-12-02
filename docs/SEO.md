@@ -101,7 +101,7 @@ Says what kind of page this is. Title, description and dates are filled in autom
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
-| `pageType` | string | optional; one of: WebPage, AboutPage, ContactPage, CollectionPage, ItemPage | WebPage for most pages, AboutPage, ContactPage, CollectionPage for lists, ItemPage for one item. |
+| `pageType` | string | optional; one of: WebPage, AboutPage, ContactPage, CollectionPage, ItemPage, FAQPage | WebPage for most pages, AboutPage, ContactPage, CollectionPage for lists (they also list their items), ItemPage for one item, FAQPage for a page that is all questions (its questions go on the page itself). |
 
 ### `schemaBreadcrumb`
 

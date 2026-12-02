@@ -1,0 +1,7 @@
+{
+  "_note": "Changes loaded into live Sanity (2026-12-02) to finish the site's structured data. seo-site: the faqsPage default's page type becomes FAQPage (the /faqs page is all questions, so its questions sit on the page node), and the featurePage default's schemaService gains the same audience the service pages use (feature pages are titled '… for Agencies' and ask 'Questions agencies ask'). seo-faqsPage: its jsonLd override that switched FAQ markup off is removed. Everything else (dateModified from each page's last content change, ItemLists on list pages, feature pages' offer catalogs) is built from page content at build time.",
+  "documentId": "seo-site",
+  "faqsPage.schemaWebPage.pageType": "FAQPage",
+  "featurePage.schemaService.audience": "Agencies serving Maryland businesses",
+  "seo-faqsPage.unset": ["jsonLd"]
+}
