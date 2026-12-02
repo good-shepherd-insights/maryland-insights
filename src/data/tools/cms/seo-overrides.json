@@ -1,5 +1,5 @@
 {
- "_note": "Per-page SEO overrides (pageSeo documents) for the tool pages. Load each `document` into Sanity as-is with the tool pages (README load step 2). The page's own title is the tool's name; these set the search title the tool's main search phrase leads with, used exactly as written (no ' | Maryland Insights' added), each at most 60 characters.",
+ "_note": "Per-page SEO overrides (pageSeo documents) for the tool pages. Load each `document` into Sanity as-is with the tool pages (README load step 2). The page's own title is the tool's name; these set the search title the tool's main search phrase leads with, used exactly as written (no ' | Maryland Insights' added), each at most 60 characters. ogImage is the tool's hand-made share card (src/lib/seo/shareImages.mjs).",
  "documents": [
   {
    "_id": "seo-toolPage-local-seo-gbp-audit",
@@ -8,7 +8,8 @@
     "_type": "reference",
     "_ref": "toolPage-local-seo-gbp-audit"
    },
-   "title": "Maryland Local SEO & Google Business Profile Audit"
+   "title": "Maryland Local SEO & Google Business Profile Audit",
+   "ogImage": "/images/tools/share/local-seo-gbp-audit.85e223a610.png"
   },
   {
    "_id": "seo-toolPage-service-area-page-planner",
@@ -17,7 +18,8 @@
     "_type": "reference",
     "_ref": "toolPage-service-area-page-planner"
    },
-   "title": "Service Area Page Planner for Maryland Businesses"
+   "title": "Service Area Page Planner for Maryland Businesses",
+   "ogImage": "/images/tools/share/service-area-page-planner.14ea3816c5.png"
   },
   {
    "_id": "seo-toolPage-google-post-generator",
@@ -26,7 +28,8 @@
     "_type": "reference",
     "_ref": "toolPage-google-post-generator"
    },
-   "title": "Google Business Profile Post Generator for Maryland"
+   "title": "Google Business Profile Post Generator for Maryland",
+   "ogImage": "/images/tools/share/google-post-generator.cb9a375c31.png"
   },
   {
    "_id": "seo-toolPage-beps-covered-buildings",
@@ -35,7 +38,8 @@
     "_type": "reference",
     "_ref": "toolPage-beps-covered-buildings"
    },
-   "title": "Maryland BEPS Covered Buildings List Check"
+   "title": "Maryland BEPS Covered Buildings List Check",
+   "ogImage": "/images/tools/share/beps-covered-buildings.a8ddd187ed.png"
   },
   {
    "_id": "seo-toolPage-annual-report-deadlines",
@@ -44,7 +48,8 @@
     "_type": "reference",
     "_ref": "toolPage-annual-report-deadlines"
    },
-   "title": "Maryland Annual Report Due Date and Fees"
+   "title": "Maryland Annual Report Due Date and Fees",
+   "ogImage": "/images/tools/share/annual-report-deadlines.8a7b755ff1.png"
   },
   {
    "_id": "seo-toolPage-local-news-planner",
@@ -53,7 +58,8 @@
     "_type": "reference",
     "_ref": "toolPage-local-news-planner"
    },
-   "title": "Get Your Maryland Business in Local News"
+   "title": "Get Your Maryland Business in Local News",
+   "ogImage": "/images/tools/share/local-news-planner.0680be21e7.png"
   }
  ]
 }

@@ -12,6 +12,7 @@ import { getSiteSettings, getToolsPage } from "@/lib/sanity/queries";
 import { ICONS } from "@/lib/tools/local-seo-checks/icons";
 import { markParts } from "@/lib/tools/local-seo-checks/zips";
 import { ARCHIVED } from "@/lib/seo/pages.mjs";
+import { SHARE_IMAGES, SHARE_IMAGE_SIZE } from "@/lib/seo/shareImages.mjs";
 import "@/styles/home.css";
 import "@/styles/service.css";
 import "@/styles/pages.css";
@@ -32,9 +33,10 @@ const missing = ORDER.filter((s) => !tools.some((t: any) => slugOf(t) === s));
 if (missing.length && all.length) console.warn(`/tools: no card in the toolsGrid for ${missing.join(", ")}.`);
 // Outside sites (Maryland Business Online, SEO Fundamentals): absolute links.
 const outside = all.filter((t: any) => /^https?:\/\//.test(t.link ?? ""));
-const SHOTS: Record<string, string> = {
-  "marylandbusiness.online": "/images/tools/maryland-business-online.jpg",
-  "seo-fundamentals.marylandinsights.com": "/images/tools/seo-fundamentals.jpg",
+// Each outside site's share card (src/lib/seo/shareImages.mjs), with the words that describe it.
+const SHOTS: Record<string, { path: string; alt: string }> = {
+  "marylandbusiness.online": SHARE_IMAGES["maryland-business-online"],
+  "seo-fundamentals.marylandinsights.com": SHARE_IMAGES["seo-fundamentals"],
 };
 const hostOf = (t: any) => { try { return new URL(t?.link ?? "").host; } catch { return ""; } };
 const TOOL_ICON: Record<string, string> = {
@@ -106,7 +108,7 @@ const icon = (d: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path
           <p class="tp-lead">{copy.more.lead}</p>
           {outside.map((t: any) => (
             <article class="tp-site">
-              {SHOTS[hostOf(t)] && <a class="tp-site-shot" href={t.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src={SHOTS[hostOf(t)]} alt="" width="1424" height="772" loading="lazy" /></a>}
+              {SHOTS[hostOf(t)] && <a class="tp-site-shot" href={t.link} target="_blank" rel="noopener noreferrer" tabindex="-1"><img src={SHOTS[hostOf(t)].path} alt={SHOTS[hostOf(t)].alt} width={SHARE_IMAGE_SIZE.width} height={SHARE_IMAGE_SIZE.height} loading="lazy" decoding="async" /></a>}
               <div>
                 <h3 class="tp-site-h">{t.title}</h3>
                 <p class="tp-site-d">{t.description}</p>

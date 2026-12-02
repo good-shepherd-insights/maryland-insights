@@ -15,6 +15,7 @@ import { loadNotFoundSeo, loadSeo } from "@/lib/seo/load";
 import JsonLd from "@/components/JsonLd.astro";
 import { getOpenGraphImagePath } from "@/lib/seo/openGraphImagePath";
 import { withPageImage } from "@/lib/seo/graph.mjs";
+import { shareImageAlt } from "@/lib/seo/shareImages.mjs";
 import { getSiteSettings } from "@/lib/sanity/queries";
 
 // font families
@@ -107,6 +108,8 @@ const canonical = seo.canonical ?? canonicalUrl(baseUrl, Astro.url.pathname);
 const shareTitle = seo.ogTitle ?? seo.title;
 const shareDescription = seo.ogDescription ?? seo.description;
 const shareImage = seo.ogImage ?? `${baseUrl}${getOpenGraphImagePath(notFound ? "/404" : Astro.url.pathname)}`;
+// A hand-made card says what it shows; a generated card shows the share title.
+const shareAlt = shareImageAlt(shareImage) ?? shareTitle;
 // Google robots meta: allow large image previews and full snippets on indexable pages
 // (developers.google.com/search/docs/crawling-indexing/robots-meta-tag). Noindex pages stay plain.
 const ROBOTS_EXTRAS = "max-image-preview:large, max-snippet:-1, max-video-preview:-1";
@@ -141,7 +144,7 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
           siteName: siteSettings.logoText || siteSettings.siteTitle,
         },
         image: {
-          alt: shareTitle,
+          alt: shareAlt,
           width: siteSettings.metaImageWidth,
           height: siteSettings.metaImageHeight,
           secureUrl: shareImage.startsWith("https://") ? shareImage : undefined,
@@ -162,7 +165,7 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
         title: shareTitle,
         description: shareDescription,
         image: shareImage,
-        imageAlt: shareTitle
+        imageAlt: shareAlt
       }}
       extend={{
         meta: [
