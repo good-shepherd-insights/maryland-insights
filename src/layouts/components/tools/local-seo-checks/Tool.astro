@@ -738,10 +738,10 @@ const props = {
   import { fixFirst, gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
   import { countiesFor, isPlatformHost, marketRows, pagesOf, rankByZip, unpublishedFirms, type MarketRow, type ZipIndex } from "@/lib/tools/visibility-audit/audit";
   import { tradeKey, type ScriptCopy as VaCopy } from "@/lib/tools/visibility-audit/copy";
-  import { naicsFor, phrasesFor, tradePlural } from "@/lib/tools/local-seo-checks/trades";
+  import { naicsFor, phrasesFor } from "@/lib/tools/local-seo-checks/trades";
   import { normalizePhrase, rankBand, scanPath, type Check, type ScanResult } from "@/lib/tools/scan-query";
   import { sitePagesPath, siteHost, webUrl, type SitePagesResult, type TownMatch } from "@/lib/tools/sitepages";
-  import { fill } from "@/lib/tools/text";
+  import { fill, tradePlural } from "@/lib/tools/text";
 
   type Icons = Record<"checkCircle" | "warningCircle" | "star" | "camera" | "mapPin", string>;
   type Props = {

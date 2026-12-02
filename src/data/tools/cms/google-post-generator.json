@@ -355,11 +355,6 @@
       "value": "Coupon code: {code}"
     },
     {
-      "_key": "g078",
-      "key": "today",
-      "value": "Today"
-    },
-    {
       "_key": "g079",
       "key": "emailTitle",
       "value": "Email me this post"

@@ -16,6 +16,7 @@
  * - No character limit is stated on any Google page, so the drafts show a count and no limit.
  */
 import { tradeOf } from "../local-seo-checks/trades";
+import { localDay, pad } from "../format";
 import { fill, tokensOf } from "../text";
 import { charCount, figuresOf, type DraftArea, type DraftPlace, type Figures } from "./posts";
 
@@ -117,6 +118,23 @@ export type ComposeInput = {
 /** A post type: news is Google's Update, a deal its Offer. */
 export type Kind = "news" | "offer" | "event";
 export const KINDS: readonly Kind[] = ["news", "offer", "event"];
+/** Start and end values for a post's date inputs. */
+export type Dates = { start: string; end: string };
+/** What each post type has, from Google's rules above. The page, its script and the build checks read it; nothing branches on a kind. */
+export type PostSpec = {
+  /** Google shows a title field (offers, events); an Update's headline is its text's first line. */
+  title: boolean;
+  /** Its ideas carry their own text; a deal's text comes from the offer templates. */
+  text: boolean;
+  /** Its ideas start with the local post (composeDrafts), so copy need not give every family its own. */
+  local: boolean;
+  /** Its start and end inputs, their defaults and what the preview shows (the end date or the range); null when it has none. */
+  dates: { input: "date" | "datetime-local"; shows: "ends" | "range"; defaults: (today: Date) => Dates } | null;
+  /** The button it suggests; null where Google adds its own (an Offer's View offer). */
+  button: ((family: Family, website: string | null | undefined) => Button) | null;
+  /** Lodging may post it: Google bars hotels from offers. */
+  lodging: boolean;
+};
 /** One idea as written in copy: a button label and, for news and events, a text template. */
 export type Idea = { label: string; text: string };
 /** One idea filled in for a business: the button label, the title Google shows (offers and events) and the text. */
@@ -197,26 +215,41 @@ export function offerText(deal: string, input: ComposeInput, t: ComposeTemplates
  */
 export function ideasFor(kind: Kind, input: ComposeInput, t: ComposeTemplates): ReadyIdea[] {
   const v = valuesFor(input, t);
-  const list = ideaList(kind, input, t);
-  if (kind === "offer") return list.filter((i) => ready([i.label], v)).map((i) => { const title = fillAll(i.label, v); return { label: title, title, text: offerText(title, input, t) }; });
-  const own = list.filter((i) => ready([i.label, i.text], v)).map((i) => ({ label: fillAll(i.label, v), title: kind === "event" ? fillAll(i.label, v) : "", text: fillAll(i.text, v) }));
-  if (kind === "event") return own;
-  const local = composeDrafts(input, t).update;
-  return [{ label: fillAll(t.newsLocalLabel, v), title: "", text: local.text }, ...own];
+  const spec = POSTS[kind];
+  const own = ideaList(kind, input, t)
+    .filter((i) => ready(spec.text ? [i.label, i.text] : [i.label], v))
+    .map((i) => {
+      const label = fillAll(i.label, v);
+      return { label, title: spec.title ? label : "", text: spec.text ? fillAll(i.text, v) : offerText(label, input, t) };
+    });
+  return spec.local ? [{ label: fillAll(t.newsLocalLabel, v), title: "", text: composeDrafts(input, t).update.text }, ...own] : own;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-/** An offer's default dates: today to 30 days from today, as date-input values. */
-export function offerDates(today: Date): { start: string; end: string } {
-  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30);
-  return { start: isoDay(today), end: isoDay(end) };
+/** An offer runs from today through this many days from today unless the owner changes it. */
+export const OFFER_DAYS = 30;
+/** An event's default day (Date.getDay(): 6 is Saturday) and hours, as datetime-local times. */
+export const EVENT_DEFAULT = { weekday: 6, start: "10:00", end: "14:00" } as const;
+const plusDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/** An offer's default dates: today to OFFER_DAYS from today, as date-input values. */
+export function offerDates(today: Date): Dates {
+  return { start: localDay(today), end: localDay(plusDays(today, OFFER_DAYS)) };
 }
-/** An event's default time: the next Saturday (a week out when today is Saturday), 10 a.m. to 2 p.m., as datetime-local values. */
-export function nextSaturday(today: Date): { start: string; end: string } {
-  const ahead = ((6 - today.getDay() + 7) % 7) || 7;
-  const day = isoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + ahead));
-  return { start: `${day}T10:00`, end: `${day}T14:00` };
+/** An event's default time: the next EVENT_DEFAULT weekday (a week out when it is today), at its hours, as datetime-local values. */
+export function nextEventDay(today: Date): Dates {
+  const day = localDay(plusDays(today, (EVENT_DEFAULT.weekday - today.getDay() + 7) % 7 || 7));
+  return { start: `${day}T${EVENT_DEFAULT.start}`, end: `${day}T${EVENT_DEFAULT.end}` };
+}
+
+export const POSTS: Record<Kind, PostSpec> = {
+  news: { title: false, text: true, local: true, dates: null, button: (family) => updateButton(family), lodging: true },
+  offer: { title: true, text: false, local: false, dates: { input: "date", shows: "ends", defaults: offerDates }, button: null, lodging: false },
+  event: { title: true, text: true, local: false, dates: { input: "datetime-local", shows: "range", defaults: nextEventDay }, button: (_, website) => eventButton(website), lodging: true },
+};
+
+/** An Update's preview: the first line of a text with more than one is its headline, the rest its body. */
+export function headOf(text: string): { head: string; body: string } {
+  const lines = text.split("\n");
+  return lines.length > 1 ? { head: lines[0], body: lines.slice(1).join("\n").trim() } : { head: "", body: text };
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -243,6 +276,17 @@ export function showRange(start: string, end: string): { start: string; end: str
   if (!a || !b) return null;
   if (a.h !== null && b.h !== null && a.d.getTime() === b.d.getTime()) return { start: showDate(start), end: clock(b.h, b.min) };
   return { start: showDate(start), end: showDate(end) };
+}
+/** A start and end as one line ("{start} to {end}"), or the one that is set; "" when neither. */
+export function rangeText(start: string, end: string, rangeLine: string): string {
+  const r = showRange(start, end);
+  return r ? fill(rangeLine, r) : showDate(start) || showDate(end);
+}
+/** What a post's preview shows under its title (POSTS[kind].dates.shows): an offer's end, an event's range; "" for none. */
+export function previewWhen(kind: Kind, d: Dates, line: { endsLine: string; rangeLine: string }): string {
+  const shows = POSTS[kind].dates?.shows;
+  if (shows === "range") return rangeText(d.start, d.end, line.rangeLine);
+  return shows === "ends" && showDate(d.end) ? fill(line.endsLine, { date: showDate(d.end) }) : "";
 }
 
 /** "{count} characters", with the count as a person counts. */
