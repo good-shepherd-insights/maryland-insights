@@ -21,7 +21,7 @@ describe("article images in Google's three shapes", () => {
 describe("Organization logo", () => {
   it("is a sized raster image at least 112x112 for the site's SVG logo", () => {
     const l = logoObject("https://marylandinsights.com/images/logo.svg") as any;
-    expect(l).toEqual({ "@type": "ImageObject", url: "https://marylandinsights.com/images/logo.png", width: 1200, height: 396 });
+    expect(l).toEqual({ "@type": "ImageObject", url: "https://marylandinsights.com/images/logo-wordmark.png", width: 1200, height: 396 });
     for (const f of Object.values(LOGO_FILES)) {
       expect(existsSync(`public${f.url}`)).toBe(true);
       const png = readFileSync(`public${f.url}`);

@@ -129,7 +129,7 @@ export function articleImages(src) {
 }
 
 /** Raster versions of SVG logos, with their sizes (Google's Organization logo guidance: a crawlable image at least 112x112). */
-export const LOGO_FILES = { "/images/logo.svg": { url: "/images/logo.png", width: 1200, height: 396 } };
+export const LOGO_FILES = { "/images/logo.svg": { url: "/images/logo-wordmark.png", width: 1200, height: 396 } };
 
 /** The Organization logo as an ImageObject with its size. */
 export function logoObject(src) {
