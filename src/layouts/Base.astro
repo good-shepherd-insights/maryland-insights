@@ -107,6 +107,9 @@ const canonical = seo.canonical ?? canonicalUrl(baseUrl, Astro.url.pathname);
 const shareTitle = seo.ogTitle ?? seo.title;
 const shareDescription = seo.ogDescription ?? seo.description;
 const shareImage = seo.ogImage ?? `${baseUrl}${getOpenGraphImagePath(notFound ? "/404" : Astro.url.pathname)}`;
+// Google robots meta: allow large image previews and full snippets on indexable pages
+// (developers.google.com/search/docs/crawling-indexing/robots-meta-tag). Noindex pages stay plain.
+const ROBOTS_EXTRAS = "max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 const documentLocale = siteSettings.locale?.replace("_", "-");
 
 ---
@@ -124,6 +127,7 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
       description={seo.description}
       canonical={canonical}
       noindex={seo.noindex}
+      robotsExtras={seo.noindex ? undefined : ROBOTS_EXTRAS}
       openGraph={{
         basic: {
           title: shareTitle,

@@ -37,7 +37,7 @@ export function buildHead({ seo, route }, site) {
   const graph = seo.items.length === 0 ? [] : [
     {
       "@type": org.type, "@id": orgId, name: org.name, legalName: org.legalName, url: `${base}/`, description: org.description,
-      logo: { "@type": "ImageObject", url: abs(org.logo) }, email: org.email, telephone: b.telephone,
+      logo: logoObject(abs(org.logo)), email: org.email, telephone: b.telephone,
       address: { "@type": "PostalAddress", streetAddress: b.streetAddress, addressLocality: b.addressLocality, addressRegion: b.addressRegion, postalCode: b.postalCode, addressCountry: b.addressCountry },
       contactPoint: org.contactPoints?.map((c) => ({ "@type": "ContactPoint", contactType: c.contactType, email: c.email, areaServed: areas(org.areaServed), availableLanguage: "English" })),
       areaServed: areas(org.areaServed), sameAs: site.socialLinks,
@@ -65,7 +65,7 @@ export function buildHead({ seo, route }, site) {
       } : undefined,
     }),
     schemaArticle: (i) => ({
-      "@type": "BlogPosting", "@id": `${url}#article`, headline: i.headline, description: seo.description, image: i.image ? [abs(i.image)] : undefined, url,
+      "@type": "BlogPosting", "@id": `${url}#article`, headline: i.headline, description: seo.description, image: i.image ? articleImages(abs(i.image)) : undefined, url,
       datePublished: seo.datePublished, dateModified: seo.dateModified ?? seo.datePublished, inLanguage: lang,
       author: i.author ? { "@type": "Person", name: i.author } : { "@id": orgId }, publisher: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
     }),
@@ -112,3 +112,29 @@ export const sitemapEntries = (pages, baseUrl) => new Map(pages.filter((p) => p.
   new URL(p.route, `${baseUrl}/`).toString().replace(/\/$/, ""),
   { exclude: p.seo.noindex || Boolean(p.seo.canonical), lastmod: p.lastmod },
 ]));
+
+/**
+ * A post's image in the three shapes Google's Article docs ask for (16:9, 4:3, 1:1), each as large as the
+ * source allows and never upscaled. Sanity CDN images are cropped by URL; others are listed as they are.
+ */
+export function articleImages(src) {
+  const m = /^(https:\/\/cdn\.sanity\.io\/images\/[^?]+-(\d+)x(\d+)\.[a-z]+)(\?.*)?$/i.exec(src ?? "");
+  if (!m) return src ? [src] : undefined;
+  const [, base, w0, h0] = m; const W = Number(w0), H = Number(h0);
+  return [[16, 9], [4, 3], [1, 1]].map(([a, b]) => {
+    let w = W, h = Math.round((W * b) / a);
+    if (h > H) { h = H; w = Math.round((H * a) / b); }
+    return { "@type": "ImageObject", url: `${base}?w=${w}&h=${h}&fit=crop`, width: w, height: h };
+  });
+}
+
+/** Raster versions of SVG logos, with their sizes (Google's Organization logo guidance: a crawlable image at least 112x112). */
+export const LOGO_FILES = { "/images/logo.svg": { url: "/images/logo-wordmark.png", width: 1200, height: 396 } };
+
+/** The Organization logo as an ImageObject with its size. */
+export function logoObject(src) {
+  if (!src) return undefined;
+  const u = new URL(src);
+  const r = LOGO_FILES[u.pathname];
+  return r ? { "@type": "ImageObject", url: `${u.origin}${r.url}`, width: r.width, height: r.height } : { "@type": "ImageObject", url: src };
+}
