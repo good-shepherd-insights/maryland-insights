@@ -1,0 +1,168 @@
+---
+// The /tools page's picture of each tool (board TLS-02-Tools): what an owner actually gets, drawn from
+// the site's own data and components, never a screenshot or share image. Example data is tagged.
+import GoogleMapsAttribution from "@/components/tools/shared/GoogleMapsAttribution.astro";
+import MapLegend from "@/components/tools/shared/MapLegend.astro";
+import ZipMap from "@/components/tools/shared/ZipMap.astro";
+import sitesFile from "@/data/tools/beps-sites.json";
+import zipNames from "@/data/tools/zip-names.json";
+import { LIMITS, THRESHOLD_SQFT, allowedTons, feeSchedule, siteOf, tableType, type SiteRow } from "@/lib/tools/beps-buildings/help";
+import { countyPayload } from "@/lib/tools/county";
+import { formatNumber } from "@/lib/tools/format";
+import outlets from "@/lib/tools/local-pr-angles/verified-all.json";
+import { gapCounts, gapOf, type Gap } from "@/lib/tools/local-seo-checks/gaps";
+import { ICONS } from "@/lib/tools/local-seo-checks/icons";
+import { countyInputs, rankZips } from "@/lib/tools/town-page-planner/planner";
+import { titleCase } from "@/lib/tools/map-labels";
+import { fill } from "@/lib/tools/text";
+
+type Props = { slug: string; words: Record<string, any>; exampleTag: string };
+const { slug, words: w, exampleTag } = Astro.props as Props;
+const n = (x: number) => formatNumber(x) ?? String(x);
+const towns = (zipNames as { data: Record<string, string> }).data;
+const town = (zip: string) => titleCase(towns[zip] ?? "");
+const FREDERICK = "021";
+
+// Local SEO / GBP Audit: the same example as the tool's own explainer (Frederick County, an example
+// roofer's Maps positions and pages).
+const EX: Record<string, [number | null, boolean]> = {
+  "21703": [2, true], "21714": [null, true], "21716": [null, false], "21717": [null, false],
+  "21718": [null, false], "21755": [1, false], "21758": [3, false], "21769": [15, true],
+};
+const GAP_COLOR: Record<Exclude<Gap, "off">, string> = { both: "var(--gold)", maps: "var(--tg-near)", page: "var(--white)", none: "var(--tg-none)" };
+const exGap = (zip: string) => gapOf({ zip, ok: true, rank: EX[zip][0] } as never, EX[zip][1] ? 1 : 0) as Exclude<Gap, "off">;
+const exFills = Object.fromEntries(Object.keys(EX).map((z) => [z, GAP_COLOR[exGap(z)]]));
+const exTags = Object.entries(EX).filter(([, [r]]) => r !== null).map(([zip, [r]]) => ({ zip, text: `#${r} ${town(zip)}`, short: `#${r}` }));
+const missing = gapCounts(Object.keys(EX).map(exGap)).none;
+const gapKey = (["both", "maps", "page", "none"] as const).map((g) => ({ color: GAP_COLOR[g], label: w[`legend${g[0].toUpperCase()}${g.slice(1)}`] }));
+
+// Service Area Page Planner: the real Frederick County plan, ranked by homes built before 1980.
+const plan = rankZips(countyInputs(countyPayload(FREDERICK)), "pre1980");
+const top = plan.ranked.slice(0, 5);
+const planFills = Object.fromEntries(top.map((z) => [z.zip, "var(--gold)"]));
+const planLabels = Object.fromEntries(top.map((z) => [z.zip, String(z.rank)]));
+
+// Google Post Generator: an offer running from today for 30 days (dates set when the page is built).
+const today = new Date();
+const ends = new Date(today.getTime() + 30 * 86_400_000);
+const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+
+// BEPS: a real record from the state's list, its office limit and the 2030 fee for an example figure.
+const row = (sitesFile as { data: { rows: SiteRow[] } }).data.rows.find((r) => r[0] === w.ubid);
+const site = row ? siteOf(row) : null;
+const limits = site ? LIMITS[tableType(site.use) ?? ""] ?? null : null;
+const sqft = site?.sqft ?? 0;
+const tons2030 = limits ? allowedTons(limits[0], sqft) : 0;
+const fee2030 = limits ? feeSchedule(limits, sqft, w.exampleTons)[0].fee : 0;
+const nextYear = today.getMonth() > 5 || (today.getMonth() === 5 && today.getDate() > 1) ? today.getFullYear() + 1 : today.getFullYear();
+const ruleShare = sqft ? Math.min(100, (THRESHOLD_SQFT / sqft) * 100) : 0;
+if (slug === "beps-covered-buildings" && (!site || !limits)) throw new Error(`/tools: BEPS example building ${w.ubid} is missing from the state's list or has no limit.`);
+
+// Local News Planner: Frederick County's verified places, one per kind.
+type Outlet = { jurisdiction: string; kind: string; org: string };
+const KINDS = ["news", "chamber", "econdev", "patch"];
+const cleanOrg = (o: Outlet) => (o.kind === "patch" ? "Patch: Frederick, MD" : o.org.replace(/\s*\([^)]*\)\s*$/, ""));
+const sendTo = KINDS.map((k) => (outlets as { verified: Outlet[] }).verified.find((o) => o.jurisdiction === "Frederick County" && o.kind === k && (k === "patch" ? /frederick-md/.test(o.org) : !/\(/.test(o.org) || /FCOED/.test(o.org))))
+  .filter((o): o is Outlet => Boolean(o)).map((o) => ({ name: cleanOrg(o), kind: w.kinds?.[o.kind] ?? "" }));
+const icon = (d: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path d="${d}"/></svg>`;
+---
+
+<div class:list={["tg", `tg-${slug}`]}>
+  {slug === "local-seo-gbp-audit" && (
+    <>
+      <p class="tg-tag">{exampleTag}</p>
+      <div class="tg-audit">
+        <div class="tg-box">
+          <p class="tg-biz"><Fragment set:html={icon(ICONS.mapPin)} />{w.business}</p>
+          <ZipMap fips={FREDERICK} fills={exFills} tags={exTags} width={600} label={w.mapLabel} />
+        </div>
+        <div class="tg-audit-side">
+          <p class="tg-stat"><span>{missing} of {Object.keys(EX).length}</span><strong>{w.statLabel}</strong></p>
+          <MapLegend items={gapKey} />
+          <p class="tg-note">{w.note}</p>
+          <GoogleMapsAttribution />
+        </div>
+      </div>
+    </>
+  )}
+
+  {slug === "service-area-page-planner" && (
+    <>
+      <p class="tg-tag">{exampleTag}</p>
+      <div class="tg-plan">
+        <div class="tg-box"><ZipMap fips={FREDERICK} fills={planFills} labels={planLabels} width={340} towns={false} label={w.mapLabel} /></div>
+        <div class="tg-box tg-list">
+          <p class="tg-list-h"><strong>{w.listTitle}</strong><span>{w.listMeasure}</span></p>
+          <ol>{top.map((z) => <li><span>{z.rank}. {town(z.zip)} {z.zip}</span><strong>{n(z.value)}</strong></li>)}</ol>
+        </div>
+      </div>
+      <p class="tg-note">{w.note}</p>
+    </>
+  )}
+
+  {slug === "google-post-generator" && (
+    <>
+      <p class="tg-tag">{exampleTag}</p>
+      <div class="tg-phone">
+        <p class="tg-tabs">{w.tabs.map((x: string, i: number) => <span class:list={[{ "is-on": i === 1 }]}>{x}</span>)}</p>
+        <p class="tg-post-head"><span class="tg-avatar" aria-hidden="true">{w.business[0]}</span><span><strong>{w.business}</strong><small>{w.kind}</small></span></p>
+        <p class="tg-photo"><Fragment set:html={icon(ICONS.camera)} />{w.photo}</p>
+        <div class="tg-post-body">
+          <strong>{w.offerTitle}</strong>
+          <small>{day(today)} to {day(ends)}</small>
+          <p>{w.offerText}</p>
+          <span class="tg-post-btn">{w.button}</span>
+        </div>
+      </div>
+      <p class="tg-note">{w.note}</p>
+    </>
+  )}
+
+  {slug === "beps-covered-buildings" && site && limits && (
+    <>
+      <p class="tg-tag">{exampleTag}</p>
+      <div class="tg-box tg-beps">
+        <p class="tg-beps-h"><small>{w.matchLabel}</small><strong>{site.address && titleCase(site.address)}, {site.city && titleCase(site.city)} {site.zip}</strong></p>
+        <p class="tg-verdict"><Fragment set:html={icon(ICONS.checkCircle)} />{w.verdict}</p>
+        <dl>
+          <div><dt>{w.useLabel}</dt><dd>{site.use}</dd></div>
+          <div class="tg-bar-row"><dt>{w.ruleLabel}</dt><dd>{fill(w.listedLabel, { sqft: n(sqft) })}</dd>
+            <span class="tg-bar" aria-hidden="true"><span style={`left:${ruleShare}%`}></span></span></div>
+          <div><dt>{w.nextLabel}</dt><dd>{fill(w.next, { year: String(nextYear) })}</dd></div>
+          <div><dt>{w.limitLabel}</dt><dd>{fill(w.limit, { tons: formatNumber(tons2030, 1) ?? String(tons2030) })}</dd></div>
+          <div><dt>{fill(w.feeLabel, { tons: String(w.exampleTons) })}</dt><dd>{fill(w.fee, { fee: `$${n(Math.round(fee2030))}` })}</dd></div>
+        </dl>
+      </div>
+      <p class="tg-note">{fill(w.note, { tons: String(w.exampleTons) })}</p>
+    </>
+  )}
+
+  {slug === "annual-report-deadlines" && (
+    <>
+      <ol class="tg-time">
+        {w.steps.map(([when, what]: [string, string], i: number) => (
+          <li class:list={[{ "is-due": i === 1, "is-ext": i === 2, "is-bad": i >= 3 }]}><strong>{when}</strong><span>{what}</span></li>
+        ))}
+      </ol>
+      <p class="tg-note">{w.note}</p>
+    </>
+  )}
+
+  {slug === "local-news-planner" && (
+    <>
+      <p class="tg-tag">{exampleTag}</p>
+      <div class="tg-news">
+        <article class="tg-box tg-release">
+          <small>{w.kicker}</small>
+          <strong>{w.headline}</strong>
+          <p>{w.body}</p>
+          <small>{w.contact}</small>
+        </article>
+        <div class="tg-box tg-send">
+          <p class="tg-list-h"><strong>{w.sendTo}</strong></p>
+          <ul>{sendTo.map((o) => <li><Fragment set:html={icon(ICONS.newspaper)} /><span><strong>{o.name}</strong><small>{o.kind}</small></span></li>)}</ul>
+        </div>
+      </div>
+    </>
+  )}
+</div>

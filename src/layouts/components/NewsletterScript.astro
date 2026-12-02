@@ -25,10 +25,19 @@
       successIcon?.classList.toggle("hidden", !enabled);
     };
 
+    // The button stays off until the privacy box is ticked, and turns off again if it is unticked.
+    const setSubmitEnabled = (enabled: boolean) => {
+      if (!submit) return;
+      submit.disabled = !enabled;
+      submit.setAttribute("aria-disabled", String(!enabled));
+    };
+
     const updateNewsletterState = () => {
+      const agreed = consent ? consent.checked : true;
       if (hint) {
-        hint.style.display = consent?.checked === true ? "none" : "block";
+        hint.style.display = agreed ? "none" : "block";
       }
+      setSubmitEnabled(agreed);
       setSuccessIcon(false);
     };
 
@@ -47,18 +56,19 @@
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: new FormData(newsletterForm).get("email") }),
+        body: JSON.stringify({ email: new FormData(newsletterForm).get("email"), consent: consent ? consent.checked : false }),
       }).catch(() => null);
 
       if (res?.ok) {
         newsletterForm.reset();
+        setSubmitEnabled(false);
         setSuccessIcon(true);
         setHint(newsletterForm.dataset.uiSubscribed ?? "", "success");
       } else {
+        setSubmitEnabled(consent ? consent.checked : true);
         setSuccessIcon(false);
         setHint(newsletterForm.dataset.uiFailed ?? "", "error");
       }
-      if (submit) submit.disabled = false;
     });
     updateNewsletterState();
   });
