@@ -46,7 +46,8 @@
 .tp .tg .tg-biz { display:flex; align-items:center; gap:6px; font-size:14px; color:var(--mut); margin-bottom:6px; }
 .tg-biz svg { width:18px; height:18px; color:var(--red); }
 .tg .mkey { margin-top:0; }
-.tg-plan { display:grid; gap:12px; }
+.tg-plan, .tg-audit { display:grid; gap:12px; }
+.tg-audit-side { display:grid; gap:12px; align-content:start; }
 .tp .tg .tg-list-h { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:15px; border-bottom:2px solid var(--ink); padding-bottom:8px; }
 .tg-list-h span { color:var(--mut); }
 .tg-list ol { list-style:none; padding:0; }
@@ -104,11 +105,18 @@
   .tp-hero { padding-top:100px; }
   .tp-hero-in { padding-block:112px 72px; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:56px; align-items:start; }
   .tp-tools > .hp-in { padding-block:72px; }
-  .tp-tool { grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:52px; align-items:center; padding:56px 0; }
+  /* Text starts level with the top of its picture; pictures are capped so a row stays about 640px tall. */
+  .tp-tool { grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:52px; align-items:start; padding:56px 0; }
+  .tg-local-seo-gbp-audit .tg-box { padding:10px 12px; }
+  .tg-local-seo-gbp-audit .tg-stat span { font-size:48px; }
+  .tp .tg .tg-photo { min-height:80px; }
+  .tg-time li { padding-block:6px; }
   .tp-tool.is-flip { grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); }
   .tp-tool.is-flip .tp-pic { order:2; }
   .tp-pic { padding:28px; }
-  .tg-plan { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+  .tg-plan { grid-template-columns:minmax(0,310px) minmax(0,1fr); align-items:start; }
+  .tg-audit { grid-template-columns:minmax(0,360px) minmax(0,1fr); align-items:start; }
+  .tg-local-seo-gbp-audit .mkey { display:grid; gap:8px; }
   .tg-news { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:start; }
   .tp-more > .hp-in { padding-block:72px; }
   .tp-site { grid-template-columns:320px minmax(0,1fr); gap:36px; align-items:start; }

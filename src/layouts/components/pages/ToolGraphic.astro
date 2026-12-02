@@ -71,14 +71,18 @@ const icon = (d: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path
   {slug === "local-seo-gbp-audit" && (
     <>
       <p class="tg-tag">{exampleTag}</p>
-      <p class="tg-stat"><span>{missing} of {Object.keys(EX).length}</span><strong>{w.statLabel}</strong></p>
-      <div class="tg-box">
-        <p class="tg-biz"><Fragment set:html={icon(ICONS.mapPin)} />{w.business}</p>
-        <ZipMap fips={FREDERICK} fills={exFills} tags={exTags} width={600} label={w.mapLabel} />
+      <div class="tg-audit">
+        <div class="tg-box">
+          <p class="tg-biz"><Fragment set:html={icon(ICONS.mapPin)} />{w.business}</p>
+          <ZipMap fips={FREDERICK} fills={exFills} tags={exTags} width={600} label={w.mapLabel} />
+        </div>
+        <div class="tg-audit-side">
+          <p class="tg-stat"><span>{missing} of {Object.keys(EX).length}</span><strong>{w.statLabel}</strong></p>
+          <MapLegend items={gapKey} />
+          <p class="tg-note">{w.note}</p>
+          <GoogleMapsAttribution />
+        </div>
       </div>
-      <MapLegend items={gapKey} />
-      <p class="tg-note">{w.note}</p>
-      <GoogleMapsAttribution />
     </>
   )}
 
