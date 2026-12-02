@@ -14,6 +14,7 @@ import { canonicalUrl } from "@/lib/seo/ids";
 import { loadNotFoundSeo, loadSeo } from "@/lib/seo/load";
 import JsonLd from "@/components/JsonLd.astro";
 import { getOpenGraphImagePath } from "@/lib/seo/openGraphImagePath";
+import { withPageImage } from "@/lib/seo/graph.mjs";
 import { getSiteSettings } from "@/lib/sanity/queries";
 
 // font families
@@ -139,6 +140,8 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
           alt: shareTitle,
           width: siteSettings.metaImageWidth,
           height: siteSettings.metaImageHeight,
+          secureUrl: shareImage.startsWith("https://") ? shareImage : undefined,
+          type: /\.png(\?|$)/i.test(shareImage) ? "image/png" : /\.jpe?g(\?|$)/i.test(shareImage) ? "image/jpeg" : /\.webp(\?|$)/i.test(shareImage) ? "image/webp" : undefined,
         },
         article: og_type === "article" ? {
           publishedTime: date_published,
@@ -184,7 +187,7 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
       }}
     />
 
-    {seo.graph.length > 0 && <JsonLd graph={seo.graph} />}
+    {seo.graph.length > 0 && <JsonLd graph={withPageImage(seo.graph, { url: shareImage, width: siteSettings.metaImageWidth, height: siteSettings.metaImageHeight })} />}
 
     <meta name="generator" content={Astro.generator} />
 

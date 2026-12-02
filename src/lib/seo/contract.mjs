@@ -91,7 +91,8 @@ export const JSON_LD_ITEMS = {
     fields: {
       enabled,
       serviceType: { type: "template", max: 80, description: "Plain category. {title} uses the page's own title.", example: "Local search engine optimization" },
-      areaServed: { ...area, description: "Leave empty to use the organization's areas." },
+      audience: { type: "template", max: 120, description: "Who the service is for, in the page's own words (a BusinessAudience). {title} uses the page's own title.", example: "Agencies serving Maryland businesses" },
+      areaServed: { ...area, description: "Leave empty to use the organization's areas plus the counties the page's service-area section names." },
     },
     required: ["serviceType"],
   },
@@ -167,6 +168,13 @@ export const SITE_FIELDS = {
       description: { type: "text", required: true, min: 50, max: 300, description: "What the company does and for whom." },
       logo: { type: "path", required: true, description: "Logo path or https URL, at least 112x112." },
       email: { type: "email", description: "Public contact email." },
+      contactPoints: {
+        type: "list", max: 5, description: "Who to contact for what (ContactPoint). Each uses the organization's areas and English.",
+        fields: {
+          contactType: { type: "string", required: true, options: ["sales", "customer support"], description: "What this contact is for." },
+          email: { type: "email", required: true, description: "Email for this contact." },
+        },
+      },
       areaServed: area,
     },
   },

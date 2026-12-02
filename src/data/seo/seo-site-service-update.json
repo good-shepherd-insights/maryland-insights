@@ -1,0 +1,9 @@
+{
+  "_note": "Changes loaded into the live seo-site document (2026-12-02) for complete service-page structured data. organization.contactPoints adds the sales contact (the page CTAs' address) beside support; the servicePage default's schemaService gains audience, the page's own wording ('… for Agencies Serving Maryland Businesses'). Everything else on the service pages' Service node (offer catalog, counties, image) comes from each page's own content at build time.",
+  "documentId": "seo-site",
+  "organization.contactPoints": [
+    { "_key": "sales", "contactType": "sales", "email": "sales@marylandinsights.com" },
+    { "_key": "support", "contactType": "customer support", "email": "support@marylandinsights.com" }
+  ],
+  "servicePage.schemaService.audience": "Agencies serving Maryland businesses"
+}
