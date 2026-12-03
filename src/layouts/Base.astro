@@ -186,7 +186,13 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
           { name: "author", content: siteSettings.metaAuthor }
         ],
         link: [
-          { rel: "shortcut icon", href: siteSettings.favicon },
+          // Brand icon set at stable root paths (public/): Google's favicon guidelines want rel="icon",
+          // a square image in a multiple of 48px and a crawlable URL; browsers also try /favicon.ico.
+          { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+          { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+          { rel: "icon", href: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+          { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+          { rel: "manifest", href: "/site.webmanifest" },
           { rel: "security", href: "/.well-known/security.txt" },
           { rel: "search", type: "application/opensearchdescription+xml", title: siteSettings.siteTitle, href: "/opensearch.xml" },
           ...(head_links as any[])
