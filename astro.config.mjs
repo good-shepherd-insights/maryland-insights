@@ -37,6 +37,21 @@ const seoEntries = sitemapEntries(seo.pages, seoData.site.seoUrl);
 const seoEntry = (url) => seoEntries.get(url.replace(/\/$/, ""));
 
 // https://astro.build/config
+// PostHog error tracking source maps (https://posthog.com/docs/error-tracking/upload-source-maps/vite).
+// Only when a personal API key with error-tracking write access and the project ID are set (Vercel
+// Production), so every other build is unchanged. Maps are deleted after upload, never served.
+const posthogSourceMaps =
+  process.env.POSTHOG_PERSONAL_API_KEY && process.env.POSTHOG_PROJECT_ID
+    ? [
+        (await import("@posthog/rollup-plugin")).default({
+          personalApiKey: process.env.POSTHOG_PERSONAL_API_KEY,
+          projectId: process.env.POSTHOG_PROJECT_ID,
+          host: "https://us.i.posthog.com",
+          sourcemaps: { enabled: true, deleteAfterUpload: true },
+        }),
+      ]
+    : [];
+
 export default defineConfig({
   site: config.site.base_url ? config.site.base_url : "http://examplesite.com",
   base: config.site.base_path ? config.site.base_path : "/",
@@ -47,7 +62,7 @@ export default defineConfig({
   vite: {
     // Social cards are drawn at build, so their addresses change at build and not between.
     define: { __CARD_BUILD__: JSON.stringify(Date.now().toString(36)) },
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), ...posthogSourceMaps],
     server: {
       allowedHosts: [
         "mouthwatering-hettie-openairish.ngrok-free.dev",
