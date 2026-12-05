@@ -1,15 +1,78 @@
 ---
-// PostHog Tracker initialization component
+/**
+ * Loads PostHog with the official web snippet, as PostHog's Astro guide sets it up for ClientRouter
+ * (https://posthog.com/docs/libraries/astro): `is:inline`, a `window.__posthog_initialized` guard and
+ * `capture_pageview: 'history_change'`. The snippet downloads PostHog only when this component renders,
+ * which is only when a project key is set and the build is production (or local with a dev key), so
+ * preview deployments and keyless builds load nothing. The site's code talks to PostHog only through
+ * src/lib/analytics (see docs/ANALYTICS.md).
+ *
+ * Options, each as documented:
+ * - api_host / ui_host: reverse proxy, https://posthog.com/docs/advanced/proxy/cloudflare
+ * - defaults, capture_pageview, person_profiles, custom_blocked_useragents, before_send:
+ *   https://posthog.com/docs/libraries/js/config and https://posthog.com/docs/libraries/js/usage
+ * - cookieless_mode 'on_reject', opt_out_capturing_persistence_type 'cookie' (consent shared with
+ *   seo-fundamentals.marylandinsights.com): https://posthog.com/docs/privacy/data-collection
+ * - disable_session_recording + session_recording masking: https://posthog.com/docs/session-replay/privacy
+ *   and https://posthog.com/docs/session-replay/how-to-control-which-sessions-you-record
+ * - recordBody / recordHeaders false: https://posthog.com/docs/session-replay/network-recording
+ * - capture_exceptions: https://posthog.com/docs/error-tracking/installation/web
+ */
+import trackingConfig from "@/config/tracking.json";
+
+const key = (import.meta.env.PUBLIC_POSTHOG_KEY || import.meta.env.PUBLIC_POSTHOG_API_KEY || "").trim();
+const onVercel = !!process.env.VERCEL;
+const allowed = key && (!onVercel || process.env.VERCEL_ENV === "production");
+const config = trackingConfig.tracking.posthog;
+const apiHost = import.meta.env.PUBLIC_POSTHOG_API_HOST || config.api_host;
+const uiHost = config.ui_host;
 ---
 
-<script>
-  import { initPostHog, posthog } from '@/lib/analytics/posthog';
-  
-  // Safely initialize the singleton on the client
-  initPostHog();
+{allowed && (
+  <script is:inline define:vars={{ key, apiHost, uiHost }}>
+    if (!window.__posthog_initialized) {
+      window.__posthog_initialized = true;
 
-  // Hook telemetry capture into Astro's SPA lifecycle flawlessly
-  document.addEventListener('astro:page-load', () => {
-    posthog.capture('$pageview');
-  });
-</script>
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+      // Email addresses never leave the browser in URLs or error messages.
+      var scrub = function (value) {
+        if (typeof value === "string") return value.replace(/[A-Z0-9._%+-]+(?:@|%40)[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]");
+        if (Array.isArray(value)) return value.map(scrub);
+        if (value && typeof value === "object") {
+          var out = {};
+          for (var k in value) out[k] = scrub(value[k]);
+          return out;
+        }
+        return value;
+      };
+      var urlish = /url|href|referrer|pathname/i;
+
+      posthog.init(key, {
+        api_host: apiHost,
+        ui_host: uiHost,
+        defaults: "2026-08-30",
+        capture_pageview: "history_change",
+        person_profiles: "identified_only",
+        cookieless_mode: "on_reject",
+        opt_out_capturing_persistence_type: "cookie",
+        disable_session_recording: true,
+        session_recording: { maskAllInputs: true, maskTextSelector: "*", recordBody: false, recordHeaders: false },
+        capture_exceptions: true,
+        custom_blocked_useragents: ["Chrome-Lighthouse"],
+        before_send: function (event) {
+          if (!event) return null;
+          var props = event.properties || {};
+          for (var k in props) {
+            if (urlish.test(k) || k === "$exception_list") props[k] = scrub(props[k]);
+          }
+          return event;
+        },
+        loaded: function () {
+          window.__mi_posthog_loaded = true;
+          window.dispatchEvent(new Event("mi:posthog-loaded"));
+        },
+      });
+    }
+  </script>
+)}
