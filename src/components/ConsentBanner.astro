@@ -1,0 +1,65 @@
+---
+/**
+ * The consent banner. It shows only when analytics is running (a PostHog key is set) and the visitor
+ * hasn't answered; its buttons call setConsent() in src/lib/analytics, which drives PostHog's built-in
+ * consent (https://posthog.com/docs/privacy/data-collection). A browser sending Global Privacy Control
+ * is answered "Decline" automatically. The footer's "Privacy choices" button reopens it. Accept and
+ * Decline are the same size and weight, so neither is the easy default.
+ */
+import copy from "@/config/consent.json";
+---
+
+<section class="cb" data-consent-banner role="dialog" aria-modal="false" aria-labelledby="cb-label" hidden>
+  <h2 id="cb-label" class="cb-label">{copy.label}</h2>
+  <p class="cb-text">{copy.text} <a href={copy.policyUrl}>{copy.policyText}</a></p>
+  <div class="cb-actions">
+    <button type="button" class="cb-btn" data-consent="granted">{copy.accept}</button>
+    <button type="button" class="cb-btn" data-consent="denied">{copy.decline}</button>
+  </div>
+</section>
+
+<style>
+  .cb { position:fixed; z-index:60; left:16px; right:16px; bottom:16px; box-sizing:border-box; max-width:520px; padding:18px 20px 20px; background:#FAF7F2; color:#121212; border:2px solid #121212; border-radius:0; font-size:16px; line-height:1.5; }
+  .cb[hidden] { display:none; }
+  .cb-label { margin:0 0 6px; font:800 19px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing:-.02em; color:inherit; }
+  .cb-text { margin:0; max-width:none; color:inherit; font-size:15px; }
+  .cb-text a { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .cb-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .cb-btn { min-height:48px; padding:0 16px; font:700 16px/1 inherit; font-family:inherit; border:2px solid #121212; border-radius:0; background:#121212; color:#fff; cursor:pointer; }
+  .cb-btn:hover { background:#FFC20E; color:#121212; }
+  .cb-btn:focus-visible, .cb-text a:focus-visible { outline:3px solid #D9651A; outline-offset:2px; }
+  @media (min-width:768px) { .cb { left:24px; right:auto; bottom:24px; } }
+</style>
+
+<script>
+  import { analyticsActive, getConsent, initAnalytics, onConsentChange, setConsent } from "@/lib/analytics";
+  import { posthogAdapter } from "@/lib/analytics/adapters/posthog.client";
+  import { consoleAdapter } from "@/lib/analytics/adapters/console";
+
+  const banner = () => document.querySelector<HTMLElement>("[data-consent-banner]");
+
+  function sync(forceOpen = false): void {
+    const el = banner();
+    const active = analyticsActive();
+    document.querySelectorAll<HTMLElement>("[data-consent-open]").forEach((b) => { b.hidden = !active; });
+    if (el) el.hidden = !active || (!forceOpen && getConsent() !== "pending");
+  }
+
+  // Bundled module scripts run once per visit, even with view transitions; the listeners live on document.
+  initAnalytics(posthogAdapter() ?? (import.meta.env.DEV ? consoleAdapter() : null));
+  onConsentChange(() => sync());
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element | null;
+    const answer = target?.closest<HTMLElement>("[data-consent]")?.dataset.consent;
+    if (answer === "granted" || answer === "denied") {
+      setConsent(answer);
+      sync();
+      return;
+    }
+    if (target?.closest("[data-consent-open]")) {
+      sync(true);
+      banner()?.querySelector<HTMLElement>("[data-consent]")?.focus();
+    }
+  });
+  document.addEventListener("astro:page-load", () => sync());
+</script>

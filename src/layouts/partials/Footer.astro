@@ -5,6 +5,7 @@ import { getHomePage, getHomeRedesign, getSiteSettings } from "@/lib/sanity/quer
 import { homeCopy } from "@/lib/home/copy";
 import { markdownify } from "@/lib/utils/textConverter";
 import FlagBand from "@/components/home/FlagBand.astro";
+import consent from "@/config/consent.json";
 import "@/styles/footer.css";
 
 const { newsletter } = Astro.props as { newsletter?: any };
@@ -65,6 +66,7 @@ const year = (t: string) => t.replace("{year}", String(new Date().getFullYear())
     <div class="hp-footer-end">
       <ul>{(settings?.socialLinks ?? []).map((s: any) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{names[s.platform] ?? s.platform}</a></li>)}</ul>
       <p set:html={markdownify(year(settings?.copyright ?? ""))} />
+      <button type="button" class="hp-footer-choice" data-consent-open hidden>{consent.footerLink}</button>
       <p>{newsletter?.logoAttribution} <a href={newsletter?.logoAttributionUrl} target="_blank" rel="noopener noreferrer">{newsletter?.logoAttributionLink}</a></p>
     </div>
   </div>

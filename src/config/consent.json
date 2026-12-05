@@ -1,0 +1,9 @@
+{
+  "label": "Privacy choice",
+  "text": "We count visits with PostHog. Accept and we also set a cookie and may record how pages are used, with all text and typing hidden. Decline and we only count the visit, storing nothing on your device.",
+  "policyText": "Privacy policy",
+  "policyUrl": "/privacy-policy",
+  "accept": "Accept",
+  "decline": "Decline",
+  "footerLink": "Privacy choices"
+}
