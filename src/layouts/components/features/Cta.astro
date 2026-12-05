@@ -1,4 +1,5 @@
 ---
+import { ctaTarget } from "@/lib/analytics/cta";
 // "Partner with us" style button used by every feature section.
 interface Props {
   cta?: { label?: string; link?: string } | null;
@@ -8,4 +9,4 @@ interface Props {
 }
 const { cta, variant = "btn-y", style, class: extra } = Astro.props;
 ---
-{cta?.label && cta?.link && <a class={`btn ${variant}${extra ? ` ${extra}` : ""}`} href={cta.link} style={style}>{cta.label}</a>}
+{cta?.label && cta?.link && <a class={`btn ${variant}${extra ? ` ${extra}` : ""}`} href={cta.link} style={style} data-track="cta_click" data-track-cta-location="feature_section" data-track-cta-target={ctaTarget(cta.link)}>{cta.label}</a>}

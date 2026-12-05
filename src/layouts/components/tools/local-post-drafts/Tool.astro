@@ -157,7 +157,7 @@ const props = {
             <p class="rd-note rd-strong" hidden data-lpd-not-listed>{t.notListed}</p>
             <p class="rd-note" data-lpd-after-hint>{t.formAfterHint}</p>
           </div>
-          <button type="submit" class="rd-btn" data-lpd-write>{t.writeButton}</button>
+          <button type="submit" class="rd-btn" data-lpd-write data-track="tool_lookup_submit" data-track-tool-slug="google-post-generator">{t.writeButton}</button>
           <button type="button" class="rd-link" hidden data-lpd-not-yours>{t.notYours}</button>
           <p class="tl-vh" role="status" aria-live="polite" data-lpd-status></p>
         </form>
@@ -203,7 +203,7 @@ const props = {
   </section>
 
   <!-- GPG3-03b/c/d Your post: one type shown at a time -->
-  <section class="rd-sec rd-rule rd-cream" aria-label={t.chooseLabel} hidden data-lpd-results>
+  <section class="rd-sec rd-rule rd-cream" aria-label={t.chooseLabel} hidden data-lpd-results data-ph-no-autocapture data-track-view="tool_result_view" data-track-tool-slug="google-post-generator">
     <div class="hp-in">
       {panels.map((p, i) => {
         const Fold = p.fold ? "details" : "div";

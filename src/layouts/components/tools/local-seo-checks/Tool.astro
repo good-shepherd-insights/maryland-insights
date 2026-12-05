@@ -157,7 +157,7 @@ const props = {
 
         <!-- After the ZIP Codes on a phone, so they are seen before the audit runs; beside them on a wide screen. -->
         <div class="gpa-actions" hidden data-gpa-actions>
-          <button type="submit" class="gpa-btn gpa-btn-ink" data-gpa-run>{t.runButton}</button>
+          <button type="submit" class="gpa-btn gpa-btn-ink" data-gpa-run data-track="tool_lookup_submit" data-track-tool-slug="local-seo-gbp-audit">{t.runButton}</button>
           <button type="button" class="gpa-link gpa-not-yours" data-gpa-not-yours>{t.notYours}</button>
           <ToolStatus id="gpa-status" class="tl-status-show" messages={{ loading: t.scanLoading, error: t.scanError }} />
         </div>
@@ -214,7 +214,7 @@ const props = {
     </div>
   </section>
 
-  <div class="gpa-results tl-results" hidden data-gpa-results>
+  <div class="gpa-results tl-results" hidden data-gpa-results data-ph-no-autocapture data-track-view="tool_result_view" data-track-tool-slug="local-seo-gbp-audit">
     <!-- GPAM-03 Overview -->
     <section class="gpa-sec gpa-sand" aria-labelledby="gpa-over-h">
       <div class="hp-in">

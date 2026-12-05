@@ -1,4 +1,5 @@
 ---
+import { ctaTarget } from "@/lib/analytics/cta";
 import Logo from "@/layouts/components/Logo.astro";
 import { navTile } from "@/lib/navTiles";
 import { getSiteSettings, getPartnerCta } from "@/lib/sanity/queries";
@@ -135,7 +136,7 @@ const { ui } = Astro.props as Props;
       {
         navigation_button.enable && (
           <li class="nav-menu-cta">
-            <a class="nav-cta" href={navigation_button.link} target={isExternal(navigation_button.link) ? "_blank" : undefined}>
+            <a class="nav-cta" data-track="cta_click" data-track-cta-location="header_menu" data-track-cta-target={ctaTarget(navigation_button.link)} href={navigation_button.link} target={isExternal(navigation_button.link) ? "_blank" : undefined}>
               {navigation_button.label}
             </a>
           </li>
@@ -144,7 +145,7 @@ const { ui } = Astro.props as Props;
     </ul>
     {
       navigation_button.enable && (
-        <a class="nav-cta nav-bar-cta" href={navigation_button.link} target={isExternal(navigation_button.link) ? "_blank" : undefined}>
+        <a class="nav-cta nav-bar-cta" data-track="cta_click" data-track-cta-location="header" data-track-cta-target={ctaTarget(navigation_button.link)} href={navigation_button.link} target={isExternal(navigation_button.link) ? "_blank" : undefined}>
           {navigation_button.label}
         </a>
       )
