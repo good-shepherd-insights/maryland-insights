@@ -1,4 +1,5 @@
 ---
+import { ctaTarget } from "@/lib/analytics/cta";
 import { markdownify, slugify } from "@/lib/utils/textConverter";
 
 type Tier = {
@@ -100,7 +101,7 @@ const recommendedLabel = (tier: Tier): string =>
                     <p data-waitlist-status aria-live="polite" hidden></p>
                   </form>
                 )}
-                {!tier.collectEmail && tier.ctaLabel && tier.ctaHref && <a href={tier.ctaHref} class="hp-btn hp-btn-ink sp-btn">{tier.ctaLabel}</a>}
+                {!tier.collectEmail && tier.ctaLabel && tier.ctaHref && <a href={tier.ctaHref} class="hp-btn hp-btn-ink sp-btn" data-track="cta_click" data-track-cta-location="pricing" data-track-cta-target={ctaTarget(tier.ctaHref)}>{tier.ctaLabel}</a>}
               </div>
               {tier.includes.length > 0 && <div class="sp-tier-b"><p class="sp-h3">{ui?.includedLabel}</p><ul class="sp-checks sp-checks-gold">{tier.includes.map((item) => <li class="on"><span set:html={markdownify(item)} /></li>)}</ul></div>}
               {tier.excludes.length > 0 && <div class="sp-tier-b"><p class="sp-h3">{ui?.notIncludedLabel}</p><ul class="sp-checks">{tier.excludes.map((item) => <li><span set:html={markdownify(item)} /></li>)}</ul></div>}

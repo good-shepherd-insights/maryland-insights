@@ -10,8 +10,8 @@
     },
     "posthog": {
       "enable": true,
-      "api_key": "",
-      "api_host": "https://server.marylandinsights.com"
+      "api_host": "https://server.marylandinsights.com",
+      "ui_host": "https://us.posthog.com"
     }
   }
 }

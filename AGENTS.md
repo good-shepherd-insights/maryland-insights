@@ -73,3 +73,7 @@ Read `docs/LOOKUPS.md` before adding or changing any lookup (business search, re
 
 Some pages and tools are archived: kept in `archive/` for a later rebuild but never built, routed, listed or indexed. Read `docs/ARCHIVE.md` before touching anything in `archive/` or the `ARCHIVED` list in `src/lib/seo/pages.mjs`.
 
+
+## Analytics
+
+Read `docs/ANALYTICS.md` before adding tracking. Send every event through `track()` (browser, `@/lib/analytics`) or the server module; never import `posthog-js`/`posthog-node` or use `window.posthog` outside the adapters. New events go in `src/lib/analytics/events.ts` first.

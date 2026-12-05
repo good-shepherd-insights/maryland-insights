@@ -3,6 +3,7 @@ import TwSizeIndicator from "@/components/TwSizeIndicator.astro";
 import theme from "@/config/theme.json";
 import trackingConfig from "@/config/tracking.json";
 import TrackingManager from "../components/tracking/TrackingManager.astro";
+import ConsentBanner from "@/components/ConsentBanner.astro";
 import Footer from "@/partials/Footer.astro";
 import Header from "@/partials/Header.astro";
 import "@/styles/main.css";
@@ -270,6 +271,7 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
       </svg>
     </button>
     <Footer newsletter={footerNewsletter} />
+    <ConsentBanner />
 
     <script>
       import Lenis from "lenis";

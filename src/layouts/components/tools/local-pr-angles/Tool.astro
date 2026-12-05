@@ -208,13 +208,13 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
           </details>
           <p class="tl-err" data-lpa-summary tabindex="-1"></p>
           <noscript><p class="tl-note">{t.noScript}</p></noscript>
-          <button type="submit" class="lpa-btn lpa-btn-ink" data-lpa-build hidden>{t.buildButton}</button>
+          <button type="submit" class="lpa-btn lpa-btn-ink" data-lpa-build hidden data-track="tool_lookup_submit" data-track-tool-slug="local-news-planner">{t.buildButton}</button>
         </div>
       </div>
     </form>
   </section>
 
-  <section class="lpa-sec lpa-tone-sand lpa-report" aria-labelledby="lpa-report-h" data-lpa-report hidden>
+  <section class="lpa-sec lpa-tone-sand lpa-report" aria-labelledby="lpa-report-h" data-lpa-report hidden data-ph-no-autocapture data-track-view="tool_result_view" data-track-tool-slug="local-news-planner">
     <div class="hp-in">
       <h2 class="lpa-h2" id="lpa-report-h" tabindex="-1">{rpA}<mark>{rpM}</mark>{rpB}</h2>
       <div class="lpa-report-grid">

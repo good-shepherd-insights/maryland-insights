@@ -3,6 +3,7 @@
 // per free tool (what it does, why it helps, a real picture of what it gives, Open <tool>), then the
 // two outside sites. Tool names, links, button words and the outside sites' words come from Sanity
 // (toolsPage, toolsGrid, integration cards); the page's own copy is src/data/tools/tools-page.json.
+import { ctaTarget } from "@/lib/analytics/cta";
 import ClosingSection from "@/components/pages/Closing.astro";
 import Questions from "@/components/pages/Questions.astro";
 import ToolGraphic from "@/components/pages/ToolGraphic.astro";
@@ -92,7 +93,7 @@ const icon = (d: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><path
                 <p class="tp-what">{w.what}</p>
                 <p class="tp-why-h">{copy.tools.whyLabel}</p>
                 <ul class="tp-why">{w.why.map((x: string) => <li><Fragment set:html={icon(ICONS.checkCircle)} /><span>{x}</span></li>)}</ul>
-                <a class="tp-btn" href={t.link}>{labelFor(t)}</a>
+                <a class="tp-btn" href={t.link} data-track="cta_click" data-track-cta-location="tools_page" data-track-cta-target={ctaTarget(t.link)}>{labelFor(t)}</a>
               </div>
             </article>
           );

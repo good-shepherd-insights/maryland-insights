@@ -174,7 +174,7 @@ const em = toolEmailWords(doc);
             <input class="tl-input" id="pp-site" name="site" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength={SITE_MAX_CHARS} aria-describedby="pp-site-hint pp-site-err" data-pp-site />
             <p class="tl-err" id="pp-site-err" data-pp-site-err></p>
           </div>
-          <button type="submit" class="rd-btn pp-run">{t.runLabel}</button>
+          <button type="submit" class="rd-btn pp-run" data-track="tool_lookup_submit" data-track-tool-slug="service-area-page-planner">{t.runLabel}</button>
           <ToolStatus messages={{ loading: t.siteLoading, error: t.siteError }} id="pp-site-status" />
         </form>
         <div>
