@@ -41,6 +41,21 @@ export async function observeApi(request: Request, pathname: string, next: () =>
       captureServerError(error, { route: pathname, method: request.method, has_consent: hasConsent });
       throw error;
     }
+    // Most routes catch their own failures and answer 5xx; report each as an error too. One issue per
+    // route and status ($exception_fingerprint, https://posthog.com/docs/error-tracking/grouping-issues),
+    // so one outage is one issue. No request or response body is read.
+    if (response.status >= 500) {
+      const error = new Error(`${request.method} ${pathname} returned ${response.status}`);
+      error.name = "ApiError";
+      captureServerError(error, {
+        route: pathname,
+        method: request.method,
+        status: response.status,
+        has_consent: hasConsent,
+        $exception_fingerprint: `api-error:${pathname}:${response.status}`,
+        $issue_name: `${pathname} returned ${response.status}`,
+      });
+    }
     if (request.method !== "POST" && request.method !== "GET") return response;
     const duration_ms = Date.now() - started;
     const ok = response.ok;

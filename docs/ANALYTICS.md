@@ -69,13 +69,30 @@ counted once, on the server.
 | `lead_create` / `lead_fail` | server, `/api/lead` and `/api/contact` answer | `form_location`, `service_name`, `duration_ms` or `http_status`, `has_consent` |
 | `newsletter_signup_create` / `newsletter_signup_fail` | server, `/api/newsletter` answer | `duration_ms` or `http_status`, `has_consent` |
 | `tool_report_generate` | server, every other API route | `api_route`, `tool_slug`, `is_success`, `http_status`, `duration_ms`, `has_consent` |
-| `$exception` | browser and server | route, method |
+| `$exception` | browser (uncaught errors, unhandled rejections) and server (thrown errors; every API answer of 500 or more as `ApiError`) | route, method, status; 5xx grouped by `$exception_fingerprint` `api-error:<route>:<status>` |
 
 Events never carry what a visitor typed. Emails are scrubbed from URLs, error messages and properties
 (`before_send` in the browser, `beforeSend` on the server).
 
 **Add an event:** add it to `events.ts` with its properties and where it fires; send it with `data-track`,
 `track()` or `trackServer()`; add a row above. The guard test rejects markup names not in the catalog.
+
+## Error tracking
+
+- **Browser:** `capture_exceptions: true` in the snippet sends uncaught errors and unhandled promise
+  rejections, after the visitor answers the banner
+  ([web error tracking](https://posthog.com/docs/error-tracking/installation/web)).
+- **Server, thrown:** the middleware catches errors thrown by pages and API routes, sends them with
+  `captureException`, and rethrows them unchanged.
+- **Server, handled:** most API routes catch their own failures and answer 5xx. Every answer of 500 or more
+  is sent as an `ApiError` ("POST /api/lead returned 502") with `route`, `method`, `status` and
+  `has_consent`, and a fixed `$exception_fingerprint` per route and status, so one outage is one issue
+  ([custom grouping](https://posthog.com/docs/error-tracking/grouping-issues)). 4xx answers are the
+  visitor's input, not errors, and are not sent. No request or response body is ever read.
+- **Source maps:** uploaded at build by `@posthog/rollup-plugin` when `POSTHOG_PERSONAL_API_KEY` and
+  `POSTHOG_PROJECT_ID` are set, then deleted from the output, so stack traces are readable in PostHog.
+- **Alerts (PostHog side, see the checklist):** "Issue created or reopened" and spike alerts
+  ([alerts](https://posthog.com/docs/error-tracking/alerts)).
 
 ## Environment variables
 
@@ -95,7 +112,10 @@ Events never carry what a visitor typed. Emails are scrubbed from URLs, error me
    check network body/header capture is off.
 4. **Settings → Project → Autocapture & heatmaps:** turn on web vitals if wanted.
 5. **Billing:** set a limit per product (PostHog emails at 80% and 100%).
-6. **Error tracking → Alerts:** alert on new and reopened issues (email or Slack).
+6. **Error tracking → Configuration → Alerting:** add an "Issue created or reopened" alert to Slack (or a
+   webhook), and turn on spike alerts with an email to the owner, per
+   [alerts](https://posthog.com/docs/error-tracking/alerts). Send a test from the alert page.
+   Check **Enable exception autocapture** is on in error tracking settings (the snippet also sets it).
 7. **Filter out internal and test users** in project settings.
 8. Copy the project API key; in Vercel add `PUBLIC_POSTHOG_KEY` to **Production only**. Optionally add
    `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` for readable stack traces. Redeploy production.
