@@ -1,0 +1,110 @@
+/* Compared with the alternatives (canvas: bp-09-b, cream band).
+ * Phone: each table row restacks into a block, every cell labelled with its column heading.
+ * Desktop (1024+): the board's seven-column table. */
+.bp-cmp { padding:32px var(--pad) 64px; }
+.bp-cmp-key { display:flex; flex-direction:column; gap:14px; margin-bottom:22px; }
+.bp .bp-cmp-note { font-size:16px; color:var(--muted); }
+.bp .bp-cmp-legend { display:flex; flex-wrap:wrap; gap:12px 24px; }
+.bp .bp-cmp-legend li { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:700; line-height:1.3; }
+.bp-cmp-legend .bp-cmp-bar { width:44px; }
+
+.bp-cmp-bar { display:block; height:14px; border:1.5px solid var(--ink); }
+.bp-cmp-yes { background:var(--ink); }
+.bp-cmp-partial { background:linear-gradient(90deg,var(--ink) 50%,#fff 50%); }
+.bp-cmp-no { background:#fff; }
+.bp-cmp-unknown { background:transparent; border-style:dashed; }
+
+/* table, phone: restacked */
+.bp-cmp-table { display:block; width:100%; border-collapse:collapse; border-top:3px solid var(--ink); }
+.bp-cmp-table colgroup { display:none; }
+.bp-cmp-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.bp-cmp-table tbody, .bp-cmp-table tr, .bp-cmp-table thead th { display:block; }
+.bp-cmp-table tbody tr { padding:20px 16px 18px; border-bottom:1px solid #B9B1A3; }
+.bp-cmp-table tbody tr.bp-cmp-hl { background:var(--gold); border-bottom-color:var(--ink); }
+.bp-cmp-table tbody th { display:block; text-align:left; font-weight:400; margin-bottom:10px; }
+.bp-cmp-table h3 { font-size:27px; line-height:1.12; letter-spacing:-.54px; }
+.bp .bp-cmp-rnote { margin-top:6px; font-size:15px; line-height:1.45; color:var(--muted); }
+.bp-cmp-table td { display:grid; grid-template-columns:minmax(0,1fr) 112px; column-gap:16px; row-gap:6px; align-items:center; padding:10px 0; border-top:1px solid rgba(18,18,18,.14); }
+.bp-cmp-table td::before { content:attr(data-label); grid-row:1 / 3; font-size:14px; line-height:1.4; font-weight:600; }
+.bp-cmp-table td .bp-cmp-bar { grid-column:2; }
+.bp-cmp-lab { grid-column:2; font-size:15px; font-weight:700; line-height:1.3; }
+/* A plain superscript, as on the board (the site base pulls <sup> up with position and line-height 0). */
+.bp-cmp-lab sup { margin-left:2px; font-size:11px; font-weight:700; position:static; top:auto; vertical-align:super; line-height:1.3; }
+.bp-cmp-table td.bp-cmp-price { grid-template-columns:minmax(0,1fr); }
+.bp-cmp-table td.bp-cmp-price::before { grid-row:auto; }
+.bp .bp-cmp-amt { font-size:17px; line-height:1.3; font-weight:700; }
+.bp .bp-cmp-pnote { margin-top:4px; font-size:14px; line-height:1.45; color:var(--muted); }
+.bp .bp-cmp-hl .bp-cmp-rnote, .bp .bp-cmp-hl .bp-cmp-pnote { color:var(--ink); }
+
+/* footnotes */
+.bp .bp-cmp-fn { display:grid; grid-template-columns:minmax(0,1fr); padding-top:32px; }
+.bp .bp-cmp-fn li { display:grid; grid-template-columns:26px minmax(0,1fr); gap:6px; border-top:1px solid #D8D2C8; padding:10px 0; font-size:15px; line-height:1.5; color:var(--muted); }
+.bp-cmp-fnn { font-weight:700; }
+
+/* what you would stack */
+.bp .bp-cmp-stackh { margin:56px 0 28px; max-width:1000px; font-size:clamp(28px,7.4vw,40px); line-height:1.12; letter-spacing:-1.4px; }
+.bp-cmp-stack { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.bp-cmp-card { display:flex; flex-direction:column; padding:22px 22px 24px; background:#fff; border:3px solid var(--ink); }
+.bp-cmp-card-hl { background:var(--gold); }
+.bp .bp-cmp-kick { font-size:15px; line-height:1.55; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
+.bp-cmp-card h3 { margin-top:8px; font-size:24px; line-height:1.12; letter-spacing:-.48px; }
+.bp .bp-cmp-cprice { margin-top:6px; font-size:20px; line-height:1.55; font-weight:700; }
+.bp .bp-cmp-cbody { margin-top:10px; font-size:16px; line-height:1.55; color:var(--muted); }
+.bp .bp-cmp-card-hl :is(.bp-cmp-kick,.bp-cmp-cbody) { color:var(--ink); }
+.bp-cmp-op { font:800 40px/1 var(--disp); text-align:center; }
+.bp .bp-cmp-total { margin-top:20px; font-size:16px; line-height:1.55; color:var(--muted); }
+
+/* objections */
+.bp-cmp-obj { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; padding-top:56px; }
+.bp-cmp-obj > div { border-top:2px solid var(--ink); padding-top:18px; }
+.bp .bp-cmp-oq { font-size:19px; line-height:1.4; font-weight:700; }
+.bp .bp-cmp-oa { margin-top:10px; font-size:17px; line-height:1.55; color:var(--muted); }
+
+/* CTAs and sources */
+.bp-cmp-ctas { display:flex; flex-wrap:wrap; gap:16px; margin-top:40px; }
+.bp .bp-cmp-btn { display:inline-flex; align-items:center; justify-content:center; min-height:60px; padding:0 34px; font-size:18px; line-height:1.2; text-decoration:none; color:var(--ink); white-space:nowrap; transition:opacity .15s; }
+.bp .bp-cmp-btn-1 { background:var(--gold); border:3px solid var(--ink); font-weight:800; }
+.bp .bp-cmp-btn-2 { background:transparent; border:2px solid var(--ink); font-weight:700; }
+.bp-cmp-btn:hover { opacity:.85; } .bp-cmp-btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.bp .bp-cmp-src { margin-top:40px; font-size:15px; line-height:1.55; color:var(--muted); }
+
+@media (min-width:640px) {
+  .bp-cmp-obj { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:32px; }
+  .bp .bp-cmp-fn { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; }
+}
+
+@media (min-width:1024px) {
+  .bp-cmp { padding:40px var(--pad) 96px; }
+  .bp-cmp-key { flex-direction:row; justify-content:space-between; align-items:center; gap:24px; margin-top:24px; }
+  .bp .bp-cmp-legend { gap:28px; }
+
+  .bp-cmp-table { display:table; table-layout:fixed; border-top:0; }
+  .bp-cmp-table colgroup { display:table-column-group; }
+  .bp-cmp-c1 { width:282px; } .bp-cmp-cl { width:216px; }
+  .bp-cmp-table thead { position:static; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal; display:table-header-group; }
+  .bp-cmp-table tbody { display:table-row-group; }
+  .bp-cmp-table tr, .bp-cmp-table tbody tr { display:table-row; padding:0; }
+  .bp-cmp-table thead tr { border-bottom:3px solid var(--ink); }
+  .bp-cmp-table thead th { display:table-cell; padding:0 22px 14px 0; vertical-align:bottom; text-align:left; font-size:15px; line-height:1.4; font-weight:600; }
+  .bp-cmp-table tbody th, .bp-cmp-table td { display:table-cell; vertical-align:top; padding:22px 22px 24px 0; margin:0; border-top:0; }
+  .bp-cmp-table :is(th,td):first-child { padding-left:20px; }
+  .bp-cmp-table :is(th,td):last-child { padding-right:20px; }
+  .bp-cmp-table td::before { content:none; }
+  .bp-cmp-table td .bp-cmp-bar { margin-top:6px; }
+  .bp-cmp-lab { display:block; margin-top:8px; }
+
+  .bp .bp-cmp-fn { column-gap:48px; }
+  .bp .bp-cmp-stackh { margin:80px 0 32px; letter-spacing:-1.4px; }
+  .bp-cmp-stack { grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); column-gap:12px; gap:0 12px; align-items:stretch; }
+  .bp-cmp-op { font-size:44px; line-height:normal; padding-top:70px; }
+  .bp-cmp-obj { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:40px; padding-top:72px; }
+}
+@media (min-width:1024px) and (max-width:1279px) {
+  .bp-cmp-c1 { width:200px; } .bp-cmp-cl { width:176px; }
+  .bp-cmp-table thead th, .bp-cmp-table tbody th, .bp-cmp-table td { padding-right:14px; }
+  .bp-cmp-table h3 { font-size:23px; }
+  .bp-cmp-stack { grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr); column-gap:8px; }
+  .bp-cmp-op { font-size:36px; }
+}
+/* The board's headings balance their lines. */
+.bp.bp-cmp :where(h2,h3) { text-wrap:balance; }

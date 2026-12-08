@@ -1,0 +1,41 @@
+/* s14 FAQ (canvas: bp-13-a). Phone first; desktop matches the 1440px board. */
+.bfaq { padding:56px var(--pad); }
+.bfaq-in { display:grid; grid-template-columns:minmax(0,1fr); gap:48px; align-items:start; }
+.bfaq-side { display:flex; flex-direction:column; gap:24px; }
+.bfaq h2 { font-size:clamp(40px,10.5vw,60px); line-height:1; letter-spacing:-.035em; }
+.bfaq .bfaq-side > p { font-size:18px; line-height:1.55; }
+.bfaq-search { display:flex; flex-direction:column; gap:8px; }
+.bfaq-search label { font-size:15px; font-weight:600; line-height:normal; }
+.bfaq-search input { min-height:56px; width:100%; border:2px solid var(--ink); border-radius:0; padding:0 16px; font:400 17px/1.2 Inter,sans-serif; background:#fff; color:var(--ink); }
+.bfaq-search input:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.bfaq-art { border-top:2px solid var(--ink); padding-top:24px; }
+.bfaq-art svg { width:100%; max-width:420px; height:auto; }
+.bfaq-ask { border-top:2px solid var(--ink); padding-top:20px; display:flex; flex-direction:column; gap:14px; }
+.bfaq .bfaq-ask p { font-size:18px; line-height:1.55; font-weight:700; }
+.bp .bfaq-btn { display:inline-flex; align-items:center; min-height:60px; padding:0 34px; font-size:18px; font-weight:700; text-decoration:none; background:var(--ink); color:#fff; transition:opacity .15s; }
+.bfaq-btn:hover { opacity:.85; } .bfaq-btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.bfaq-group + .bfaq-group { margin-top:36px; }
+.bfaq p.bfaq-label { margin-bottom:12px; font-size:15px; line-height:normal; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.bfaq-items { border-bottom:2px solid var(--ink); }
+.bfaq details { border-top:2px solid var(--ink); }
+.bfaq summary { list-style:none; cursor:pointer; min-height:64px; padding:16px 0; display:flex; justify-content:space-between; gap:18px; }
+.bfaq summary::-webkit-details-marker { display:none; }
+.bfaq summary:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.bfaq h3 { font-size:22px; line-height:1.12; letter-spacing:-.035em; }
+.bfaq summary svg { flex:none; margin-top:4px; }
+.bfaq p.bfaq-a { font-size:17px; line-height:1.55; padding-bottom:22px; max-width:780px; }
+.bp .bfaq-a a { color:var(--ink); font-weight:700; text-decoration:underline; }
+.bfaq-logos { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-bottom:24px; }
+.bfaq-logos svg { flex:none; }
+.bfaq p.bfaq-none:empty { display:none; }
+.bfaq p.bfaq-none { padding-top:20px; font-size:17px; font-weight:600; }
+@media (min-width:1024px) {
+  .bfaq { padding:88px var(--pad); }
+  .bfaq-in { grid-template-columns:420px minmax(0,1fr); gap:72px; }
+  .bfaq h2 { font-size:60px; letter-spacing:-2.1px; }
+  .bfaq h3 { font-size:26px; letter-spacing:-.91px; }
+  .bfaq summary svg { margin-top:6px; }
+  .bfaq-art svg { width:420px; height:280px; }
+}
+/* The board's headings balance their lines. */
+.bp.bfaq :where(h2,h3) { text-wrap:balance; }

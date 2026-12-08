@@ -1,0 +1,103 @@
+---
+// Compared with the alternatives: comparison table, footnotes, cost stack, objections, CTAs, sources
+// (canvas: bp-09-b, cream band).
+import "@/styles/products/s10b-compare.css";
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, link } from "./props";
+const { _key, legendNote, stackHeading, stackTotal, sources } = Astro.props;
+const legend = objects(Astro.props.legend);
+const columns = objects(Astro.props.columns);
+const rows = objects(Astro.props.rows);
+const footnotes = objects(Astro.props.footnotes);
+const stack = objects(Astro.props.stack);
+const objections = objects(Astro.props.objections);
+const ctas = objects(Astro.props.ctas).map(link).filter((c) => c !== null) as { label: string; link: string }[];
+const STATES = new Set(["yes", "partial", "no", "unknown"]);
+const st = (s: string) => (STATES.has(s) ? s : "unknown");
+const first = columns[0]?.label;
+const last = columns[columns.length - 1]?.label;
+const features = columns.slice(1, -1);
+---
+<section class="bp bp-cream bp-cmp" data-section={_key}>
+  <div class="bp-cmp-key">
+    {legendNote && <p class="bp-cmp-note">{legendNote}</p>}
+    <ul class="bp-cmp-legend" role="list">
+      {legend.map((l: any) => (
+        <li><span class={`bp-cmp-bar bp-cmp-${st(l.state)}`} aria-hidden="true"></span>{l.label}</li>
+      ))}
+    </ul>
+  </div>
+
+  <table class="bp-cmp-table" role="table">
+    <colgroup><col class="bp-cmp-c1" />{features.map(() => <col />)}<col class="bp-cmp-cl" /></colgroup>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">{first}</th>
+        {features.map((c: any) => <th scope="col" role="columnheader">{c.label}</th>)}
+        <th scope="col" role="columnheader">{last}</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {rows.map((r: any) => (
+        <tr class={r.highlight ? "bp-cmp-hl" : undefined} role="row">
+          <th scope="row" role="rowheader">
+            <h3>{r.name}</h3>
+            {r.note && <p class="bp-cmp-rnote">{r.note}</p>}
+          </th>
+          {objects(r.cells).map((c: any, i: number) => (
+            <td data-label={features[i]?.label} role="cell">
+              <span class={`bp-cmp-bar bp-cmp-${st(c.state)}`} aria-hidden="true"></span>
+              <span class="bp-cmp-lab">{c.label}{c.footnote && <sup>{c.footnote}</sup>}</span>
+            </td>
+          ))}
+          <td class="bp-cmp-price" data-label={last} role="cell">
+            <p class="bp-cmp-amt">{r.price}</p>
+            {r.priceNote && <p class="bp-cmp-pnote">{r.priceNote}</p>}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  {footnotes.length > 0 && (
+    <ol class="bp-cmp-fn" role="list">
+      {footnotes.map((f: any) => <li><span class="bp-cmp-fnn">{f.number}</span><span>{f.text}</span></li>)}
+    </ol>
+  )}
+
+  {stackHeading && <h3 class="bp-cmp-stackh">{stackHeading}</h3>}
+  <div class="bp-cmp-stack">
+    {stack.map((s: any) => (
+      <>
+        {s.operator && <div class="bp-cmp-op" aria-hidden="true">{s.operator}</div>}
+        <div class={s.highlight ? "bp-cmp-card bp-cmp-card-hl" : "bp-cmp-card"}>
+          <p class="bp-cmp-kick">{s.kicker}</p>
+          <h3>{s.heading}</h3>
+          <p class="bp-cmp-cprice">{s.price}</p>
+          <p class="bp-cmp-cbody">{s.body}</p>
+        </div>
+      </>
+    ))}
+  </div>
+  {stackTotal && <p class="bp-cmp-total">{stackTotal}</p>}
+
+  {objections.length > 0 && (
+    <div class="bp-cmp-obj">
+      {objections.map((o: any) => (
+        <div>
+          <p class="bp-cmp-oq">{o.question}</p>
+          <p class="bp-cmp-oa">{o.answer}</p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {ctas.length > 0 && (
+    <div class="bp-cmp-ctas">
+      {ctas.map((c, i) => (
+        <a class={i === 0 ? "bp-cmp-btn bp-cmp-btn-1" : "bp-cmp-btn bp-cmp-btn-2"} href={c.link} data-track="cta_click" data-track-cta-location="beacon_compare" data-track-cta-target={ctaTarget(c.link)}>{c.label}</a>
+      ))}
+    </div>
+  )}
+  {sources && <p class="bp-cmp-src">{sources}</p>}
+</section>

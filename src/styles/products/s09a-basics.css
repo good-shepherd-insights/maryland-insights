@@ -1,0 +1,42 @@
+/* Fast everywhere, protected by default (canvas: bp-08-b, first band). */
+.bp-basics { padding:64px var(--pad) 64px; }
+.bp-basics-head { display:grid; gap:24px; }
+.bp-basics-title { display:flex; flex-direction:column; gap:16px; }
+.bp .bp-basics-eyebrow { font-size:18px; font-weight:600; }
+.bp-basics h2 { font-size:clamp(40px,10.4vw,64px); line-height:1; letter-spacing:-.035em; }
+.bp .bp-basics-lead { font-size:19px; line-height:1.55; color:var(--muted); }
+.bp .bp-basics-tiles { display:grid; grid-template-columns:minmax(0,1fr); gap:3px; background:var(--ink); border:3px solid var(--ink); margin-top:40px; }
+.bp .bp-basics-tile { min-height:0; padding:28px 24px; display:flex; flex-direction:column; gap:22px; }
+.bp .bp-basics-cream { background:var(--cream); } .bp .bp-basics-gold { background:var(--gold); } .bp .bp-basics-white { background:#fff; } .bp .bp-basics-sand { background:var(--sand); }
+.bp .bp-basics-red { background:var(--red); color:#fff; } .bp .bp-basics-dark { background:#2A2825; color:#fff; }
+.bp-basics-tile svg { width:132px; height:96px; }
+.bp-basics-text { display:flex; flex-direction:column; gap:10px; margin-top:auto; }
+.bp-basics-tile h3 { font-size:28px; line-height:1.12; letter-spacing:-.02em; }
+.bp .bp-basics-text p { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp .bp-basics-gold .bp-basics-text p { color:var(--ink); } .bp .bp-basics-red .bp-basics-text p { color:#fff; } .bp .bp-basics-dark .bp-basics-text p { color:#E7E2D9; }
+.bp .bp-basics-stats { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; margin-top:44px; }
+.bp .bp-basics-stats li { display:flex; flex-direction:column; gap:10px; border-top:3px solid var(--ink); padding-top:18px; }
+.bp .bp-basics-fig { font:800 56px/1 var(--disp); letter-spacing:-1.96px; white-space:nowrap; }
+.bp .bp-basics-fig-red { color:var(--red); }
+.bp .bp-basics-said { font-size:16px; line-height:1.5; color:var(--muted); } .bp .bp-basics-said strong { color:var(--ink); }
+.bp .bp-basics-src { font-size:14px; line-height:1.5; color:#5A554D; }
+
+@media (min-width:640px) {
+  .bp .bp-basics-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bp .bp-basics-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px; }
+}
+@media (min-width:1024px) {
+  .bp-basics { padding:96px var(--pad) 88px; }
+  .bp-basics-head { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:64px; align-items:end; }
+  .bp-basics h2 { letter-spacing:-2.24px; }
+  .bp .bp-basics-lead { font-size:20px; }
+  .bp .bp-basics-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:56px; }
+  .bp .bp-basics-tile { min-height:330px; padding:32px; }
+  .bp-basics-tile h3 { letter-spacing:-.56px; }
+  .bp .bp-basics-stats { grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:56px; }
+}
+/* 1024–1279: the four figures in two columns, so each source URL fits on one line. A URL is never broken mid-word
+   (no overflow-wrap:anywhere on .bp-basics-src): it moves to its own line whole. */
+@media (min-width:1024px) and (max-width:1279.98px) { .bp .bp-basics-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px 56px; } }
+/* The board's headings balance their lines. */
+.bp.bp-basics :where(h2,h3) { text-wrap:balance; }

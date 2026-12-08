@@ -1,0 +1,27 @@
+/* s06a: benefits, eight drawn tiles on red (canvas bp-05-c, band 1). */
+.bp-bn { padding:64px var(--pad); display:flex; flex-direction:column; gap:44px; }
+.bp-bn-head { display:grid; gap:28px; }
+.bp-bn-title { display:flex; flex-direction:column; gap:16px; }
+.bp .bp-bn-eyebrow { font-size:18px; font-weight:600; line-height:1.3; }
+.bp-bn h2 { font-size:clamp(42px,11vw,72px); line-height:1; letter-spacing:-.035em; color:#fff; }
+.bp .bp-bn-lead { font-size:19px; line-height:1.55; color:#fff; border-top:2px solid #fff; padding-top:16px; }
+.bp-bn-grid { display:grid; grid-template-columns:minmax(0,1fr); color:var(--ink); }
+.bp-bn-card { padding:28px; display:flex; flex-direction:column; justify-content:space-between; gap:28px; }
+.bp-bn-cream { background:var(--cream); } .bp-bn-gold { background:var(--gold); } .bp-bn-white { background:#fff; } .bp-bn-sand { background:var(--sand); } .bp-bn-dark { background:#2A2825; color:#fff; }
+.bp-bn-t { display:flex; flex-direction:column; gap:10px; }
+.bp-bn h3 { font-size:26px; line-height:1.12; letter-spacing:-.91px; color:var(--ink); }
+.bp .bp-bn-t p { font-size:16px; line-height:1.5; color:var(--muted); }
+.bp .bp-bn-gold .bp-bn-t p { color:var(--ink); }
+.bp .bp-bn-dark h3 { color:#fff; } .bp .bp-bn-dark .bp-bn-t p { color:#E7E2D9; }
+@media (min-width:640px) { .bp-bn-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) {
+  .bp-bn { padding:96px var(--pad); gap:56px; }
+  .bp-bn-head { grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:0 64px; align-items:end; }
+  .bp-bn h2 { font-size:72px; letter-spacing:-2.52px; }
+  .bp .bp-bn-lead { font-size:20px; }
+  .bp-bn-grid { grid-template-columns:repeat(4,1fr); }
+}
+/* 1024–1279: two columns of tiles, so each keeps a readable width. */
+@media (min-width:1024px) and (max-width:1279px) { .bp-bn-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* The board's headings balance their lines. */
+.bp.bp-bn :where(h2,h3) { text-wrap:balance; }

@@ -1,0 +1,52 @@
+/* Who it is for (canvas: bp-06-c). */
+.bp-aud-top { background:var(--ink); color:#fff; padding:64px var(--pad) 56px; display:grid; gap:44px; align-items:center; }
+.bp-aud-intro { display:flex; flex-direction:column; gap:18px; }
+.bp .bp-aud-eyebrow { font-size:18px; font-weight:600; line-height:1.3; color:var(--gold); }
+.bp-aud h2 { font-size:clamp(38px,10vw,60px); line-height:1; letter-spacing:-.035em; color:#fff; }
+.bp .bp-aud-lead { font-size:19px; line-height:1.55; color:#E7E2D9; }
+.bp-aud-chart { margin:0; }
+.bp .bp-aud-chart-t { font-size:14px; font-weight:700; line-height:18px; color:#CFC9BF; padding-bottom:14px; border-bottom:1px solid #CFC9BF; text-transform:none; }
+.bp-aud-chart ol { display:grid; gap:15px; padding-top:18px; }
+.bp-aud-chart li { display:grid; gap:5px; }
+.bp .bp-aud-bar-l { font-size:16px; font-weight:600; line-height:20px; color:#fff; }
+.bp-aud-bar-row { display:flex; align-items:center; gap:10px; height:20px; }
+.bp-aud-bar-row i { display:block; flex:none; height:20px; width:calc(var(--w) * (100% - 80px)); background:var(--sand); }
+.bp-aud-bar-row i.on { background:var(--gold); }
+.bp-aud-bar-row b { font-size:16px; font-weight:700; line-height:20px; color:var(--gold); white-space:nowrap; }
+/* Spaced as the board's 600×372 chart: bars at 76, 136… 316, the source baseline at 362. */
+.bp .bp-aud-chart-s { font-size:14px; font-weight:600; line-height:18px; color:#CFC9BF; padding:12px 0 6px; }
+
+.bp-aud-cards { display:grid; grid-template-columns:minmax(0,1fr); }
+.bp-aud-card { padding:36px 20px; display:flex; flex-direction:column; gap:12px; color:var(--ink); }
+.bp-aud-cream { background:var(--cream); } .bp-aud-gold { background:var(--gold); } .bp-aud-white { background:#fff; } .bp-aud-sand { background:var(--sand); }
+.bp-aud-red { background:var(--red); color:#fff; } .bp-aud-dark { background:#2A2825; color:#fff; }
+.bp-aud-art { align-self:start; background:var(--cream); } .bp-aud-art svg { width:220px; height:150px; }
+.bp .bp-aud-place { margin-top:8px; font-size:17px; font-weight:700; line-height:1.3; }
+.bp-aud-card h3 { font-size:30px; line-height:1.12; letter-spacing:-.035em; }
+.bp .bp-aud-p { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp .bp-aud-p strong { color:var(--ink); }
+.bp .bp-aud-gold .bp-aud-p { color:var(--ink); }
+.bp .bp-aud-red .bp-aud-p, .bp .bp-aud-dark .bp-aud-p { color:#E7E2D9; }
+.bp .bp-aud-red .bp-aud-p strong, .bp .bp-aud-dark .bp-aud-p strong { color:#fff; }
+.bp .bp-aud-tags { margin-top:4px; display:flex; flex-wrap:wrap; gap:8px; }
+.bp .bp-aud-tags li { border:2px solid var(--ink); padding:5px 10px; font-size:14px; font-weight:700; line-height:1.3; }
+.bp .bp-aud-red .bp-aud-tags li, .bp .bp-aud-dark .bp-aud-tags li { border-color:#fff; }
+.bp .bp-aud-note { padding:24px var(--pad) 36px; font-size:15px; line-height:1.55; color:var(--muted); }
+
+@media (min-width:640px) { .bp-aud-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } .bp-aud-card { padding:40px 32px; } }
+@media (min-width:1024px) {
+  .bp-aud-top { padding:96px var(--pad) 80px; grid-template-columns:minmax(0,1fr) 600px; gap:0 64px; }
+  .bp-aud h2 { letter-spacing:-2.1px; }
+  .bp-aud-bar-row i { width:calc(var(--w) * 470px); }
+  .bp-aud-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .bp-aud-card { padding:40px; }
+  .bp-aud-card h3 { letter-spacing:-1.05px; }
+  .bp .bp-aud-note { padding:28px var(--pad) 40px; }
+}
+/* Narrower screens: a narrower chart, so the heading keeps a readable column. */
+@media (min-width:1024px) and (max-width:1279px) {
+  .bp-aud-top { grid-template-columns:minmax(0,1fr) 440px; gap:0 48px; }
+  .bp-aud-bar-row i { width:calc(var(--w) * 360px); }
+}
+/* The board's headings balance their lines. */
+.bp.bp-aud :where(h2,h3) { text-wrap:balance; }

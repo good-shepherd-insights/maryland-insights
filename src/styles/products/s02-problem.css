@@ -1,0 +1,47 @@
+/* s02 the problem (canvas: bp-02-c). Phone first; 1024px+ matches the 1440 board. */
+.bpp-top { background:#fff; padding:56px var(--pad) 44px; }
+.bp .bpp-eyebrow { font-size:18px; font-weight:600; padding-bottom:12px; }
+.bp.bpp h2 { font-size:clamp(40px,10.5vw,72px); line-height:1; letter-spacing:-.035em; max-width:1100px; }
+.bpp-cols { display:grid; gap:32px; margin-top:28px; align-items:start; }
+.bpp-col { display:flex; flex-direction:column; gap:12px; }
+.bp .bpp-intro { font-size:19px; line-height:1.55; color:var(--muted); }
+.bpp-aside { border-top:3px solid var(--ink); padding-top:16px; }
+.bp .bpp-aside p:first-child { font-size:17px; line-height:1.55; color:var(--muted); }
+.bpp-aside strong { color:var(--ink); }
+.bp .bpp-src { font-size:15px; line-height:1.5; color:#5A554D; }
+.bpp-row { padding:44px var(--pad); display:grid; gap:28px; align-items:center; }
+.bpp-sand { background:var(--sand); } .bpp-gold { background:var(--gold); } .bpp-ink { background:var(--ink); color:#fff; } .bpp-red { background:var(--red); color:#fff; }
+.bpp-fig { display:flex; flex-direction:column; gap:10px; }
+.bp .bpp-num { font:800 clamp(84px,24vw,120px)/.9 var(--disp); letter-spacing:-.042em; }
+.bpp-num span { font-size:.5em; letter-spacing:-.025em; }
+.bp .bpp-cap { font-size:17px; line-height:1.45; font-weight:700; }
+.bpp-txt { display:flex; flex-direction:column; gap:14px; }
+.bp .bpp-row h3 { font-size:clamp(30px,8vw,40px); line-height:1.12; letter-spacing:-.035em; }
+.bp .bpp-body { font-size:19px; line-height:1.55; }
+.bpp-art { display:flex; justify-content:center; }
+.bpp-art svg { max-width:100%; height:auto !important; }
+/* Colours per row, as on the board. */
+.bpp-sand .bpp-num { color:var(--red); } .bpp-gold .bpp-num { color:var(--ink); } .bpp-ink .bpp-num, .bpp-red .bpp-num { color:var(--gold); }
+.bp .bpp-sand .bpp-body { color:var(--muted); }
+.bp .bpp-gold .bpp-src { color:var(--ink); }
+.bp .bpp-ink .bpp-body { color:#E7E2D9; } .bp .bpp-ink .bpp-src { color:#CFC9BF; }
+.bp .bpp-red .bpp-src { color:#F2D9DD; }
+.bpp-close { background:#fff; padding:32px var(--pad) 56px; display:grid; gap:16px; align-items:start; border-top:3px solid var(--ink); }
+.bp .bpp-close-t { font-size:19px; line-height:1.55; }
+@media (min-width:1024px) {
+  .bpp-top { padding:84px var(--pad) 56px; }
+  .bp.bpp h2 { font-size:72px; letter-spacing:-2.52px; }
+  .bpp-cols { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:64px; margin-top:32px; }
+  .bpp-row { padding:56px var(--pad); grid-template-columns:380px minmax(0,1fr) 360px; gap:48px; }
+  .bp .bpp-num { font-size:120px; letter-spacing:-5px; }
+  .bpp-num span { font-size:60px; letter-spacing:-1.5px; }
+  .bp .bpp-row h3 { font-size:40px; letter-spacing:-1.4px; }
+  .bpp-close { padding:40px var(--pad) 64px; grid-template-columns:minmax(0,1fr) 420px; gap:48px; }
+}
+/* 1024–1279: figure beside the text, drawing under the text, so the text keeps a readable width. */
+@media (min-width:1024px) and (max-width:1279px) {
+  .bpp-row { grid-template-columns:300px minmax(0,1fr); }
+  .bpp-art { grid-column:2; justify-content:flex-start; }
+}
+/* The board's headings balance their lines. */
+.bp.bpp :where(h2,h3) { text-wrap:balance; }

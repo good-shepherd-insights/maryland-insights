@@ -276,6 +276,19 @@
   }
 }
 
+/* Seven or more top-level links (e.g. with Products) need less room each, so the logo and the
+   button keep clear space. Six links keep the spacing above. Small laptops use their own rule. */
+@media (min-width: 85.375rem) {
+  .navbar-nav:has(> .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item) .nav-link {
+    padding-inline: clamp(8px, 1.11vw, 16px);
+  }
+}
+@media (min-width: 75rem) and (max-width: 85.3125rem) {
+  .navbar-nav:has(> .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item) .nav-link {
+    padding-inline: 8px;
+  }
+}
+
 @media (max-width: 63.9375rem) {
   /* The page stays put behind an open menu. */
   html:has(#nav-toggle:checked) {

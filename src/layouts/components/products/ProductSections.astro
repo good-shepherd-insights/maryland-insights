@@ -1,0 +1,63 @@
+---
+// Renders a productPage's sections in order. One component per design pattern.
+import SafeBlock from "@/components/SafeBlock.astro";
+// Base styles first, so each section's own CSS (imported by its component) comes after them.
+import "@/styles/products.css";
+import Hero from "./Hero.astro";
+import Problem from "./Problem.astro";
+import WhatItDoes from "./WhatItDoes.astro";
+import SpeedCompare from "./SpeedCompare.astro";
+import CrawlerIntro from "./CrawlerIntro.astro";
+import LocalAnswers from "./LocalAnswers.astro";
+import CrawlerCatch from "./CrawlerCatch.astro";
+import CrawlerList from "./CrawlerList.astro";
+import Benefits from "./Benefits.astro";
+import OneBill from "./OneBill.astro";
+import ProofReport from "./ProofReport.astro";
+import Agencies from "./Agencies.astro";
+import Pricing from "./Pricing.astro";
+import ProductFaq from "./ProductFaq.astro";
+import ProductSources from "./ProductSources.astro";
+import ProductClosing from "./ProductClosing.astro";
+import Audiences from "./Audiences.astro";
+import Steps from "./Steps.astro";
+import SafetyNet from "./SafetyNet.astro";
+import Basics from "./Basics.astro";
+import FirstQuestions from "./FirstQuestions.astro";
+import CompareIntro from "./CompareIntro.astro";
+import Compare from "./Compare.astro";
+
+const COMPONENTS: Record<string, any> = {
+  productHero: Hero,
+  productProblem: Problem,
+  productWhatItDoes: WhatItDoes,
+  productSpeedCompare: SpeedCompare,
+  productCrawlerIntro: CrawlerIntro,
+  productLocalAnswers: LocalAnswers,
+  productCrawlerCatch: CrawlerCatch,
+  productCrawlerList: CrawlerList,
+  productBenefits: Benefits,
+  productOneBill: OneBill,
+  productProofReport: ProofReport,
+  productAgencies: Agencies,
+  productPricing: Pricing,
+  productFaq: ProductFaq,
+  productSources: ProductSources,
+  productClosing: ProductClosing,
+  productAudiences: Audiences,
+  productSteps: Steps,
+  productSafetyNet: SafetyNet,
+  productBasics: Basics,
+  productFirstQuestions: FirstQuestions,
+  productCompareIntro: CompareIntro,
+  productCompare: Compare,
+};
+
+const sections = (Array.isArray(Astro.props.sections) ? Astro.props.sections : []).filter((s: any) => s && typeof s === "object");
+---
+<div class="mi-page bp-page">
+  {sections.map((section: { _type: string; _key: string }) => {
+    const Component = Object.hasOwn(COMPONENTS, section._type ?? "") ? COMPONENTS[section._type] : undefined;
+    return Component ? <SafeBlock name={section._type}><Component {...section} /></SafeBlock> : null;
+  })}
+</div>

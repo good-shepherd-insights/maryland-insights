@@ -109,8 +109,12 @@ export function checkItems(items, path, out, { today = now(), full = false } = {
   if (full && !count.schemaWebPage) out.push({ path, message: "needs a schemaWebPage item", help: JSON_LD_ITEMS.schemaWebPage.description });
 }
 
-/** Problems that affect the whole site. Any of these stops a build. */
-export function validateSite(site, { today = now() } = {}) {
+/**
+ * Problems that affect the whole site. Any of these stops a build.
+ * `pageTypes`, when given, lists the page types that have published pages: only those need a
+ * default, so a new page type can ship in code before its first page and default are in the CMS.
+ */
+export function validateSite(site, { today = now(), pageTypes } = {}) {
   const out = [];
   const need = (ok, path, message, help) => { if (!ok) out.push({ path: `siteSettings.${path}`, message, help }); };
   if (!isObject(site)) return [{ path: "siteSettings", message: "is missing", help: "Create the site settings document." }];
@@ -126,7 +130,7 @@ export function validateSite(site, { today = now() } = {}) {
     if (typeof d?.title === "string" && Object.hasOwn(ROUTES, d?.docType ?? "") && isRepeatable(d.docType) && !d.title.includes("{title}")) out.push({ path: `${at}.title`, message: "must use {title}, or every page gets the same title", help: DEFAULT_FIELDS.title.description });
     if (typeof d?.description === "string" && Object.hasOwn(ROUTES, d?.docType ?? "") && isRepeatable(d.docType) && !/\{(description|title)\}/.test(d.description)) out.push({ path: `${at}.description`, message: "must use {description} or {title}, or every page gets the same one", help: DEFAULT_FIELDS.description.description });
   });
-  for (const t of Object.keys(ROUTES)) if (!seen.has(t)) out.push({ path: "seo-site.defaults", message: `has no entry for ${t}`, help: SITE_FIELDS.defaults.description });
+  for (const t of Object.keys(ROUTES)) if (!seen.has(t) && (!pageTypes || pageTypes.has(t))) out.push({ path: "seo-site.defaults", message: `has no entry for ${t}`, help: SITE_FIELDS.defaults.description });
   const b = site.business ?? {};
   for (const k of ["streetAddress", "addressLocality", "addressRegion", "postalCode", "addressCountry", "telephone"]) need(typeof b[k] === "string" && b[k].trim(), `business.${k}`, "is required", "Used in the organization's structured data.");
   if (b.telephone) need(/^\+[\d\s().-]{8,24}$/.test(b.telephone), "business.telephone", "must start with + and the country code", "Example: +1-240-441-5259");

@@ -1,0 +1,39 @@
+/* s16 Closing call (canvas: bp-15-a). Phone first; desktop matches the 1440px board. */
+.bcl svg.bcl-stripe { width:100%; height:40px; }
+.bcl-main { padding:56px var(--pad) 64px; }
+.bcl-in { display:grid; grid-template-columns:minmax(0,1fr); gap:36px; align-items:start; }
+.bcl-head { display:flex; flex-direction:column; gap:20px; }
+.bcl p.bcl-eyebrow { font-size:18px; font-weight:600; color:var(--gold); }
+.bcl h2 { font-size:clamp(44px,12vw,84px); line-height:1; letter-spacing:-.035em; color:#fff; }
+.bcl-body { display:flex; flex-direction:column; gap:24px; }
+.bcl p.bcl-lead { font-size:19px; line-height:1.55; color:#E7E2D9; }
+.bcl-point { border-top:2px solid var(--gold); padding:14px 0 16px; }
+.bcl .bcl-point p { font-size:17px; line-height:1.55; color:#E7E2D9; }
+.bcl-point strong { color:#fff; }
+.bp .bcl-point a { color:var(--gold); font-weight:700; text-decoration:underline; }
+.bcl-logos-wrap { padding-top:12px; }
+.bcl-logos { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.bcl-logos svg { flex:none; }
+.bcl-btns { display:flex; gap:16px; flex-wrap:wrap; }
+.bp .bcl-btn { display:inline-flex; align-items:center; min-height:60px; padding:0 34px; font-size:18px; font-weight:700; text-decoration:none; transition:opacity .15s; }
+.bcl-btn:hover { opacity:.85; } .bcl-btn:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.bp .bcl-btn-gold { background:var(--gold); color:var(--ink); }
+.bp .bcl-btn-line { border:2px solid #fff; background:transparent; color:#fff; }
+.bcl p.bcl-note { font-size:15px; line-height:1.5; color:#CFC9BF; }
+.bcl-art { margin-top:48px; }
+.bcl svg.bcl-beam { width:100%; height:auto; }
+@media (min-width:1024px) {
+  .bcl svg.bcl-stripe { height:56px; }
+  .bcl-main { padding:96px var(--pad); }
+  .bcl-in { grid-template-columns:7fr 5fr; gap:72px; }
+  .bcl h2 { font-size:84px; letter-spacing:-2.94px; }
+  .bcl p.bcl-lead { font-size:20px; }
+  .bcl-art { margin-top:72px; }
+}
+/* 1024–1279: two equal columns and a heading that scales with them, so the eight crawler icons stay on one row and the buttons sit side by side. */
+@media (min-width:1024px) and (max-width:1279.98px) {
+  .bcl-in { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:48px; }
+  .bcl h2 { font-size:clamp(64px,6.5vw,84px); letter-spacing:-.035em; }
+}
+/* The board's headings balance their lines. */
+.bp.bcl :where(h2,h3) { text-wrap:balance; }

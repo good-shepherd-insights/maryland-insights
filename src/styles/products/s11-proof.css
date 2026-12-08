@@ -1,0 +1,52 @@
+/* Proof and reporting (canvas: bp-10-c). Phone first; 1024px and up matches the 1440px board. */
+.bp.bpr { background:#fff; }
+.bpr-top { background:var(--red); color:#fff; padding:64px var(--pad); }
+.bpr-bottom { background:#fff; color:var(--ink); padding:64px var(--pad); }
+.bpr-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; }
+.bp .bpr-eyebrow { margin:0 0 16px; font-size:18px; line-height:1.55; font-weight:600; }
+.bp .bpr-h2 { font-size:44px; line-height:1; letter-spacing:-.035em; }
+.bp .bpr-figure { margin-top:36px; font:800 56px/.9 var(--disp); letter-spacing:-.036em; color:var(--gold); white-space:nowrap; }
+.bp .bpr-figure-text { margin-top:20px; font-size:19px; line-height:1.55; }
+.bpr-card { background:#fff; color:var(--ink); padding:20px; }
+.bpr-card-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 16px; border-bottom:2px solid var(--ink); padding-bottom:14px; margin-bottom:22px; }
+.bpr-card-title { font:800 22px/1.2 var(--disp); letter-spacing:-.44px; }
+.bpr-card-site { font:14px/1.4 ui-monospace,Menlo,monospace; color:var(--muted); }
+.bpr svg { width:100%; height:auto; }
+.bp .bpr-card-note { margin-top:18px; font-size:15px; line-height:1.55; color:var(--muted); }
+.bp .bpr-lead { font-size:19px; line-height:1.55; }
+.bp .bpr-history { margin-top:18px; font-size:16px; color:var(--muted); }
+.bp .bpr-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; padding-top:40px; }
+.bp .bpr-qcard { border:3px solid var(--ink); background:#fff; }
+.bp .bpr-q { display:flex; align-items:center; gap:14px; background:var(--sand); padding:14px 20px; font-size:19px; font-weight:600; line-height:1.35; }
+.bpr-n { display:inline-flex; align-items:center; justify-content:center; flex:0 0 30px; width:30px; height:30px; font-size:15px; font-weight:700; }
+.bpr-n-gold { background:var(--gold); color:var(--ink); } .bpr-n-ink { background:var(--ink); color:#fff; } .bpr-n-red { background:var(--red); color:#fff; }
+.bp .bpr-a { padding:20px 20px 24px; font-size:17px; line-height:1.55; color:var(--muted); }
+.bpr-grid-reg { padding-top:48px; align-items:center; }
+.bp .bpr-reg-note { font-size:17px; line-height:1.55; color:var(--muted); }
+.bpr-btns { display:flex; gap:16px; flex-wrap:wrap; margin-top:20px; }
+.bp .bpr-btn { display:inline-flex; align-items:center; justify-content:center; min-height:60px; padding:0 34px; font-size:18px; font-weight:700; text-decoration:none; color:var(--ink); transition:opacity .15s; }
+.bp .bpr-btn:hover { opacity:.85; } .bp .bpr-btn:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+.bp .bpr-btn-gold { background:var(--gold); border:3px solid var(--ink); font-weight:800; white-space:nowrap; }
+.bp .bpr-btn-line { background:transparent; border:2px solid var(--ink); }
+@media (min-width:1024px) {
+  .bpr-top, .bpr-bottom { padding-top:96px; padding-bottom:96px; }
+  .bpr-grid { grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:64px; row-gap:0; }
+  .bpr-grid-top { align-items:center; }
+  .bpr-grid-q { align-items:end; }
+  .bp .bpr-h2 { font-size:72px; letter-spacing:-2.52px; }
+  .bp .bpr-h2-sm { font-size:60px; letter-spacing:-2.1px; }
+  .bp .bpr-figure { margin-top:48px; font-size:84px; letter-spacing:-3px; }
+  .bpr-card { padding:32px; }
+  .bpr-card-head { flex-wrap:nowrap; }
+  .bp .bpr-questions { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; padding-top:48px; }
+  .bp .bpr-qcard { height:100%; }
+  .bpr-grid-reg { grid-template-columns:minmax(0,7fr) minmax(0,5fr); padding-top:56px; }
+}
+/* 1024–1279: the counts strip gets the full width, with the note and the buttons side by side below it. */
+@media (min-width:1024px) and (max-width:1279.98px) {
+  .bpr-grid-reg { grid-template-columns:minmax(0,1fr); row-gap:32px; }
+  .bpr-grid-reg > div:first-child { max-width:760px; }
+  .bp .bpr-reg-note { max-width:760px; }
+}
+/* The board's headings balance their lines. */
+.bp.bpr :where(h2,h3) { text-wrap:balance; }

@@ -1,0 +1,47 @@
+/* s03 what Beacon does (canvas: bp-03-a). Phone first; 1024px+ matches the 1440 board. */
+.bpd-main { padding:56px var(--pad) 40px; }
+.bpd-head { display:grid; gap:24px; align-items:end; }
+.bpd-head-t { display:flex; flex-direction:column; gap:12px; }
+.bp .bpd-eyebrow { font-size:18px; font-weight:600; }
+.bp.bpd h2 { font-size:clamp(40px,10.5vw,72px); line-height:1; letter-spacing:-.035em; }
+.bp .bpd-lead { font-size:19px; line-height:1.55; color:var(--muted); }
+.bp .bpd-rows { margin-top:40px; }
+.bp .bpd-row { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; border-top:2px solid var(--ink); padding:24px 0 28px; align-items:start; }
+.bpd-n { justify-self:start; min-width:64px; font:800 36px/1 var(--disp); letter-spacing:-.035em; background:var(--gold); padding:8px 8px 10px; text-align:center; }
+.bpd-txt { display:flex; flex-direction:column; gap:10px; }
+.bp .bpd-row h3 { font-size:clamp(24px,6.6vw,30px); line-height:1.12; letter-spacing:-.035em; }
+.bp .bpd-body { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp .bpd-src { font-size:15px; line-height:1.5; color:#5A554D; }
+.bpd-logos { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.bpd-logos svg { flex:none; }
+/* The board's 6px before the note sits on the last logo, so a note that wraps starts flush left. */
+.bpd-logos svg:last-of-type { margin-right:6px; }
+.bpd-logos span { font-size:15px; font-weight:600; color:var(--muted); }
+.bpd-ex { grid-column:1 / -1; background:var(--cream); padding:18px 20px 20px; display:flex; flex-direction:column; gap:6px; }
+.bp .bpd-ex-l { font-size:14px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+.bp .bpd-ex p:not(.bpd-ex-l) { font-size:16px; line-height:1.5; color:var(--muted); }
+.bpd-art { grid-column:1 / -1; background:var(--cream); padding:10px 6px; display:flex; justify-content:center; }
+.bpd-alone { background:var(--ink); color:#fff; padding:32px var(--pad) 36px; display:grid; gap:20px; align-items:start; }
+.bp .bpd-alone p { font-size:18px; line-height:1.55; color:#E7E2D9; }
+.bp .bpd-alone p.bpd-alone-t { font:800 30px/1.12 var(--disp); letter-spacing:-1.05px; color:var(--gold); }
+@media (min-width:1024px) {
+  .bpd-main { padding:88px var(--pad) 56px; }
+  .bpd-head { grid-template-columns:minmax(0,1fr) 480px; gap:64px; }
+  .bp.bpd h2 { font-size:72px; letter-spacing:-2.52px; }
+  .bp .bpd-rows { margin-top:48px; }
+  .bp .bpd-row { grid-template-columns:92px minmax(0,1fr) 360px 200px; gap:32px; padding:28px 0 32px; }
+  .bpd-n { justify-self:stretch; min-width:0; font-size:56px; letter-spacing:-1.96px; padding:8px 10px 12px; }
+  .bp .bpd-row h3 { font-size:30px; letter-spacing:-1.05px; }
+  .bpd-ex, .bpd-art { grid-column:auto; }
+  .bpd-art { display:block; }
+  .bpd-alone { grid-template-columns:300px minmax(0,1fr) minmax(0,1fr); gap:48px; padding:36px var(--pad) 40px; }
+}
+/* 1024–1279: heading above the lead, and three row columns (number, text, example over drawing), so text keeps a readable width. */
+@media (min-width:1024px) and (max-width:1279px) {
+  .bpd-head { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .bp .bpd-row { grid-template-columns:92px minmax(0,1fr) 300px; }
+  .bpd-txt { grid-row:span 2; }
+  .bpd-art { grid-column:3; }
+}
+/* The board's headings balance their lines. */
+.bp.bpd :where(h2,h3) { text-wrap:balance; }

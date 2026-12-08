@@ -1,0 +1,16 @@
+---
+// Compared: night scene and intro on ink (canvas: bp-09-b, first band).
+import "@/styles/products/s10a-compare-intro.css";
+import CompareArt from "./art/CompareArt.astro";
+const { _key, art = "lighthouse", eyebrow, heading, lead } = Astro.props;
+---
+<section class="bp bp-ink bp-cmpi" data-section={_key}>
+  {art === "lighthouse" && <div class="bp-cmpi-art"><CompareArt /></div>}
+  <div class="bp-cmpi-text">
+    <div>
+      {eyebrow && <p class="bp-cmpi-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+    </div>
+    {lead && <p class="bp-cmpi-lead">{lead}</p>}
+  </div>
+</section>

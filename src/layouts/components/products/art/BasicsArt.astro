@@ -1,0 +1,73 @@
+---
+// Fast-everywhere icons, 132×96 (canvas: bp-08-b). Picked by the tile's "art" id.
+const { id } = Astro.props;
+const M = { "stroke-linejoin": "miter" };
+const T = { "font-family": "Inter, sans-serif", "font-size": "12", "font-weight": "700", fill: "#121212", "text-anchor": "middle" };
+---
+{id === "nearby" && (
+  <svg viewBox="0 0 132 96" role="img" aria-label="A globe with data centers on it; the nearest one sends the page to a phone">
+    <circle cx="48" cy="48" r="38" fill="#fff" stroke="#121212" stroke-width="5" />
+    <path d="M48 10V86M10 48H86M20 28H76M20 68H76" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M18 18H34V34H18ZM58 56H74V72H58ZM62 14H78V30H62Z" fill="#FFC20E" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M74 64H104" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M104 40H128V88H104Z" fill="#121212" />
+    <path d="M109 46H123V74H109Z" fill="#FFC20E" />
+  </svg>
+)}
+{id === "shield" && (
+  <svg viewBox="0 0 132 96" role="img" aria-label="A red shield turning away incoming attack traffic">
+    <path d="M4 30L20 36L8 44L26 50M2 62L22 64M6 80L24 72" fill="none" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M76 6L118 18V50L76 92L34 50V18Z" fill="#B8112B" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M56 46L71 61L98 32" fill="none" stroke="#fff" stroke-width="8" {...M} />
+  </svg>
+)}
+{id === "images" && (
+  <svg viewBox="0 0 132 96" role="img" aria-label="A large photo shrinking into a small AVIF tile">
+    <path d="M4 6H68V70H4Z" fill="#FAF7F2" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M10 64L30 36L44 52L52 44L64 64Z" fill="#121212" />
+    <path d="M48 14H60V26H48Z" fill="#FFC20E" />
+    <path d="M72 52H90" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M88 44L100 52L88 60Z" fill="#121212" />
+    <path d="M104 40H128V64H104Z" fill="#FFC20E" stroke="#121212" stroke-width="5" {...M} />
+    <text x="36" y="90" {...T}>JPG / PNG</text>
+    <text x="116" y="84" {...T}>AVIF</text>
+  </svg>
+)}
+{id === "crawler" && (
+  <svg viewBox="0 0 132 96" role="img" aria-label="A crawler next to a stack of pages rendered ahead and stored">
+    <path d="M22 6H30V20H22Z" fill="#FFC20E" />
+    <path d="M4 20H48V60H4Z" fill="#121212" />
+    <path d="M12 30H22V40H12ZM30 30H40V40H30Z" fill="#FFC20E" />
+    <path d="M14 48H38V53H14Z" fill="#fff" />
+    <path d="M48 40H62" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M70 6H114V70H70Z" fill="#E9E1D2" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M82 20H126V88H82Z" fill="#fff" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M90 30H118V46H90Z" fill="#FFC20E" />
+    <path d="M90 58H118M90 70H110" fill="none" stroke="#121212" stroke-width="5" />
+  </svg>
+)}
+{id === "cart" && (
+  <svg viewBox="0 0 132 96" role="img" aria-label="A shopping cart going straight to the site">
+    <path d="M2 22H16L24 64H64L72 32H20" fill="none" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M24 72H36V84H24ZM52 72H64V84H52Z" fill="#121212" />
+    <path d="M30 40H62V56H30Z" fill="#FFC20E" />
+    <path d="M74 48H92" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M90 40L102 48L90 56Z" fill="#121212" />
+    <path d="M104 22H130V78H104Z" fill="#fff" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M104 22H130V34H104Z" fill="#121212" />
+    <path d="M110 44H124M110 54H124M110 64H120" fill="none" stroke="#121212" stroke-width="5" />
+  </svg>
+)}
+{id === "nothing" && (
+  <svg viewBox="0 0 132 96" role="img" aria-label="A website with a plugin crossed out: nothing is installed">
+    <path d="M4 8H84V88H4Z" fill="#FAF7F2" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M4 8H84V24H4Z" fill="#121212" />
+    <path d="M12 13H20V19H12ZM26 13H34V19H26Z" fill="#FFC20E" />
+    <path d="M16 36H72V56H16Z" fill="#FFC20E" />
+    <path d="M16 66H72M16 78H56" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M102 30H108V44H102ZM116 30H122V44H116Z" fill="#E7E2D9" />
+    <path d="M96 44H128V70H96Z" fill="#E7E2D9" />
+    <path d="M108 70H116V84H108Z" fill="#E7E2D9" />
+    <path d="M92 86L130 28" fill="none" stroke="#B8112B" stroke-width="7" />
+  </svg>
+)}

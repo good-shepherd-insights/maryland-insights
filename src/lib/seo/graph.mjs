@@ -61,7 +61,14 @@ export function buildHead({ seo, route }, site) {
       audience: i.audience ? { "@type": "BusinessAudience", audienceType: i.audience } : undefined,
       hasOfferCatalog: i.catalog ? {
         "@type": "OfferCatalog", name: i.catalog.name,
-        itemListElement: i.catalog.offers.map((o) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: o.name, description: o.description } })),
+        itemListElement: i.catalog.offers.map((o) => ({
+          "@type": "Offer", itemOffered: { "@type": "Service", name: o.name, description: o.description },
+          // A lowest price ("Starts at") is only a minPrice, so the Offer itself claims no price.
+          ...(o.price && !o.from ? { price: o.price, priceCurrency: "USD" } : {}),
+          ...(o.price ? {
+            priceSpecification: { "@type": "UnitPriceSpecification", priceCurrency: "USD", ...(o.from ? { minPrice: o.price } : { price: o.price }), ...(o.unit ? { unitCode: o.unit, referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: o.unit } } : {}) },
+          } : {}),
+        })),
       } : undefined,
     }),
     schemaArticle: (i) => ({

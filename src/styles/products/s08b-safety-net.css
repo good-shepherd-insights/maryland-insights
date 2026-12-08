@@ -1,0 +1,23 @@
+/* The safety net (canvas: bp-07-a, last band). */
+.bp-safe { border-top:3px solid var(--ink); padding:64px var(--pad) 72px; }
+.bp .bp-safe-eyebrow { font-size:18px; font-weight:600; padding-bottom:16px; }
+.bp-safe h2 { max-width:1000px; font-size:clamp(38px,10vw,60px); line-height:1; letter-spacing:-.035em; }
+.bp-safe-grid { display:grid; gap:40px; margin-top:40px; align-items:start; }
+.bp .bp-safe-list li { border-top:2px solid var(--ink); padding:16px 0 20px; }
+.bp .bp-safe-list li:last-child { border-bottom:2px solid var(--ink); }
+.bp .bp-safe-t { margin-bottom:6px; font-size:19px; font-weight:700; }
+.bp .bp-safe-b { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp-safe-side { display:flex; flex-direction:column; gap:14px; }
+.bp-safe-side svg { width:100%; height:auto; }
+.bp .bp-safe-cap { border-top:1px solid #D8D2C8; padding-top:12px; font-size:15px; line-height:1.5; color:var(--muted); }
+/* 66px tall as on the board: 60px plus the 3px border each side. */
+.bp .bp-safe-cta { align-self:start; display:inline-flex; align-items:center; justify-content:center; min-height:66px; padding:0 34px; margin-top:18px; font:800 18px/1.2 Inter,sans-serif; text-decoration:none; background:var(--gold); color:var(--ink); border:3px solid var(--ink); white-space:nowrap; transition:opacity .15s; }
+.bp-safe-cta:hover { opacity:.85; } .bp-safe-cta:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+
+@media (min-width:1024px) {
+  .bp-safe { padding:88px var(--pad) 96px; }
+  .bp-safe h2 { letter-spacing:-2.1px; }
+  .bp-safe-grid { grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:64px; margin-top:48px; }
+}
+/* The board's headings balance their lines. */
+.bp.bp-safe :where(h2,h3) { text-wrap:balance; }

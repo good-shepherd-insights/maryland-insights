@@ -1,0 +1,20 @@
+/* s04 speed before and after (canvas: bp-sp-b). Phone first; 1024px+ matches the 1440 board. */
+.bps-head { padding:56px var(--pad) 32px; display:grid; gap:24px; align-items:end; }
+.bps-head-t { display:flex; flex-direction:column; gap:12px; }
+.bp .bps-eyebrow { font-size:18px; font-weight:600; }
+.bp.bps h2 { font-size:clamp(40px,10.5vw,64px); line-height:1; letter-spacing:-.035em; }
+.bp .bps-lead { font-size:19px; line-height:1.55; color:var(--muted); }
+.bps-art svg { width:100%; height:auto; }
+.bp .bps-note { padding:24px var(--pad) 56px; font-size:15px; line-height:1.55; color:var(--muted); }
+@media (min-width:1024px) {
+  .bps-head { padding:96px var(--pad) 48px; grid-template-columns:minmax(0,1fr) 520px; gap:64px; }
+  .bp.bps h2 { font-size:64px; letter-spacing:-2.24px; }
+  .bp .bps-note { padding:28px var(--pad) 96px; max-width:calc(1100px + 2 * var(--pad)); }
+}
+/* 1024–1279: the heading and the intro stack, so the heading keeps a wide measure and the intro starts at the top. */
+@media (min-width:1024px) and (max-width:1279.98px) {
+  .bps-head { grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; }
+  .bp .bps-lead { max-width:820px; }
+}
+/* The board's headings balance their lines. */
+.bp.bps :where(h2,h3) { text-wrap:balance; }

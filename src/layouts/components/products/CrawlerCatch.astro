@@ -1,0 +1,19 @@
+---
+// The catch: AI crawlers do not run JavaScript, with Vercel's fetch counts (canvas: bp-04-a, ink band).
+import { BRAND_ICONS } from "./brandIcons";
+import "@/styles/products/s05c-crawler-catch.css";
+const { _key, eyebrow, heading, body, source } = Astro.props;
+const bars = [["openai", "GPTBot", 63, 480.0, "#FFC20E", "569M", "#FFC20E"], ["claude", "Claude", 127, 364.6, "#E9E1D2", "370M", "#fff"], ["perplexity", "PerplexityBot", 191, 164.2, "#E9E1D2", "24.4M", "#fff"]] as const;
+const labelX: Record<string, string> = { "569M": "490.0", "370M": "374.58699472759224", "24.4M": "174.15114235500877" };
+---
+<section class="bp bp-ink bp-cc" data-section={_key}>
+  <div class="bp-cc-grid">
+    <div class="bp-cc-text">
+      {eyebrow && <p class="bp-cc-eyebrow">{eyebrow}</p>}
+      <h3>{heading}</h3>
+      {body && <p class="bp-cc-body">{body}</p>}
+      {source && <p class="bp-cc-src">{source}</p>}
+    </div>
+    <svg class="bp-cc-art" viewBox="0 0 560 272" role="img" aria-label="Bar chart: in one month across Vercel’s network, GPTBot made 569 million fetches, Claude 370 million, PerplexityBot 24.4 million"><text x="0" y="18" font-family="Inter, sans-serif" font-weight="700" font-size="14" fill="#CFC9BF" text-anchor="start">AI CRAWLER FETCHES IN ONE MONTH, MILLIONS</text><path d="M0 32H560" fill="none" stroke="#CFC9BF" stroke-width="1" stroke-linejoin="miter"></path>{bars.map(([id, name, y, end, fill, value, valueFill]) => <><path d={`M0 ${y}H28V${y + 28}H0Z`} fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="miter"/><g transform={`translate(5.0 ${y + 5}.0) scale(0.7467)`}><path d={BRAND_ICONS[id].d} fill={BRAND_ICONS[id].fill}/></g><text x="36" y={y + 21} font-family="Inter, sans-serif" font-weight="600" font-size="16" fill="#fff" text-anchor="start">{name}</text><path d={`M150 ${y - 1}H${end}V${y + 33}H150Z`} fill={fill}></path><text x={labelX[value]} y={y + 23} font-family="Inter, sans-serif" font-weight="700" font-size="17" fill={valueFill} text-anchor="start">{value}</text></>)}<text x="0" y="262" font-family="Inter, sans-serif" font-weight="600" font-size="14" fill="#CFC9BF" text-anchor="start">Across Vercel’s network. Source: Vercel, December 2024.</text></svg>
+  </div>
+</section>

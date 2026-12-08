@@ -1,0 +1,47 @@
+---
+// Every source the page cites, grouped by topic, each linked to the page we read (canvas: bp-14-a).
+import "@/styles/products/s15-sources.css";
+import { objects } from "./props";
+
+type Source = { _key: string; label: string; url: string; site?: string };
+type Group = { _key: string; anchor?: string; title: string; summary?: string; sources?: Source[] };
+const { _key, eyebrow, heading, lead, note } = Astro.props as { _key: string; eyebrow?: string; heading: string; lead?: string; note?: string };
+const groups = objects(Astro.props.groups) as Group[];
+---
+<section class="bp bp-cream bsrc" data-section={_key}>
+  <div class="bsrc-head">
+    <div>
+      {eyebrow && <p class="bsrc-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+      {lead && <p class="bsrc-lead">{lead}</p>}
+    </div>
+    <svg class="bsrc-art" width="560" height="320" viewBox="0 0 560 320" role="img" aria-label="Three figures on a web page, each with a numbered note, linked to the three source pages they came from">
+      <path d="M6 14H246V306H6Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M6 14H246V50H6Z" fill="#121212"></path><path d="M20 26H32V38H20ZM40 26H52V38H40Z" fill="#FFC20E"></path><path d="M60 26H72V38H60Z" fill="#fff"></path><path d="M26 66H226V78H26Z" fill="#E9E1D2"></path>
+      <path d="M26 98H170V124H26Z" fill="#FFC20E"></path><path d="M26 134H136V144H26Z" fill="#E9E1D2"></path><path d="M184 97H212V125H184Z" fill="#FFC20E" stroke="#121212" stroke-width="3"></path><text x="198" y="118" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#121212" text-anchor="middle">1</text>
+      <path d="M26 172H170V198H26Z" fill="#E9E1D2"></path><path d="M26 208H136V218H26Z" fill="#E9E1D2"></path><path d="M184 171H212V199H184Z" fill="#121212" stroke="#121212" stroke-width="3"></path><text x="198" y="192" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+      <path d="M26 246H170V272H26Z" fill="#E9E1D2"></path><path d="M26 282H136V292H26Z" fill="#E9E1D2"></path><path d="M184 245H212V273H184Z" fill="#B8112B" stroke="#121212" stroke-width="3"></path><text x="198" y="266" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+      <path d="M348 18H520L548 46V102H348Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M520 18V46H548Z" fill="#E9E1D2" stroke="#121212" stroke-width="4" stroke-linejoin="miter"></path><path d="M364 36H392V64H364Z" fill="#FFC20E" stroke="#121212" stroke-width="3"></path><text x="378" y="57" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#121212" text-anchor="middle">1</text><path d="M406 40H500V50H406ZM364 76H528V86H364Z" fill="#E9E1D2"></path>
+      <path d="M348 118H520L548 146V202H348Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M520 118V146H548Z" fill="#E9E1D2" stroke="#121212" stroke-width="4" stroke-linejoin="miter"></path><path d="M364 136H392V164H364Z" fill="#121212" stroke="#121212" stroke-width="3"></path><text x="378" y="157" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">2</text><path d="M406 140H500V150H406ZM364 176H528V186H364Z" fill="#E9E1D2"></path>
+      <path d="M348 218H520L548 246V302H348Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M520 218V246H548Z" fill="#E9E1D2" stroke="#121212" stroke-width="4" stroke-linejoin="miter"></path><path d="M364 236H392V264H364Z" fill="#B8112B" stroke="#121212" stroke-width="3"></path><text x="378" y="257" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">3</text><path d="M406 240H500V250H406ZM364 276H528V286H364Z" fill="#E9E1D2"></path>
+      <path d="M215 111H290V50H340" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M332 42L344 50L332 58Z" fill="#121212"></path>
+      <path d="M215 185H290V150H340" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M332 142L344 150L332 158Z" fill="#121212"></path>
+      <path d="M215 259H290V250H340" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M332 242L344 250L332 258Z" fill="#121212"></path>
+    </svg>
+  </div>
+  <div class="bsrc-groups">
+    {groups.map((g) => (
+      <div class="bsrc-group" id={g.anchor}>
+        <div>
+          <h3>{g.title}</h3>
+          {g.summary && <p>{g.summary}</p>}
+        </div>
+        <ul role="list">
+          {(objects(g.sources) as Source[]).map((s) => (
+            <li><a href={s.url}>{s.label}</a>{s.site && <span>{s.site}</span>}</li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    {note && <p class="bsrc-note">{note}</p>}
+  </div>
+</section>

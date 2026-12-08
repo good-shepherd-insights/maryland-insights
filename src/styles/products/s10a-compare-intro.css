@@ -1,0 +1,15 @@
+/* Compared: night scene and intro (canvas: bp-09-b, first band). */
+.bp-cmpi { padding:0 0 56px; }
+.bp-cmpi-art svg { width:100%; height:auto; }
+.bp-cmpi-text { display:grid; gap:20px; padding:16px var(--pad) 0; }
+.bp .bp-cmpi-eyebrow { margin-bottom:16px; font-size:18px; line-height:1.55; font-weight:600; color:var(--gold); }
+.bp-cmpi h2 { font-size:clamp(36px,9.6vw,60px); line-height:1; letter-spacing:-.035em; color:#fff; }
+.bp .bp-cmpi-lead { font-size:19px; line-height:1.55; color:#E7E2D9; }
+
+@media (min-width:1024px) {
+  .bp-cmpi { padding:0 0 72px; }
+  .bp-cmpi-text { grid-template-columns:minmax(0,7fr) minmax(0,5fr); column-gap:64px; align-items:end; padding-top:8px; }
+  .bp-cmpi h2 { letter-spacing:-2.1px; }
+}
+/* The board's headings balance their lines. */
+.bp.bp-cmpi :where(h2,h3) { text-wrap:balance; }

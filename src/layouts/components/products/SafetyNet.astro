@@ -1,0 +1,31 @@
+---
+// The safety net: what stops a broken site, with the add-a-site diagram (canvas: bp-07-a, last band).
+import "@/styles/products/s08b-safety-net.css";
+import { ctaTarget } from "@/lib/analytics/cta";
+import StepsArt from "./art/StepsArt.astro";
+import { objects, link } from "./props";
+const { _key, eyebrow, heading, diagramCaption } = Astro.props;
+const items = objects(Astro.props.items);
+const cta = link(Astro.props.cta);
+---
+<section class="bp bp-cream bp-safe" data-section={_key}>
+  {eyebrow && <p class="bp-safe-eyebrow">{eyebrow}</p>}
+  <h2>{heading}</h2>
+  <div class="bp-safe-grid">
+    <ul class="bp-safe-list" role="list">
+      {items.map((i: any) => (
+        <li>
+          <p class="bp-safe-t">{i.title}</p>
+          <p class="bp-safe-b">{i.body}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="bp-safe-side">
+      <StepsArt id="setup" />
+      {diagramCaption && <p class="bp-safe-cap">{diagramCaption}</p>}
+      {cta && (
+        <a class="bp-safe-cta" href={cta.link} data-track="cta_click" data-track-cta-location="beacon_safety_net" data-track-cta-target={ctaTarget(cta.link)}>{cta.label}</a>
+      )}
+    </div>
+  </div>
+</section>

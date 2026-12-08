@@ -1,0 +1,25 @@
+/* s05a: AI search intro and the three AI companies' crawlers (canvas bp-04-a, band 1). */
+.bp-ci { padding:64px var(--pad) 56px; display:flex; flex-direction:column; gap:44px; }
+.bp-ci-top { display:grid; gap:36px; }
+.bp-ci-head { display:flex; flex-direction:column; gap:18px; }
+.bp .bp-ci-eyebrow { font-size:18px; font-weight:600; line-height:1.3; }
+.bp-ci h2 { font-size:clamp(40px,10.4vw,68px); line-height:1; letter-spacing:-.035em; }
+.bp .bp-ci-lead { font-size:19px; line-height:1.55; color:var(--muted); }
+.bp-ci-art { width:100%; height:auto; }
+.bp-ci-cos { display:grid; gap:36px; }
+.bp-ci-co { border-top:3px solid var(--ink); padding-top:18px; display:flex; flex-direction:column; gap:12px; }
+.bp-ci-name { display:flex; align-items:center; gap:14px; }
+.bp-ci h3 { font-size:34px; line-height:1.12; letter-spacing:-1.19px; color:var(--ink); }
+.bp .bp-ci-body { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp-ci strong { color:var(--ink); }
+.bp .bp-ci-src { font-size:15px; line-height:1.55; color:var(--muted); }
+.bp .bp-ci-note { font-size:18px; line-height:1.55; color:var(--muted); max-width:900px; }
+@media (min-width:1024px) {
+  .bp-ci { padding:96px var(--pad) 80px; gap:56px; }
+  .bp-ci-top { grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:0 64px; align-items:end; }
+  .bp-ci h2 { font-size:68px; letter-spacing:-2.38px; }
+  .bp .bp-ci-lead { font-size:20px; }
+  .bp-ci-cos { grid-template-columns:1fr 1fr 1fr; gap:0 40px; align-items:start; }
+}
+/* The board's headings balance their lines. */
+.bp.bp-ci :where(h2,h3) { text-wrap:balance; }
