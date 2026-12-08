@@ -232,12 +232,8 @@
     max-height: calc(100dvh - var(--bar) - var(--off) + 3px);
     overflow-y: auto;
     grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
-    /* A short menu (one or two tiles) keeps tiles a third wide, centred on a cream band. */
+    /* A short menu (one or two tiles) keeps tiles a third wide; the rest of the band is cream. */
     background: #faf7f2;
-  }
-  .nav-dropdown-list[data-wide] {
-    grid-template-columns: repeat(var(--tiles), calc(100% / 3));
-    justify-content: center;
   }
   .nav-dropdown:hover > .nav-dropdown-list,
   .nav-dropdown:has(:focus-visible) > .nav-dropdown-list,
