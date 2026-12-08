@@ -111,7 +111,7 @@ const { ui } = Astro.props as Props;
                   </svg>
                 </span>
               </Trigger>
-              <ul id={`nav-dropdown-${index}`} class="nav-dropdown-list" data-wide={wide ? "" : undefined} data-seven={children.length === 7 ? "" : undefined} style={`--tiles: ${wide || children.length === 7 ? children.length : children.length % 3 === 0 ? Math.min(children.length, 6) : 4}`}>
+              <ul id={`nav-dropdown-${index}`} class="nav-dropdown-list" data-wide={wide ? "" : undefined} data-seven={children.length === 7 ? "" : undefined} style={`--tiles: ${wide ? Math.max(children.length, 3) : children.length === 7 ? children.length : children.length % 3 === 0 ? Math.min(children.length, 6) : 4}`}>
                 {menu.url && (
                   <li class="nav-all">
                     <a href={menu.url}>All {menu.name.toLowerCase()}</a>
