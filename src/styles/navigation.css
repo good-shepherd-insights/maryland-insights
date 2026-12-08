@@ -123,6 +123,13 @@
     text-underline-offset: 4px;
   }
 }
+.nav-tile-note {
+  display: block;
+  margin-top: 0.1em;
+  font-size: 0.5em;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
 .nav-tile[data-tone="cream"] { background: #faf7f2; color: #121212; }
 .nav-tile[data-tone="gold"] { background: #ffc20e; color: #121212; }
 .nav-tile[data-tone="white"] { background: #fff; color: #121212; }
@@ -260,6 +267,10 @@
   .nav-dropdown-list[data-wide] .nav-tile {
     padding-inline: 36px;
     font-size: 54px;
+  }
+  .nav-dropdown-list[data-wide] .nav-tile-note {
+    font-size: clamp(20px, 1.9vw, 27px);
+    white-space: nowrap;
   }
 }
 
@@ -419,6 +430,9 @@
     min-height: 88px;
     padding: 0 20px;
     font-size: 28px;
+  }
+  .nav-dropdown-list[data-wide] .nav-tile-note {
+    font-size: 18px;
   }
   .nav-dropdown-list[data-wide] .nav-tile img {
     order: 2;

@@ -119,11 +119,13 @@ const { ui } = Astro.props as Props;
                 )}
                 {children.map((child, i) => {
                   const tile = navTile(child.url, i);
+                  // "Beacon (AEO/GEO Optimization)": the bracketed part is a smaller line under the name.
+                  const [, label, note] = child.name.match(/^(.*?)\s*(\([^()]+\))$/) ?? [, child.name, undefined];
                   return (
                     <li class={!wide && i === children.length - 1 && i % 2 === 0 ? "nav-odd" : undefined}>
                       <a href={child.url} class="nav-tile" data-tone={tile.tone} aria-current={isHere(child.url) ? "page" : undefined}>
                         {tile.image && <img src={tile.image} alt="" width="118" height="96" loading="lazy" decoding="async" />}
-                        <span>{child.name}</span>
+                        <span>{label}{note && <small class="nav-tile-note">{note}</small>}</span>
                       </a>
                     </li>
                   );
