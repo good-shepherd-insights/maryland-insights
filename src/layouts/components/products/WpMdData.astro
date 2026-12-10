@@ -1,0 +1,168 @@
+---
+// Waypoint Maryland data: the record counts, then six numbered uses along a winding path, each with an
+// example screen and a SAM note (canvas: wp-md-data-c). Uses alternate sides on desktop; on phones they stack.
+import "@/styles/products/wp-s11-md-data.css";
+import { objects } from "./props";
+const { _key, heading, lead, usesHeading, usesLead, note, samLabel } = Astro.props;
+const total = Astro.props.total && typeof Astro.props.total === "object" ? Astro.props.total : {};
+const areas = objects(Astro.props.areas);
+const sources = objects(Astro.props.sources);
+const uses = objects(Astro.props.uses);
+const pct = (v: unknown) => Math.max(0, Math.min(100, Number(v) || 0));
+/** The answer with its highlighted phrase split out, so the phrase can be marked. */
+const splitMark = (text: unknown, mark: unknown) => {
+  const t = typeof text === "string" ? text : "";
+  const m = typeof mark === "string" ? mark : "";
+  const at = m ? t.indexOf(m) : -1;
+  return at < 0 ? [t, "", ""] : [t.slice(0, at), m, t.slice(at + m.length)];
+};
+// The path runs 40px either side of the centre line, through one 400px band per use.
+const bands = uses.length;
+const pathD = (() => {
+  if (!bands) return "";
+  const L = 40, R = 120;
+  let d = `M${L} 0L${L} 200`;
+  for (let i = 1; i < bands; i++) {
+    const from = i % 2 ? L : R, to = i % 2 ? R : L, y = i * 400 - 200;
+    d += `C${from} ${y + 220} ${to} ${y + 180} ${to} ${y + 400}`;
+  }
+  return d + `L${bands % 2 ? L : R} ${bands * 400 - 40}`;
+})();
+---
+<section class="bp bp-cream wmd" data-section={_key}>
+  <div class="wmd-head">
+    <h2>{heading}</h2>
+    {lead && <p class="wmd-lead">{lead}</p>}
+  </div>
+
+  <div class="wmd-panel">
+    <div class="wmd-total">
+      <div>
+        <p class="wmd-total-value">{total.value}</p>
+        {total.label && <p class="wmd-total-label">{total.label}</p>}
+      </div>
+      {areas.length > 0 && (
+        <ul class="wmd-areas" role="list">
+          {areas.map((a: any) => <li><span class="wmd-area-value">{a.value}</span><span class="wmd-area-label">{a.label}</span></li>)}
+        </ul>
+      )}
+    </div>
+    <ul class="wmd-sources" role="list">
+      {sources.map((s: any) => (
+        <li class="wmd-source">
+          <span class="wmd-source-value">{s.value}</span>
+          <span class="wmd-source-text"><b>{s.title}</b>{s.body && <span>{s.body}</span>}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="wmd-head wmd-head-uses">
+    <h3 class="wmd-uses-heading">{usesHeading}</h3>
+    {usesLead && <p class="wmd-lead">{usesLead}</p>}
+  </div>
+
+  <div class="wmd-uses" style={`--bands:${bands}`}>
+    {bands > 0 && (
+      <svg class="wmd-path" width="160" height={bands * 400} viewBox={`0 0 160 ${bands * 400}`} aria-hidden="true">
+        <path d={pathD} fill="none" stroke="rgba(255,194,14,.45)" stroke-width="14" stroke-linecap="round" />
+        <path d={pathD} fill="none" stroke="#121212" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round" />
+      </svg>
+    )}
+    <ol class="wmd-list" role="list">
+      {uses.map((u: any, i: number) => {
+        const ex = u.example && typeof u.example === "object" ? u.example : {};
+        const [before, marked, after] = splitMark(ex.answer, ex.highlight);
+        return (
+          <li class:list={["wmd-use", i % 2 ? "wmd-use-flip" : "wmd-use-even"]}>
+            <span class="wmd-marker" aria-hidden="true">{i + 1}</span>
+            <div class="wmd-use-text">
+              <h4>{u.heading}</h4>
+              {u.body && <p>{u.body}</p>}
+            </div>
+            <div class="wmd-use-card">
+              <div class="wmd-card">
+                <div class="wmd-screen">
+                  {ex.kind === "bars" && (
+                    <>
+                      <p class="wmd-screen-title">{ex.title}</p>
+                      {objects(ex.bars).map((b: any) => (
+                        <div class:list={["wmd-bar", { "wmd-bar-on": b.highlight === true }]}>
+                          <span class="wmd-bar-label">{b.label}</span>
+                          <span class="wmd-bar-track"><span style={`width:${pct(b.percent)}%`}></span></span>
+                          <span class="wmd-bar-note">{b.note}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  {ex.kind === "keywords" && (
+                    <>
+                      <p class="wmd-screen-title">{ex.title}</p>
+                      {objects(ex.keywords).map((k: any) => (
+                        <div class:list={["wmd-kw", { "wmd-kw-on": k.highlight === true }]}>
+                          <span class="wmd-kw-name">{k.keyword}</span>
+                          <span class="wmd-kw-vol">{k.volume}</span>
+                          {k.tag && <span class="wmd-kw-tag">{k.tag}</span>}
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  {ex.kind === "page" && (
+                    <>
+                      <p class="wmd-page-url">{ex.url}</p>
+                      <p class="wmd-page-title">{ex.title}</p>
+                      <div class="wmd-line" style="width:92%" aria-hidden="true"></div>
+                      <div class="wmd-added">
+                        {ex.badge && <span class="wmd-added-badge">{ex.badge}</span>}{ex.fact}
+                        {ex.source && <span class="wmd-added-source">{ex.source}</span>}
+                      </div>
+                      <div class="wmd-line" style="width:70%" aria-hidden="true"></div>
+                    </>
+                  )}
+                  {ex.kind === "chat" && (
+                    <>
+                      <div class="wmd-q"><span>{ex.question}</span></div>
+                      <div class="wmd-a">
+                        {before}{marked && <mark>{marked}</mark>}{after}
+                        {ex.source && <span class="wmd-a-source">{ex.source}</span>}
+                      </div>
+                    </>
+                  )}
+                  {ex.kind === "facts" && (
+                    <>
+                      <p class="wmd-screen-title">{ex.title}</p>
+                      <div class="wmd-facts">
+                        {objects(ex.facts).map((f: any) => (
+                          <div class:list={["wmd-fact", { "wmd-fact-on": f.highlight === true }]}>
+                            <span class="wmd-fact-value">{f.value}</span>
+                            <span class="wmd-fact-label">{f.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {ex.kind === "trend" && (
+                    <>
+                      <p class="wmd-screen-title">{ex.title}</p>
+                      <svg viewBox="0 0 300 70" width="100%" height="70" aria-hidden="true"><path d="M0 58 L50 52 L100 54 L150 40 L200 32 L250 22 L300 12" fill="none" stroke="#121212" stroke-width="2.5" /><path d="M0 58 L50 52 L100 54 L150 40 L200 32 L250 22 L300 12 L300 70 L0 70Z" fill="rgba(255,194,14,.25)" /><circle cx="300" cy="12" r="4" fill="#FFC20E" stroke="#121212" stroke-width="2" /></svg>
+                      <div class="wmd-badges">
+                        {objects(ex.badges).map((b: any) => <span class:list={["wmd-badge", b.tone === "green" ? "wmd-badge-green" : "wmd-badge-gold"]}>{b.label}</span>)}
+                      </div>
+                    </>
+                  )}
+                </div>
+                {u.samNote && (
+                  <div class="wmd-sam">
+                    <p class="wmd-sam-name"><svg width="14" height="14" viewBox="0 0 24 24" fill="#B8112B" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z" /></svg>{samLabel}</p>
+                    <p class="wmd-sam-text">{u.samNote}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+  {note && <p class="wmd-note">{note}</p>}
+</section>

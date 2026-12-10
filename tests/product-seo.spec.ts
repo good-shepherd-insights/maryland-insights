@@ -126,3 +126,35 @@ describe("product page structured data", () => {
     expect(crumbs).toEqual([["Home", "https://marylandinsights.com/"], ["Beacon", "https://marylandinsights.com/products/beacon"]]);
   });
 });
+
+describe("a product page whose plans are in a productPlans section (Waypoint)", () => {
+  const waypoint = {
+    _id: "productPage-waypoint", _type: "productPage", slug: { current: "waypoint" }, title: "Waypoint",
+    description: "Waypoint shows where a Maryland business ranks on Google and in AI answers, and what to fix first.",
+    sections: [
+      { _type: "productDashHero", _key: "s01", heading: "Rank higher on Google with Waypoint." },
+      { _type: "productPlans", _key: "s16", heading: "SEO tool pricing for your business, starting free.", plans: [
+        plan("free", "Free", { price: "0" }),
+        plan("plan", "Plan", { price: "199.99", pricePeriod: "/ month" }),
+      ] },
+    ],
+  };
+  const r = resolveAll({ site: siteWith(allDefaults), pages: [...others, beacon, waypoint], overrides: [], faqDocs: [], parts: [] }, options);
+  const page = r.pages.find((p: any) => p.doc._id === "productPage-waypoint");
+
+  it("builds at /products/waypoint with no problems", () => {
+    expect(r.stop).toEqual([]);
+    expect(page.route).toBe("/products/waypoint");
+    expect(page.problems).toEqual([]);
+  });
+
+  it("each plan is an offer: Free at $0, the Plan at $199.99 a month", () => {
+    const catalog = page.head.graph.find((n: any) => n["@type"] === "Service").hasOfferCatalog;
+    expect(catalog.name).toBe("Waypoint plans");
+    const [free, paid] = catalog.itemListElement;
+    expect(free).toMatchObject({ "@type": "Offer", price: "0", priceCurrency: "USD", itemOffered: { name: "Free" } });
+    expect(free.priceSpecification?.unitCode).toBeUndefined();
+    expect(paid).toMatchObject({ price: "199.99", priceCurrency: "USD", itemOffered: { name: "Plan" } });
+    expect(paid.priceSpecification.unitCode).toBe("MON");
+  });
+});

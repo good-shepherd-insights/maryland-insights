@@ -26,6 +26,19 @@ import Basics from "./Basics.astro";
 import FirstQuestions from "./FirstQuestions.astro";
 import CompareIntro from "./CompareIntro.astro";
 import Compare from "./Compare.astro";
+// Waypoint
+import WpHero from "./WpHero.astro";
+import WpIntegrations from "./WpIntegrations.astro";
+import WpQuestions from "./WpQuestions.astro";
+import WpScreenFeature from "./WpScreenFeature.astro";
+import WpMdData from "./WpMdData.astro";
+import WpToolCatalog from "./WpToolCatalog.astro";
+import WpSetup from "./WpSetup.astro";
+import WpPricing from "./WpPricing.astro";
+import WpCompare from "./WpCompare.astro";
+import WpCredits from "./WpCredits.astro";
+import WpClosing from "./WpClosing.astro";
+import WpFaq from "./WpFaq.astro";
 
 const COMPONENTS: Record<string, any> = {
   productHero: Hero,
@@ -51,6 +64,19 @@ const COMPONENTS: Record<string, any> = {
   productFirstQuestions: FirstQuestions,
   productCompareIntro: CompareIntro,
   productCompare: Compare,
+  // Waypoint
+  productDashHero: WpHero,
+  productIntegrations: WpIntegrations,
+  productQuestions: WpQuestions,
+  productScreenFeature: WpScreenFeature,
+  productMdData: WpMdData,
+  productToolCatalog: WpToolCatalog,
+  productSetupSteps: WpSetup,
+  productPlans: WpPricing,
+  productPlanCompare: WpCompare,
+  productCredits: WpCredits,
+  productTryClosing: WpClosing,
+  productFaqList: WpFaq,
 };
 
 const sections = (Array.isArray(Astro.props.sections) ? Astro.props.sections : []).filter((s: any) => s && typeof s === "object");

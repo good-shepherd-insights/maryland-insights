@@ -1,0 +1,48 @@
+---
+// Waypoint questions: three numbered questions, each with its tools and a Waypoint screen or a SAM answer card (canvas: wp-02-questions).
+import "@/styles/products/wp-s03-questions.css";
+import { objects, strings } from "./props";
+
+const { _key, heading, lead, caption } = Astro.props;
+const items = objects(Astro.props.items);
+// On phones a screen with phoneMinWidth keeps at least that width and scrolls sideways inside its frame, so its text stays readable.
+const phoneW = (m: any) => (typeof m?.phoneMinWidth === "number" && m.phoneMinWidth > 0 ? m.phoneMinWidth : 0);
+const img = (v: any) => (v && typeof v === "object" && typeof v.src === "string" && v.src ? v : null);
+const card = (v: any) => (v && typeof v === "object" && v.summary ? v : null);
+---
+<section class="bp bp-cream wpq" data-section={_key}>
+  <div class="wpq-head">
+    <h2 class="wpq-h2">{heading}</h2>
+    {lead && <p class="wpq-lead">{lead}</p>}
+  </div>
+  <ol class="wpq-list" role="list">
+    {items.map((q: any, i: number) => {
+      const image = img(q.image);
+      const sam = card(q.samCard);
+      const tags = strings(q.tags);
+      const points = sam ? strings(sam.points) : [];
+      return (
+        <li class="wpq-row">
+          <div class="wpq-text">
+            <span class="wpq-n" aria-hidden="true">{i + 1}</span>
+            <h3 class="wpq-h3">{q.title}</h3>
+            {q.body && <p class="wpq-body">{q.body}</p>}
+            {tags.length > 0 && <ul class="wpq-tags" aria-label="Tools">{tags.map((t) => <li>{t}</li>)}</ul>}
+          </div>
+          <div class="wpq-media">
+            {image && <div class:list={["wpq-frame", phoneW(image) && "wpq-frame-scroll"]} style={phoneW(image) ? `--phone-w:${phoneW(image)}px` : undefined}><img src={image.src} alt={image.alt ?? ""} width={image.width} height={image.height} loading="lazy" decoding="async" /></div>}
+            {!image && sam && (
+              <div class="wpq-frame wpq-sam">
+                <p class="wpq-sam-top"><span class="wpq-sam-who"><b>{sam.label}</b><span>{sam.context}</span></span>{sam.action && <span class="wpq-sam-act">{sam.action}</span>}</p>
+                <p class="wpq-sam-sum">{sam.summary}</p>
+                {points.length > 0 && <ul class="wpq-sam-pts">{points.map((p) => <li>{p}</li>)}</ul>}
+                {sam.footer && <p class="wpq-sam-foot">{sam.footer}{sam.footerButton && <span class="wpq-sam-btn">{sam.footerButton}</span>}</p>}
+              </div>
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  {caption && <p class="wpq-caption">{caption}</p>}
+</section>

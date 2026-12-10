@@ -19,6 +19,7 @@ const TILES: Record<string, NavTone> = {
   "recommended-by-ai": "gold",
   "geo-optimization": "gold",
   beacon: "gold",
+  waypoint: "white",
   tools: "cream",
   blog: "gold",
   faqs: "red",

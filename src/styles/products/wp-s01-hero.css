@@ -1,0 +1,82 @@
+/* Waypoint s01 hero (canvas: wp-01-hero). Phone first; 1024px+ matches the 1440 board. */
+.bp .wph-top { padding:56px var(--pad) 0; display:flex; flex-direction:column; gap:24px; }
+.bp .wph-h1 { font-size:clamp(34px,11vw,72px); line-height:1; letter-spacing:-.034em; color:var(--ink); }
+.bp .wph-h1 span { background:var(--gold); padding:0 .158em; white-space:nowrap; }
+.bp .wph-side { display:flex; flex-direction:column; gap:24px; }
+.bp .wph-lead { font-size:18px; line-height:1.55; color:var(--muted); }
+.bp .wph-btns { display:flex; flex-wrap:wrap; gap:16px 18px; }
+.bp .wph-btn { display:inline-flex; align-items:center; gap:12px; min-height:60px; padding:0 28px; font-size:18px; font-weight:700; white-space:nowrap; text-decoration:none; color:var(--ink); border:3px solid var(--ink); transition:opacity .15s; }
+.bp .wph-btn:hover { opacity:.85; }
+.bp .wph-btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.bp .wph-btn-main { background:var(--gold); font-size:19px; font-weight:800; padding:0 32px; box-shadow:6px 6px 0 var(--ink); }
+.bp .wph-btn-alt { background:#fff; }
+
+/* Radar and stat cards. Phone: the radar on top, the cards stacked below it. */
+.bp .wph-stage { position:relative; margin:48px var(--pad) 0; padding-bottom:64px; }
+.bp .wph-radar { position:relative; width:100%; max-width:640px; margin:0 auto; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 50% 45%,#fff 0%,#FCFAF6 60%,#F2ECE1 100%); box-shadow:0 0 0 2px var(--ink),0 0 0 8px #fff,0 0 0 9px rgba(18,18,18,.12),0 30px 60px rgba(18,18,18,.14); }
+.bp .wph-sweep { position:absolute; inset:6.875%; border-radius:50%; background:conic-gradient(from -50deg,rgba(255,194,14,0) 0deg,rgba(255,194,14,.08) 30deg,rgba(255,194,14,.5) 70deg,rgba(255,194,14,0) 70.5deg); }
+.bp .wph-radar > svg { position:absolute; inset:0; width:100%; height:100%; }
+.bp .wph-blip { position:absolute; width:14px; height:14px; transform:translate(-50%,-50%); border-radius:50%; background:var(--gold); border:2px solid var(--ink); box-shadow:0 0 0 5px rgba(255,194,14,.3),0 0 0 11px rgba(255,194,14,.12),0 0 18px rgba(255,194,14,.5); }
+.bp .wph-blip-red { background:var(--red); box-shadow:0 0 0 5px rgba(226,58,82,.3),0 0 0 11px rgba(226,58,82,.12),0 0 18px rgba(226,58,82,.5); }
+.bp .wph-target { position:absolute; left:50%; top:50%; width:44px; height:44px; transform:translate(-50%,-50%); border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 0 0 3px var(--ink),0 0 0 9px rgba(255,194,14,.35),0 0 30px rgba(255,194,14,.5); }
+.bp .wph-pill { position:absolute; left:50%; top:55.3125%; transform:translateX(-50%); white-space:nowrap; background:#fff; border:1px solid rgba(18,18,18,.25); color:var(--ink); box-shadow:0 4px 12px rgba(18,18,18,.08); font-size:13px; font-weight:600; line-height:normal; padding:5px 12px; border-radius:999px; }
+.bp .wph-lines { display:none; }
+.bp .wph-stats { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; margin-top:48px; }
+.bp .wph-card { background:#fff; border-radius:12px; border:1px solid #E5E7EB; box-shadow:0 16px 36px rgba(18,18,18,.12); padding:14px 16px 15px; }
+.bp .wph-card-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:13px; font-weight:600; line-height:normal; color:#374151; }
+.bp .wph-card-head svg { width:18px; height:18px; flex:none; }
+.bp .wph-card-num { display:flex; align-items:baseline; gap:8px; font-size:26px; font-weight:700; line-height:normal; letter-spacing:-.5px; color:#111827; }
+.bp .wph-up { font-size:12px; font-weight:700; letter-spacing:0; color:#15803D; background:#DCFCE7; border-radius:6px; padding:2px 7px; }
+.bp .wph-card-note { margin-top:4px; font-size:12.5px; line-height:1.4; color:#6B7280; }
+.bp .wph-next { border-left:5px solid var(--red); padding:14px 16px 16px; }
+.bp .wph-next-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; line-height:normal; }
+.bp .wph-next-label { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:var(--red); }
+.bp .wph-next-ctx { font-size:12px; color:#6B7280; }
+.bp .wph-next-body { font-size:15px; line-height:1.45; font-weight:600; color:#111827; }
+.bp .wph-next-action { margin-top:10px; font-size:13px; font-weight:600; line-height:normal; color:#8B6508; }
+
+/* Dashboard screenshot with numbered callouts. */
+.bp .wph-shot { padding:56px var(--pad) 64px; }
+.bp .wph-frame { position:relative; border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); background:#F4F5F7; line-height:0; }
+.bp .wph-frame img { display:block; width:100%; height:auto; }
+.bp .wph-num { display:inline-flex; align-items:center; justify-content:center; width:35px; height:35px; flex:none; border-radius:50%; background:var(--gold); border:2.5px solid var(--ink); font:800 15px/1 Inter,sans-serif; color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
+.bp .wph-pin { position:absolute; transform:translate(-50%,-50%) scale(.8); }
+.bp .wph-caption { margin-top:16px; font-size:13px; line-height:normal; color:var(--muted); }
+.bp .wph-callouts { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; margin-top:40px; }
+.bp .wph-callout { display:flex; gap:16px; align-items:flex-start; }
+.bp .wph-callout-t { display:flex; flex-direction:column; gap:6px; }
+.bp .wph-callout-h { font-size:19px; font-weight:700; line-height:normal; color:var(--ink); }
+.bp .wph-callout-b { font-size:16px; line-height:1.55; color:var(--muted); }
+
+@media (min-width:640px) and (max-width:1023.98px) {
+  .bp .wph-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .bp .wph-next { grid-column:1 / -1; }
+  .bp .wph-pin { transform:translate(-50%,-50%); }
+}
+
+@media (min-width:1024px) {
+  .bp .wph-top { padding:96px var(--pad) 0; display:grid; grid-template-columns:minmax(0,1fr) min(540px,40vw); gap:72px; align-items:end; }
+  .bp .wph-h1 { font-size:clamp(54px,5.28vw,76px); letter-spacing:-.0342em; }
+  .bp .wph-h1 span { padding:0 12px; }
+  .bp .wph-side { gap:30px; }
+  .bp .wph-lead { font-size:19px; }
+  .bp .wph-btn { min-height:68px; padding:0 32px; font-size:19px; }
+  .bp .wph-btn-main { padding:0 40px; font-size:21px; }
+
+  /* The board's 1328 x 840 stage, scaled to the content width. */
+  .bp .wph-stage { margin:64px var(--pad) 0; padding-bottom:0; aspect-ratio:1328 / 840; }
+  .bp .wph-radar { position:absolute; left:25.904%; top:1.19%; width:48.193%; max-width:none; margin:0; box-shadow:0 0 0 2px var(--ink),0 0 0 10px #fff,0 0 0 11px rgba(18,18,18,.12),0 40px 80px rgba(18,18,18,.14); }
+  .bp .wph-lines { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .bp .wph-stats { display:block; margin:0; }
+  .bp .wph-card { position:absolute; width:25.602%; }
+  .bp .wph-card-1 { left:0; top:7.143%; }
+  .bp .wph-card-2 { left:0; top:50%; }
+  .bp .wph-card-3 { right:0; top:7.143%; }
+  .bp .wph-card-4 { right:0; top:50%; }
+  .bp .wph-next { left:34.187%; top:83.333%; width:31.627%; }
+
+  .bp .wph-shot { padding:208px var(--pad) 104px; }
+  .bp .wph-frame { box-shadow:10px 10px 0 var(--ink); }
+  .bp .wph-pin { transform:translate(-50%,-50%); }
+  .bp .wph-callouts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:48px; margin-top:48px; }
+}

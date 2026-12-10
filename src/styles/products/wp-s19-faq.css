@@ -1,0 +1,22 @@
+/* s19 Waypoint FAQ (canvas: wp-13-faq). Phone first; desktop matches the 1440px board
+   (480px heading column, 96px gap, the questions fill the rest). */
+.bp.wpf { padding:64px var(--pad); }
+.bp .wpf-in { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; align-items:start; }
+.bp.wpf h2 { font-size:clamp(40px,10.5vw,64px); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wpf-list { border-bottom:1px solid rgba(18,18,18,.12); }
+.bp .wpf-item { padding:26px 0; border-top:1px solid rgba(18,18,18,.12); display:flex; flex-direction:column; gap:10px; }
+.bp.wpf h3 { font-size:22px; line-height:1.12; letter-spacing:-.77px; text-wrap:balance; }
+.bp .wpf-item p { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp .wpf-item p a { color:var(--ink); font-weight:700; text-decoration:underline; }
+@media (min-width:1024px) {
+  .bp.wpf { padding:128px var(--pad); }
+  .bp .wpf-in { grid-template-columns:minmax(0,480fr) minmax(0,752fr); gap:96px; }
+  .bp.wpf h2 { font-size:64px; letter-spacing:-2.24px; }
+  .bp .wpf-item { padding:30px 0; }
+  .bp.wpf h3 { font-size:24px; letter-spacing:-.84px; }
+  .bp .wpf-item p { font-size:18px; }
+}
+@media (min-width:1024px) and (max-width:1279px) {
+  .bp .wpf-in { gap:56px; }
+  .bp.wpf h2 { font-size:52px; letter-spacing:-1.8px; }
+}

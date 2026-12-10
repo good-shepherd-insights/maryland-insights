@@ -1,0 +1,58 @@
+---
+// Waypoint feature with app screens: heading and lead, one or more screenshots in a frame, a caption,
+// and three callouts. Optional "asks" puts a list of example questions beside the screen
+// (canvas: wp-03 to wp-08, sam-01, sam-02, sam-05).
+import "@/styles/products/wp-screen-feature.css";
+import { objects } from "./props";
+const { _key, heading, lead, caption } = Astro.props;
+const tone = Astro.props.tone === "cream" ? "bp-cream" : "bp-white";
+const screens = objects(Astro.props.screens).filter((s: any) => typeof s.src === "string" && s.src);
+const points = objects(Astro.props.points);
+const asks = Astro.props.asks && typeof Astro.props.asks === "object" ? Astro.props.asks : null;
+const askItems = objects(asks?.items);
+const hasAsks = askItems.length > 0;
+// On phones a screen with phoneMinWidth keeps at least that width and scrolls sideways inside its frame, so its text stays readable.
+const phoneW = (m: any) => (typeof m?.phoneMinWidth === "number" && m.phoneMinWidth > 0 ? m.phoneMinWidth : 0);
+const num = (v: unknown) => (typeof v === "number" && v > 0 ? v : undefined);
+---
+<section class={`bp ${tone} wpsf${hasAsks ? " wpsf-has-asks" : ""}`} data-section={_key}>
+  <div class="wpsf-head">
+    <h2>{heading}</h2>
+    {lead && <p class="wpsf-lead">{lead}</p>}
+  </div>
+  <div class="wpsf-body">
+    {hasAsks && (
+      <div class="wpsf-asks">
+        {asks.title && <p class="wpsf-asks-title">{asks.title}</p>}
+        <ul class="wpsf-asks-list" role="list">
+          {askItems.map((a: any) => (
+            <li class={`wpsf-ask${a.highlight ? " wpsf-ask-on" : ""}`}>
+              <p class="wpsf-ask-q">{a.question}</p>
+              <p class="wpsf-ask-a">{a.answer}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    <div class="wpsf-shots">
+      <div class="wpsf-frames">
+        {screens.map((s: any) => (
+          <div class:list={["wpsf-frame", phoneW(s) && "wpsf-frame-scroll"]} style={phoneW(s) ? `--phone-w:${phoneW(s)}px` : undefined}>
+            <img src={s.src} alt={s.alt ?? ""} width={num(s.width)} height={num(s.height)} loading="lazy" decoding="async" />
+          </div>
+        ))}
+      </div>
+      {caption && <p class="wpsf-caption">{caption}</p>}
+    </div>
+  </div>
+  {points.length > 0 && (
+    <ul class="wpsf-points" role="list">
+      {points.map((p: any) => (
+        <li class="wpsf-point">
+          <h3>{p.heading}</h3>
+          <p>{p.body}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

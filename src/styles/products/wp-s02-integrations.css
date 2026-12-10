@@ -1,0 +1,71 @@
+/* Waypoint s02 integrations (canvas: wp-int). Phone first; 1024px+ matches the 1440 board. */
+.bp.wpi { padding:72px var(--pad); }
+.bp .wpi-head { display:flex; flex-direction:column; gap:20px; }
+.bp .wpi-h2 { font-size:clamp(38px,10vw,64px); line-height:1; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpi-lead { font-size:18px; line-height:1.55; color:var(--muted); }
+.bp .wpi-tiles { margin:40px 0 32px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.bp .wpi-tile { display:flex; align-items:center; gap:14px; padding:18px 20px; background:#fff; border:1px solid rgba(18,18,18,.12); border-radius:14px; font-size:17px; font-weight:700; line-height:normal; color:var(--ink); }
+.bp .wpi-tile svg { width:30px; height:30px; flex:none; }
+
+.bp .wpi-block { padding:56px 0; border-top:1px solid rgba(18,18,18,.12); }
+.bp .wpi-text { display:flex; flex-direction:column; gap:18px; }
+.bp .wpi-kicker { display:flex; align-items:center; gap:12px; font-size:17px; font-weight:700; line-height:normal; color:var(--ink); }
+.bp .wpi-kicker svg { width:26px; height:26px; flex:none; }
+.bp .wpi-kicker-pair svg { width:24px; height:24px; }
+.bp .wpi-h3 { font-size:clamp(32px,8.5vw,44px); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpi-body { font-size:18px; line-height:1.55; color:var(--muted); }
+.bp .wpi-points-wrap { margin-top:8px; }
+.bp .wpi-points { display:flex; flex-direction:column; gap:16px; }
+.bp .wpi-points li { display:flex; gap:12px; }
+.bp .wpi-points svg { flex:none; margin-top:2px; }
+.bp .wpi-point { display:flex; flex-direction:column; gap:3px; }
+.bp .wpi-point b { font-size:17px; line-height:normal; color:var(--ink); }
+.bp .wpi-point span { font-size:16px; line-height:1.5; color:var(--muted); }
+.bp .wpi-frame { border-radius:14px; overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(18,18,18,.08),0 24px 48px rgba(18,18,18,.10); }
+.bp .wpi-frame img { display:block; width:100%; height:auto; }
+
+.bp .wpi-split { display:grid; grid-template-columns:minmax(0,1fr); gap:36px; }
+.bp .wpi-wide, .bp .wpi-steps-block { display:flex; flex-direction:column; gap:36px; }
+.bp .wpi-wide-top, .bp .wpi-steps-top { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+.bp .wpi-wide-media { display:flex; flex-direction:column; gap:20px; }
+.bp .wpi-steps-block { padding-bottom:0; }
+.bp .wpi-steps { display:grid; grid-template-columns:minmax(0,1fr); gap:36px; }
+.bp .wpi-step { display:flex; flex-direction:column; gap:14px; }
+.bp .wpi-step-n { display:grid; place-items:center; width:48px; height:48px; flex:none; border-radius:50%; background:var(--ink); color:var(--gold); font:800 22px/1 var(--disp); }
+.bp .wpi-step-h { font-size:24px; line-height:1.12; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpi-step-b { font-size:17px; line-height:1.55; color:var(--muted); }
+.bp .wpi-caption { margin-top:48px; font-size:13px; line-height:normal; color:var(--muted); }
+
+@media (min-width:640px) and (max-width:1023.98px) {
+  .bp .wpi-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media (min-width:1024px) {
+  .bp.wpi { padding:128px var(--pad); }
+  .bp .wpi-head { display:grid; grid-template-columns:minmax(0,1fr) min(520px,40vw); gap:80px; align-items:end; }
+  .bp .wpi-h2 { font-size:clamp(50px,4.45vw,64px); letter-spacing:-2.24px; }
+  .bp .wpi-lead { font-size:20px; }
+  .bp .wpi-tiles { margin:64px 0 40px; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .bp .wpi-tile { padding:22px 24px; }
+  .bp .wpi-block { padding:88px 0; }
+  .bp .wpi-text { gap:22px; }
+  .bp .wpi-h3 { font-size:clamp(36px,3.06vw,44px); letter-spacing:-1.54px; }
+  .bp .wpi-body { font-size:19px; }
+  .bp .wpi-split { grid-template-columns:minmax(0,1fr) min(760px,58%); gap:min(80px,5.5vw); align-items:center; }
+  .bp .wpi-imageLeft { grid-template-columns:min(760px,58%) minmax(0,1fr); }
+  .bp .wpi-imageLeft .wpi-media { order:-1; }
+  .bp .wpi-wide, .bp .wpi-steps-block { gap:48px; }
+  .bp .wpi-wide-top { grid-template-columns:minmax(0,1fr) min(600px,46%); gap:min(80px,5.5vw); align-items:start; }
+  .bp .wpi-wide-list { padding-top:44px; }
+  .bp .wpi-steps-top { grid-template-columns:minmax(0,1fr) min(520px,40%); gap:min(80px,5.5vw); align-items:end; }
+  .bp .wpi-steps-block { padding-bottom:0; }
+  .bp .wpi-steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:48px; }
+  .bp .wpi-step-h { letter-spacing:-.84px; }
+  .bp .wpi-caption { margin-top:56px; }
+}
+
+/* Phones: a screen marked with a phone width keeps that width and scrolls sideways inside its frame (never the page). */
+@media (max-width:767.98px) {
+  .bp .wpi-frame-scroll { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+  .bp .wpi-frame-scroll img { min-width:var(--phone-w); }
+}

@@ -8,6 +8,8 @@ import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, no
 // own content, then that page's overrides. A bad value is reported and skipped,
 // never published, and never affects another page.
 
+/** Product-page section types that hold the plans: Beacon's pricing and Waypoint's plans. */
+const PRICING_SECTIONS = new Set(["productPricing", "productPlans"]);
 /** Headings of a feature page's sections that list what the service includes. */
 /** The fields of those sections that hold the items (not chart labels such as months). */
 const INCLUDED_FIELDS = ["items", "rows", "tiles", "pairs", "steps", "cards"];
@@ -167,7 +169,7 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
       // price the page shows. Any prefix ("Starts at $299") makes it a lowest price, and a period
       // ("/month", "/year") makes it a price per that period. A plan with no price ("Talk to us") is
       // offered with no price claimed. A price that is not a plain number is reported, never guessed.
-      const pricing = !offers.length && Array.isArray(doc.sections) ? doc.sections.find((x) => x?._type === "productPricing" && Array.isArray(x.plans)) : undefined;
+      const pricing = !offers.length && Array.isArray(doc.sections) ? doc.sections.find((x) => PRICING_SECTIONS.has(x?._type) && Array.isArray(x.plans)) : undefined;
       if (pricing) {
         offers = pricing.plans.filter(isObject).map((p, i) => {
           const name = toText(p.name ?? "").trim();

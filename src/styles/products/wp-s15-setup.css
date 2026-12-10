@@ -1,0 +1,97 @@
+/* Waypoint setup steps (canvas: wp-11-how). Phone first; desktop matches the 1440 board. */
+.bp.wsu { padding:72px var(--pad); }
+.bp .wsu-head { display:grid; gap:20px; }
+.bp.wsu h2 { font-size:clamp(38px,10vw,64px); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wsu-lead { font-size:18px; line-height:1.55; color:var(--muted); }
+
+.bp .wsu-steps { margin-top:40px; display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+.bp .wsu-step { background:var(--cream); border-radius:20px; padding:24px 20px; display:grid; grid-template-rows:auto 1fr; gap:28px; }
+.bp .wsu-step-top { display:flex; gap:16px; align-items:flex-start; }
+.bp .wsu-num { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--ink); color:var(--gold); font:800 19px/1 var(--disp); flex:none; }
+.bp .wsu-step-text { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.bp.wsu h3 { font-size:24px; line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wsu-step-text p { font-size:16px; line-height:1.55; color:var(--muted); }
+
+.bp .wsu-screen-wrap { display:flex; align-items:center; justify-content:center; min-width:0; }
+.bp .wsu-screen { background:#fff; border-radius:12px; box-shadow:0 0 0 1px rgba(18,18,18,.08), 0 18px 40px rgba(18,18,18,.10); width:100%; padding:20px; font-size:14px; line-height:normal; }
+.bp .wsu-title { font-size:16px; font-weight:700; color:var(--ink); }
+.bp .wsu-title-site { margin:0 0 12px; }
+.bp .wsu-title-goals { margin:0 0 4px; }
+.bp .wsu-title-connect { margin:0 0 14px; }
+
+/* Step 1: website and filled-in details */
+.bp .wsu-input-row { display:flex; gap:10px; }
+.bp .wsu-input { flex:1; min-width:0; height:44px; display:flex; align-items:center; padding:0 14px; border:1px solid rgba(18,18,18,.2); border-radius:8px; font-size:15px; overflow:hidden; white-space:nowrap; }
+.bp .wsu-button { height:44px; display:flex; align-items:center; padding:0 18px; background:var(--ink); color:#fff; border-radius:8px; font-size:14px; font-weight:700; white-space:nowrap; flex:none; }
+.bp .wsu-sub { margin:18px 0 4px; font-size:13px; font-weight:700; color:var(--muted); }
+.bp .wsu-row { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:12px 0; border-top:1px solid rgba(18,18,18,.12); font-size:14px; }
+.bp .wsu-row-label { color:var(--muted); }
+.bp .wsu-row-value { display:flex; align-items:center; gap:8px; font-weight:600; text-align:right; }
+.bp .wsu-tick { color:#2E7D32; }
+
+/* Step 2: goal pills */
+.bp .wsu-hint { margin:0 0 18px; font-size:14px; color:var(--muted); }
+.bp .wsu-pills { display:flex; flex-wrap:wrap; gap:10px; }
+.bp .wsu-pill { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 14px; border:1px solid rgba(18,18,18,.18); border-radius:999px; font-size:14px; font-weight:600; background:#fff; color:var(--ink); }
+.bp .wsu-pill-on { background:var(--ink); color:#fff; border-color:var(--ink); }
+
+/* Step 3: Google connections */
+.bp .wsu-screen-connect { padding-bottom:10px; }
+.bp .wsu-conn { display:flex; align-items:center; gap:14px; padding:16px 0; border-top:1px solid rgba(18,18,18,.12); }
+.bp .wsu-conn-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#F6F4F0; flex:none; }
+.bp .wsu-conn-icon svg { flex:none; }
+.bp .wsu-conn-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.bp .wsu-conn-text b { font-size:15px; }
+.bp .wsu-conn-text span { font-size:13px; color:var(--muted); }
+.bp .wsu-badge { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; background:#E8F5E9; color:#2E7D32; font-size:13px; font-weight:700; white-space:nowrap; flex:none; }
+
+/* Step 4: site health */
+.bp .wsu-screen-health { display:flex; flex-direction:column; gap:14px; }
+.bp .wsu-health-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.bp .wsu-action { font-size:13px; font-weight:700; color:#8B6508; }
+.bp .wsu-issue { display:flex; align-items:center; gap:12px; padding:14px; border-radius:10px; background:#FDF1F1; }
+.bp .wsu-issue-gold { background:#FFF8E1; }
+.bp .wsu-dot { width:10px; height:10px; border-radius:50%; background:var(--red); flex:none; }
+.bp .wsu-issue-gold .wsu-dot { background:#E0A800; }
+.bp .wsu-issue-name { flex:1; min-width:0; font-size:14px; }
+.bp .wsu-issue-count { font-size:13px; color:var(--muted); white-space:nowrap; }
+.bp .wsu-next { border-left:3px solid var(--red); padding:4px 0 4px 14px; font-size:14px; line-height:1.5; }
+
+.bp .wsu-note { margin-top:18px; font-size:13px; color:var(--muted); }
+
+@media (min-width:640px) {
+  .bp .wsu-step { padding:36px; }
+  .bp .wsu-screen { padding:26px; }
+  .bp .wsu-screen-connect { padding:26px 26px 10px; }
+}
+
+@media (min-width:1024px) {
+  .bp.wsu { padding:128px var(--pad); }
+  .bp .wsu-head { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:end; }
+  .bp.wsu h2 { font-size:64px; letter-spacing:-2.24px; }
+  .bp .wsu-lead { font-size:20px; }
+  .bp .wsu-steps { margin-top:72px; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; }
+  .bp .wsu-step { padding:44px; gap:36px; }
+  .bp .wsu-step-top { gap:20px; }
+  .bp .wsu-num { width:48px; height:48px; font-size:22px; }
+  .bp.wsu h3 { font-size:28px; letter-spacing:-.98px; }
+  .bp .wsu-step-text p { font-size:17px; }
+}
+
+/* Phones: tighter padding so the website field shows the whole address. */
+@media (max-width:639px) {
+  .bp .wsu-screen { padding:18px; }
+  .bp .wsu-screen-connect { padding-bottom:10px; }
+  .bp .wsu-input { padding:0 12px; }
+  .bp .wsu-button { padding:0 14px; }
+}
+
+/* Below the board width the connection badge drops under the account name, so the name and detail keep the row's width. */
+@media (max-width:1279px) {
+  .bp .wsu-conn { display:grid; grid-template-columns:40px minmax(0,1fr); column-gap:14px; row-gap:8px; }
+  .bp .wsu-badge { grid-column:2; justify-self:start; }
+}
+
+@media (min-width:1280px) {
+  .bp .wsu-head { grid-template-columns:minmax(0,1fr) 520px; gap:80px; }
+}
