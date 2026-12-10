@@ -5,6 +5,21 @@
 /* Auto-generated theme from "theme.json"*/
 @import "./generated-theme.css";
 
+/* Size scale. From lg up the site renders at 75% of its original size:
+   --s is the px unit the shared and Home CSS is written in (1px on phones
+   and tablets, 0.75px on desktop), and the root drops to 13.5px (0.75 x 18px)
+   so rem-based Tailwind sizes follow. On desktop, text floors keep body copy
+   at 16px and small text at 14px; below lg the floors are off, so phones
+   render exactly as before. */
+@theme static {
+  --text-root-sm: 14.4px;
+  --text-root: 18px;
+  --text-root-lg: 13.5px;
+  --text-xs: max(var(--text-small-min), 0.75rem);
+  --text-sm: max(var(--text-small-min), 0.875rem);
+  --text-lg: max(var(--text-body-min), 1.125rem);
+}
+
 @import "./safe.css";
 @import "./utilities.css";
 
@@ -23,4 +38,10 @@
   html {
     scroll-behavior: smooth;
   }
+}
+
+/* Size scale unit and text floors (see the @theme block above). */
+:root { --s: 1px; --text-body-min: 0px; --text-small-min: 0px; }
+@media (min-width: 64rem) {
+  :root { --s: 0.75px; --text-body-min: 16px; --text-small-min: 14px; }
 }
