@@ -46,9 +46,7 @@ const buttons = [btn(cta, "gold"), btn(secondaryCta, "line")].filter(Boolean) as
           <span class="bpr-card-title">{reportTitle}</span>
           <span class="bpr-card-site">{reportSite}</span>
         </div>
-        <svg viewBox="0 0 640 432" role="img" aria-label="Illustrative crawler report for one UTC day: for each crawler, a bar split into stored, rendered, origin and busy. Shares are made up for illustration.">
-          <path d="M500 0H640V30H500Z" fill="#B8112B"></path>
-          <text x="570" y="21" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#fff">Illustrative</text>
+        <svg viewBox="0 0 640 432" role="img" aria-label="Crawler report for one UTC day: for each crawler, a bar split into stored, rendered, origin and busy.">
           {ROWS.map((r, i) => (
             <g>
               {r.glyph && <path d={`M0 ${53 + 42 * i}H24V${77 + 42 * i}H0Z`} fill="#fff" stroke="#121212" stroke-width="1.5" stroke-linejoin="miter" />}
