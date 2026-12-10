@@ -8,7 +8,7 @@ import logoAnalytics from "./art/wp-logo-google-analytics.svg?raw";
 import "@/styles/products/wp-s01-hero.css";
 import { objects, link } from "./props";
 
-const { _key, heading, headingMark, lead, radarLabel, imageCaption } = Astro.props;
+const { _key, heading, headingMark, lead, leadStrong, leadAfter, radarLabel, imageCaption } = Astro.props;
 const cta = link(Astro.props.cta);
 const secondaryCta = link(Astro.props.secondaryCta);
 const stats = objects(Astro.props.stats).slice(0, 4);
@@ -30,7 +30,7 @@ const BLIPS = [[28.098, 34.664], [27.571, 67.523], [70.389, 34.07], [73.788, 68.
   <div class="wph-top">
     <h1 class="wph-h1">{heading}{headingMark && <><br /><span>{headingMark}</span></>}</h1>
     <div class="wph-side">
-      {lead && <p class="wph-lead">{lead}</p>}
+      {lead && <p class="wph-lead">{lead}{leadStrong && <strong>{leadStrong}</strong>}{leadAfter}</p>}
       <div class="wph-btns">
         {cta && <a class="wph-btn wph-btn-main" href={cta.link} data-track="cta_click" data-track-cta-location="waypoint_hero" data-track-cta-target={ctaTarget(cta.link)}>{cta.label} <span aria-hidden="true">&#8594;</span></a>}
         {secondaryCta && <a class="wph-btn wph-btn-alt" href={secondaryCta.link} data-track="cta_click" data-track-cta-location="waypoint_hero" data-track-cta-target={ctaTarget(secondaryCta.link)}>{secondaryCta.label}</a>}

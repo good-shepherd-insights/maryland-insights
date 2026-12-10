@@ -3,6 +3,7 @@
 .bp .wph-h1 { margin:0 auto; max-width:1240px; font-size:clamp(46px,12.5vw,108px); line-height:.98; letter-spacing:-.037em; color:var(--ink); }
 .bp .wph-h1 span { background:var(--gold); padding:0 .17em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .bp .wph-lead { margin:24px auto 0; max-width:820px; font-size:19px; line-height:1.5; color:var(--muted); }
+.bp .wph-lead strong { color:var(--ink); font-weight:700; }
 .bp .wph-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-top:30px; }
 .bp .wph-btn { display:inline-flex; align-items:center; gap:12px; min-height:60px; padding:0 28px; font-size:18px; font-weight:700; white-space:nowrap; text-decoration:none; color:var(--ink); border:3px solid var(--ink); transition:opacity .15s; }
 .bp .wph-btn:hover { opacity:.85; }
