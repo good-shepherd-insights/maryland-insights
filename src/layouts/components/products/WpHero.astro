@@ -1,5 +1,5 @@
 ---
-// Waypoint hero: headline and buttons, the radar with four stat cards and SAM's next step, then the
+// Waypoint hero: centred headline and buttons (as Beacon's hero), the radar with four stat cards and SAM's next step, then the
 // dashboard screenshot with numbered callouts (canvas: wp-01-hero). The site header sits above it.
 import { ctaTarget } from "@/lib/analytics/cta";
 import radar from "./art/wp-hero-radar.svg?raw";
@@ -28,7 +28,7 @@ const BLIPS = [[28.098, 34.664], [27.571, 67.523], [70.389, 34.07], [73.788, 68.
 ---
 <section class="bp bp-cream wph" data-section={_key}>
   <div class="wph-top">
-    <h1 class="wph-h1">{heading}{headingMark && <>{" "}<span>{headingMark}</span></>}</h1>
+    <h1 class="wph-h1">{heading}{headingMark && <><br /><span>{headingMark}</span></>}</h1>
     <div class="wph-side">
       {lead && <p class="wph-lead">{lead}</p>}
       <div class="wph-btns">
