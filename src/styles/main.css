@@ -41,7 +41,7 @@
 }
 
 /* Size scale unit and text floors (see the @theme block above). */
-:root { --s: 1px; --text-body-min: 0px; --text-small-min: 0px; }
+:root { --s: 1px; --text-body-min: 0px; --text-small-min: 0px; --nav-gap: 16px; }
 @media (min-width: 64rem) {
   :root { --s: 0.75px; --text-body-min: 16px; --text-small-min: 14px; }
 }
