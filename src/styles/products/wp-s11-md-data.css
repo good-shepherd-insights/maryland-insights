@@ -39,7 +39,8 @@
 .bp .wmd-screen { background:#fff; border-radius:calc(12 * var(--s)); box-shadow:0 0 0 1px rgba(18,18,18,.1); padding:calc(14 * var(--s)) calc(16 * var(--s)); min-width:0; }
 .bp .wmd-screen-title { font-size:max(var(--text-small-min), calc(12 * var(--s))); font-weight:700; color:var(--muted); margin-bottom:calc(10 * var(--s)); }
 
-.bp .wmd-bar { display:grid; grid-template-columns:calc(74 * var(--s)) 1fr calc(64 * var(--s)); gap:calc(10 * var(--s)); align-items:center; margin-top:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); }
+.bp .wmd-bars { display:grid; grid-template-columns:max-content 1fr max-content; column-gap:calc(10 * var(--s)); }
+.bp .wmd-bar { grid-column:1 / -1; display:grid; grid-template-columns:subgrid; align-items:center; margin-top:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); }
 .bp .wmd-bar-label { white-space:nowrap; font-weight:500; }
 .bp .wmd-bar-on .wmd-bar-label { font-weight:700; }
 .bp .wmd-bar-track { height:calc(10 * var(--s)); border-radius:calc(5 * var(--s)); background:rgba(18,18,18,.06); }

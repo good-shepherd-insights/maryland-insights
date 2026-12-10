@@ -86,13 +86,15 @@ const pathD = (() => {
                   {ex.kind === "bars" && (
                     <>
                       <p class="wmd-screen-title">{ex.title}</p>
-                      {objects(ex.bars).map((b: any) => (
-                        <div class:list={["wmd-bar", { "wmd-bar-on": b.highlight === true }]}>
-                          <span class="wmd-bar-label">{b.label}</span>
-                          <span class="wmd-bar-track"><span style={`width:${pct(b.percent)}%`}></span></span>
-                          <span class="wmd-bar-note">{b.note}</span>
-                        </div>
-                      ))}
+                      <div class="wmd-bars">
+                        {objects(ex.bars).map((b: any) => (
+                          <div class:list={["wmd-bar", { "wmd-bar-on": b.highlight === true }]}>
+                            <span class="wmd-bar-label">{b.label}</span>
+                            <span class="wmd-bar-track"><span style={`width:${pct(b.percent)}%`}></span></span>
+                            <span class="wmd-bar-note">{b.note}</span>
+                          </div>
+                        ))}
+                      </div>
                     </>
                   )}
                   {ex.kind === "keywords" && (
