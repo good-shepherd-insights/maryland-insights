@@ -16,7 +16,7 @@ const {
 <section class="db-scope" id="designs-banner">
   <div class="db-glow" aria-hidden="true"></div>
   <div
-    class="relative z-10 mx-auto flex w-full max-w-[1147px] flex-col items-center px-4 pt-[205px] pb-10 md:px-6 md:pt-[255px] md:pb-12"
+    class="relative z-10 mx-auto flex w-full max-w-[calc(1147_*_var(--s))] flex-col items-center px-4 pt-[calc(205_*_var(--s))] pb-10 md:px-6 md:pt-[calc(255_*_var(--s))] md:pb-12"
   >
     <!-- H1: two lines, second block-highlighted (per-line fragment paint) -->
     <h1 class="db-h1 text-center">
@@ -64,7 +64,7 @@ const {
     <!-- Stats band -->
     {
       stats && stats.length > 0 && (
-        <div class="mt-14 w-full max-w-[980px] border-t md:mt-20 db-stat-div">
+        <div class="mt-14 w-full max-w-[calc(980_*_var(--s))] border-t md:mt-20 db-stat-div">
           <div class="grid grid-cols-2 lg:grid-cols-4">
             {stats.map((stat: { value: string; label: string; accent?: string }, i: number) => (
               <div class:list={["px-4 pt-7 xl:px-0", i > 0 ? "lg:border-l lg:pl-8 db-stat-div" : ""]}>
@@ -151,7 +151,7 @@ const {
 
   /* CTAs — square block buttons (composio pattern), project palette */
   .db-cta {
-    height: 45px;
+    height: calc(45 * var(--s));
     border-radius: 0px;
     text-transform: uppercase;
     letter-spacing: 0.02em;

@@ -301,33 +301,33 @@ const em = toolEmailWords(doc);
 </div>
 
 <style is:global>
-  .pp .pp-tierrow { display:grid; grid-template-columns:110px minmax(0,1fr); gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; }
-  .pp .pp-tierchip { border:2px solid var(--ink); padding:4px 8px; font-weight:800; text-align:center; align-self:start; }
-  .pp .pp-k { display:block; font-size:14px; color:var(--mut); }
-  .pp .pp-k2 { margin-top:12px; }
-  .pp .pp-wyg-title { display:block; font-size:19px; }
-  .pp .pp-plan { display:grid; gap:28px; margin-top:28px; }
-  .pp .pp-list-h { margin:0 0 6px; }
+  .pp .pp-tierrow { display:grid; grid-template-columns:calc(110 * var(--s)) minmax(0,1fr); gap:calc(12 * var(--s)); padding:calc(10 * var(--s)) 0; border-bottom:1px solid var(--line); font-size:max(var(--text-small-min), calc(15 * var(--s))); }
+  .pp .pp-tierchip { border:2px solid var(--ink); padding:calc(4 * var(--s)) calc(8 * var(--s)); font-weight:800; text-align:center; align-self:start; }
+  .pp .pp-k { display:block; font-size:max(var(--text-small-min), calc(14 * var(--s))); color:var(--mut); }
+  .pp .pp-k2 { margin-top:calc(12 * var(--s)); }
+  .pp .pp-wyg-title { display:block; font-size:max(var(--text-body-min), calc(19 * var(--s))); }
+  .pp .pp-plan { display:grid; gap:calc(28 * var(--s)); margin-top:calc(28 * var(--s)); }
+  .pp .pp-list-h { margin:0 0 calc(6 * var(--s)); }
   .pp .pp-now { list-style:none; margin:0; padding:0; }
-  .pp .pp-now li { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .pp .pp-now li { display:grid; grid-template-columns:calc(30 * var(--s)) minmax(0,1fr) auto; gap:calc(10 * var(--s)); padding:calc(9 * var(--s)) 0; border-bottom:1px solid var(--line); }
   .pp .pp-n { font-weight:800; }
   .pp .pp-v { font-variant-numeric:tabular-nums; }
-  .pp .pp-notes { display:grid; gap:6px; }
-  .pp .pp-pages { list-style:none; margin:20px 0 0; padding:0; }
-  .pp .pp-card { display:grid; grid-template-columns:28px minmax(0,1fr); gap:6px 14px; padding:16px 0; border-bottom:1px solid var(--line); align-items:start; }
+  .pp .pp-notes { display:grid; gap:calc(6 * var(--s)); }
+  .pp .pp-pages { list-style:none; margin:calc(20 * var(--s)) 0 0; padding:0; }
+  .pp .pp-card { display:grid; grid-template-columns:calc(28 * var(--s)) minmax(0,1fr); gap:calc(6 * var(--s)) calc(14 * var(--s)); padding:calc(16 * var(--s)) 0; border-bottom:1px solid var(--line); align-items:start; }
   .pp .pp-card > :is(.pp-fact, .pp-site) { grid-column:2; }
-  .pp .pp-pn { font:800 28px/1 var(--disp); }
+  .pp .pp-pn { font:800 calc(28 * var(--s))/1 var(--disp); }
   .pp .pp-t { display:block; }
-  .pp .pp-fact { font-size:15px; }
+  .pp .pp-fact { font-size:max(var(--text-small-min), calc(15 * var(--s))); }
   .pp .pp-none { color:var(--mut); }
-  .pp .pp-site { display:flex; gap:6px; align-items:center; font-size:15px; font-weight:600; }
+  .pp .pp-site { display:flex; gap:calc(6 * var(--s)); align-items:center; font-size:max(var(--text-small-min), calc(15 * var(--s))); font-weight:600; }
   .pp .pp-site a { color:inherit; text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; font-weight:500; }
-  .pp .pp-src { padding-block:40px 56px; }
+  .pp .pp-src { padding-block:calc(40 * var(--s)) calc(56 * var(--s)); }
   .pp .tl-pick label { font-weight:700; }
   .pp .tl-pick select { border:2px solid var(--ink); }
   @media (min-width:1024px) {
-    .pp .pp-plan { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:48px; align-items:start; }
-    .pp .pp-card { grid-template-columns:40px minmax(0,1.2fr) minmax(0,1.4fr) 170px; }
+    .pp .pp-plan { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:calc(48 * var(--s)); align-items:start; }
+    .pp .pp-card { grid-template-columns:calc(40 * var(--s)) minmax(0,1.2fr) minmax(0,1.4fr) calc(170 * var(--s)); }
     .pp .pp-card > :is(.pp-fact, .pp-site) { grid-column:auto; }
   }
 </style>

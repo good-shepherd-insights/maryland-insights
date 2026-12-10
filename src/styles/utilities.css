@@ -14,7 +14,7 @@
 @utility card-shadow {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--color-border) 55%, transparent),
-    0 0 32px 0 color-mix(in srgb, var(--color-dark) 12%, transparent);
+    0 0 calc(32 * var(--s)) 0 color-mix(in srgb, var(--color-dark) 12%, transparent);
 }
 
 /* Typography Color Utilities */
@@ -68,13 +68,13 @@
      style="--section-divider-color: var(--color-dark)" */
   --section-divider-color: var(--color-body);
   /* Smaller on mobile, full size on desktop */
-  --section-divider-height: clamp(18px, 3.2vw, 41px);
+  --section-divider-height: clamp(calc(18 * var(--s)), 3.2vw, calc(41 * var(--s)));
 
   &::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 10px;
+    top: calc(10 * var(--s));
     width: 100%;
     height: var(--section-divider-height);
     transform: translateY(calc(-1 * var(--section-divider-height)));

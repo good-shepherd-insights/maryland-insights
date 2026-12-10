@@ -7,20 +7,20 @@ const BOARD = [34, 54, 76, 100];
 const height = (i: number) =>
   steps.length === 4 ? BOARD[i] : Math.round(34 + (66 * i) / Math.max(steps.length - 1, 1));
 ---
-<section class="mi m-rising" style="background: #FFB612; padding: clamp(64px, 7vw, 104px) 24px">
-  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: flex-end">
-    <div class="m-contents" style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 24px">
-      <h2 class="stat m-o1 m-rising__h2" style="font-size: clamp(48px, 5.6vw, 80px); line-height: 0.92; letter-spacing: -0.045em">{heading}</h2>
-      <p class="body m-o2" style="max-width: 440px">{body}</p>
+<section class="mi m-rising" style="background: #FFB612; padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
+  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: calc(48 * var(--s)) calc(72 * var(--s)); align-items: flex-end">
+    <div class="m-contents" style="flex: 1 1 calc(360 * var(--s)); display: flex; flex-direction: column; gap: calc(24 * var(--s))">
+      <h2 class="stat m-o1 m-rising__h2" style="font-size: clamp(calc(48 * var(--s)), 5.6vw, calc(80 * var(--s))); line-height: 0.92; letter-spacing: -0.045em">{heading}</h2>
+      <p class="body m-o2" style="max-width: calc(440 * var(--s))">{body}</p>
       <div class="m-o5"><Cta cta={cta} variant="btn-ink" /></div>
     </div>
-    <div role="img" aria-label={chartDescription} class="mi-steps mi-d" style="flex: 1.4 1 560px; min-width: 0; display: flex; gap: 10px; align-items: flex-end; height: 440px">
+    <div role="img" aria-label={chartDescription} class="mi-steps mi-d" style="flex: 1.4 1 calc(560 * var(--s)); min-width: 0; display: flex; gap: calc(10 * var(--s)); align-items: flex-end; height: calc(440 * var(--s))">
       {steps.map((step: { title: string; detail: string }, i: number) => {
         const last = i === steps.length - 1;
         return (
           <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%">
-            <div style={`height: ${height(i)}%; background: ${last ? "#121212" : "#FDFBF7"}; color: ${last ? "#FFB612" : "#121212"}; border: 2px solid #121212; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px`}>
-              <p class="stat" style="font-size: clamp(18px, 2.3vw, 34px); line-height: 0.95">{step.title}</p>
+            <div style={`height: ${height(i)}%; background: ${last ? "#121212" : "#FDFBF7"}; color: ${last ? "#FFB612" : "#121212"}; border: 2px solid #121212; padding: calc(18 * var(--s)); display: flex; flex-direction: column; justify-content: space-between; gap: calc(8 * var(--s))`}>
+              <p class="stat" style="font-size: clamp(calc(18 * var(--s)), 2.3vw, calc(34 * var(--s))); line-height: 0.95">{step.title}</p>
               <p class="small" style="font-weight: 600">{step.detail}</p>
             </div>
           </div>

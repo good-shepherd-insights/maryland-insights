@@ -4,20 +4,20 @@ import Cta from "./Cta.astro";
 import Stars from "./Stars.astro";
 const { eyebrow, heading, lead, cta, secondaryCta, starsDescription, stat, statLabel, statNote, source } = Astro.props;
 ---
-<section class="mi m-herostat" style="padding: 88px 24px 96px; background: #FDFBF7">
-  <div class="wrap m-herostat__wrap" style="display: flex; flex-wrap: wrap; gap: 56px 72px; align-items: stretch">
-    <div style="flex: 1.2 1 520px; display: flex; flex-direction: column; justify-content: center; gap: 28px">
+<section class="mi m-herostat" style="padding: calc(88 * var(--s)) calc(24 * var(--s)) calc(96 * var(--s)); background: #FDFBF7">
+  <div class="wrap m-herostat__wrap" style="display: flex; flex-wrap: wrap; gap: calc(56 * var(--s)) calc(72 * var(--s)); align-items: stretch">
+    <div style="flex: 1.2 1 calc(520 * var(--s)); display: flex; flex-direction: column; justify-content: center; gap: calc(28 * var(--s))">
       <p class="eyebrow">{eyebrow}</p>
       <h1 class="d1 m-herostat__h">{heading}</h1>
       <p class="lead muted">{lead}</p>
-      <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: 12px"><Cta cta={cta} /><Cta cta={secondaryCta} variant="btn-ghost" /></div>
+      <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: calc(12 * var(--s))"><Cta cta={cta} /><Cta cta={secondaryCta} variant="btn-ghost" /></div>
     </div>
-    <div class="on-dark m-herostat__panel" style="flex: 1 1 400px; background: #121212; padding: 48px 44px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+    <div class="on-dark m-herostat__panel" style="flex: 1 1 calc(400 * var(--s)); background: #121212; padding: calc(48 * var(--s)) calc(44 * var(--s)); display: flex; flex-direction: column; justify-content: space-between; gap: calc(40 * var(--s))">
       <Stars size={44} gap={6} color="#FFB612" label={starsDescription} class="m-herostat__stars" />
       <div>
-        <p class="stat m-herostat__stat" style="font-size: clamp(120px, 12vw, 176px); line-height: 0.85; letter-spacing: -0.06em; color: #FFB612">{stat}</p>
-        <p class="h3" style="margin-top: 16px">{statLabel}</p>
-        <p class="body muted" style="margin-top: 12px">{statNote}</p>
+        <p class="stat m-herostat__stat" style="font-size: clamp(calc(120 * var(--s)), 12vw, calc(176 * var(--s))); line-height: 0.85; letter-spacing: -0.06em; color: #FFB612">{stat}</p>
+        <p class="h3" style="margin-top: calc(16 * var(--s))">{statLabel}</p>
+        <p class="body muted" style="margin-top: calc(12 * var(--s))">{statNote}</p>
       </div>
       <p class="tiny muted">{source}</p>
     </div>

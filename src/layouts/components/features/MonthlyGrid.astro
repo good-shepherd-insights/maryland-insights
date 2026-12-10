@@ -5,11 +5,11 @@ const { heading, yearLabel, months = [], rows = [], contrastLabel, chartDescript
 const cols = "display: grid; grid-template-columns: 200px repeat(12, minmax(0, 1fr)); gap: 4px";
 const twelve = Array.from({ length: 12 }, (_, i) => i);
 ---
-<section class="mi m-sec" style="padding: 96px 24px; background: #F6F0E5">
+<section class="mi m-sec" style="padding: calc(96 * var(--s)) calc(24 * var(--s)); background: #F6F0E5">
   <div class="wrap">
-    <h2 class="h2" style="max-width: 760px">{heading}</h2>
-    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: 56px; overflow-x: auto">
-      <div style="min-width: 760px; display: grid; gap: 10px">
+    <h2 class="h2" style="max-width: calc(760 * var(--s))">{heading}</h2>
+    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: calc(56 * var(--s)); overflow-x: auto">
+      <div style="min-width: calc(760 * var(--s)); display: grid; gap: calc(10 * var(--s))">
         <div style={cols}>
           <span class="tiny muted">{yearLabel}</span>
           {months.map((m: string) => <span class="tiny muted">{m}</span>)}
@@ -17,15 +17,15 @@ const twelve = Array.from({ length: 12 }, (_, i) => i);
         {rows.map((row: string) => (
           <div style={`${cols}; align-items: center`}>
             <span class="h4">{row}</span>
-            {twelve.map(() => <span style="height: 44px; background: #FFB612"></span>)}
+            {twelve.map(() => <span style="height: calc(44 * var(--s)); background: #FFB612"></span>)}
           </div>
         ))}
-        <div style="border-top: 2px solid #121212; padding-top: 10px">
+        <div style="border-top: 2px solid #121212; padding-top: calc(10 * var(--s))">
           <div style={`${cols}; align-items: center`}>
             <span class="h4" style="color: #8A8173">{contrastLabel}</span>
             {twelve.map((i) =>
               i === 0 ? (
-                <span style="height: 44px; background: #8A8173"></span>
+                <span style="height: calc(44 * var(--s)); background: #8A8173"></span>
               ) : (
                 <span style="background: transparent; border-top: 1px dashed #C9BFAE; height: 0; align-self: center"></span>
               ),
@@ -50,6 +50,6 @@ const twelve = Array.from({ length: 12 }, (_, i) => i);
         <div class="m-year__cells">{twelve.map((i) => (i === 0 ? <span class="m-year__once"></span> : <span class="m-year__off"></span>))}</div>
       </div>
     </div>
-    <div class="m-ctarow" style="margin-top: 48px"><Cta cta={cta} /></div>
+    <div class="m-ctarow" style="margin-top: calc(48 * var(--s))"><Cta cta={cta} /></div>
   </div>
 </section>

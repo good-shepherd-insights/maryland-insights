@@ -105,7 +105,7 @@ const { ui } = Astro.props as Props;
                 <span>
                   {menu.name}
                   <svg class="nav-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <path class="chev" style="transform-origin: 7px 7px" d="M2 4.5l5 5 5-5" />
+                    <path class="chev" style="transform-origin: calc(7 * var(--s)) calc(7 * var(--s))" d="M2 4.5l5 5 5-5" />
                     <path class="plus" d="M0.5 7h13" />
                     <path class="plus plus-v" d="M7 0.5v13" />
                   </svg>

@@ -5,8 +5,8 @@
  * Phone first; the desktop rules (min-width 1024px) match the 1440px boards,
  * whose content is 1328px wide between 56px margins.
  */
-.bp { --pad:max(20px,calc((100vw - 1328px)/2)); --disp:"Bricolage Grotesque",sans-serif; --ink:#121212; --gold:#FFC20E; --red:#B8112B; --cream:#FAF7F2; --sand:#E9E1D2; --muted:#4A4742; font:400 18px/normal Inter,sans-serif; color:var(--ink); overflow:clip; }
-@media (min-width:1024px) { .bp { --pad:max(56px,calc((100vw - 1328px)/2)); } }
+.bp { --pad:max(calc(20 * var(--s)),calc((100vw - calc(1328 * var(--s)))/2)); --disp:"Bricolage Grotesque",sans-serif; --ink:#121212; --gold:#FFC20E; --red:#B8112B; --cream:#FAF7F2; --sand:#E9E1D2; --muted:#4A4742; font:400 max(var(--text-body-min), calc(18 * var(--s)))/normal Inter,sans-serif; color:var(--ink); overflow:clip; }
+@media (min-width:1024px) { .bp { --pad:max(calc(56 * var(--s)),calc((100vw - calc(1328 * var(--s)))/2)); } }
 .bp *, .bp *::before, .bp *::after { box-sizing:border-box; }
 .bp :where(h1,h2,h3,h4,p,ul,ol,li,dl,dd,dt,figure,blockquote) { margin:0; padding:0; list-style:none; color:inherit; max-width:none; }
 .bp :where(p,li,dd,dt) { font-size:inherit; line-height:inherit; }
@@ -15,14 +15,14 @@
 /* The boards are plain HTML: bold is 700 (the site's base makes it 600), and text with no line-height set uses normal. */
 .bp :where(strong,b) { font-weight:700; }
 /* In-page links (#pricing, #faq) land below the fixed header. */
-.bp-page [id] { scroll-margin-top:90px; }
-@media (min-width:1024px) { .bp-page [id] { scroll-margin-top:140px; } }
+.bp-page [id] { scroll-margin-top:calc(90 * var(--s)); }
+@media (min-width:1024px) { .bp-page [id] { scroll-margin-top:calc(140 * var(--s)); } }
 .bp :where(svg) { display:block; }
 .bp-white { background:#fff; } .bp-cream { background:var(--cream); } .bp-sand { background:var(--sand); } .bp-gold { background:var(--gold); } .bp-ink { background:var(--ink); color:#fff; } .bp-red { background:var(--red); color:#fff; }
-.bp-btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:58px; padding:0 30px; font:700 18px/1.2 Inter,sans-serif; text-decoration:none; border:2px solid var(--ink); transition:opacity .15s; }
+.bp-btn { display:inline-flex; align-items:center; justify-content:center; gap:calc(10 * var(--s)); min-height:calc(58 * var(--s)); padding:0 calc(30 * var(--s)); font:700 max(var(--text-body-min), calc(18 * var(--s)))/1.2 Inter,sans-serif; text-decoration:none; border:2px solid var(--ink); transition:opacity .15s; }
 .bp-btn:hover { opacity:.85; } .bp-btn:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
 .bp .bp-btn-ink { background:var(--ink); color:#fff; } .bp .bp-btn-gold { background:var(--gold); color:var(--ink); } .bp .bp-btn-line { background:transparent; color:inherit; border-color:currentColor; }
 /* The site's header is fixed and floats over the page (100px tall on desktop at the top of the
    page, 73px on phones). Clear it so the hero starts right below it, as on the board. */
-.bp-page { padding-top:73px; background:#FAF7F2; }
-@media (min-width:1024px) { .bp-page { padding-top:100px; } }
+.bp-page { padding-top:calc(73 * var(--s)); background:#FAF7F2; }
+@media (min-width:1024px) { .bp-page { padding-top:calc(100 * var(--s)); } }

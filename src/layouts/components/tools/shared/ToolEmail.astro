@@ -41,9 +41,9 @@ const ENVELOPE = "M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0
 </div>
 
 <style>
-  .te-wrap .te-form { display:grid; gap:14px; max-width:560px; margin-top:28px; }
+  .te-wrap .te-form { display:grid; gap:calc(14 * var(--s)); max-width:calc(560 * var(--s)); margin-top:calc(28 * var(--s)); }
   .te-wrap .te-box { position:relative; }
-  .te-wrap .te-box svg { position:absolute; left:14px; top:50%; width:20px; height:20px; transform:translateY(-50%); color:var(--mut); pointer-events:none; }
-  .te-wrap .te-box .tl-input { padding-left:44px; width:100%; box-sizing:border-box; }
-  .te-wrap .rd-btn svg { width:20px; height:20px; flex:none; }
+  .te-wrap .te-box svg { position:absolute; left:calc(14 * var(--s)); top:50%; width:calc(20 * var(--s)); height:calc(20 * var(--s)); transform:translateY(-50%); color:var(--mut); pointer-events:none; }
+  .te-wrap .te-box .tl-input { padding-left:calc(44 * var(--s)); width:100%; box-sizing:border-box; }
+  .te-wrap .rd-btn svg { width:calc(20 * var(--s)); height:calc(20 * var(--s)); flex:none; }
 </style>

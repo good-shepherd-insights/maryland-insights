@@ -1,68 +1,68 @@
 /* s17 Waypoint plan comparison (canvas: wp-p3-compare). Phone first: the table keeps its three
    columns at every width (feature, Free, Plan) and narrows them; desktop matches the 1440px board
    (feature column fills, two 340px plan columns). The featured plan's column is tinted, rounded at both ends. */
-.bp.wpc { padding:64px var(--pad); }
-.bp .wpc-head { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:end; }
-.bp.wpc h2 { font-size:clamp(40px,10.5vw,64px); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
-.bp .wpc-lead { font-size:18px; line-height:1.55; color:var(--muted); }
-.bp .wpc-wrap { margin-top:48px; }
+.bp.wpc { padding:calc(64 * var(--s)) var(--pad); }
+.bp .wpc-head { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(20 * var(--s)); align-items:end; }
+.bp.wpc h2 { font-size:clamp(calc(40 * var(--s)),10.5vw,calc(64 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wpc-lead { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpc-wrap { margin-top:calc(48 * var(--s)); }
 .bp .wpc-table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; }
 .bp .wpc-table th, .bp .wpc-table td { padding:0; text-align:left; vertical-align:middle; font-weight:400; }
 .bp .wpc-corner { width:28%; }
 .bp .wpc-tint { background:#FFF7D6; }
 .bp .wpc-plan { vertical-align:top; border-bottom:2px solid var(--ink); }
-.bp .wpc-plan.wpc-tint { border-radius:16px 16px 0 0; }
+.bp .wpc-plan.wpc-tint { border-radius:calc(16 * var(--s)) calc(16 * var(--s)) 0 0; }
 .bp .wpc-corner { border-bottom:2px solid var(--ink); }
-.bp .wpc-plan-in { padding:18px 6px 18px 8px; display:flex; flex-direction:column; gap:10px; }
-.bp .wpc-plan h3 { font-size:22px; line-height:1.12; letter-spacing:-.77px; text-wrap:balance; }
-.bp .wpc-price { font-size:14px; line-height:1.3; color:var(--muted); }
-.bp .wpc-btn { display:flex; justify-content:center; align-items:center; gap:6px; text-align:center; width:100%; min-height:52px; padding:6px 4px; font-size:14px; line-height:1.2; text-decoration:none; color:var(--ink); border:3px solid var(--ink); transition:opacity .15s; }
-.bp .wpc-btn:hover { opacity:.85; } .bp .wpc-btn:focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
+.bp .wpc-plan-in { padding:calc(18 * var(--s)) calc(6 * var(--s)) calc(18 * var(--s)) calc(8 * var(--s)); display:flex; flex-direction:column; gap:calc(10 * var(--s)); }
+.bp .wpc-plan h3 { font-size:calc(22 * var(--s)); line-height:1.12; letter-spacing:-.77px; text-wrap:balance; }
+.bp .wpc-price { font-size:max(var(--text-small-min), calc(14 * var(--s))); line-height:1.3; color:var(--muted); }
+.bp .wpc-btn { display:flex; justify-content:center; align-items:center; gap:calc(6 * var(--s)); text-align:center; width:100%; min-height:calc(52 * var(--s)); padding:calc(6 * var(--s)) calc(4 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); line-height:1.2; text-decoration:none; color:var(--ink); border:3px solid var(--ink); transition:opacity .15s; }
+.bp .wpc-btn:hover { opacity:.85; } .bp .wpc-btn:focus-visible { outline:3px solid var(--ink); outline-offset:calc(4 * var(--s)); }
 .bp .wpc-btn-line { background:#fff; font-weight:700; }
-.bp .wpc-btn-gold { background:var(--gold); font-weight:800; box-shadow:4px 4px 0 var(--ink); }
+.bp .wpc-btn-gold { background:var(--gold); font-weight:800; box-shadow:calc(4 * var(--s)) calc(4 * var(--s)) 0 var(--ink); }
 .bp .wpc-btn span { white-space:nowrap; }
-.bp .wpc-group th { padding:36px 0 12px; }
-.bp .wpc-group h3 { font-size:20px; line-height:1.12; letter-spacing:-.7px; }
-.bp .wpc-row th, .bp .wpc-row td { border-top:1px solid rgba(18,18,18,.12); padding:16px 0; font-size:15px; line-height:1.4; overflow-wrap:anywhere; }
-.bp .wpc-row th { padding-right:10px; }
-.bp .wpc-row td { padding-left:8px; padding-right:4px; }
+.bp .wpc-group th { padding:calc(36 * var(--s)) 0 calc(12 * var(--s)); }
+.bp .wpc-group h3 { font-size:max(var(--text-body-min), calc(20 * var(--s))); line-height:1.12; letter-spacing:-.7px; }
+.bp .wpc-row th, .bp .wpc-row td { border-top:1px solid rgba(18,18,18,.12); padding:calc(16 * var(--s)) 0; font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:1.4; overflow-wrap:anywhere; }
+.bp .wpc-row th { padding-right:calc(10 * var(--s)); }
+.bp .wpc-row td { padding-left:calc(8 * var(--s)); padding-right:calc(4 * var(--s)); }
 .bp .wpc-row td.wpc-tint { font-weight:700; }
 .bp .wpc-row td.wpc-none { font-weight:400; color:var(--muted); }
-.bp .wpc-end td.wpc-tint { height:32px; border-radius:0 0 16px 16px; }
+.bp .wpc-end td.wpc-tint { height:calc(32 * var(--s)); border-radius:0 0 calc(16 * var(--s)) calc(16 * var(--s)); }
 /* Phones: both plan buttons keep their label (and the arrow) on one line. */
 @media (max-width:639.98px) {
-  .bp .wpc-btn { white-space:nowrap; font-size:clamp(12px,3.35vw,13px); gap:5px; padding:6px 4px; }
+  .bp .wpc-btn { white-space:nowrap; font-size:clamp(calc(12 * var(--s)),3.35vw,calc(13 * var(--s))); gap:calc(5 * var(--s)); padding:calc(6 * var(--s)) calc(4 * var(--s)); }
 }
 @media (min-width:640px) {
   .bp .wpc-corner { width:auto; }
   .bp .wpc-plan { width:30%; }
-  .bp .wpc-plan-in { padding:28px 20px; gap:14px; }
-  .bp .wpc-plan h3 { font-size:26px; }
-  .bp .wpc-price { font-size:16px; }
-  .bp .wpc-btn { min-height:60px; gap:10px; font-size:17px; }
-  .bp .wpc-btn-gold { box-shadow:6px 6px 0 var(--ink); }
-  .bp .wpc-row th, .bp .wpc-row td { font-size:17px; padding-top:18px; padding-bottom:18px; }
-  .bp .wpc-row td { padding-left:20px; }
+  .bp .wpc-plan-in { padding:calc(28 * var(--s)) calc(20 * var(--s)); gap:calc(14 * var(--s)); }
+  .bp .wpc-plan h3 { font-size:calc(26 * var(--s)); }
+  .bp .wpc-price { font-size:max(var(--text-body-min), calc(16 * var(--s))); }
+  .bp .wpc-btn { min-height:calc(60 * var(--s)); gap:calc(10 * var(--s)); font-size:max(var(--text-body-min), calc(17 * var(--s))); }
+  .bp .wpc-btn-gold { box-shadow:calc(6 * var(--s)) calc(6 * var(--s)) 0 var(--ink); }
+  .bp .wpc-row th, .bp .wpc-row td { font-size:max(var(--text-body-min), calc(17 * var(--s))); padding-top:calc(18 * var(--s)); padding-bottom:calc(18 * var(--s)); }
+  .bp .wpc-row td { padding-left:calc(20 * var(--s)); }
 }
 @media (min-width:1024px) {
-  .bp.wpc { padding:128px var(--pad); }
-  .bp .wpc-head { grid-template-columns:minmax(0,1fr) 520px; gap:80px; }
-  .bp.wpc h2 { font-size:64px; letter-spacing:-2.24px; }
-  .bp .wpc-lead { font-size:20px; }
-  .bp .wpc-wrap { margin-top:72px; }
-  .bp .wpc-plan { width:340px; }
+  .bp.wpc { padding:calc(128 * var(--s)) var(--pad); }
+  .bp .wpc-head { grid-template-columns:minmax(0,1fr) calc(520 * var(--s)); gap:calc(80 * var(--s)); }
+  .bp.wpc h2 { font-size:calc(64 * var(--s)); letter-spacing:-2.24px; }
+  .bp .wpc-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bp .wpc-wrap { margin-top:calc(72 * var(--s)); }
+  .bp .wpc-plan { width:calc(340 * var(--s)); }
   /* The header's bottom rule sits on the grid below the plans' padding, as on the board. */
-  .bp .wpc-plan-in { padding:32px; }
-  .bp .wpc-plan h3 { font-size:30px; letter-spacing:-1.05px; }
-  .bp .wpc-price { font-size:17px; line-height:normal; }
-  .bp .wpc-btn { height:70px; min-height:0; padding:0; font-size:19px; line-height:normal; }
-  .bp .wpc-group th { padding:44px 0 14px; }
-  .bp .wpc-group h3 { font-size:22px; letter-spacing:-.77px; }
-  .bp .wpc-row th, .bp .wpc-row td { font-size:18px; line-height:normal; padding-top:20px; padding-bottom:20px; }
-  .bp .wpc-row td { padding-left:32px; }
+  .bp .wpc-plan-in { padding:calc(32 * var(--s)); }
+  .bp .wpc-plan h3 { font-size:calc(30 * var(--s)); letter-spacing:-1.05px; }
+  .bp .wpc-price { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:normal; }
+  .bp .wpc-btn { height:calc(70 * var(--s)); min-height:0; padding:0; font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:normal; }
+  .bp .wpc-group th { padding:calc(44 * var(--s)) 0 calc(14 * var(--s)); }
+  .bp .wpc-group h3 { font-size:calc(22 * var(--s)); letter-spacing:-.77px; }
+  .bp .wpc-row th, .bp .wpc-row td { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:normal; padding-top:calc(20 * var(--s)); padding-bottom:calc(20 * var(--s)); }
+  .bp .wpc-row td { padding-left:calc(32 * var(--s)); }
 }
 @media (min-width:1024px) and (max-width:1279px) {
-  .bp .wpc-head { grid-template-columns:minmax(0,1fr) minmax(0,420px); gap:48px; }
-  .bp .wpc-plan { width:290px; }
-  .bp .wpc-plan-in { padding:28px 24px; }
+  .bp .wpc-head { grid-template-columns:minmax(0,1fr) minmax(0,calc(420 * var(--s))); gap:calc(48 * var(--s)); }
+  .bp .wpc-plan { width:calc(290 * var(--s)); }
+  .bp .wpc-plan-in { padding:calc(28 * var(--s)) calc(24 * var(--s)); }
 }

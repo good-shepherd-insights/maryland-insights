@@ -19,16 +19,16 @@ import copy from "@/config/consent.json";
 </section>
 
 <style>
-  .cb { position:fixed; z-index:60; left:16px; right:16px; bottom:16px; box-sizing:border-box; max-width:520px; padding:18px 20px 20px; background:#FAF7F2; color:#121212; border:2px solid #121212; border-radius:0; font-size:16px; line-height:1.5; }
+  .cb { position:fixed; z-index:60; left:calc(16 * var(--s)); right:calc(16 * var(--s)); bottom:calc(16 * var(--s)); box-sizing:border-box; max-width:calc(520 * var(--s)); padding:calc(18 * var(--s)) calc(20 * var(--s)) calc(20 * var(--s)); background:#FAF7F2; color:#121212; border:2px solid #121212; border-radius:0; font-size:max(var(--text-body-min), calc(16 * var(--s))); line-height:1.5; }
   .cb[hidden] { display:none; }
-  .cb-label { margin:0 0 6px; font:800 19px/1.2 "Bricolage Grotesque", sans-serif; letter-spacing:-.02em; color:inherit; }
-  .cb-text { margin:0; max-width:none; color:inherit; font-size:15px; }
+  .cb-label { margin:0 0 calc(6 * var(--s)); font:800 max(var(--text-body-min), calc(19 * var(--s)))/1.2 "Bricolage Grotesque", sans-serif; letter-spacing:-.02em; color:inherit; }
+  .cb-text { margin:0; max-width:none; color:inherit; font-size:max(var(--text-small-min), calc(15 * var(--s))); }
   .cb-text a { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
-  .cb-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
-  .cb-btn { min-height:48px; padding:0 8px; white-space:nowrap; font:700 16px/1 inherit; font-family:inherit; border:2px solid #121212; border-radius:0; background:#121212; color:#fff; cursor:pointer; }
+  .cb-actions { display:grid; grid-template-columns:1fr 1fr; gap:calc(10 * var(--s)); margin-top:calc(14 * var(--s)); }
+  .cb-btn { min-height:calc(48 * var(--s)); padding:0 calc(8 * var(--s)); white-space:nowrap; font:700 max(var(--text-body-min), calc(16 * var(--s)))/1 inherit; font-family:inherit; border:2px solid #121212; border-radius:0; background:#121212; color:#fff; cursor:pointer; }
   .cb-btn:hover { background:#FFC20E; color:#121212; }
   .cb-btn:focus-visible, .cb-text a:focus-visible { outline:3px solid #D9651A; outline-offset:2px; }
-  @media (min-width:768px) { .cb { left:24px; right:auto; bottom:24px; } }
+  @media (min-width:768px) { .cb { left:calc(24 * var(--s)); right:auto; bottom:calc(24 * var(--s)); } }
 </style>
 
 <script>

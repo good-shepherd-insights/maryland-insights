@@ -1,71 +1,71 @@
 /* Sizes include borders: the board's boxes are content-box, so a 38px avatar with a 2px border is 42px. */
 /* s16 Waypoint pricing (canvas: wp-pricing). Phone first; from 1280px the two cards sit side by side
    as on the 1440px board (520px Free card, Plan card fills the rest); 1024-1279 stacks them. */
-.bp.wpp { padding:64px var(--pad); }
-.bp .wpp-head { max-width:900px; }
-.bp.wpp h2 { font-size:clamp(40px,10.5vw,72px); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
-.bp .wpp-lead { margin-top:20px; font-size:18px; line-height:1.55; color:var(--muted); }
-.bp .wpp-plans { margin-top:48px; display:grid; grid-template-columns:minmax(0,1fr); gap:40px; align-items:stretch; }
-.bp .wpp-card { display:flex; flex-direction:column; border-radius:20px; }
-.bp .wpp-basic { background:var(--cream); border:1px solid rgba(18,18,18,.18); padding:32px 22px; gap:26px; }
-.bp .wpp-featured { background:#fff; border:3px solid var(--ink); box-shadow:10px 10px 0 var(--gold); }
-.bp .wpp-intro { display:flex; flex-direction:column; gap:12px; }
-.bp .wpp-card h3 { font-size:40px; line-height:1.12; letter-spacing:-1.4px; text-wrap:balance; }
-.bp .wpp-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:10px; }
-.bp .wpp-num { font:800 60px/1 var(--disp); letter-spacing:-3px; }
-.bp .wpp-period { font-size:18px; font-weight:600; color:var(--muted); white-space:nowrap; }
-.bp .wpp-summary { font-size:18px; line-height:1.55; color:var(--muted); }
-.bp .wpp-items { display:flex; flex-direction:column; gap:14px; }
-.bp .wpp-items li { display:flex; gap:12px; font-size:17px; line-height:1.45; }
+.bp.wpp { padding:calc(64 * var(--s)) var(--pad); }
+.bp .wpp-head { max-width:calc(900 * var(--s)); }
+.bp.wpp h2 { font-size:clamp(calc(40 * var(--s)),10.5vw,calc(72 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wpp-lead { margin-top:calc(20 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpp-plans { margin-top:calc(48 * var(--s)); display:grid; grid-template-columns:minmax(0,1fr); gap:calc(40 * var(--s)); align-items:stretch; }
+.bp .wpp-card { display:flex; flex-direction:column; border-radius:calc(20 * var(--s)); }
+.bp .wpp-basic { background:var(--cream); border:1px solid rgba(18,18,18,.18); padding:calc(32 * var(--s)) calc(22 * var(--s)); gap:calc(26 * var(--s)); }
+.bp .wpp-featured { background:#fff; border:3px solid var(--ink); box-shadow:calc(10 * var(--s)) calc(10 * var(--s)) 0 var(--gold); }
+.bp .wpp-intro { display:flex; flex-direction:column; gap:calc(12 * var(--s)); }
+.bp .wpp-card h3 { font-size:calc(40 * var(--s)); line-height:1.12; letter-spacing:-1.4px; text-wrap:balance; }
+.bp .wpp-price { display:flex; align-items:baseline; flex-wrap:wrap; gap:calc(10 * var(--s)); }
+.bp .wpp-num { font:800 calc(60 * var(--s))/1 var(--disp); letter-spacing:-3px; }
+.bp .wpp-period { font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:600; color:var(--muted); white-space:nowrap; }
+.bp .wpp-summary { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpp-items { display:flex; flex-direction:column; gap:calc(14 * var(--s)); }
+.bp .wpp-items li { display:flex; gap:calc(12 * var(--s)); font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.45; }
 .bp .wpp-items svg { flex:none; margin-top:2px; }
-.bp .wpp-starter { display:flex; flex-direction:column; gap:12px; }
-.bp .wpp-starter-label { font-size:15px; font-weight:700; line-height:normal; }
-.bp .wpp-sum { display:flex; gap:8px; align-items:stretch; }
-.bp .wpp-step { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:4px; text-align:center; background:#fff; border:1px solid rgba(18,18,18,.12); border-radius:12px; padding:14px 6px; }
+.bp .wpp-starter { display:flex; flex-direction:column; gap:calc(12 * var(--s)); }
+.bp .wpp-starter-label { font-size:max(var(--text-small-min), calc(15 * var(--s))); font-weight:700; line-height:normal; }
+.bp .wpp-sum { display:flex; gap:calc(8 * var(--s)); align-items:stretch; }
+.bp .wpp-step { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:calc(4 * var(--s)); text-align:center; background:#fff; border:1px solid rgba(18,18,18,.12); border-radius:calc(12 * var(--s)); padding:calc(14 * var(--s)) calc(6 * var(--s)); }
 .bp .wpp-step-total { background:#FFF7D6; border:2px solid var(--ink); }
-.bp .wpp-step-amount { font:800 30px/1 var(--disp); }
-.bp .wpp-step-label { font-size:13px; line-height:1.35; color:var(--muted); }
-.bp .wpp-op { align-self:center; font:800 26px/normal var(--disp); }
-.bp .wpp-foot { margin-top:auto; display:flex; flex-direction:column; gap:16px; }
-.bp .wpp-note { font-size:15px; line-height:1.5; color:var(--muted); }
-.bp .wpp-btn { display:flex; justify-content:center; align-items:center; gap:10px; width:100%; height:70px; font-size:19px; font-weight:800; line-height:normal; text-decoration:none; color:var(--ink); background:var(--gold); border:3px solid var(--ink); box-shadow:6px 6px 0 var(--ink); transition:opacity .15s; }
-.bp .wpp-btn:hover { opacity:.85; } .bp .wpp-btn:focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
-.bp .wpp-top { padding:32px 22px 32px; display:grid; grid-template-columns:minmax(0,1fr); gap:28px; align-items:end; border-bottom:1px solid rgba(18,18,18,.12); }
-.bp .wpp-features { padding:32px 22px; display:grid; grid-template-columns:minmax(0,1fr); gap:28px 36px; }
-.bp .wpp-features li { display:flex; gap:18px; align-items:flex-start; }
-.bp .wpp-icon { display:grid; place-items:center; width:56px; height:56px; flex:none; border-radius:14px; background:var(--gold); border:2px solid var(--ink); }
-.bp .wpp-features li > div { display:flex; flex-direction:column; gap:6px; }
-.bp .wpp-features h3 { font-size:22px; line-height:1.12; letter-spacing:-.77px; }
-.bp .wpp-features p { font-size:16px; line-height:1.55; color:var(--muted); }
-.bp .wpp-team { margin-top:auto; padding:28px 22px 32px; background:#FAF8F4; border-top:1px solid rgba(18,18,18,.12); border-radius:0 0 17px 17px; display:grid; grid-template-columns:minmax(0,1fr); gap:24px 32px; align-items:end; }
-.bp .wpp-team-col { display:flex; flex-direction:column; gap:12px; }
-.bp .wpp-team-label { font-size:14px; font-weight:700; line-height:normal; color:var(--muted); }
-.bp .wpp-sites { display:flex; flex-wrap:wrap; gap:8px; }
-.bp .wpp-site { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px; background:#fff; border:1px solid rgba(18,18,18,.12); border-radius:8px; font-size:14px; }
-.bp .wpp-site i { width:8px; height:8px; border-radius:50%; background:#2E7D32; }
-.bp .wpp-site.wpp-site-add { height:41px; background:none; border:1.5px solid var(--ink); font-weight:700; }
-.bp .wpp-people { display:flex; align-items:center; padding-left:8px; }
-.bp .wpp-avatar { display:grid; place-items:center; width:42px; height:42px; margin-left:-8px; border-radius:50%; border:2px solid #FAF8F4; font-size:13px; font-weight:800; }
-.bp .wpp-invite { margin-left:12px; font-size:14px; font-weight:700; }
+.bp .wpp-step-amount { font:800 calc(30 * var(--s))/1 var(--disp); }
+.bp .wpp-step-label { font-size:max(var(--text-small-min), calc(13 * var(--s))); line-height:1.35; color:var(--muted); }
+.bp .wpp-op { align-self:center; font:800 calc(26 * var(--s))/normal var(--disp); }
+.bp .wpp-foot { margin-top:auto; display:flex; flex-direction:column; gap:calc(16 * var(--s)); }
+.bp .wpp-note { font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:1.5; color:var(--muted); }
+.bp .wpp-btn { display:flex; justify-content:center; align-items:center; gap:calc(10 * var(--s)); width:100%; height:calc(70 * var(--s)); font-size:max(var(--text-body-min), calc(19 * var(--s))); font-weight:800; line-height:normal; text-decoration:none; color:var(--ink); background:var(--gold); border:3px solid var(--ink); box-shadow:calc(6 * var(--s)) calc(6 * var(--s)) 0 var(--ink); transition:opacity .15s; }
+.bp .wpp-btn:hover { opacity:.85; } .bp .wpp-btn:focus-visible { outline:3px solid var(--ink); outline-offset:calc(4 * var(--s)); }
+.bp .wpp-top { padding:calc(32 * var(--s)) calc(22 * var(--s)) calc(32 * var(--s)); display:grid; grid-template-columns:minmax(0,1fr); gap:calc(28 * var(--s)); align-items:end; border-bottom:1px solid rgba(18,18,18,.12); }
+.bp .wpp-features { padding:calc(32 * var(--s)) calc(22 * var(--s)); display:grid; grid-template-columns:minmax(0,1fr); gap:calc(28 * var(--s)) calc(36 * var(--s)); }
+.bp .wpp-features li { display:flex; gap:calc(18 * var(--s)); align-items:flex-start; }
+.bp .wpp-icon { display:grid; place-items:center; width:calc(56 * var(--s)); height:calc(56 * var(--s)); flex:none; border-radius:calc(14 * var(--s)); background:var(--gold); border:2px solid var(--ink); }
+.bp .wpp-features li > div { display:flex; flex-direction:column; gap:calc(6 * var(--s)); }
+.bp .wpp-features h3 { font-size:calc(22 * var(--s)); line-height:1.12; letter-spacing:-.77px; }
+.bp .wpp-features p { font-size:max(var(--text-body-min), calc(16 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpp-team { margin-top:auto; padding:calc(28 * var(--s)) calc(22 * var(--s)) calc(32 * var(--s)); background:#FAF8F4; border-top:1px solid rgba(18,18,18,.12); border-radius:0 0 calc(17 * var(--s)) calc(17 * var(--s)); display:grid; grid-template-columns:minmax(0,1fr); gap:calc(24 * var(--s)) calc(32 * var(--s)); align-items:end; }
+.bp .wpp-team-col { display:flex; flex-direction:column; gap:calc(12 * var(--s)); }
+.bp .wpp-team-label { font-size:max(var(--text-small-min), calc(14 * var(--s))); font-weight:700; line-height:normal; color:var(--muted); }
+.bp .wpp-sites { display:flex; flex-wrap:wrap; gap:calc(8 * var(--s)); }
+.bp .wpp-site { display:inline-flex; align-items:center; gap:calc(8 * var(--s)); height:calc(40 * var(--s)); padding:0 calc(14 * var(--s)); background:#fff; border:1px solid rgba(18,18,18,.12); border-radius:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); }
+.bp .wpp-site i { width:calc(8 * var(--s)); height:calc(8 * var(--s)); border-radius:50%; background:#2E7D32; }
+.bp .wpp-site.wpp-site-add { height:calc(41 * var(--s)); background:none; border:1.5px solid var(--ink); font-weight:700; }
+.bp .wpp-people { display:flex; align-items:center; padding-left:calc(8 * var(--s)); }
+.bp .wpp-avatar { display:grid; place-items:center; width:calc(42 * var(--s)); height:calc(42 * var(--s)); margin-left:calc(-8 * var(--s)); border-radius:50%; border:2px solid #FAF8F4; font-size:max(var(--text-small-min), calc(13 * var(--s))); font-weight:800; }
+.bp .wpp-invite { margin-left:calc(12 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); font-weight:700; }
 @media (min-width:640px) {
-  .bp .wpp-basic { padding:40px 36px; }
-  .bp .wpp-top, .bp .wpp-features, .bp .wpp-team { padding-left:36px; padding-right:36px; }
+  .bp .wpp-basic { padding:calc(40 * var(--s)) calc(36 * var(--s)); }
+  .bp .wpp-top, .bp .wpp-features, .bp .wpp-team { padding-left:calc(36 * var(--s)); padding-right:calc(36 * var(--s)); }
   .bp .wpp-features { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .bp .wpp-step { padding:16px 14px; }
-  .bp .wpp-sum { gap:10px; }
+  .bp .wpp-step { padding:calc(16 * var(--s)) calc(14 * var(--s)); }
+  .bp .wpp-sum { gap:calc(10 * var(--s)); }
 }
 @media (min-width:1024px) {
-  .bp.wpp { padding:128px var(--pad); }
-  .bp.wpp h2 { font-size:72px; letter-spacing:-2.52px; }
-  .bp .wpp-lead { font-size:20px; }
-  .bp .wpp-plans { margin-top:72px; }
-  .bp .wpp-featured { box-shadow:14px 14px 0 var(--gold); }
-  .bp .wpp-num { font-size:72px; }
+  .bp.wpp { padding:calc(128 * var(--s)) var(--pad); }
+  .bp.wpp h2 { font-size:calc(72 * var(--s)); letter-spacing:-2.52px; }
+  .bp .wpp-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bp .wpp-plans { margin-top:calc(72 * var(--s)); }
+  .bp .wpp-featured { box-shadow:calc(14 * var(--s)) calc(14 * var(--s)) 0 var(--gold); }
+  .bp .wpp-num { font-size:calc(72 * var(--s)); }
   /* The Plan card as on the board: price and button side by side, features in two columns. */
-  .bp .wpp-basic { padding:48px 44px; }
-  .bp .wpp-top { padding:48px 48px 40px; grid-template-columns:minmax(0,1fr) 300px; gap:32px; }
-  .bp .wpp-features { padding:44px 48px 48px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px 36px; }
-  .bp .wpp-team { padding:28px 48px 32px; grid-template-columns:minmax(0,1fr) auto; }
+  .bp .wpp-basic { padding:calc(48 * var(--s)) calc(44 * var(--s)); }
+  .bp .wpp-top { padding:calc(48 * var(--s)) calc(48 * var(--s)) calc(40 * var(--s)); grid-template-columns:minmax(0,1fr) calc(300 * var(--s)); gap:calc(32 * var(--s)); }
+  .bp .wpp-features { padding:calc(44 * var(--s)) calc(48 * var(--s)) calc(48 * var(--s)); grid-template-columns:repeat(2,minmax(0,1fr)); gap:calc(40 * var(--s)) calc(36 * var(--s)); }
+  .bp .wpp-team { padding:calc(28 * var(--s)) calc(48 * var(--s)) calc(32 * var(--s)); grid-template-columns:minmax(0,1fr) auto; }
 }
 /* The cards sit side by side from 1280px (the board's 520px Free card, the Plan card fills the rest);
    narrower, they stack, each full width. */

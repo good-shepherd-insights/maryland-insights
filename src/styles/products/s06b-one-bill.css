@@ -1,29 +1,29 @@
 /* s06b: 55% of WordPress sites fail Core Web Vitals, and one service in place of three (canvas bp-05-c, ink band). */
-.bp-ob { padding:64px var(--pad) 72px; display:flex; flex-direction:column; gap:44px; }
-.bp-ob-stat { display:grid; gap:28px; align-items:start; }
-.bp-ob-fig { font:800 clamp(96px,30vw,150px)/.9 var(--disp); letter-spacing:-.04em; color:var(--gold); }
-.bp-ob-text { display:flex; flex-direction:column; gap:16px; }
-.bp-ob h3 { font-size:clamp(28px,7.6vw,34px); line-height:1.12; letter-spacing:-1.19px; color:#fff; }
-.bp .bp-ob-body { font-size:18px; line-height:1.55; color:#E7E2D9; }
-.bp .bp-ob-src { font-size:15px; line-height:1.55; color:#CFC9BF; }
+.bp-ob { padding:calc(64 * var(--s)) var(--pad) calc(72 * var(--s)); display:flex; flex-direction:column; gap:calc(44 * var(--s)); }
+.bp-ob-stat { display:grid; gap:calc(28 * var(--s)); align-items:start; }
+.bp-ob-fig { font:800 clamp(calc(96 * var(--s)),30vw,calc(150 * var(--s)))/.9 var(--disp); letter-spacing:-.04em; color:var(--gold); }
+.bp-ob-text { display:flex; flex-direction:column; gap:calc(16 * var(--s)); }
+.bp-ob h3 { font-size:clamp(calc(28 * var(--s)),7.6vw,calc(34 * var(--s))); line-height:1.12; letter-spacing:-1.19px; color:#fff; }
+.bp .bp-ob-body { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:#E7E2D9; }
+.bp .bp-ob-src { font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:1.55; color:#CFC9BF; }
 .bp-ob-chart, .bp-ob-art { width:100%; height:auto; }
 .bp-ob-rule { border-top:1px solid var(--muted); }
-.bp-ob-three { display:grid; gap:36px; align-items:center; }
-.bp-ob-copy { display:flex; flex-direction:column; gap:18px; }
-.bp .bp-ob-one { font-size:19px; line-height:1.55; color:#E7E2D9; }
-.bp .bp-ob-promise { font-size:17px; line-height:1.55; color:#E7E2D9; }
+.bp-ob-three { display:grid; gap:calc(36 * var(--s)); align-items:center; }
+.bp-ob-copy { display:flex; flex-direction:column; gap:calc(18 * var(--s)); }
+.bp .bp-ob-one { font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.55; color:#E7E2D9; }
+.bp .bp-ob-promise { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.55; color:#E7E2D9; }
 .bp-ob strong { color:#fff; }
 @media (min-width:1024px) {
-  .bp-ob { padding:88px var(--pad) 96px; gap:56px; }
-  .bp-ob-stat { grid-template-columns:minmax(0,330fr) minmax(0,386fr) minmax(0,500fr); gap:0 clamp(32px,3.9vw,56px); }
-  .bp-ob-fig { font-size:clamp(110px,10.42vw,150px); letter-spacing:-6px; }
-  .bp-ob-three { grid-template-columns:minmax(0,480px) minmax(0,1fr); gap:0 64px; }
+  .bp-ob { padding:calc(88 * var(--s)) var(--pad) calc(96 * var(--s)); gap:calc(56 * var(--s)); }
+  .bp-ob-stat { grid-template-columns:minmax(0,330fr) minmax(0,386fr) minmax(0,500fr); gap:0 clamp(calc(32 * var(--s)),3.9vw,calc(56 * var(--s))); }
+  .bp-ob-fig { font-size:clamp(calc(110 * var(--s)),10.42vw,calc(150 * var(--s))); letter-spacing:calc(-6 * var(--s)); }
+  .bp-ob-three { grid-template-columns:minmax(0,calc(480 * var(--s))) minmax(0,1fr); gap:0 calc(64 * var(--s)); }
 }
 /* 1024–1279: two columns, the figure beside a wider text column, with the chart on its own row below. */
 @media (min-width:1024px) and (max-width:1279.98px) {
-  .bp-ob-stat { grid-template-columns:auto minmax(0,1fr); gap:40px 56px; }
-  .bp-ob-text { max-width:640px; }
-  .bp-ob-chart { grid-column:1 / -1; max-width:520px; }
+  .bp-ob-stat { grid-template-columns:auto minmax(0,1fr); gap:calc(40 * var(--s)) calc(56 * var(--s)); }
+  .bp-ob-text { max-width:calc(640 * var(--s)); }
+  .bp-ob-chart { grid-column:1 / -1; max-width:calc(520 * var(--s)); }
 }
 /* The board's headings balance their lines. */
 .bp.bp-ob :where(h2,h3) { text-wrap:balance; }

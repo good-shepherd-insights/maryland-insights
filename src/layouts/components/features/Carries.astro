@@ -3,23 +3,23 @@
 import Cta from "./Cta.astro";
 const { heading, sourceLabel, sourceTitle, items = [], chartDescription, cta } = Astro.props;
 ---
-<section class="mi m-sec m-carries" style="padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi m-sec m-carries" style="padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 680px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(680 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: 56px; display: flex; flex-wrap: wrap; gap: 12px 0">
-      <div class="on-dark" style="flex: 1 1 300px; background: #121212; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; min-height: 300px">
+    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: calc(56 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(12 * var(--s)) 0">
+      <div class="on-dark" style="flex: 1 1 calc(300 * var(--s)); background: #121212; padding: calc(32 * var(--s)); display: flex; flex-direction: column; justify-content: space-between; min-height: calc(300 * var(--s))">
         <p class="small muted" style="font-weight: 600">{sourceLabel}</p>
-        <p class="stat" style="font-size: clamp(56px, 7vw, 104px); line-height: 0.85; color: #FFB612">{sourceTitle}</p>
+        <p class="stat" style="font-size: clamp(calc(56 * var(--s)), 7vw, calc(104 * var(--s))); line-height: 0.85; color: #FFB612">{sourceTitle}</p>
       </div>
-      <div style="flex: 2 1 560px; display: flex; flex-direction: column; gap: 10px">
+      <div style="flex: 2 1 calc(560 * var(--s)); display: flex; flex-direction: column; gap: calc(10 * var(--s))">
         {items.map((item: { title: string; detail: string; muted?: boolean }) => (
           <div style="display: flex; align-items: stretch">
-            <span aria-hidden="true" style="flex: 0 0 56px; align-self: center; height: 2px; background: #121212"></span>
-            <div style={`flex: 1; background: ${item.muted ? "#E7DFD0" : "#FFB612"}; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline`}>
-              <p class="stat" style="font-size: clamp(30px, 3.4vw, 46px); min-width: 180px">{item.title}</p>
+            <span aria-hidden="true" style="flex: 0 0 calc(56 * var(--s)); align-self: center; height: 2px; background: #121212"></span>
+            <div style={`flex: 1; background: ${item.muted ? "#E7DFD0" : "#FFB612"}; padding: calc(20 * var(--s)) calc(24 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(4 * var(--s)) calc(20 * var(--s)); align-items: baseline`}>
+              <p class="stat" style="font-size: clamp(calc(30 * var(--s)), 3.4vw, calc(46 * var(--s))); min-width: calc(180 * var(--s))">{item.title}</p>
               <p class="small" style="font-weight: 600">{item.detail}</p>
             </div>
           </div>
