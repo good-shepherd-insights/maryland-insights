@@ -62,7 +62,8 @@ const viewBox = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) -
   /* Global, like the tool's own styles; every selector is under .lpa-hero (this tool only). */
   .lpa-hero .lpa-hero-in { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(36 * var(--s)); align-items:start; justify-items:stretch; }
   .lpa-hero .lpa-h1 { font:800 clamp(calc(38 * var(--s)),6vw,calc(64 * var(--s)))/1.3 var(--disp); letter-spacing:-.035em; margin:0; }
-  .lpa-hero .lpa-h1 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .lpa-hero .lpa-h1 { isolation:isolate; }
+  .lpa-hero .lpa-h1 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; position:relative; z-index:-1; }
   .lpa-hero .lpa-hero-lead { margin:calc(20 * var(--s)) 0 0; font-size:max(var(--text-body-min), calc(19 * var(--s))); max-width:calc(640 * var(--s)); }
   .lpa-hero .lpa-tiles { border:0; padding:0; margin:calc(24 * var(--s)) 0 0; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:calc(8 * var(--s)); }
   .lpa-hero .lpa-tile { display:flex; gap:calc(12 * var(--s)); align-items:center; min-height:calc(60 * var(--s)); padding:calc(14 * var(--s)) calc(16 * var(--s)); box-sizing:border-box; font-size:max(var(--text-body-min), calc(17 * var(--s))); font-weight:700; cursor:pointer; border:2px solid var(--ink); background:var(--white); }

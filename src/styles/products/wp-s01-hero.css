@@ -1,7 +1,8 @@
 /* Waypoint s01 hero (canvas: wp-01-hero). Phone first; 1024px+ matches the 1440 board. */
 .bp .wph-top { padding:calc(56 * var(--s)) var(--pad) 0; text-align:center; }
 .bp .wph-h1 { margin:0 auto; max-width:calc(1240 * var(--s)); font-size:clamp(calc(46 * var(--s)),12.5vw,calc(108 * var(--s))); line-height:.98; letter-spacing:-.037em; color:var(--ink); }
-.bp .wph-h1 span { background:var(--gold); padding:0 .17em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.bp .wph-h1 { isolation:isolate; }
+.bp .wph-h1 span { background:var(--gold); padding:0 .17em; -webkit-box-decoration-break:clone; box-decoration-break:clone; position:relative; z-index:-1; }
 .bp .wph-lead { margin:calc(24 * var(--s)) auto 0; max-width:calc(820 * var(--s)); font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.5; color:var(--muted); }
 .bp .wph-lead strong { color:var(--ink); font-weight:700; }
 .bp .wph-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(16 * var(--s)); margin-top:calc(30 * var(--s)); }
@@ -28,7 +29,6 @@
 .bp .wph-card-num { display:flex; align-items:baseline; gap:calc(8 * var(--s)); font-size:calc(26 * var(--s)); font-weight:700; line-height:normal; letter-spacing:-.5px; color:#111827; }
 .bp .wph-up { font-size:max(var(--text-small-min), calc(12 * var(--s))); font-weight:700; letter-spacing:0; color:#15803D; background:#DCFCE7; border-radius:calc(6 * var(--s)); padding:2px calc(7 * var(--s)); }
 .bp .wph-card-note { margin-top:calc(4 * var(--s)); font-size:max(var(--text-small-min), calc(12.5 * var(--s))); line-height:1.4; color:#6B7280; }
-.bp .wph-next { border-left:calc(5 * var(--s)) solid var(--red); padding:calc(14 * var(--s)) calc(16 * var(--s)) calc(16 * var(--s)); }
 .bp .wph-next-head { display:flex; align-items:center; justify-content:space-between; gap:calc(12 * var(--s)); margin-bottom:calc(8 * var(--s)); line-height:normal; }
 .bp .wph-next-label { display:flex; align-items:center; gap:calc(7 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); font-weight:700; color:var(--red); }
 .bp .wph-next-ctx { font-size:max(var(--text-small-min), calc(12 * var(--s))); color:#6B7280; }

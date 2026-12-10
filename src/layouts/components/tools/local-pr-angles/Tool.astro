@@ -277,7 +277,8 @@ const [rpA, rpM, rpB] = mark(t.reportTitle, t.reportMark);
   .lpa { --lpa-char:color-mix(in srgb, var(--ink) 90%, var(--sand)); }
   .lpa .lpa-sec { padding-block:calc(56 * var(--s)); }
   .lpa .lpa-h2 { margin:0; font:800 clamp(calc(34 * var(--s)),5vw,calc(56 * var(--s)))/1.02 var(--disp); letter-spacing:-.035em; }
-  .lpa .lpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .lpa .lpa-h2 { isolation:isolate; }
+  .lpa .lpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; position:relative; z-index:-1; }
   .lpa .lpa-lead { margin:calc(14 * var(--s)) 0 0; font-size:max(var(--text-body-min), calc(19 * var(--s))); max-width:calc(760 * var(--s)); }
   .lpa .lpa-strong { font-weight:700; }
   .lpa .lpa-sources { margin:calc(26 * var(--s)) 0 0; font-size:max(var(--text-small-min), calc(14 * var(--s))); color:var(--mut); }

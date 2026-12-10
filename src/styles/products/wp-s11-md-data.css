@@ -58,7 +58,7 @@
 .bp .wmd-page-url { font-size:max(var(--text-small-min), calc(12 * var(--s))); color:var(--muted); margin-bottom:calc(8 * var(--s)); overflow-wrap:anywhere; }
 .bp .wmd-page-title { font:800 max(var(--text-body-min), calc(18 * var(--s)))/normal var(--disp); }
 .bp .wmd-line { margin-top:calc(10 * var(--s)); height:calc(7 * var(--s)); border-radius:calc(4 * var(--s)); background:rgba(18,18,18,.08); }
-.bp .wmd-added { margin-top:calc(10 * var(--s)); border-left:3px solid var(--gold); background:#FFF9E6; padding:calc(8 * var(--s)) calc(10 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); line-height:1.45; }
+.bp .wmd-added { margin-top:calc(10 * var(--s)); border-radius:calc(10 * var(--s)); background:#FFF9E6; padding:calc(8 * var(--s)) calc(10 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); line-height:1.45; }
 .bp .wmd-added-badge { font-size:max(var(--text-small-min), calc(10 * var(--s))); font-weight:800; background:var(--gold); border-radius:calc(4 * var(--s)); padding:1px calc(5 * var(--s)); margin-right:calc(6 * var(--s)); }
 .bp .wmd-added-source { display:block; font-size:max(var(--text-small-min), calc(11 * var(--s))); color:var(--muted); margin-top:3px; }
 

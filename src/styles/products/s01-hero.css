@@ -1,7 +1,8 @@
 /* s01 hero (canvas: bp-01-d). Phone first; 1024px+ matches the 1440 board. */
 .bph-top { background:var(--cream); padding:calc(56 * var(--s)) var(--pad) calc(44 * var(--s)); text-align:center; }
 .bp .bph-h1 { margin:0 auto; max-width:calc(1240 * var(--s)); font-size:clamp(calc(46 * var(--s)),12.5vw,calc(108 * var(--s))); line-height:.98; letter-spacing:-.037em; }
-.bph-h1 span { background:var(--gold); padding:0 .17em; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.bph-h1 { isolation:isolate; }
+.bph-h1 span { background:var(--gold); padding:0 .17em; -webkit-box-decoration-break:clone; box-decoration-break:clone; position:relative; z-index:-1; }
 .bp .bph-lead { margin:calc(24 * var(--s)) auto 0; max-width:calc(820 * var(--s)); font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.5; color:var(--muted); }
 .bph-lead strong { color:var(--ink); font-weight:700; }
 .bph-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(16 * var(--s)); margin-top:calc(30 * var(--s)); }

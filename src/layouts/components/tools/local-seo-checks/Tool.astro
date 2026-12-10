@@ -434,7 +434,8 @@ const props = {
   .gpa .gpa-sand { background:var(--sand); }
   .gpa :is(h2, .gpa-h2) { scroll-margin-top:calc(120 * var(--s)); }
   .gpa .gpa-h2 { margin:0; font:800 clamp(calc(34 * var(--s)),4.6vw,calc(56 * var(--s)))/1.04 var(--disp); letter-spacing:-.035em; }
-  .gpa .gpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .gpa .gpa-h2 { isolation:isolate; }
+  .gpa .gpa-h2 mark { background:var(--gold); color:var(--ink); padding:0 .12em; box-decoration-break:clone; -webkit-box-decoration-break:clone; position:relative; z-index:-1; }
   .gpa .gpa-h2:focus { outline:none; }
   /* The h1's gold highlight: lines tall enough that a highlighted line never touches the next. */
   .gpa .gpa-h1 { line-height:1.3; }
