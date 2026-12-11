@@ -51,6 +51,25 @@ function source(doc, toText) {
     image: imageAddress(doc.image),
   };
 }
+const https = (v) => {
+  if (typeof v !== "string") return undefined;
+  try { const u = new URL(v.trim()); return u.protocol === "https:" ? u.href : undefined; } catch { return undefined; }
+};
+/**
+ * A blog post's author as a person, or undefined when the company wrote it (the graph then names
+ * the organization). Reads the author document, or the older inline author.
+ */
+function articleAuthor(doc, site, report) {
+  const who = isObject(doc.author_) ? doc.author_ : isObject(doc.author) ? doc.author : undefined;
+  const name = filled(who?.name) ? who.name.trim() : undefined;
+  if (!name || who.kind === "organization" || name === site.seo.organization.name.trim()) return undefined;
+  const url = https(who.url);
+  if (who.url && !url) report(".author", "has a profile page that is not an https address; it is left out", "Give the author's profile page as a full https address.");
+  else if (!url) report(".author", "has no profile page", "Give the author a profile page, such as a bio page on this site. Google uses it to tell authors apart.");
+  const sameAs = Array.isArray(who.sameAs) ? who.sameAs.map(https).filter(Boolean) : [];
+  return { name, url, jobTitle: filled(who.jobTitle) ? who.jobTitle.trim() : undefined, sameAs: sameAs.length ? sameAs : undefined };
+}
+
 /** Fill a template; undefined if a value it needs is missing. */
 const fill = (template, values) => {
   let ok = true;
@@ -108,11 +127,13 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     if (bad) { report(".canonical", bad, PAGE_FIELDS.canonical.description); delete own.canonical; }
   }
 
-  // Dates: what the page shows wins.
-  const published = day(doc.date) ?? day(doc.datePublished);
+  // Dates: what the page shows wins. datePublished is the field; date is an older copy of it.
+  const published = day(doc.datePublished) ?? day(doc.date);
   const shown = day(doc.dateModified) ?? day(doc.lastUpdated);
-  // Without a date on the page or an override, the date the page's own content last changed in Sanity.
-  let modified = shown ?? own.dateModified ?? day(lastmod);
+  // Without a date on the page or an override: a dated page (a blog post) was last updated when it
+  // was published, because a save is not an update readers see. Any other page uses the date its
+  // own content last changed in Sanity.
+  let modified = shown ?? own.dateModified ?? (published ?? day(lastmod));
   if (shown && own.dateModified && shown !== own.dateModified) report(".dateModified", `override differs from the date on the page (${shown}); the page's date is used`, PAGE_FIELDS.dateModified.description);
   if (modified && modified > today) { report(".dateModified", "is in the future", PAGE_FIELDS.dateModified.description); modified = undefined; }
   if (modified && published && modified < published) { report(".dateModified", "is before the publish date", PAGE_FIELDS.dateModified.description); modified = undefined; }
@@ -187,8 +208,7 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
       if (!values.title) { skip("needs the post's title"); continue; }
       if (!published) { skip("needs the post's publish date"); continue; }
       if (published > today) { skip("the post's publish date is in the future"); continue; }
-      const byline = filled(doc.author?.name) ? doc.author.name.trim() : undefined;
-      items.push({ ...item, headline: values.title, image: item.image || values.image, author: byline && byline !== site.seo.organization.name.trim() ? byline : undefined });
+      items.push({ ...item, headline: values.title, image: item.image || values.image, author: articleAuthor(doc, site, report) });
     } else if (item._type === "schemaWebApplication") {
       if (!values.title) { skip("needs the page's title"); continue; }
       items.push({ ...item, name: values.title });

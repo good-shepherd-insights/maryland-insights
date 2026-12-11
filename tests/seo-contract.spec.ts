@@ -250,6 +250,24 @@ describe("pages", () => {
     expect(author()).toEqual({ "@id": "https://site.test/#organization" });
     expect(author("Jo Doe")).toEqual({ "@type": "Person", name: "Jo Doe" });
   });
+  it("the author document names a person with their profile page, or the organization", () => {
+    const article = (author_: any) => { const r = run(change(post, { author: { _type: "reference", _ref: "a" }, author_ })); return { r, a: buildHead(find(r, post), r.w.site).graph.find((n: any) => n["@type"] === "BlogPosting").author }; };
+    const jo = article({ name: "Jo Doe", kind: "person", url: "https://site.test/about", jobTitle: "Editor", sameAs: ["https://www.linkedin.com/in/jo", "javascript:x"] });
+    expect(jo.a).toEqual({ "@type": "Person", name: "Jo Doe", url: "https://site.test/about", jobTitle: "Editor", sameAs: ["https://www.linkedin.com/in/jo"] });
+    expect(article({ name: "Anyone", kind: "organization", url: "https://site.test/about" }).a).toEqual({ "@id": "https://site.test/#organization" });
+    const bad = article({ name: "Jo Doe", kind: "person", url: "http://site.test/jo" });
+    expect(bad.a).toEqual({ "@type": "Person", name: "Jo Doe" });
+    expect(lines(bad.r.report)).toMatch(/not an https address/);
+    expect(lines(article({ name: "Jo Doe", kind: "person" }).r.report)).toMatch(/has no profile page/);
+  });
+  it("post dates: datePublished is the field, and the update date never comes from a save", () => {
+    const r = run(change(post, { date: "2026-01-01", datePublished: "2026-04-13" }), { });
+    const bp = buildHead(find(r, post), r.w.site).graph.find((n: any) => n["@type"] === "BlogPosting");
+    expect(bp).toMatchObject({ datePublished: "2026-04-13", dateModified: "2026-04-13" });
+    const moved = run((w) => { change(post, { date: undefined, datePublished: "2026-04-13", dateModified: "2026-06-02", _updatedAt: "2026-11-20T00:00:00Z" })(w); });
+    expect(buildHead(find(moved, post), moved.w.site).graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ datePublished: "2026-04-13", dateModified: "2026-06-02" });
+    expect(sitemapEntries(moved.pages, "https://site.test").get("https://site.test/blog/blogpost-one")!.lastmod).toBe("2026-06-02");
+  });
   it("reports repeated titles and addresses", () => {
     const r = run((w) => w.pages.push({ ...page("servicePage", "other"), title: "Page servicepage-one" }));
     expect(lines(r.report)).toMatch(/same title/);
@@ -319,7 +337,7 @@ describe("output", () => {
   it("sitemap: no noindex pages, real dates only", () => {
     const map = sitemapEntries(run((w) => { override(svc, { noindex: true })(w); }).pages, "https://site.test");
     expect(map.get("https://site.test/services/servicepage-one")!.exclude).toBe(true);
-    expect(map.get("https://site.test/blog/blogpost-one")).toEqual({ exclude: false, lastmod: undefined });
+    expect(map.get("https://site.test/blog/blogpost-one")).toEqual({ exclude: false, lastmod: "2026-04-13" });
     expect(map.get("https://site.test/about")!.lastmod).toBeUndefined();
   });
   const left = (h: string) => JSON.parse(h.match(/ld\+json">(.*?)<\/script>/)![1])["@graph"];

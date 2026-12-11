@@ -104,7 +104,7 @@ export const JSON_LD_ITEMS = {
     required: ["serviceType"],
   },
   schemaArticle: {
-    description: "A blog post. Headline, image, author and dates come from the post. A byline matching the organization's name uses the organization; any other is a person.",
+    description: "A blog post. Headline, image, author and dates come from the post. The author is the post's author document: a person is named with their profile page, the company is the organization. The update date is the post's own Date updated, else its publish date; saving a post never changes it.",
     fields: { enabled, image: { type: "path", description: "Leave empty to use the post's main image." } },
     required: [],
   },
@@ -200,7 +200,8 @@ export const SITE_ID = "seo-site";
 export const overrideId = (pageId) => `seo-${pageId}`;
 
 const types = JSON.stringify(Object.keys(ROUTES));
-const page = `{..., "header_": header->{title, description}, "hero_": hero->{title, "description": content}}`;
+// author_ is a blog post's author document; older posts hold the author inline in author.
+const page = `{..., "header_": header->{title, description}, "hero_": hero->{title, "description": content}, "author_": author->{name, kind, url, jobTitle, sameAs}}`;
 const site = `{
   "seo": *[_id == "${SITE_ID}"][0],
   ...*[_type == "siteSettings"][0]{seoUrl, business, "socialLinks": socialLinks[].url}

@@ -132,7 +132,7 @@ A service this page sells. Name and description come from the page; the provider
 
 ### `schemaArticle`
 
-A blog post. Headline, image, author and dates come from the post. A byline matching the organization's name uses the organization; any other is a person.
+A blog post. Headline, image, author and dates come from the post. The author is the post's author document: a person is named with their profile page, the company is the organization. The update date is the post's own Date updated, else its publish date; saving a post never changes it.
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
