@@ -1,6 +1,6 @@
 import { buildHead } from "./graph.mjs";
 import { ARCHIVED, pickPages } from "./pages.mjs";
-import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
+import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
 import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
 
@@ -88,13 +88,17 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     values.image = undefined;
   }
   const usable = (v) => (filled(v) && !PLACEHOLDER.test(v.slice(0, 500)) ? v : undefined);
-  const title = own.title ?? usable(fill(defaults.title, values));
-  const rawDescription = own.description ?? usable(fill(defaults.description, values));
+  // Types in REQUIRED_SEO take these fields only from their own SEO document: no template fallback.
+  const needs = REQUIRED_SEO[doc._type] ?? [];
+  const missing = needs.filter((name) => own[name] === undefined);
+  if (missing.length) report("", `needs its SEO record ${overrideId(doc._id)} with a valid ${missing.join(" and ")}; kept out of search until then`, `Required for every ${doc._type}: in the Studio, open Page SEO, Blog posts, this post, fill in the ${missing.join(" and ")} and publish it.`);
+  const title = own.title ?? (needs.includes("title") ? undefined : usable(fill(defaults.title, values)));
+  const rawDescription = own.description ?? (needs.includes("description") ? undefined : usable(fill(defaults.description, values)));
   const description = rawDescription && (own.description ?? clip(rawDescription));
-  if (!title) report("", "has no usable title", "Give the page a title, or an override.");
+  if (!title && !missing.includes("title")) report("", "has no usable title", "Give the page a title, or an override.");
   if (title && title.length > TITLE_LIMIT) report(".title", `is ${title.length} characters ("${title}"); keep it to ${TITLE_LIMIT}`, PAGE_FIELDS.title.description);
   if (description && (description.length < DESCRIPTION_RANGE[0] || description.length > DESCRIPTION_RANGE[1])) report(".description", `is ${description.length} characters; aim for ${DESCRIPTION_RANGE.join(" to ")}`, PAGE_FIELDS.description.description);
-  if (!description) report("", "has no usable description", "Give the page a description, or an override.");
+  if (!description && !missing.includes("description")) report("", "has no usable description", "Give the page a description, or an override.");
 
   if (own.canonical) {
     const url = new URL(own.canonical);
@@ -298,7 +302,7 @@ export function resolveAll({ site, pages, overrides, faqDocs, parts }, options =
   }
   report.push(...resolved.flatMap((r) => r.problems));
   const ids = new Set(pages.map((p) => overrideId(p._id)));
-  for (const o of overrides.filter(isObject)) if (!ids.has(o._id)) report.push({ path: o._id, message: "belongs to no published page", help: "Its _id must be seo-<page id>." });
+  for (const o of overrides.filter(isObject)) if (!ids.has(o._id)) report.push({ path: o._id, message: "belongs to no published page", help: "Its _id must be seo-<page id>. A blog post's record is published before the post, so this is expected until the post is published." });
   for (const field of ["title", "description"]) {
     const first = new Map();
     for (const r of resolved) {

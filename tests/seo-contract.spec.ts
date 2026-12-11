@@ -5,7 +5,7 @@ import { isDataError } from "../src/lib/broken";
 import { markdownify, slugify } from "../src/lib/utils/textConverter";
 import { buildFault, onUnhandled } from "../src/lib/brokenLimit.mjs";
 import { imageAddress, parseImage, sanityUrl } from "../src/lib/images.mjs";
-import { DEFAULT_FIELDS, JSON_LD_ITEMS, PAGE_FIELDS, ROUTES, SITE_FIELDS, isRepeatable, overrideId } from "../src/lib/seo/contract.mjs";
+import { DEFAULT_FIELDS, JSON_LD_ITEMS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, SITE_FIELDS, isRepeatable, overrideId } from "../src/lib/seo/contract.mjs";
 import { buildHead, serializeGraph, sitemapEntries } from "../src/lib/seo/graph.mjs";
 import { editorGuide } from "../src/lib/seo/guide.mjs";
 import { plainify } from "../src/lib/utils/plainify.mjs";
@@ -37,14 +37,19 @@ const world = (): any => ({
     },
   },
   pages: Object.keys(ROUTES).map((t) => isRepeatable(t) ? page(t, `${t.toLowerCase()}-one`, t === "blogPost" ? { date: "2026-04-13", author: { name: "Site" }, image: "/images/p.png" } : {}) : page(t)),
-  overrides: [], faqDocs: [],
+  // Blog posts need their own SEO record; the sample post has one.
+  overrides: [{ _id: overrideId("blogPost-blogpost-one"), _type: "pageSeo", page: {}, title: "Sample post SEO title", description: text("Sample post") }], faqDocs: [],
 });
 const run = (change: (w: any) => void = () => {}, options = {}) => { const w = world(); change(w); return { w, ...resolveAll(w, { today, toText: plainify, ...options }) }; };
 const lines = (ps: any[]) => ps.map((p) => `${p.path} ${p.message}`).join("\n");
 const find = (r: any, id: string) => r.pages.find((p: any) => p.doc._id === id);
 const types = (r: any, id: string) => buildHead(find(r, id), r.w.site).graph.map((n: any) => n["@type"]);
 const svc = "servicePage-servicepage-one", post = "blogPost-blogpost-one";
-const override = (id: string, fields: any) => (w: any) => w.overrides.push({ _id: overrideId(id), _type: "pageSeo", page: {}, ...fields });
+/** Adds to a page's SEO record, creating it if needed. */
+const override = (id: string, fields: any) => (w: any) => {
+  const found = w.overrides.find((o: any) => o._id === overrideId(id));
+  if (found) Object.assign(found, fields); else w.overrides.push({ _id: overrideId(id), _type: "pageSeo", page: {}, ...fields });
+};
 
 const html = (main: string, qs: [string, string][]) => `<html><head><script type="application/ld+json">${serializeGraph([{ "@type": "WebPage" }, { "@type": "FAQPage", mainEntity: qs.map(([name, t]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text: t } })) }])}</script></head><body><main id="m">${main}</main></body></html>`;
 
@@ -67,7 +72,7 @@ describe("contract", () => {
 });
 
 describe("a new page needs no SEO work", () => {
-  it.each(Object.keys(ROUTES).filter(isRepeatable))("%s", (t) => {
+  it.each(Object.keys(ROUTES).filter((t) => isRepeatable(t) && !Object.hasOwn(REQUIRED_SEO, t)))("%s", (t) => {
     const r = run((w) => w.pages.push(page(t, "brand-new", { faqs: [faq("New?")], ...(t === "blogPost" ? { date: "2026-11-01", image: "/images/n.png" } : {}) })));
     expect(lines([...r.stop, ...r.report])).toBe("");
     const p = find(r, `${t}-brand-new`), head = buildHead(p, r.w.site);
@@ -88,6 +93,43 @@ describe("a new page needs no SEO work", () => {
   });
   it("finds FAQs in a section design that does not exist yet, and in linked documents", () => {
     expect(findFaqs({ a: [{ _type: "futureSection", deep: { list: [faq("A?")] } }, { _ref: "f1" }, { _ref: "f1" }] }, [{ _id: "f1", items: [faq("B?"), faq(" a? ")] }]).map((f: any) => f.question)).toEqual(["A?", "B?"]);
+  });
+});
+
+describe("a blog post needs its own SEO record", () => {
+  const fresh = (w: any) => w.pages.push(page("blogPost", "brand-new", { date: "2026-11-01", image: "/images/n.png", faqs: [faq("New?")] }));
+  const id = "blogPost-brand-new";
+  it("REQUIRED_SEO asks blog posts for a title and description", () => expect(REQUIRED_SEO).toEqual({ blogPost: ["title", "description"] }));
+  it("without one: no template fallback, kept out of search, reported, others unaffected", () => {
+    const r = run(fresh);
+    expect(r.stop).toEqual([]);
+    expect(lines(r.report)).toMatch(/blogPost-brand-new needs its SEO record seo-blogPost-brand-new with a valid title and description/);
+    expect(lines(r.report)).not.toMatch(/brand-new has no usable/);
+    const head = buildHead(find(r, id), r.w.site);
+    expect(head.title).not.toBe("Page brand-new | Site");
+    expect(head.noindex).toBe(true);
+    expect(head.graph).toEqual([]);
+    expect(sitemapEntries(r.pages, "https://site.test").get("https://site.test/blog/brand-new")!.exclude).toBe(true);
+    expect(types(r, post)).toContain("BlogPosting");
+  });
+  it.each([["title", { description: text("New post") }], ["description", { title: "A new post's own SEO title" }], ["title", { title: "Too short", description: text("New post") }]])("a record missing a valid %s is not enough", (name, fields) => {
+    const r = run((w) => { fresh(w); override(id, fields)(w); });
+    expect(lines(r.report)).toMatch(new RegExp(`needs its SEO record seo-blogPost-brand-new with a valid ${name};`));
+    expect(buildHead(find(r, id), r.w.site).noindex).toBe(true);
+  });
+  it("with one: its title and description are used exactly, and the article markup is complete", () => {
+    const description = "A plain summary written for search results, long enough to pass the length rules.";
+    const r = run((w) => { fresh(w); override(id, { title: "A new post's own SEO title", description })(w); });
+    expect(lines([...r.stop, ...r.report])).toBe("");
+    const head = buildHead(find(r, id), r.w.site);
+    expect(head).toMatchObject({ title: "A new post's own SEO title", description, noindex: false });
+    expect(head.graph.find((n: any) => n["@type"] === "WebPage")).toMatchObject({ name: "A new post's own SEO title", description });
+    expect(head.graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ headline: "Page brand-new", description, datePublished: "2026-11-01" });
+    expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["BreadcrumbList", "FAQPage"]));
+  });
+  it("other page types still fall back to their template", () => {
+    const r = run((w) => w.pages.push(page("servicePage", "brand-new")));
+    expect(buildHead(find(r, "servicePage-brand-new"), r.w.site)).toMatchObject({ title: "Page brand-new | Site", noindex: false });
   });
 });
 
