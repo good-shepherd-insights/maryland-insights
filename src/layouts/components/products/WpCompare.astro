@@ -1,0 +1,74 @@
+---
+// Waypoint plan comparison: heading and lead, then one table with the plans as columns and the
+// features grouped under row headings (canvas: wp-p3-compare). The featured plan's column is tinted.
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, link } from "./props";
+import "@/styles/products/wp-s17-compare.css";
+
+const { _key, heading, lead, includedLabel } = Astro.props;
+const columns = objects(Astro.props.columns).slice(0, 2);
+const groups = objects(Astro.props.groups);
+const tint = (i: number) => (columns[i]?.featured ? " wpc-tint" : "");
+// A row's value for a column: row.values holds one entry per column, matched by the column's _key.
+const cell = (row: any, col: any) => {
+  const v = objects(row.values).find((x: any) => x.column === col?._key);
+  return typeof v?.value === "string" ? v.value : "";
+};
+---
+<section class="bp bp-white wpc" data-section={_key}>
+  <div class="wpc-head">
+    <h2 id={`${_key}-heading`}>{heading}</h2>
+    {lead && <p class="wpc-lead">{lead}</p>}
+  </div>
+
+  <div class="wpc-wrap">
+    <table class="wpc-table" aria-labelledby={`${_key}-heading`}>
+      <thead>
+        <tr>
+          <td class="wpc-corner"></td>
+          {columns.map((c: any, i: number) => {
+            const cta = link(c.cta);
+            return (
+              <th scope="col" class={`wpc-plan${tint(i)}`}>
+                <div class="wpc-plan-in">
+                  <h3>{c.name}</h3>
+                  {c.price && <span class="wpc-price">{c.price}</span>}
+                  {cta && (
+                    <a class={`wpc-btn ${c.featured ? "wpc-btn-gold" : "wpc-btn-line"}`} href={cta.link} data-track="cta_click" data-track-cta-location={`waypoint_compare_${c._key}`} data-track-cta-target={ctaTarget(cta.link)}>
+                      {cta.label}{c.featured && <span aria-hidden="true">&#8594;</span>}
+                    </a>
+                  )}
+                </div>
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      {groups.map((g: any) => (
+        <tbody>
+          <tr class="wpc-group">
+            <th scope="rowgroup"><h3>{g.heading}</h3></th>
+            {columns.map((_c: any, i: number) => <td class={tint(i).trim()}></td>)}
+          </tr>
+          {objects(g.rows).map((r: any) => (
+            <tr class="wpc-row">
+              <th scope="row">{r.label}</th>
+              {columns.map((c: any, i: number) => (
+                <td class={`wpc-val${tint(i)}${!r.included && cell(r, c) === "—" ? " wpc-none" : ""}`}>
+                  {r.included ? (
+                    <svg width="22" height="22" viewBox="0 0 20 20" role="img" aria-label={includedLabel}><circle cx="10" cy="10" r="10" fill="#121212" /><path d="M5.5 10.2l3 3 6-6.4" fill="none" stroke="#FFC20E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  ) : (
+                    cell(r, c)
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      ))}
+      <tfoot aria-hidden="true">
+        <tr class="wpc-end"><td></td>{columns.map((_c: any, i: number) => <td class={tint(i).trim()}></td>)}</tr>
+      </tfoot>
+    </table>
+  </div>
+</section>

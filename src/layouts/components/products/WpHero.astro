@@ -1,0 +1,97 @@
+---
+// Waypoint hero: centred headline and buttons (as Beacon's hero), the radar with four stat cards and SAM's next step, then the
+// dashboard screenshot with numbered callouts (canvas: wp-01-hero). The site header sits above it.
+import { ctaTarget } from "@/lib/analytics/cta";
+import radar from "./art/wp-hero-radar.svg?raw";
+import logoSearchConsole from "./art/wp-logo-search-console.svg?raw";
+import logoAnalytics from "./art/wp-logo-google-analytics.svg?raw";
+import "@/styles/products/wp-s01-hero.css";
+import { objects, link, safeMarkdown } from "./props";
+
+const { _key, heading, headingMark, lead, leadStrong, leadAfter, radarLabel, imageCaption } = Astro.props;
+const cta = link(Astro.props.cta);
+const secondaryCta = link(Astro.props.secondaryCta);
+const stats = objects(Astro.props.stats).slice(0, 4);
+const next = Astro.props.nextStep && typeof Astro.props.nextStep === "object" ? Astro.props.nextStep : null;
+const image = Astro.props.image && typeof Astro.props.image === "object" && Astro.props.image.src ? Astro.props.image : null;
+const callouts = objects(Astro.props.callouts);
+
+// Card icons, keyed by the `icon` value in content.
+const ICONS: Record<string, string> = {
+  "search-console": logoSearchConsole,
+  "google-analytics": logoAnalytics,
+  target: `<svg viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="#111827" stroke="none"/></svg>`,
+  link: `<svg viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`,
+};
+// Radar blips (centre x, y as % of the radar), in the board's order; the last one is red.
+const BLIPS = [[28.098, 34.664], [27.571, 67.523], [70.389, 34.07], [73.788, 68.586], [42.625, 70.262]];
+---
+<section class="bp bp-cream wph" data-section={_key}>
+  <div class="wph-top">
+    <h1 class="wph-h1">{heading}{headingMark && <><br /><span>{headingMark}</span></>}</h1>
+    <div class="wph-side">
+      {lead && <p class="wph-lead"><Fragment set:html={safeMarkdown(lead)} />{leadStrong && <strong>{leadStrong}</strong>}{leadAfter}</p>}
+      <div class="wph-btns">
+        {cta && <a class="wph-btn wph-btn-main" href={cta.link} data-track="cta_click" data-track-cta-location="waypoint_hero" data-track-cta-target={ctaTarget(cta.link)}>{cta.label} <span aria-hidden="true">&#8594;</span></a>}
+        {secondaryCta && <a class="wph-btn wph-btn-alt" href={secondaryCta.link} data-track="cta_click" data-track-cta-location="waypoint_hero" data-track-cta-target={ctaTarget(secondaryCta.link)}>{secondaryCta.label}</a>}
+      </div>
+    </div>
+  </div>
+
+  <div class="wph-stage">
+    <div class="wph-radar" aria-hidden="true">
+      <div class="wph-sweep"></div>
+      <Fragment set:html={radar} />
+      {BLIPS.map(([x, y], i) => <span class={`wph-blip${i === BLIPS.length - 1 ? " wph-blip-red" : ""}`} style={`left:${x}%;top:${y}%`}></span>)}
+      <span class="wph-target"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9" fill="none" stroke="#121212" stroke-width="2.5"/><circle cx="13" cy="13" r="4" fill="#B8112B"/><path d="M13 0V6M13 20V26M0 13H6M20 13H26" stroke="#121212" stroke-width="2.5"/></svg></span>
+      {radarLabel && <span class="wph-pill">{radarLabel}</span>}
+    </div>
+    <svg class="wph-lines" viewBox="0 0 1328 840" aria-hidden="true">
+      <path d="M523.8 231.8L340 120M520.5 442.1L340 480M794.5 228L988 120M816.2 448.9L988 480M616.8 459.7L524 700" stroke="rgba(18,18,18,0.4)" stroke-width="1.25" fill="none"/>
+      <circle cx="340" cy="120" r="3" fill="#121212"/><circle cx="340" cy="480" r="3" fill="#121212"/><circle cx="988" cy="120" r="3" fill="#121212"/><circle cx="988" cy="480" r="3" fill="#121212"/><circle cx="524" cy="700" r="3" fill="#121212"/>
+    </svg>
+    <ul class="wph-stats" role="list">
+      {stats.map((s: { icon?: string; label?: string; value?: string; change?: string; note?: string }, i: number) => (
+        <li class={`wph-card wph-card-${i + 1}`}>
+          <p class="wph-card-head">{s.icon && ICONS[s.icon] && <Fragment set:html={ICONS[s.icon]} />}<span>{s.label}</span></p>
+          <p class="wph-card-num"><span>{s.value}</span>{s.change && <span class="wph-up">{s.change}</span>}</p>
+          {s.note && <p class="wph-card-note">{s.note}</p>}
+        </li>
+      ))}
+      {next && (
+        <li class="wph-card wph-next">
+          <p class="wph-next-head"><span class="wph-next-name">{next.label}</span>{next.context && <span class="wph-next-full">{next.context}</span>}{next.tag && <span class="wph-next-tag">{next.tag}</span>}</p>
+          {next.body && <p class="wph-next-body">{next.body}</p>}
+          {next.action && next.link && <a class="wph-next-btn" href={next.link}>{next.action} <span aria-hidden="true">&#8594;</span></a>}
+        </li>
+      )}
+    </ul>
+  </div>
+
+  {image && (
+    <div class="wph-shot">
+      <figure class="wph-figure">
+        <div class="wph-frame">
+          <img src={image.src} alt={image.alt ?? ""} width={image.width} height={image.height} loading="lazy" decoding="async" />
+          {callouts.map((c: { x?: number; y?: number }, i: number) => typeof c.x === "number" && typeof c.y === "number" && (
+            <span class="wph-num wph-pin" style={`left:${c.x}%;top:${c.y}%`} aria-hidden="true">{i + 1}</span>
+          ))}
+        </div>
+        {imageCaption && <figcaption class="wph-caption">{imageCaption}</figcaption>}
+      </figure>
+      {callouts.length > 0 && (
+        <ol class="wph-callouts" role="list">
+          {callouts.map((c: { title?: string; body?: string }, i: number) => (
+            <li class="wph-callout">
+              <span class="wph-num" aria-hidden="true">{i + 1}</span>
+              <div class="wph-callout-t">
+                <p class="wph-callout-h">{c.title}</p>
+                {c.body && <p class="wph-callout-b">{c.body}</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  )}
+</section>

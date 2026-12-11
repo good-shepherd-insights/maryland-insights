@@ -4,17 +4,17 @@ import Cta from "./Cta.astro";
 import { FEATURE_PHOTOS } from "./photos";
 const { eyebrow, heading, lead, cta, secondaryCta, photo, imageAlt } = Astro.props;
 ---
-<section class="mi m-herowide" style="padding: clamp(56px, 7vw, 104px) 24px 24px">
+<section class="mi m-herowide" style="padding: clamp(calc(56 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s)) calc(24 * var(--s))">
   <div class="wrap">
-    {eyebrow && <p class="eyebrow" style="margin-bottom: 20px">{eyebrow}</p>}
-    <h1 class="stat m-herowide__h1" style="font-size: clamp(54px, 8.2vw, 124px); line-height: 0.9; letter-spacing: -0.05em; max-width: 1200px">{heading}</h1>
-    <div class="m-herowide__rule" style="margin-top: 48px; border-top: 2px solid #121212; padding-top: 28px; display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: center; justify-content: space-between">
-      <p class="lead muted" style="max-width: 600px">{lead}</p>
-      <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: 12px">
+    {eyebrow && <p class="eyebrow" style="margin-bottom: calc(20 * var(--s))">{eyebrow}</p>}
+    <h1 class="stat m-herowide__h1" style="font-size: clamp(calc(54 * var(--s)), 8.2vw, calc(124 * var(--s))); line-height: 0.9; letter-spacing: -0.05em; max-width: calc(1200 * var(--s))">{heading}</h1>
+    <div class="m-herowide__rule" style="margin-top: calc(48 * var(--s)); border-top: 2px solid #121212; padding-top: calc(28 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(40 * var(--s)); align-items: center; justify-content: space-between">
+      <p class="lead muted" style="max-width: calc(600 * var(--s))">{lead}</p>
+      <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: calc(12 * var(--s))">
         <Cta cta={cta} variant="btn-y" />
         <Cta cta={secondaryCta} variant="btn-ghost" />
       </div>
     </div>
   </div>
-  <img src={FEATURE_PHOTOS[photo]} alt={imageAlt} class="m-herowide__photo" style="margin-top: 56px; width: 100%; aspect-ratio: 21 / 8; min-height: 280px; object-fit: cover; object-position: 60% 40%; display: block" />
+  <img src={FEATURE_PHOTOS[photo]} alt={imageAlt} class="m-herowide__photo" style="margin-top: calc(56 * var(--s)); width: 100%; aspect-ratio: 21 / 8; min-height: calc(280 * var(--s)); object-fit: cover; object-position: 60% 40%; display: block" />
 </section>

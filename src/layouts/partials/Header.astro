@@ -105,13 +105,13 @@ const { ui } = Astro.props as Props;
                 <span>
                   {menu.name}
                   <svg class="nav-arrow" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <path class="chev" style="transform-origin: 7px 7px" d="M2 4.5l5 5 5-5" />
+                    <path class="chev" style="transform-origin: calc(7 * var(--s)) calc(7 * var(--s))" d="M2 4.5l5 5 5-5" />
                     <path class="plus" d="M0.5 7h13" />
                     <path class="plus plus-v" d="M7 0.5v13" />
                   </svg>
                 </span>
               </Trigger>
-              <ul id={`nav-dropdown-${index}`} class="nav-dropdown-list" data-wide={wide ? "" : undefined} data-seven={children.length === 7 ? "" : undefined} style={`--tiles: ${wide || children.length === 7 ? children.length : children.length % 3 === 0 ? Math.min(children.length, 6) : 4}`}>
+              <ul id={`nav-dropdown-${index}`} class="nav-dropdown-list" data-wide={wide ? "" : undefined} data-seven={children.length === 7 ? "" : undefined} style={`--tiles: ${wide ? Math.max(children.length, 3) : children.length === 7 ? children.length : children.length % 3 === 0 ? Math.min(children.length, 6) : 4}`}>
                 {menu.url && (
                   <li class="nav-all">
                     <a href={menu.url}>All {menu.name.toLowerCase()}</a>
@@ -119,11 +119,13 @@ const { ui } = Astro.props as Props;
                 )}
                 {children.map((child, i) => {
                   const tile = navTile(child.url, i);
+                  // "Beacon (AEO/GEO Optimization)": the bracketed part is a smaller line under the name.
+                  const [, label, note] = child.name.match(/^(.*?)\s*(\([^()]+\))$/) ?? [, child.name, undefined];
                   return (
                     <li class={!wide && i === children.length - 1 && i % 2 === 0 ? "nav-odd" : undefined}>
                       <a href={child.url} class="nav-tile" data-tone={tile.tone} aria-current={isHere(child.url) ? "page" : undefined}>
                         {tile.image && <img src={tile.image} alt="" width="118" height="96" loading="lazy" decoding="async" />}
-                        <span>{child.name}</span>
+                        <span>{label}{note && <small class="nav-tile-note">{note}</small>}</span>
                       </a>
                     </li>
                   );

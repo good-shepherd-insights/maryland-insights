@@ -12,6 +12,6 @@ const { class: extra } = Astro.props as Props;
 <span class:list={["gmp-attribution", extra]} translate="no"><img src="/tools/google-maps-logo.svg" width="98" height="18" alt="Google Maps" /></span>
 
 <style is:global>
-  .gmp-attribution { display:inline-block; padding:10px 10px 5px; line-height:0; }
-  .gmp-attribution img { display:block; height:18px; width:auto; }
+  .gmp-attribution { display:inline-block; padding:calc(10 * var(--s)) calc(10 * var(--s)) calc(5 * var(--s)); line-height:0; }
+  .gmp-attribution img { display:block; height:calc(18 * var(--s)); width:auto; }
 </style>

@@ -1,0 +1,34 @@
+---
+// Benefits: eight tiles, each with its own drawing (canvas: bp-05-c, red band).
+import "@/styles/products/s06a-benefits.css";
+import { objects } from "./props";
+const { _key, eyebrow, heading, leadStrong, lead } = Astro.props;
+const cards = objects(Astro.props.cards);
+const TONES = new Set(["cream", "gold", "white", "sand", "dark"]);
+---
+<section class="bp bp-red bp-bn" data-section={_key}>
+  <div class="bp-bn-head">
+    <div class="bp-bn-title">
+      {eyebrow && <p class="bp-bn-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+    </div>
+    <p class="bp-bn-lead">{leadStrong && <strong>{leadStrong}</strong>}{leadStrong && " "}{lead}</p>
+  </div>
+  <div class="bp-bn-grid">
+    {cards.map((c: any) => (
+      <div class={`bp-bn-card bp-bn-${TONES.has(c.tone) ? c.tone : "white"}`}>
+        <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true">
+          {c.icon === "phone-speed" && <><path d="M58 6H106V90H58Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M68 18H96V42H68Z" fill="#FFC20E"></path><path d="M68 54H96M68 66H88" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M6 30H44M16 48H44M26 66H44" fill="none" stroke="#B8112B" stroke-width="6" stroke-linejoin="miter"></path></>}
+          {c.icon === "crawler-page" && <><path d="M26 6V20" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M6 20H58V64H6Z" fill="#121212"></path><path d="M16 32H26V42H16ZM38 32H48V42H38Z" fill="#FFC20E"></path><path d="M20 52H44V56H20Z" fill="#fff"></path><path d="M66 26H112V90H66Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M76 38H102V52H76Z" fill="#B8112B"></path><path d="M76 64H102M76 76H94" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path></>}
+          {c.icon === "no-install" && <><path d="M6 10H114V86H6Z" fill="#FAF7F2" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M6 10H114V28H6Z" fill="#121212"></path><path d="M20 42H62V72H20Z" fill="#E9E1D2"></path><path d="M72 42H100V72H72Z" fill="#FFC20E"></path><path d="M78 57L84 64L95 49" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path></>}
+          {c.icon === "cart" && <><path d="M4 16H22L32 62H90L100 28H28" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M36 74H50V88H36ZM74 74H88V88H74Z" fill="#121212"></path><path d="M40 36H90L84 52H44Z" fill="#FFC20E"></path><path d="M100 52V80" fill="none" stroke="#B8112B" stroke-width="6" stroke-linejoin="miter"></path><path d="M92 70L100 86L108 70Z" fill="#B8112B"></path></>}
+          {c.icon === "safe-start" && <><path d="M10 10H110V86H10Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M34 34H78V66H40" fill="none" stroke="#121212" stroke-width="7" stroke-linejoin="miter"></path><path d="M22 34L38 22V46Z" fill="#B8112B"></path><path d="M88 70H100V82H88Z" fill="#FFC20E"></path></>}
+          {c.icon === "shield" && <><path d="M60 6L104 20V50L60 90L16 50V20Z" fill="#B8112B" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M42 46L56 60L82 32" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="miter"></path></>}
+          {c.icon === "report" && <><path d="M6 10H114V86H6Z" fill="#FAF7F2"></path><path d="M6 10H114V26H6Z" fill="#FFC20E"></path><path d="M18 76V56H32V76ZM40 76V42H54V76ZM62 76V50H76V76ZM84 76V36H98V76Z" fill="#121212"></path></>}
+          {c.icon === "agency" && <><path d="M8 8H64V44H8Z" fill="#FAF7F2" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M8 52H64V88H8Z" fill="#FAF7F2" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M64 26H80V70H64M80 48H90" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M90 30H114V66H90Z" fill="#FFC20E" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path></>}
+        </svg>
+        <div class="bp-bn-t"><h3>{c.title}</h3><p>{c.body}</p></div>
+      </div>
+    ))}
+  </div>
+</section>

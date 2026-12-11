@@ -5,14 +5,14 @@
   inset: 0 0 auto;
   z-index: 30;
   color: #121212;
-  --bar: 76px;
+  --bar: calc(76 * var(--s));
   --off: 0px;
   transition: inset 0.3s;
 }
 .header[data-scrolled] {
-  --bar: 64px;
-  --off: 10px;
-  inset: 10px 10px auto;
+  --bar: calc(64 * var(--s));
+  --off: calc(10 * var(--s));
+  inset: calc(10 * var(--s)) calc(10 * var(--s)) auto;
 }
 .navbar {
   position: relative;
@@ -22,13 +22,13 @@
   background: #fff;
   border: 0 solid #121212;
   border-bottom-width: 3px;
-  padding-left: 12px;
+  padding-left: calc(12 * var(--s));
   transition: height 0.3s, background-color 0.3s;
 }
 .header[data-scrolled] .navbar {
   border-width: 3px;
   background: rgb(255 255 255 / 0.72);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(calc(14 * var(--s)));
 }
 /* Solid again while a menu is open, so nothing shows through behind it. */
 .header[data-scrolled] .navbar:has(.nav-dropdown:hover, .nav-dropdown :focus-visible, .nav-dropdown[data-open], #nav-toggle:checked) {
@@ -41,7 +41,7 @@
 }
 .navbar :focus-visible {
   outline: 3px solid #121212;
-  outline-offset: -5px;
+  outline-offset: calc(-5 * var(--s));
 }
 .navbar .nav-tile[data-tone="red"]:focus-visible,
 .navbar .nav-tile[data-tone="ink"]:focus-visible {
@@ -55,11 +55,11 @@
 .nav-logo img {
   /* Logo.astro sets its size inline from Sanity. */
   width: auto !important;
-  height: 56px !important;
+  height: calc(56 * var(--s)) !important;
   transition: height 0.3s;
 }
 .header[data-scrolled] .nav-logo img {
-  height: 46px !important;
+  height: calc(46 * var(--s)) !important;
 }
 .nav-cta {
   display: flex;
@@ -69,7 +69,7 @@
   color: #121212;
   font-family: var(--font-secondary);
   font-weight: 800;
-  font-size: 26px;
+  font-size:calc(26 * var(--s));
   letter-spacing: -0.02em;
   white-space: nowrap;
   text-decoration: none;
@@ -108,20 +108,27 @@
 }
 @media (hover: hover) {
   .nav-tile:hover img {
-    transform: translateY(-4px);
+    transform: translateY(calc(-4 * var(--s)));
   }
 }
 .nav-tile[aria-current] span {
   text-decoration: underline;
   text-decoration-thickness: 3px;
-  text-underline-offset: 4px;
+  text-underline-offset: calc(4 * var(--s));
 }
 @media (hover: hover) {
   .nav-tile:hover span {
     text-decoration: underline;
     text-decoration-thickness: 3px;
-    text-underline-offset: 4px;
+    text-underline-offset: calc(4 * var(--s));
   }
+}
+.nav-tile-note {
+  display: block;
+  margin-top: 0.1em;
+  font-size: 0.5em;
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 .nav-tile[data-tone="cream"] { background: #faf7f2; color: #121212; }
 .nav-tile[data-tone="gold"] { background: #ffc20e; color: #121212; }
@@ -146,21 +153,21 @@
 
 @media (min-width: 64rem) {
   .header {
-    --bar: 100px;
+    --bar: calc(100 * var(--s));
   }
   .header[data-scrolled] {
-    --bar: 80px;
-    --off: 16px;
-    inset: 16px 32px auto;
+    --bar: calc(80 * var(--s));
+    --off: calc(16 * var(--s));
+    inset: calc(16 * var(--s)) calc(32 * var(--s)) auto;
   }
   .header[data-scrolled] .nav-logo img {
-    height: clamp(48px, 4.2vw, 62px) !important;
+    height: clamp(calc(48 * var(--s)), 4.2vw, calc(62 * var(--s))) !important;
   }
   .navbar {
-    padding-left: clamp(12px, 1.25vw, 18px);
+    padding-left: clamp(calc(12 * var(--s)), 1.25vw, calc(18 * var(--s)));
   }
   .nav-logo img {
-    height: clamp(54px, 5.4vw, 80px) !important;
+    height: clamp(calc(54 * var(--s)), 5.4vw, calc(80 * var(--s))) !important;
   }
   .nav-toggle-label {
     display: none;
@@ -179,20 +186,20 @@
   .nav-link {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px clamp(8px, 1.39vw, 20px) 0;
-    border-bottom: 6px solid transparent;
-    font-size: clamp(15px, 1.25vw, 18px);
+    gap: calc(8 * var(--s));
+    padding: calc(6 * var(--s)) max(calc(var(--nav-gap) / 2), clamp(calc(8 * var(--s)), 1.39vw, calc(20 * var(--s)))) 0;
+    border-bottom: calc(6 * var(--s)) solid transparent;
+    font-size: clamp(calc(15 * var(--s)), 1.25vw, calc(18 * var(--s)));
     font-weight: 600;
     white-space: nowrap;
   }
   .nav-link > span {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8 * var(--s));
     height: 100%;
-    margin-bottom: -6px;
-    border-bottom: 6px solid transparent;
+    margin-bottom: calc(-6 * var(--s));
+    border-bottom: calc(6 * var(--s)) solid transparent;
   }
   .nav-link:hover > span,
   .nav-link.active > span,
@@ -213,9 +220,9 @@
   .nav-bar-cta {
     display: flex;
     flex: none;
-    padding: 0 clamp(18px, 3vw, 44px);
+    padding: 0 clamp(calc(18 * var(--s)), 3vw, calc(44 * var(--s)));
     border-left: 3px solid #121212;
-    font-size: clamp(18px, 1.67vw, 24px);
+    font-size: clamp(calc(18 * var(--s)), 1.67vw, calc(24 * var(--s)));
   }
   .nav-dropdown-list {
     position: absolute;
@@ -225,6 +232,8 @@
     max-height: calc(100dvh - var(--bar) - var(--off) + 3px);
     overflow-y: auto;
     grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+    /* A short menu (one or two tiles) keeps tiles a third wide; the rest of the band is cream. */
+    background: #faf7f2;
   }
   .nav-dropdown:hover > .nav-dropdown-list,
   .nav-dropdown:has(:focus-visible) > .nav-dropdown-list,
@@ -238,41 +247,58 @@
   }
   .nav-tile {
     flex-direction: column;
-    min-height: 268px;
-    padding: 30px clamp(14px, 1.67vw, 24px) 28px;
-    gap: 24px;
-    font-size: clamp(20px, 1.9vw, 29px);
+    min-height: calc(268 * var(--s));
+    padding: calc(30 * var(--s)) clamp(calc(14 * var(--s)), 1.67vw, calc(24 * var(--s))) calc(28 * var(--s));
+    gap: calc(24 * var(--s));
+    font-size: clamp(calc(20 * var(--s)), 1.9vw, calc(29 * var(--s)));
     letter-spacing: -0.03em;
   }
   .nav-tile img {
-    height: 96px;
+    height: calc(96 * var(--s));
   }
   .nav-dropdown-list[data-seven] .nav-tile {
-    padding-inline: clamp(10px, 1.39vw, 20px);
-    font-size: clamp(15px, 1.5vw, 24px);
+    padding-inline: clamp(calc(10 * var(--s)), 1.39vw, calc(20 * var(--s)));
+    font-size: clamp(calc(15 * var(--s)), 1.5vw, calc(24 * var(--s)));
   }
   .nav-dropdown-list[data-wide] .nav-tile {
-    padding-inline: 36px;
-    font-size: 54px;
+    padding-inline: calc(36 * var(--s));
+    font-size:calc(54 * var(--s));
+  }
+  .nav-dropdown-list[data-wide] .nav-tile-note {
+    font-size: clamp(calc(20 * var(--s)), 1.9vw, calc(27 * var(--s)));
+    white-space: nowrap;
   }
 }
 
 /* Small laptops: room for every link and the whole button, attached or detached. */
 @media (min-width: 64rem) and (max-width: 74.9375rem) {
   .nav-link {
-    padding-inline: 6px;
-    font-size: 14px;
-    gap: 5px;
+    padding-inline: calc(var(--nav-gap) / 2);
+    font-size:max(var(--text-small-min), calc(14 * var(--s)));
+    gap: calc(5 * var(--s));
   }
   .nav-link > span {
-    gap: 5px;
+    gap: calc(5 * var(--s));
   }
   .nav-bar-cta {
-    padding-inline: 16px;
-    font-size: 17px;
+    padding-inline: calc(16 * var(--s));
+    font-size:max(var(--text-body-min), calc(17 * var(--s)));
   }
   .header[data-scrolled] {
-    inset-inline: 16px;
+    inset-inline: calc(16 * var(--s));
+  }
+}
+
+/* Seven or more top-level links (e.g. with Products) need less room each, so the logo and the
+   button keep clear space. Six links keep the spacing above. Small laptops use their own rule. */
+@media (min-width: 85.375rem) {
+  .navbar-nav:has(> .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item) .nav-link {
+    padding-inline: max(calc(var(--nav-gap) / 2), clamp(calc(8 * var(--s)), 1.11vw, calc(16 * var(--s))));
+  }
+}
+@media (min-width: 75rem) and (max-width: 85.3125rem) {
+  .navbar-nav:has(> .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item ~ .nav-item) .nav-link {
+    padding-inline: calc(var(--nav-gap) / 2);
   }
 }
 
@@ -285,7 +311,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 76px;
+    width: calc(76 * var(--s));
     margin-left: auto;
     background: #ffc20e;
     color: #121212;
@@ -317,10 +343,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 66px;
-    padding: 0 20px;
+    min-height: calc(66 * var(--s));
+    padding: 0 calc(20 * var(--s));
     font-family: var(--font-secondary);
-    font-size: 30px;
+    font-size:calc(30 * var(--s));
     font-weight: 800;
     letter-spacing: -0.027em;
     -webkit-tap-highlight-color: transparent;
@@ -336,8 +362,8 @@
   .nav-link.active {
     text-decoration: underline;
     text-decoration-color: #ffc20e;
-    text-decoration-thickness: 5px;
-    text-underline-offset: 6px;
+    text-decoration-thickness: calc(5 * var(--s));
+    text-underline-offset: calc(6 * var(--s));
   }
   .nav-arrow .chev {
     display: none;
@@ -370,26 +396,26 @@
   .nav-all a {
     display: flex;
     align-items: center;
-    min-height: 60px;
-    padding: 0 20px;
+    min-height: calc(60 * var(--s));
+    padding: 0 calc(20 * var(--s));
     background: #121212;
     border-top: 1px solid #4a4742;
     color: #ffc20e;
-    font-size: 19px;
+    font-size:max(var(--text-body-min), calc(19 * var(--s)));
     font-weight: 700;
     text-decoration: none;
   }
   .nav-tile {
     flex-direction: column;
     align-items: flex-start;
-    min-height: 176px;
-    padding: 18px 16px 16px;
-    gap: 14px;
-    font-size: 22px;
+    min-height: calc(176 * var(--s));
+    padding: calc(18 * var(--s)) calc(16 * var(--s)) calc(16 * var(--s));
+    gap: calc(14 * var(--s));
+    font-size:calc(22 * var(--s));
     letter-spacing: -0.023em;
   }
   .nav-tile img {
-    height: 75px;
+    height: calc(75 * var(--s));
   }
   .nav-odd {
     grid-column: 1 / -1;
@@ -397,16 +423,19 @@
   .nav-dropdown-list[data-wide] .nav-tile {
     flex-direction: row;
     align-items: center;
-    min-height: 88px;
-    padding: 0 20px;
-    font-size: 28px;
+    min-height: calc(88 * var(--s));
+    padding: 0 calc(20 * var(--s));
+    font-size:calc(28 * var(--s));
+  }
+  .nav-dropdown-list[data-wide] .nav-tile-note {
+    font-size:max(var(--text-body-min), calc(18 * var(--s)));
   }
   .nav-dropdown-list[data-wide] .nav-tile img {
     order: 2;
-    height: 54px;
+    height: calc(54 * var(--s));
   }
   .nav-menu-cta .nav-cta {
-    min-height: 84px;
+    min-height: calc(84 * var(--s));
     border-top: 3px solid #121212;
   }
   .navbar-nav > li.nav-menu-cta {

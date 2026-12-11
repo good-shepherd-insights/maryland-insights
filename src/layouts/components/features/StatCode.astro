@@ -29,16 +29,16 @@ const desktop = data ? render(data, "", null, false) : esc(code ?? "");
 const phone = data ? render(data, "", null, true) : esc(code ?? "");
 const pre = "margin: 0; background: #1E1E1E; border: 1px solid rgba(245,245,245,0.2); color: #D9D0C0; white-space: pre-wrap;";
 ---
-<section class="mi on-dark m-statcode" style="background: #121212; padding: 96px 24px">
-  <div class="wrap m-statcode__wrap" style="display: flex; flex-wrap: wrap; gap: 56px 72px; align-items: center">
-    <div class="m-contents" style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 20px">
-      <p class="stat m-o1 m-statcode__stat" style="font-size: clamp(96px, 10vw, 152px); line-height: 0.88; color: #FFB612">{stat}</p>
+<section class="mi on-dark m-statcode" style="background: #121212; padding: calc(96 * var(--s)) calc(24 * var(--s))">
+  <div class="wrap m-statcode__wrap" style="display: flex; flex-wrap: wrap; gap: calc(56 * var(--s)) calc(72 * var(--s)); align-items: center">
+    <div class="m-contents" style="flex: 1 1 calc(420 * var(--s)); display: flex; flex-direction: column; gap: calc(20 * var(--s))">
+      <p class="stat m-o1 m-statcode__stat" style="font-size: clamp(calc(96 * var(--s)), 10vw, calc(152 * var(--s))); line-height: 0.88; color: #FFB612">{stat}</p>
       <p class="h3 m-o2">{statLabel}</p>
       <p class="tiny muted m-o3">{source}</p>
-      <p class="body muted m-o4" style="margin-top: 12px">{body}</p>
-      <div class="m-o6" style="margin-top: 8px"><Cta cta={cta} /></div>
+      <p class="body muted m-o4" style="margin-top: calc(12 * var(--s))">{body}</p>
+      <div class="m-o6" style="margin-top: calc(8 * var(--s))"><Cta cta={cta} /></div>
     </div>
-    <pre aria-label={codeDescription} class="mi-d" style={`flex: 1 1 480px; padding: 32px; font: 15px/1.7 ui-monospace, Menlo, monospace; overflow: hidden; ${pre}`} set:html={desktop} />
-    <pre aria-label={codeDescription} class="mi-m m-o5" style={`margin-top: 8px; padding: 18px 16px; font: 13px/1.65 ui-monospace, Menlo, monospace; word-break: break-word; ${pre}`} set:html={phone} />
+    <pre aria-label={codeDescription} class="mi-d" style={`flex: 1 1 calc(480 * var(--s)); padding: calc(32 * var(--s)); font: calc(15 * var(--s))/1.7 ui-monospace, Menlo, monospace; overflow: hidden; ${pre}`} set:html={desktop} />
+    <pre aria-label={codeDescription} class="mi-m m-o5" style={`margin-top: calc(8 * var(--s)); padding: calc(18 * var(--s)) calc(16 * var(--s)); font: calc(13 * var(--s))/1.65 ui-monospace, Menlo, monospace; word-break: break-word; ${pre}`} set:html={phone} />
   </div>
 </section>

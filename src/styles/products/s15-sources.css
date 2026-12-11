@@ -1,0 +1,31 @@
+/* s15 Sources (canvas: bp-14-a). Phone first; desktop matches the 1440px board. */
+.bsrc { padding:calc(64 * var(--s)) var(--pad); }
+.bsrc-head { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(40 * var(--s)); align-items:end; }
+.bsrc p.bsrc-eyebrow { margin-bottom:calc(16 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:600; line-height:calc(28 * var(--s)); }
+.bsrc h2 { font-size:clamp(calc(44 * var(--s)),12vw,calc(68 * var(--s))); line-height:1; letter-spacing:-.035em; }
+.bsrc p.bsrc-lead { margin-top:calc(24 * var(--s)); font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.55; color:var(--muted); max-width:calc(700 * var(--s)); }
+.bsrc svg.bsrc-art { width:100%; max-width:calc(560 * var(--s)); height:auto; }
+.bsrc-groups { margin-top:calc(48 * var(--s)); }
+.bsrc-group { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(20 * var(--s)); border-top:3px solid var(--ink); padding:calc(28 * var(--s)) 0 calc(36 * var(--s)); scroll-margin-top:calc(120 * var(--s)); }
+.bsrc h3 { font-size:clamp(calc(28 * var(--s)),7.5vw,calc(34 * var(--s))); line-height:1.12; letter-spacing:-.035em; }
+.bsrc-group > div > p { margin-top:calc(10 * var(--s)); font-size:max(var(--text-body-min), calc(16 * var(--s))); line-height:calc(24 * var(--s)); color:var(--muted); }
+.bsrc ul { display:grid; grid-template-columns:minmax(0,1fr); column-gap:calc(32 * var(--s)); align-content:start; }
+.bp.bsrc li { display:flex; justify-content:space-between; align-items:center; gap:calc(16 * var(--s)); min-height:calc(50 * var(--s)); border-top:1px solid #B9B1A3; padding:calc(8 * var(--s)) 0; }
+.bp.bsrc li a { color:var(--ink); font-size:max(var(--text-body-min), calc(16 * var(--s))); font-weight:700; line-height:calc(22 * var(--s)); text-decoration:none; }
+.bsrc li a:hover { text-decoration:underline; } .bsrc li a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.bsrc li span { font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:calc(22 * var(--s)); color:var(--muted); white-space:nowrap; }
+.bsrc p.bsrc-note { border-top:3px solid var(--ink); padding-top:calc(24 * var(--s)); font-size:max(var(--text-body-min), calc(16 * var(--s))); line-height:calc(24 * var(--s)); color:var(--muted); }
+@media (max-width:479px) { .bp.bsrc li { flex-direction:column; align-items:flex-start; gap:2px; } }
+@media (min-width:640px) { .bsrc ul { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+@media (min-width:640px) and (max-width:1279px) { .bp.bsrc li { flex-direction:column; justify-content:center; align-items:flex-start; gap:2px; } }
+@media (min-width:1024px) {
+  .bsrc { padding:calc(96 * var(--s)) var(--pad); }
+  .bsrc-head { grid-template-columns:minmax(0,1fr) calc(560 * var(--s)); gap:calc(64 * var(--s)); }
+  .bsrc h2 { font-size:calc(68 * var(--s)); letter-spacing:-2.38px; }
+  .bsrc svg.bsrc-art { width:calc(560 * var(--s)); height:calc(320 * var(--s)); }
+  .bsrc-groups { margin-top:calc(64 * var(--s)); }
+  .bsrc-group { grid-template-columns:calc(380 * var(--s)) minmax(0,1fr); gap:calc(48 * var(--s)); padding:calc(32 * var(--s)) 0 calc(40 * var(--s)); }
+  .bsrc h3 { font-size:calc(34 * var(--s)); letter-spacing:-1.19px; }
+}
+/* The board's headings balance their lines. */
+.bp.bsrc :where(h2,h3) { text-wrap:balance; }

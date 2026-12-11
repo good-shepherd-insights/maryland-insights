@@ -1,0 +1,138 @@
+---
+// For agencies and developers: the four tools, what a client sees, what the team runs, and the Agency plan (canvas: bp-11-c).
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, strings, link } from "./props";
+import "@/styles/products/s12-agencies.css";
+
+const { _key, eyebrow, heading, lead, leadAside, clientHeading, clientBody, clientNote, teamHeading, teamCommand, teamBody, rosterEyebrow, rosterHeading, rosterComparison, rosterDns, sources } = Astro.props;
+const tools = objects(Astro.props.tools);
+const teamPoints = objects(Astro.props.teamPoints);
+const plan = Astro.props.plan && typeof Astro.props.plan === "object" ? Astro.props.plan : null;
+
+// Tile colour and drawing for each tool, in board order.
+const TONES = ["cream", "gold", "white", "red"];
+// Illustrative dashboard bars: x, then the tops of the stored, rendered and origin parts (bottom 260).
+const BARS = [[40, 172.0, 119.2, 97.2], [100, 154.4, 110.4, 92.8], [160, 180.8, 114.8, 88.4], [220, 141.2, 106.0, 88.4], [280, 163.2, 114.8, 92.8], [340, 150.0, 110.4, 97.2], [400, 167.6, 110.4, 92.8]];
+const cta = link(plan?.cta);
+---
+<section class="bp bag" data-section={_key}>
+  <div class="bag-intro">
+    {eyebrow && <p class="bag-eyebrow bag-eyebrow-top">{eyebrow}</p>}
+    <div class="bag-slab"><h2>{heading}</h2></div>
+    <div class="bag-leads">
+      {lead && <p class="bag-lead">{lead}</p>}
+      {leadAside && <p class="bag-lead bag-muted">{leadAside}</p>}
+    </div>
+    <ul class="bag-tools" role="list">
+      {tools.map((t: any, i: number) => (
+        <li class={`bag-tool bag-tool-${TONES[i % 4]}`}>
+          <div class="bag-icon">
+            {i % 4 === 0 && <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="30" cy="48" r="20" fill="none" stroke="#121212" stroke-width="6"></circle><path d="M50 48H90M78 48V64M88 48V60" stroke="#121212" stroke-width="6"></path><path d="M22 40H38V56H22Z" fill="#B8112B"></path></svg>}
+            {i % 4 === 1 && <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><path d="M6 12H90V84H6Z" fill="#fff" stroke="#121212" stroke-width="6"></path><path d="M6 28H90" stroke="#121212" stroke-width="6"></path><path d="M22 72V56M38 72V44M54 72V50M70 72V38" stroke="#121212" stroke-width="9"></path></svg>}
+            {i % 4 === 2 && <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><path d="M6 12H90V84H6Z" fill="#121212"></path><path d="M20 34L34 46L20 58" fill="none" stroke="#FFC20E" stroke-width="6" stroke-linejoin="miter"></path><path d="M42 62H70" stroke="#fff" stroke-width="6"></path></svg>}
+            {i % 4 === 3 && <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><path d="M14 6H82V90H14Z" fill="#B8112B" stroke="#fff" stroke-width="6"></path><path d="M26 26H70M26 44H70M26 62H52" stroke="#fff" stroke-width="6"></path><path d="M56 56L62 64L74 50" fill="none" stroke="#FFC20E" stroke-width="6"></path></svg>}
+          </div>
+          <div class="bag-tool-t">
+            <h3>{t.title}</h3>
+            {t.body && <p>{t.body}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="bag-pair">
+    <div>
+      <h3 class="bag-h3">{clientHeading}</h3>
+      {clientBody && <p class="bag-body">{clientBody}</p>}
+      <div class="bag-art">
+        <svg viewBox="0 0 640 340" role="img" aria-label="Read-only dashboard for one client site: a daily crawler chart, with purge and remove unavailable">
+          <path d="M3 3H637V337H3Z" fill="#fff" stroke="#121212" stroke-width="5"></path>
+          <path d="M3 3H637V52H3Z" fill="#E9E1D2" stroke="#121212" stroke-width="5"></path>
+          <text x="24" y="34" font-family="ui-monospace, Menlo, monospace" font-size="15" fill="#121212">spiresroofingmd.com</text>
+          <path d="M488 14H620V42H488Z" fill="#121212"></path>
+          <text x="554" y="33" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="13" fill="#FFC20E">READ ONLY</text>
+          {BARS.map(([x, stored, rendered, origin]) => (
+            <g>
+              <path d={`M${x} ${stored}H${x + 40}V260H${x}Z`} fill="#FFC20E" stroke="#121212" stroke-width="3" />
+              <path d={`M${x} ${rendered}H${x + 40}V${stored}H${x}Z`} fill="#FAF7F2" stroke="#121212" stroke-width="3" />
+              <path d={`M${x} ${origin}H${x + 40}V${rendered}H${x}Z`} fill="#E9E1D2" stroke="#121212" stroke-width="3" />
+            </g>
+          ))}
+          <path d="M24 260H460" stroke="#121212" stroke-width="3"></path>
+          <text x="24" y="292" font-family="Inter, sans-serif" font-size="14" fill="#4A4742">Crawler requests by UTC day</text>
+          <path d="M488 90H620V134H488Z" fill="#fff" stroke="#A39A8B" stroke-width="4" stroke-dasharray="8 6"></path>
+          <text x="554" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#A39A8B">Purge</text>
+          <path d="M488 154H620V198H488Z" fill="#fff" stroke="#A39A8B" stroke-width="4" stroke-dasharray="8 6"></path>
+          <text x="554" y="182" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#A39A8B">Remove</text>
+        </svg>
+      </div>
+      {clientNote && <p class="bag-note">{clientNote}</p>}
+    </div>
+    <div>
+      <h3 class="bag-h3">{teamHeading}</h3>
+      <p class="bag-body">{teamCommand && <code>{teamCommand}</code>} {teamBody}</p>
+      <div class="bag-art">
+        <svg viewBox="0 0 720 300" role="img" aria-label="bin/beacon add: the site is checked as a person and as a crawler. If both get the real page, the site is live. If any step fails, every step is undone and the failed step is named.">
+          <path d="M4 112H172V172H4Z" fill="#121212" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <text x="22" y="148" font-family="ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#FFC20E">beacon add</text>
+          <path d="M172 142H200V62H232" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M172 142H200V222H232" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M232 30H372V96H232Z" fill="#fff" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M232 30H372V44H232Z" fill="#121212"></path>
+          <path d="M246 56H262V72H246Z" fill="#121212"></path>
+          <path d="M242 84H266" stroke="#121212" stroke-width="5"></path>
+          <path d="M280 58H358M280 74H340" stroke="#121212" stroke-width="5"></path>
+          <text x="232" y="20" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#121212">As a person</text>
+          <path d="M232 190H372V256H232Z" fill="#fff" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M232 190H372V204H232Z" fill="#121212"></path>
+          <path d="M244 214H268V240H244Z" fill="#FFC20E" stroke="#121212" stroke-width="3"></path>
+          <path d="M250 222H254V226H250ZM258 222H262V226H258Z" fill="#121212"></path>
+          <path d="M280 218H358M280 234H340" stroke="#121212" stroke-width="5"></path>
+          <text x="232" y="280" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#121212">As a crawler</text>
+          <path d="M372 62H404V142H436" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M372 222H404V142" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M432 132L448 142L432 152Z" fill="#121212"></path>
+          <path d="M452 30H716V122H452Z" fill="#FFC20E" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M470 74L484 88L512 56" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path>
+          <text x="526" y="72" font-family="'Bricolage Grotesque', sans-serif" font-size="22" font-weight="800" fill="#121212">Both get</text>
+          <text x="526" y="98" font-family="'Bricolage Grotesque', sans-serif" font-size="22" font-weight="800" fill="#121212">the page: live</text>
+          <path d="M452 162H716V256H452Z" fill="#B8112B" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path>
+          <path d="M472 190L500 218M500 190L472 218" stroke="#fff" stroke-width="6"></path>
+          <text x="516" y="200" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#fff">Any step fails:</text>
+          <text x="516" y="220" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#fff">every step undone,</text>
+          <text x="516" y="240" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#fff">failed step named</text>
+        </svg>
+      </div>
+      {teamPoints.map((p: any) => (
+        <div class="bag-point">
+          <h3>{p.title}</h3>
+          {p.body && <p>{p.body}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="bag-roster">
+    <div class="bag-roster-grid">
+      <div>
+        {rosterEyebrow && <p class="bag-eyebrow">{rosterEyebrow}</p>}
+        <h2 class="bag-h2">{rosterHeading}</h2>
+        {rosterComparison && <p class="bag-small bag-small-1">{rosterComparison}</p>}
+        {rosterDns && <p class="bag-small">{rosterDns}</p>}
+      </div>
+      {plan && (
+        <div class="bag-plan">
+          <h3>{plan.name}</h3>
+          <p class="bag-price">{plan.pricePrefix && <span>{plan.pricePrefix} </span>}{plan.price && `$${plan.price}`}{plan.pricePeriod && <span>{plan.pricePeriod}</span>}</p>
+          {plan.billingNote && <p class="bag-billing">{plan.billingNote}</p>}
+          <ul class="bag-items" role="list">
+            {strings(plan.items).map((item: string) => <li><i aria-hidden="true"></i><span>{item}</span></li>)}
+          </ul>
+          {cta && <div class="bag-btns"><a class="bag-btn" href={cta.link} data-track="cta_click" data-track-cta-location="beacon_agencies" data-track-cta-target={ctaTarget(cta.link)}>{cta.label}</a></div>}
+        </div>
+      )}
+    </div>
+    {sources && <p class="bag-sources">{sources}</p>}
+  </div>
+</section>

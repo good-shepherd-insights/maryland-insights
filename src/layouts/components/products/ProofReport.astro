@@ -1,0 +1,116 @@
+---
+// Proof and reporting: the daily crawler report, the questions it answers, and the named-crawler registry (canvas: bp-10-c).
+import { ctaTarget } from "@/lib/analytics/cta";
+import { BRAND_ICONS as GLYPHS } from "./brandIcons";
+import { objects, link } from "./props";
+import "@/styles/products/s11-proof.css";
+
+const { _key, eyebrow, heading, figure, figureText, reportTitle, reportSite, reportNote, questionsEyebrow, questionsHeading, questionsLead, historyNote, registryNote, cta, secondaryCta } = Astro.props;
+const questions = objects(Astro.props.questions);
+
+// Illustrative report rows: where each bar's stored / rendered / origin / busy parts start and end (x, 180–620).
+const ROWS = [
+  { name: "GPTBot", glyph: "openai", cuts: [180, 452.8, 532, 593.6, 620] },
+  { name: "OAI-SearchBot", glyph: "openai", cuts: [180, 488, 554, 598, 620] },
+  { name: "ClaudeBot", glyph: "claude", cuts: [180, 422, 532, 598, 620] },
+  { name: "PerplexityBot", glyph: "perplexity", cuts: [180, 470.4, 558.4, 602.4, 620] },
+  { name: "Googlebot", glyph: "google", cuts: [180, 505.6, 558.4, 602.4, 620] },
+  { name: "Bingbot", glyph: "bing", cuts: [180, 479.2, 549.6, 602.4, 620] },
+  { name: "facebookexternalhit", glyph: "facebook", cuts: [180, 532, 576, 611.2, 620] },
+  { name: "Other", glyph: "", cuts: [180, 356, 444, 598, 620] },
+];
+const PART_FILLS = ["#FFC20E", "#fff", "#E9E1D2", "#B8112B"];
+const LEGEND = [["stored", 180], ["rendered", 290], ["origin", 400], ["busy", 510]] as const;
+// Registry squares: count, fill, outlined, label, x of the first square.
+const GROUPS = [
+  { n: 9, x: 0, label: "Search", fill: "#121212", stroke: false },
+  { n: 11, x: 202, label: "AI", fill: "#FFC20E", stroke: true },
+  { n: 5, x: 444, label: "Social", fill: "#B8112B", stroke: false },
+  { n: 2, x: 566, label: "Testing", fill: "#E9E1D2", stroke: true },
+];
+const NUM_TONES = ["gold", "ink", "red"];
+const btn = (c: unknown, tone: string) => { const l = link(c); return l ? { ...l, tone } : null; };
+const buttons = [btn(cta, "gold"), btn(secondaryCta, "line")].filter(Boolean) as any[];
+---
+<section class="bp bpr" data-section={_key}>
+  <div class="bpr-top">
+    <div class="bpr-grid bpr-grid-top">
+      <div class="bpr-intro">
+        {eyebrow && <p class="bpr-eyebrow">{eyebrow}</p>}
+        <h2 class="bpr-h2">{heading}</h2>
+        {figure && <p class="bpr-figure">{figure}</p>}
+        {figureText && <p class="bpr-figure-text">{figureText}</p>}
+      </div>
+      <div class="bpr-card">
+        <div class="bpr-card-head">
+          <span class="bpr-card-title">{reportTitle}</span>
+          <span class="bpr-card-site">{reportSite}</span>
+        </div>
+        <svg viewBox="0 0 640 432" role="img" aria-label="Crawler report for one UTC day: for each crawler, a bar split into stored, rendered, origin and busy.">
+          {ROWS.map((r, i) => (
+            <g>
+              {r.glyph && <path d={`M0 ${53 + 42 * i}H24V${77 + 42 * i}H0Z`} fill="#fff" stroke="#121212" stroke-width="1.5" stroke-linejoin="miter" />}
+              {r.glyph && <g transform={`translate(4.3 ${57.3 + 42 * i}) scale(0.6400)`}><path d={GLYPHS[r.glyph].d} fill={GLYPHS[r.glyph].fill} /></g>}
+              <text x="30" y={71 + 42 * i} font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#121212">{r.name}</text>
+              {PART_FILLS.map((fill, p) => <path d={`M${r.cuts[p].toFixed(1)} ${52 + 42 * i}H${r.cuts[p + 1].toFixed(1)}V${78 + 42 * i}H${r.cuts[p].toFixed(1)}Z`} fill={fill} stroke="#121212" stroke-width="3" />)}
+            </g>
+          ))}
+          {LEGEND.map(([label, x], p) => (
+            <g>
+              <path d={`M${x} 418H${x + 16}V402H${x}Z`} fill={PART_FILLS[p]} stroke="#121212" stroke-width="2" />
+              <text x={x + 24} y="416" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#121212">{label}</text>
+            </g>
+          ))}
+        </svg>
+        {reportNote && <p class="bpr-card-note">{reportNote}</p>}
+      </div>
+    </div>
+  </div>
+
+  <div class="bpr-bottom">
+    <div class="bpr-grid bpr-grid-q">
+      <div>
+        {questionsEyebrow && <p class="bpr-eyebrow">{questionsEyebrow}</p>}
+        <h2 class="bpr-h2 bpr-h2-sm">{questionsHeading}</h2>
+      </div>
+      <div>
+        {questionsLead && <p class="bpr-lead">{questionsLead}</p>}
+        {historyNote && <p class="bpr-history">{historyNote}</p>}
+      </div>
+    </div>
+    <ol class="bpr-questions" role="list">
+      {questions.map((q: any, i: number) => (
+        <li class="bpr-qcard">
+          <p class="bpr-q"><span class={`bpr-n bpr-n-${NUM_TONES[i % 3]}`} aria-hidden="true">{i + 1}</span><span>{q.question}</span></p>
+          <p class="bpr-a">{q.answer}</p>
+        </li>
+      ))}
+    </ol>
+    <div class="bpr-grid bpr-grid-reg">
+      <div>
+        <svg viewBox="0 0 690 150" role="img" aria-label="27 named crawlers as squares: 9 search, 11 AI, 5 social link previews and 2 testing tools, plus one outlined square for every other crawler, counted as other.">
+          {GROUPS.map((g) => (
+            <g>
+              {Array.from({ length: g.n }, (_, k) => <path d={`M${g.x + 20 * k} 40H${g.x + 20 * k + 16}V68H${g.x + 20 * k}Z`} fill={g.fill} {...(g.stroke ? { stroke: "#121212", "stroke-width": "3" } : {})} />)}
+              <text x={g.x} y="26" font-family="'Bricolage Grotesque', sans-serif" font-size="24" font-weight="800" letter-spacing="-0.5" fill="#121212">{g.n}</text>
+              <text x={g.x} y="92" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#121212">{g.label}</text>
+            </g>
+          ))}
+          <path d="M628 40H644V68H628Z" fill="none" stroke="#121212" stroke-width="3" stroke-dasharray="4 3"></path>
+          <text x="628" y="26" font-family="'Bricolage Grotesque', sans-serif" font-size="24" font-weight="800" fill="#121212">+</text>
+          <text x="628" y="92" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#121212">Other</text>
+          <path d="M0 118H690" stroke="#121212" stroke-width="3"></path>
+          <text x="0" y="144" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#121212">27 named crawlers recognised; other bots are counted as other</text>
+        </svg>
+      </div>
+      <div>
+        {registryNote && <p class="bpr-reg-note">{registryNote}</p>}
+        {buttons.length > 0 && (
+          <div class="bpr-btns">
+            {buttons.map((b) => <a class={`bpr-btn bpr-btn-${b.tone}`} href={b.link} data-track="cta_click" data-track-cta-location="beacon_proof" data-track-cta-target={ctaTarget(b.link)}>{b.label}</a>)}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,102 @@
+---
+// How-it-works illustrations (canvas: bp-07-a). Picked by the step's "art" id; "setup" is the safety-net diagram.
+const { id } = Astro.props;
+const T = { "font-family": "Inter, sans-serif", "font-weight": "700" };
+const M = { "stroke-linejoin": "miter" };
+---
+{id === "checked" && (
+  <svg viewBox="0 0 220 200" role="img" aria-label="A page checked twice, once for a person and once for a crawler, each with a check mark">
+    <path d="M8 8H128V192H8Z" fill="#fff" stroke="#121212" stroke-width="6" {...M} />
+    <path d="M8 8H128V30H8Z" fill="#121212" />
+    <path d="M24 46H112V86H24Z" fill="#FFC20E" />
+    <path d="M24 104H112M24 122H96M24 140H108M24 158H88" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M150 30H178V58H150Z" fill="#121212" />
+    <path d="M144 62H184L190 96H138Z" fill="#121212" />
+    <path d="M190 40H214V64H190Z" fill="#FFC20E" />
+    <path d="M195 52L200 58L209 46" fill="none" stroke="#121212" stroke-width="4" {...M} />
+    <path d="M165 112V122" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M144 122H186V156H144Z" fill="#121212" />
+    <path d="M152 132H160V140H152ZM170 132H178V140H170Z" fill="#FFC20E" />
+    <path d="M154 160H176V178H154Z" fill="#121212" />
+    <path d="M190 128H214V152H190Z" fill="#FFC20E" />
+    <path d="M195 140L200 146L209 134" fill="none" stroke="#121212" stroke-width="4" {...M} />
+  </svg>
+)}
+{id === "images" && (
+  <svg viewBox="0 0 220 200" role="img" aria-label="A large photo shrinking into a smaller AVIF tile">
+    <path d="M8 8H150V120H8Z" fill="#fff" stroke="#121212" stroke-width="6" {...M} />
+    <path d="M14 114L62 54L96 90L116 72L144 114Z" fill="#121212" />
+    <path d="M112 24H134V46H112Z" fill="#B8112B" />
+    <path d="M150 120L176 146" fill="none" stroke="#121212" stroke-width="6" />
+    <path d="M166 150H184V132Z" fill="#121212" />
+    <path d="M140 140H212V192H140Z" fill="#fff" stroke="#121212" stroke-width="6" {...M} />
+    <text x="176" y="173" text-anchor="middle" font-size="16" fill="#121212" {...T}>AVIF</text>
+    <text x="8" y="150" font-size="14" fill="#121212" {...T}>1600px MAX</text>
+  </svg>
+)}
+{id === "crawler" && (
+  <svg viewBox="0 0 220 200" role="img" aria-label="A crawler receiving a finished page with text and a highlighted price">
+    <path d="M8 60H72V112H8Z" fill="#FAF7F2" stroke="#121212" stroke-width="5" {...M} />
+    <path d="M22 74H34V86H22ZM46 74H58V86H46Z" fill="#121212" />
+    <path d="M26 96H54V102H26Z" fill="#121212" />
+    <path d="M36 44V60" fill="none" stroke="#FAF7F2" stroke-width="5" />
+    <path d="M30 34H42V46H30Z" fill="#FFC20E" />
+    <path d="M78 86H108" fill="none" stroke="#FFC20E" stroke-width="6" />
+    <path d="M118 16H212V192H118Z" fill="#fff" stroke="#121212" stroke-width="6" {...M} />
+    <path d="M118 16H212V36H118Z" fill="#121212" />
+    <path d="M132 50H198V80H132Z" fill="#FFC20E" />
+    <path d="M132 98H198M132 116H184M132 134H194M132 152H170" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M132 166H160V182H132Z" fill="#B8112B" />
+    <path d="M104 76L118 86L104 96Z" fill="#FFC20E" />
+    <text x="8" y="146" font-size="13" fill="#fff" {...T}>RENDERED</text>
+    <text x="8" y="164" font-size="13" fill="#fff" {...T}>AHEAD</text>
+  </svg>
+)}
+{id === "report" && (
+  <svg viewBox="0 0 220 200" role="img" aria-label="Bar chart of daily crawler requests, split into stored and rendered">
+    <path d="M8 8H212V192H8Z" fill="#FAF7F2" />
+    <path d="M30 168V112H52V168ZM66 168V84H88V168ZM102 168V122H124V168ZM138 168V64H160V168ZM174 168V96H196V168Z" fill="#121212" />
+    <path d="M30 112H52V130H30ZM66 84H88V108H66ZM102 122H124V136H102ZM138 64H160V92H138ZM174 96H196V116H174Z" fill="#FFC20E" />
+    <path d="M22 168H204" fill="none" stroke="#121212" stroke-width="5" />
+  </svg>
+)}
+{id === "setup" && (
+  <svg viewBox="0 0 844 400" role="img" aria-label="Adding a site: the address is checked as a person, then as a crawler; if both get the real page the site goes live, otherwise every step is undone and the failed step is named">
+    <path d="M3 96V80H841V96" fill="none" stroke="#121212" stroke-width="3" />
+    <text x="422" y="66" text-anchor="middle" font-size="15" fill="#121212" {...T}>UP TO ABOUT 3 MINUTES</text>
+    <path d="M3 140H173V240H3Z" fill="#121212" />
+    <text x="88" y="184" text-anchor="middle" font-size="15" fill="#fff" {...T}>ADD</text>
+    <text x="88" y="206" text-anchor="middle" font-size="15" fill="#FFC20E" {...T}>ADDRESS</text>
+    <path d="M176 190H212" fill="none" stroke="#121212" stroke-width="6" />
+    <path d="M208 178L224 190L208 202Z" fill="#121212" />
+    <path d="M227 140H427V240H227Z" fill="#fff" stroke="#121212" stroke-width="6" {...M} />
+    <path d="M246 158H270V182H246Z" fill="#121212" />
+    <path d="M240 186H276L282 218H234Z" fill="#121212" />
+    <text x="290" y="184" font-size="14" fill="#121212" {...T}>PERSON GETS</text>
+    <text x="290" y="206" font-size="14" fill="#121212" {...T}>THE REAL PAGE?</text>
+    <path d="M430 190H466" fill="none" stroke="#121212" stroke-width="6" />
+    <path d="M462 178L478 190L462 202Z" fill="#121212" />
+    <text x="452" y="172" text-anchor="middle" font-size="13" fill="#121212" {...T}>YES</text>
+    <path d="M481 140H681V240H481Z" fill="#fff" stroke="#121212" stroke-width="6" {...M} />
+    <path d="M512 156V166" fill="none" stroke="#121212" stroke-width="5" />
+    <path d="M494 166H530V200H494Z" fill="#121212" />
+    <path d="M501 176H509V184H501ZM515 176H523V184H515Z" fill="#FFC20E" />
+    <path d="M502 206H522V222H502Z" fill="#121212" />
+    <text x="542" y="184" font-size="14" fill="#121212" {...T}>CRAWLER GETS</text>
+    <text x="542" y="206" font-size="14" fill="#121212" {...T}>THE REAL PAGE?</text>
+    <path d="M684 190H710" fill="none" stroke="#121212" stroke-width="6" />
+    <path d="M706 178L722 190L706 202Z" fill="#121212" />
+    <text x="702" y="172" text-anchor="middle" font-size="13" fill="#121212" {...T}>YES</text>
+    <path d="M725 130H841V250H725Z" fill="#FFC20E" stroke="#121212" stroke-width="6" {...M} />
+    <path d="M760 186L776 202L806 166" fill="none" stroke="#121212" stroke-width="7" {...M} />
+    <text x="783" y="234" text-anchor="middle" font-size="15" fill="#121212" {...T}>LIVE</text>
+    <path d="M327 243V300M581 243V300" fill="none" stroke="#B8112B" stroke-width="6" />
+    <text x="337" y="278" font-size="13" fill="#B8112B" {...T}>NO</text>
+    <text x="591" y="278" font-size="13" fill="#B8112B" {...T}>NO</text>
+    <path d="M227 300H681V376H227Z" fill="#B8112B" />
+    <path d="M252 338H292" fill="none" stroke="#fff" stroke-width="6" />
+    <path d="M262 324L246 338L262 352Z" fill="#fff" />
+    <text x="310" y="332" font-size="15" fill="#fff" {...T}>UNDO EVERY STEP</text>
+    <text x="310" y="354" font-size="15" fill="#fff" {...T}>AND NAME THE ONE THAT FAILED</text>
+  </svg>
+)}

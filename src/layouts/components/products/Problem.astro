@@ -1,0 +1,49 @@
+---
+// The problem: intro, four big-figure rows each with a drawing, and Google's own words (canvas: bp-02-c).
+import waffle from "./art/problem-waffle.svg?raw";
+import crawler from "./art/problem-crawler.svg?raw";
+import photo from "./art/problem-photo.svg?raw";
+import metrics from "./art/problem-metrics.svg?raw";
+import "@/styles/products/s02-problem.css";
+import { objects } from "./props";
+const { _key, eyebrow, heading, intro, introSource, asideLead, aside, asideSource, closing, closingSource } = Astro.props;
+const stats = objects(Astro.props.stats);
+// The drawings, in the board's row order.
+const art = [waffle, crawler, photo, metrics];
+---
+<section class="bp bp-white bpp" data-section={_key}>
+  <div class="bpp-top">
+    {eyebrow && <p class="bpp-eyebrow">{eyebrow}</p>}
+    <h2>{heading}</h2>
+    <div class="bpp-cols">
+      <div class="bpp-col">
+        <p class="bpp-intro">{intro}</p>
+        {introSource && <p class="bpp-src">{introSource}</p>}
+      </div>
+      <div class="bpp-col bpp-aside">
+        <p>{asideLead && <strong>{asideLead}</strong>} {aside}</p>
+        {asideSource && <p class="bpp-src">{asideSource}</p>}
+      </div>
+    </div>
+  </div>
+  {stats.map((s: { value: string; unit?: string; caption: string; title: string; body: string; source?: string; tone?: string }, i: number) => (
+    <div class={`bpp-row bpp-${s.tone ?? "sand"}`}>
+      <div class="bpp-fig">
+        <p class="bpp-num">{s.value}{s.unit && <span>&nbsp;{s.unit}</span>}</p>
+        <p class="bpp-cap">{s.caption}</p>
+      </div>
+      <div class="bpp-txt">
+        <h3>{s.title}</h3>
+        <p class="bpp-body">{s.body}</p>
+        {s.source && <p class="bpp-src">{s.source}</p>}
+      </div>
+      {art[i] && <div class="bpp-art" set:html={art[i]} />}
+    </div>
+  ))}
+  {closing && (
+    <div class="bpp-close">
+      <p class="bpp-close-t">{closing}</p>
+      {closingSource && <p class="bpp-src">{closingSource}</p>}
+    </div>
+  )}
+</section>

@@ -4,14 +4,14 @@ import Cta from "./Cta.astro";
 import { FEATURE_PHOTOS } from "./photos";
 const { eyebrow, heading, lead, cta, secondaryCta, photo, imageAlt } = Astro.props;
 ---
-<section class="mi m-ink" style="padding: 24px">
-  <div class="m-ink__frame" style="position: relative; min-height: 772px; display: flex; align-items: flex-end">
+<section class="mi m-ink" style="padding: calc(24 * var(--s))">
+  <div class="m-ink__frame" style="position: relative; min-height: calc(772 * var(--s)); display: flex; align-items: flex-end">
     <img src={FEATURE_PHOTOS[photo]} alt={imageAlt} class="m-ink__photo" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block" />
-    <div class="on-dark m-ink__block" style="position: relative; background: #121212; max-width: 760px; padding: 48px 48px 44px; display: flex; flex-direction: column; gap: 28px">
+    <div class="on-dark m-ink__block" style="position: relative; background: #121212; max-width: calc(760 * var(--s)); padding: calc(48 * var(--s)) calc(48 * var(--s)) calc(44 * var(--s)); display: flex; flex-direction: column; gap: calc(28 * var(--s))">
       {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h1 class="d1 m-ink__h1">{heading}</h1>
       <p class="lead muted">{lead}</p>
-      <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: 12px">
+      <div class="stack-sm" style="display: flex; flex-wrap: wrap; gap: calc(12 * var(--s))">
         <Cta cta={cta} variant="btn-y" />
         <Cta cta={secondaryCta} variant="btn-ghost" />
       </div>

@@ -1,0 +1,38 @@
+/* s20 Waypoint closing (canvas: wp-14-closing). Phone first: copy, then the dial scaled to the
+   column; desktop matches the 1440px board (copy fills, 600px dial, 64px gap, centred vertically). */
+.bp.wpz { padding:calc(64 * var(--s)) var(--pad); }
+.bp .wpz-in { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(56 * var(--s)); align-items:center; }
+.bp.wpz h2 { font-size:clamp(calc(42 * var(--s)),11vw,calc(76 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wpz-lead { margin-top:calc(24 * var(--s)); max-width:calc(560 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpz-btns { display:flex; flex-wrap:wrap; gap:calc(16 * var(--s)) calc(20 * var(--s)); margin-top:calc(36 * var(--s)); }
+.bp .wpz-btn { display:inline-flex; align-items:center; gap:calc(12 * var(--s)); min-height:calc(60 * var(--s)); padding:0 calc(28 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:normal; white-space:nowrap; text-decoration:none; color:var(--ink); transition:opacity .15s; }
+.bp .wpz-btn:hover { opacity:.85; } .bp .wpz-btn:focus-visible { outline:3px solid var(--ink); outline-offset:calc(4 * var(--s)); }
+.bp .wpz-btn-gold { background:var(--gold); border:3px solid var(--ink); box-shadow:calc(6 * var(--s)) calc(6 * var(--s)) 0 var(--ink); font-weight:800; }
+.bp .wpz-btn-line { background:#fff; border:2px solid var(--ink); font-weight:700; }
+.bp .wpz-note { margin-top:calc(48 * var(--s)); padding-top:calc(24 * var(--s)); border-top:1px solid rgba(18,18,18,.12); font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:normal; color:var(--muted); }
+/* The dial: a 600px design that scales with its column; its rings and labels are in the SVG, and the
+   name tag shrinks with it (13px at 600px wide, never under 9px) so it stays clear of the nearby dot. */
+.bp .wpz-art { width:min(calc(600 * var(--s)), calc(100% - calc(22 * var(--s)))); margin:calc(11 * var(--s)) auto calc(40 * var(--s)); }
+.bp .wpz-dial { container-type:inline-size; position:relative; width:100%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FCFAF6 60%, #F2ECE1 100%); box-shadow:0 0 0 2px #121212, 0 0 0 calc(10 * var(--s)) #fff, 0 0 0 calc(11 * var(--s)) rgba(18,18,18,.12), 0 calc(40 * var(--s)) calc(80 * var(--s)) rgba(18,18,18,.14); }
+.bp .wpz-sweep { position:absolute; inset:7.3333%; border-radius:50%; background:conic-gradient(from 30deg, rgba(255,194,14,0) 0deg, rgba(255,194,14,0.08) 30deg, rgba(255,194,14,0.5) 70deg, rgba(255,194,14,0) 70.5deg); }
+.bp .wpz-dial svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.bp .wpz-tag { position:absolute; left:50%; top:55.6667%; transform:translateX(-50%); white-space:nowrap; background:#fff; border:1px solid rgba(18,18,18,.25); box-shadow:0 calc(4 * var(--s)) calc(12 * var(--s)) rgba(18,18,18,.08); border-radius:calc(999 * var(--s)); padding:.385em .923em; font-size:clamp(calc(9 * var(--s)),2.1667cqw,calc(13 * var(--s))); font-weight:600; line-height:normal; }
+@media (min-width:1024px) {
+  .bp.wpz { padding:calc(128 * var(--s)) var(--pad); }
+  .bp .wpz-in { grid-template-columns:minmax(0,664fr) minmax(0,600fr); gap:calc(64 * var(--s)); }
+  .bp.wpz h2 { font-size:calc(76 * var(--s)); letter-spacing:-2.66px; }
+  .bp .wpz-lead { margin-top:calc(28 * var(--s)); font-size:max(var(--text-body-min), calc(21 * var(--s))); }
+  .bp .wpz-btns { margin-top:calc(44 * var(--s)); flex-wrap:nowrap; }
+  .bp .wpz-btn { min-height:calc(68 * var(--s)); font-size:max(var(--text-body-min), calc(21 * var(--s))); }
+  .bp .wpz-btn-gold { padding:0 calc(40 * var(--s)); }
+  .bp .wpz-btn-line { padding:0 calc(36 * var(--s)); }
+  .bp .wpz-note { margin-top:calc(64 * var(--s)); padding-top:calc(28 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); }
+  .bp .wpz-art { width:100%; margin:0; }
+}
+@media (min-width:1024px) and (max-width:1279px) {
+  .bp.wpz h2 { font-size:calc(60 * var(--s)); letter-spacing:-2.1px; }
+  .bp .wpz-lead { font-size:max(var(--text-body-min), calc(19 * var(--s))); }
+  .bp .wpz-btns { flex-wrap:wrap; }
+  .bp .wpz-btn { min-height:calc(60 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); }
+  .bp .wpz-btn-gold { padding:0 calc(28 * var(--s)); } .bp .wpz-btn-line { padding:0 calc(28 * var(--s)); }
+}

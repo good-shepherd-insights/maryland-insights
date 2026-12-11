@@ -1,0 +1,22 @@
+/* s19 Waypoint FAQ (canvas: wp-13-faq). Phone first; desktop matches the 1440px board
+   (480px heading column, 96px gap, the questions fill the rest). */
+.bp.wpf { padding:calc(64 * var(--s)) var(--pad); }
+.bp .wpf-in { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(40 * var(--s)); align-items:start; }
+.bp.wpf h2 { font-size:clamp(calc(40 * var(--s)),10.5vw,calc(64 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wpf-list { border-bottom:1px solid rgba(18,18,18,.12); }
+.bp .wpf-item { padding:calc(26 * var(--s)) 0; border-top:1px solid rgba(18,18,18,.12); display:flex; flex-direction:column; gap:calc(10 * var(--s)); }
+.bp.wpf h3 { font-size:calc(22 * var(--s)); line-height:1.12; letter-spacing:-.77px; text-wrap:balance; }
+.bp .wpf-item p { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpf-item p a { color:var(--ink); font-weight:700; text-decoration:underline; }
+@media (min-width:1024px) {
+  .bp.wpf { padding:calc(128 * var(--s)) var(--pad); }
+  .bp .wpf-in { grid-template-columns:minmax(0,480fr) minmax(0,752fr); gap:calc(96 * var(--s)); }
+  .bp.wpf h2 { font-size:calc(64 * var(--s)); letter-spacing:-2.24px; }
+  .bp .wpf-item { padding:calc(30 * var(--s)) 0; }
+  .bp.wpf h3 { font-size:calc(24 * var(--s)); letter-spacing:-.84px; }
+  .bp .wpf-item p { font-size:max(var(--text-body-min), calc(18 * var(--s))); }
+}
+@media (min-width:1024px) and (max-width:1279px) {
+  .bp .wpf-in { gap:calc(56 * var(--s)); }
+  .bp.wpf h2 { font-size:calc(52 * var(--s)); letter-spacing:-1.8px; }
+}

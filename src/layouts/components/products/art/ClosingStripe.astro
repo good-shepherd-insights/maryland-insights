@@ -1,0 +1,15 @@
+---
+// Gold and black saw-tooth edge above the closing call (canvas: bp-15-a): 42 columns, each split by
+// a slope that climbs 9.33 per column and restarts every six; the colours alternate by column.
+const W = 1568 / 42, STEP = 56 / 6;
+const f = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
+const cols = Array.from({ length: 42 }, (_, i) => {
+  const x0 = f(i * W), x1 = f((i + 1) * W), k = i % 6;
+  const h0 = f(k * STEP), h1 = f((k + 1) * STEP);
+  const [top, bottom] = i % 2 ? ["#FFC20E", "#121212"] : ["#121212", "#FFC20E"];
+  return { top: `${x0},0 ${x1},0 ${x1},${h1} ${x0},${h0}`, bottom: `${x0},${h0} ${x1},${h1} ${x1},56 ${x0},56`, topFill: top, bottomFill: bottom };
+});
+---
+<svg class="bcl-stripe" viewBox="0 0 1440 56" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+  {cols.map((c) => (<><polygon points={c.top} fill={c.topFill} /><polygon points={c.bottom} fill={c.bottomFill} /></>))}
+</svg>

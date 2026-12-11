@@ -1,0 +1,145 @@
+---
+// Night scene: the Beacon lighthouse shining its beam, AI marks travelling along it (canvas: bp-09-b, top).
+// Hand-transcribed from the board; repeated shapes (bricks, waves, rail bars) are listed as data.
+import { BRAND_ICONS } from "../brandIcons";
+const L = { fill: "none", "stroke-linejoin": "miter" };
+// Brick courses: mortar line y, half-width at that line, colour, then the three joints in the course below it.
+const COURSES: [number, number, string, number[]][] = [
+  [-26, 96.2, "#8E0D21", [-52.9, -20.2, 12.5]], [-52, 94.4, "#8E0D21", [-68, -35.9, -3.8]],
+  [-78, 92.6, "#8E0D21", [-50.9, -19.4, 12]], [-104, 90.8, "#8E0D21", [-65.4, -34.5, -3.6]],
+  [-130, 89, "#8E0D21", [-48.9, -18.7, 11.6]], [-156, 87.2, "#D9CFBD", [-62.8, -33.1, -3.5]],
+  [-182, 85.4, "#D9CFBD", [-47, -17.9, 11.1]], [-208, 83.6, "#D9CFBD", [-60.2, -31.8, -3.3]],
+  [-234, 81.8, "#8E0D21", [-45, -17.2, 10.6]], [-260, 80, "#8E0D21", [-57.6, -30.4, -3.2]],
+  [-286, 78.2, "#8E0D21", [-43, -16.4, 10.2]], [-312, 76.4, "#8E0D21", [-55, -29, -3.1]],
+  [-338, 74.6, "#8E0D21", [-41, -15.7, 9.7]], [-364, 72.8, "#8E0D21", [-52.4, -27.7, -2.9]],
+  [-390, 71, "#D9CFBD", [-39, -14.9, 9.2]], [-416, 69.2, "#D9CFBD", [-49.8, -26.3, -2.8]],
+  [-442, 67.4, "#8E0D21", [-37.1, -14.2, 8.8]], [-468, 65.6, "#8E0D21", [-47.2, -24.9, -2.6]],
+  [-494, 63.8, "#8E0D21", [-35.1, -13.4, 8.3]],
+];
+const WAVES = [
+  ...Array.from({ length: 15 }, (_, k) => `M${96 * k} 586L${96 * k + 56} 586`),
+  "M0 604L13 604",
+  ...Array.from({ length: 15 }, (_, k) => `M${57 + 94 * k} 604L${107 + 94 * k} 604`),
+];
+const STARS: [number, number][] = [[648, 40], [892.8, 90], [1152, 34], [1339.2, 120], [518.4, 120]];
+const RAIL = Array.from({ length: 17 }, (_, k) => -105.5 + 13 * k);
+const BATTLEMENTS = [-68, -48, -28, -8, 12, 32, 52];
+const BANDS = [-671.2, -660.5, -649.8, -639, -628.2];
+const MARKS: [string, number, number][] = [["openai", 720, 134.16], ["claude", 892.8, 214.76], ["perplexity", 1065.6, 134.16], ["google", 1238.4, 214.76]];
+const win = (x: number, y: number) => [
+  `M${x} ${y}L${x + 36} ${y}L${x + 36} ${y + 8}L${x} ${y + 8}Z`,
+  `M${x + 6} ${y + 8}L${x + 30} ${y + 8}L${x + 30} ${y + 46}L${x + 6} ${y + 46}Z`,
+  `M${x + 11} ${y + 13}L${x + 25} ${y + 13}L${x + 25} ${y + 26}L${x + 11} ${y + 26}Z`,
+  `M${x + 11} ${y + 29}L${x + 25} ${y + 29}L${x + 25} ${y + 41}L${x + 11} ${y + 41}Z`,
+  `M${x + 2} ${y + 46}L${x + 34} ${y + 46}L${x + 34} ${y + 52}L${x + 2} ${y + 52}Z`,
+];
+const WINDOWS = [win(-20, -206), win(2, -326), win(-16, -496)];
+---
+<svg viewBox="0 0 1440 620" role="img" aria-label="Night. The Beacon lighthouse shines its beam across the page and the OpenAI, Claude, Perplexity and Google marks travel along it toward the light.">
+  <defs>
+    <filter id="beacon-halo-compare" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d" />
+      <feFlood flood-color="#4A4640" /><feComposite in2="d" operator="in" result="h" />
+      <feMerge><feMergeNode in="h" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <path d="M0 0H1440V620H0Z" fill="#121212" />
+  {STARS.map(([x, y]) => <path d={`M${x - 4} ${y}H${x + 4}M${x} ${y - 4}V${y + 4}`} stroke="#6E685F" stroke-width="2" />)}
+  <path d="M288.0 194.56L1440 2.16V423.76L288.0 206.56Z" fill="#FFC20E" />
+  {WAVES.map((d) => <path d={d} stroke="#2A2825" stroke-width="3" {...L} />)}
+  <g filter="url(#beacon-halo-compare)">
+    <g transform="translate(288 580) scale(0.62)">
+      <path d="M-330 52L-300 8L-252 -4L-214 20L-196 52Z" fill="#2A2825" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+      <path d="M-300 8L-252 -4L-252 14L-290 22Z" fill="#E9E1D2" />
+      <path d="M-210 52L-170 18L-130 26L-116 52Z" fill="#121212" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+      <path d="M150 52L176 14L226 2L272 30L286 52Z" fill="#2A2825" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+      <path d="M176 14L226 2L226 20L186 28Z" fill="#E9E1D2" />
+      <path d="M262 52L300 24L336 52Z" fill="#121212" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+      <path d="M-360 52L360 52L360 66L-360 66Z" fill="#121212" />
+      {/* keeper's house */}
+      <path d="M-280 -132L-96 -132L-96 0L-280 0Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter" />
+      <path d="M-277 -129L-240 -129L-240 -3L-277 -3Z" fill="#D9CFBD" />
+      <path d="M-298 -132L-78 -132L-126 -206L-250 -206Z" fill="#121212" />
+      <path d="M-298 -132L-78 -132L-90 -144L-286 -144Z" fill="#2A2825" />
+      <path d="M-230 -236L-204 -236L-204 -172L-230 -172Z" fill="#B8112B" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+      <path d="M-234 -244L-200 -244L-200 -234L-234 -234Z" fill="#121212" />
+      {[-246, -168].map((x) => (
+        <>
+          <path d={`M${x} -102L${x + 40} -102L${x + 40} -56L${x} -56Z`} fill="#121212" />
+          <path d={`M${x + 6} -96L${x + 18} -96L${x + 18} -80L${x + 6} -80ZM${x + 22} -96L${x + 34} -96L${x + 34} -80L${x + 22} -80ZM${x + 6} -76L${x + 18} -76L${x + 18} -60L${x + 6} -60ZM${x + 22} -76L${x + 34} -76L${x + 34} -60L${x + 22} -60Z`} fill="#FFC20E" />
+          <path d={`M${x - 5} -56L${x + 45} -56L${x + 45} -50L${x - 5} -50Z`} fill="#121212" />
+        </>
+      ))}
+      {/* tower: red, white, red, white, red bands with shading */}
+      <path d="M-98 0L98 0L87.6 -150L-87.6 -150Z" fill="#B8112B" />
+      <path d="M35.3 0L98 0L87.6 -150L31.5 -150Z" fill="#8E0D21" />
+      <path d="M-68.6 0L-54.9 0L-49.1 -150L-61.3 -150Z" fill="#C9223B" />
+      <path d="M-87.6 -150L87.6 -150L82.9 -218L-82.9 -218Z" fill="#fff" />
+      <path d="M31.5 -150L87.6 -150L82.9 -218L29.8 -218Z" fill="#D9CFBD" />
+      <path d="M-82.9 -218L82.9 -218L72.7 -366L-72.7 -366Z" fill="#B8112B" />
+      <path d="M29.8 -218L82.9 -218L72.7 -366L26.2 -366Z" fill="#8E0D21" />
+      <path d="M-58 -218L-46.4 -218L-40.7 -366L-50.9 -366Z" fill="#C9223B" />
+      <path d="M-72.7 -366L72.7 -366L68.1 -432L-68.1 -432Z" fill="#fff" />
+      <path d="M26.2 -366L72.7 -366L68.1 -432L24.5 -432Z" fill="#D9CFBD" />
+      <path d="M-68.1 -432L68.1 -432L62 -520L-62 -520Z" fill="#B8112B" />
+      <path d="M24.5 -432L68.1 -432L62 -520L22.3 -520Z" fill="#8E0D21" />
+      <path d="M-47.7 -432L-38.1 -432L-34.7 -520L-43.4 -520Z" fill="#C9223B" />
+      {COURSES.map(([y, w, c, joints]) => (
+        <>
+          <path d={`M${-w} ${y}L${w} ${y}`} stroke={c} stroke-width="2" {...L} />
+          {joints.map((x) => <path d={`M${x} ${y}L${x} ${y + 26}`} stroke={c} stroke-width="2" {...L} />)}
+        </>
+      ))}
+      {WINDOWS.map((w) => w.map((d, i) => <path d={d} fill={i === 2 || i === 3 ? "#FFC20E" : "#121212"} />))}
+      <path d="M-98 0L98 0L62 -520L-62 -520Z" stroke="#121212" stroke-width="7" {...L} />
+      {/* door and steps */}
+      <path d="M-34 -96L34 -96L0 -124Z" fill="#121212" />
+      <path d="M-28 -92L28 -92L28 0L-28 0Z" fill="#121212" />
+      <path d="M-19 -82L19 -82L19 0L-19 0Z" fill="#B8112B" />
+      <path d="M-19 -82L19 -82L19 0L-19 0Z" stroke="#121212" stroke-width="4" {...L} />
+      <path d="M0 -82L0 0" stroke="#121212" stroke-width="4" {...L} />
+      <path d="M9 -44L15 -44L15 -38L9 -38Z" fill="#FFC20E" />
+      <path d="M-132 0L132 0L132 30L-132 30Z" fill="#E9E1D2" stroke="#121212" stroke-width="6" stroke-linejoin="miter" />
+      {[-88, -44, 0, 44, 88].map((x) => <path d={`M${x} 0L${x} 30`} stroke="#121212" stroke-width="3" {...L} />)}
+      <path d="M-150 30L150 30L150 52L-150 52Z" fill="#2A2825" stroke="#121212" stroke-width="6" stroke-linejoin="miter" />
+      <path d="M-44 0L44 0L44 10L-44 10Z" fill="#121212" />
+      {/* gallery and lantern */}
+      {BATTLEMENTS.map((x) => <path d={`M${x} -520L${x + 16} -520L${x + 11} -498L${x + 5} -498Z`} fill="#121212" />)}
+      <path d="M-112 -538L112 -538L112 -520L-112 -520Z" fill="#121212" />
+      <path d="M-112 -538L112 -538L112 -533L-112 -533Z" fill="#2A2825" />
+      <path d="M-70 -584L70 -584L70 -538L-70 -538Z" fill="#121212" />
+      <path d="M-56 -574L-34 -574L-34 -548L-56 -548Z" fill="#FFC20E" />
+      <path d="M34 -574L56 -574L56 -548L34 -548Z" fill="#E0A800" />
+      <path d="M-64 -584L64 -584L64 -696L-64 -696Z" fill="#FFC20E" />
+      <path d="M36 -584L64 -584L64 -696L36 -696Z" fill="#E0A800" />
+      <path d="M-26 -682L26 -682L26 -596L-26 -596Z" fill="#fff" />
+      {BANDS.map((y) => <path d={`M-26 ${y}L26 ${y}`} stroke="#FFC20E" stroke-width="3" {...L} />)}
+      <path d="M-20 -612L0 -624L20 -612L0 -600Z" fill="#FFC20E" />
+      <path d="M-8 -612L0 -617L8 -612L0 -607Z" fill="#fff" />
+      <path d="M-18 -596L18 -596L18 -584L-18 -584Z" fill="#121212" />
+      {[-67.5, -39.5, 32.5, 60.5].map((x) => <path d={`M${x} -696L${x + 7} -696L${x + 7} -584L${x} -584Z`} fill="#121212" />)}
+      <path d="M-64 -620L64 -620L64 -616L-64 -616Z" fill="#121212" />
+      <path d="M-64 -668L64 -668L64 -664L-64 -664Z" fill="#121212" />
+      <path d="M-72 -588L72 -588L72 -580L-72 -580Z" fill="#121212" />
+      <path d="M-80 -706L80 -706L80 -694L-80 -694Z" fill="#121212" />
+      <path d="M-72 -706L-60 -730L-38 -748L-12 -756L12 -756L38 -748L60 -730L72 -706Z" fill="#121212" />
+      <path d="M12 -756L38 -748L60 -730L72 -706L30 -706Z" fill="#2A2825" />
+      <path d="M-14 -770L14 -770L14 -756L-14 -756Z" fill="#121212" />
+      <circle cx="0" cy="-782" r="14" fill="#121212" />
+      <circle cx="-4" cy="-786" r="4" fill="#FFC20E" />
+      <path d="M-3 -828L3 -828L3 -794L-3 -794Z" fill="#121212" />
+      <path d="M-8 -824L8 -824L0 -840Z" fill="#121212" />
+      {RAIL.map((x) => <path d={`M${x} -580L${x + 3} -580L${x + 3} -538L${x} -538Z`} fill="#121212" />)}
+      {[-112, -40, 32, 100].map((x) => <path d={`M${x} -580L${x + 8} -580L${x + 8} -538L${x} -538Z`} fill="#121212" />)}
+      <path d="M-112 -586L112 -586L112 -579L-112 -579Z" fill="#121212" />
+      <path d="M-112 -562L112 -562L112 -559L-112 -559Z" fill="#121212" />
+    </g>
+  </g>
+  {MARKS.filter(([id]) => Object.hasOwn(BRAND_ICONS, id) && BRAND_ICONS[id].d).map(([id, x, y]) => (
+    <>
+      <path d={`M${x + 54} ${y + 13}H${x + 76}M${x + 54} ${y + 23}H${x + 88}M${x + 54} ${y + 33}H${x + 76}`} stroke="#8A6A00" stroke-width="3" />
+      <path d={`M${x} ${y}H${x + 46}V${y + 46}H${x}Z`} fill="#fff" stroke="#121212" stroke-width="3" />
+      <g transform={`translate(${(x + 8.3).toFixed(1)} ${(y + 8.24).toFixed(1)}) scale(1.2267)`}><path d={BRAND_ICONS[id].d} fill={BRAND_ICONS[id].fill} /></g>
+    </>
+  ))}
+</svg>

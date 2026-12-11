@@ -1,0 +1,17 @@
+---
+// Speed before and after: heading, lead and a drawn waterfall of a page load with and without Beacon (canvas: bp-sp-b).
+import art from "./art/speed-waterfall.svg?raw";
+import "@/styles/products/s04-speed-compare.css";
+const { _key, eyebrow, heading, lead, note } = Astro.props;
+---
+<section class="bp bp-cream bps" data-section={_key}>
+  <div class="bps-head">
+    <div class="bps-head-t">
+      {eyebrow && <p class="bps-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+    </div>
+    <p class="bps-lead">{lead}</p>
+  </div>
+  <div class="bps-art" set:html={art} />
+  {note && <p class="bps-note">{note}</p>}
+</section>

@@ -1,0 +1,102 @@
+---
+// Pricing: Maryland at night with lit beacons, the four plans, how the meter works, and what is not included (canvas: bp-12-c).
+// The plans' names, summaries and prices are also read by src/lib/seo/resolve.mjs for the page's Offer markup.
+import { ctaTarget } from "@/lib/analytics/cta";
+import { PRICING_MAP_OUTLINE } from "./art/pricingMapOutline";
+import { BRAND_ICONS as GLYPHS } from "./brandIcons";
+import { objects, strings, link } from "./props";
+import "@/styles/products/s13-pricing.css";
+
+const { _key, eyebrow, heading, lead, notIncludedLabel, notIncluded, cta, secondaryCta } = Astro.props;
+const plans = objects(Astro.props.plans);
+const termGroups = objects(Astro.props.termGroups);
+
+// Lit beacons: x, y, large (a town with its own label) or small.
+const BEACONS: [number, number, boolean][] = [
+  [953.7, 224.8, true], [986.6, 336.7, true], [729.6, 180.0, true], [644.1, 98.6, true], [352.6, 95.1, true], [1235.8, 556.3, true], [1379.3, 568.7, true], [1103.0, 409.9, true],
+  [802.6, 299.8, false], [882.8, 259.6, false], [1026.8, 137.1, false], [865.2, 471.6, false], [1102.7, 483.2, false], [999.4, 598.1, false], [1105.7, 254.2, false], [846.1, 122.9, false], [1170.9, 111.7, false],
+  [172.7, 182.1, true], [838.2, 329.2, false], [952.5, 271.9, false],
+];
+const TOWNS: [string, number, number, string][] = [
+  ["Baltimore", 967.7, 213.8, "start"], ["Annapolis", 1000.6, 363.7, "start"], ["Frederick", 729.6, 163.0, "middle"], ["Hagerstown", 644.1, 81.6, "middle"], ["Cumberland", 352.6, 78.1, "middle"],
+  ["Ocean City", 1379.3, 611.7, "middle"], ["Salisbury", 1219.8, 567.3, "end"], ["Easton", 1117.0, 420.9, "start"], ["Oakland", 172.7, 217.1, "middle"],
+];
+const MARKS = ["openai", "claude", "perplexity", "google"];
+const buttons = [[link(cta), "gold"], [link(secondaryCta), "line"]].filter(([c]) => c) as [any, string][];
+---
+<section class="bp bprc" id="pricing" data-section={_key}>
+  <div class="bprc-night">
+    <svg class="bprc-map" viewBox="0 0 1440 980" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Maryland at night, drawn from its state outline. Lit beacons mark Maryland towns from Oakland and Cumberland to Baltimore, Annapolis, Salisbury and Ocean City: each beacon is one site on one price. The OpenAI, Claude, Perplexity and Google marks sit offshore: AI search finds every lit site.">
+      <path d="M0 0H1440V980H0Z" fill="#121212" />
+      <path d={PRICING_MAP_OUTLINE} fill="#2A2825" stroke="#6E685F" stroke-width="2" stroke-linejoin="round" />
+      <text transform="rotate(-62 986 465)" x="986.1" y="469.3" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#6E685F" text-anchor="middle" letter-spacing="2">CHESAPEAKE BAY</text>
+      {BEACONS.map(([cx, cy, big]) => (
+        <g>
+          <circle cx={cx} cy={cy} r={big ? 37.8 : 25.2} fill="none" stroke="#FFC20E" stroke-width="2" stroke-opacity="0.35" />
+          <circle cx={cx} cy={cy} r={big ? 25.2 : 16.8} fill="none" stroke="#FFC20E" stroke-width="2" stroke-opacity="0.65" />
+          <circle cx={cx} cy={cy} r={big ? 9 : 6} fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+        </g>
+      ))}
+      {TOWNS.map(([name, x, y, anchor]) => <text x={x} y={y} font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#FAF7F2" text-anchor={anchor}>{name}</text>)}
+      {MARKS.map((m, i) => (
+        <g>
+          <path d={`M${1150 + 66 * i} 840H${1202 + 66 * i}V892H${1150 + 66 * i}Z`} fill="#fff" stroke="#121212" stroke-width="3" stroke-linejoin="miter" />
+          <g transform={`translate(${1159.4 + 66 * i} 849.4) scale(1.3867)`}><path d={GLYPHS[m].d} fill={GLYPHS[m].fill} /></g>
+        </g>
+      ))}
+      <text x="1150" y="920" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#FAF7F2" text-anchor="start">AI search finds every lit site</text>
+    </svg>
+    <div class="bprc-intro">
+      {eyebrow && <p class="bprc-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+      {lead && <p class="bprc-lead">{lead}</p>}
+    </div>
+  </div>
+
+  <div class="bprc-body">
+    <ul class="bprc-plans" role="list">
+      {plans.map((p: any) => (
+        <li class={`bprc-plan bprc-plan-${p.tone ?? "white"}`}>
+          <h3>{p.name}</h3>
+          {p.summary && <p class="bprc-summary">{p.summary}</p>}
+          <div class={`bprc-price${p.pricePrefix ? " bprc-price-from" : ""}`}>
+            {p.pricePrefix && <span class="bprc-prefix">{p.pricePrefix}</span>}
+            <p class="bprc-amount">
+              {p.price ? <span class="bprc-num">${p.price}</span> : <span class="bprc-num bprc-num-text">{p.priceText}</span>}
+              {p.price && p.pricePeriod && <span class="bprc-period">{p.pricePeriod}</span>}
+            </p>
+          </div>
+          {p.annualNote && <p class="bprc-annual">{p.annualNote}</p>}
+          <ul class="bprc-items" role="list">
+            {strings(p.items).map((item: string) => <li><i aria-hidden="true"></i><span>{item}</span></li>)}
+          </ul>
+          {link(p.cta) && (
+            <div class="bprc-plan-cta">
+              <a class={`bprc-btn bprc-btn-${p.ctaTone ?? "ink"}`} href={p.cta.link} data-track="cta_click" data-track-cta-location={`beacon_pricing_${p._key}`} data-track-cta-target={ctaTarget(p.cta.link)}>{p.cta.label}</a>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <div class="bprc-terms">
+      {termGroups.map((g: any) => (
+        <div class="bprc-group">
+          <h3>{g.heading}</h3>
+          {objects(g.terms).map((t: any) => <div class="bprc-term"><p><strong>{t.term}</strong> {t.text}</p></div>)}
+          {g.summary && <p class="bprc-group-summary">{g.summary}</p>}
+          {g.sources && <p class="bprc-group-sources">{g.sources}</p>}
+        </div>
+      ))}
+    </div>
+
+    <div class="bprc-foot">
+      {notIncluded && <p class="bprc-excluded">{notIncludedLabel && <strong>{notIncludedLabel}</strong>} {notIncluded}</p>}
+      {buttons.length > 0 && (
+        <div class="bprc-btns">
+          {buttons.map(([c, tone]) => <a class={`bprc-btn bprc-btn-${tone}`} href={c.link} data-track="cta_click" data-track-cta-location="beacon_pricing" data-track-cta-target={ctaTarget(c.link)}>{c.label}</a>)}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

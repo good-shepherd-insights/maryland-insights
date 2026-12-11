@@ -1,0 +1,39 @@
+/* s16 Closing call (canvas: bp-15-a). Phone first; desktop matches the 1440px board. */
+.bcl svg.bcl-stripe { width:100%; height:calc(40 * var(--s)); }
+.bcl-main { padding:calc(56 * var(--s)) var(--pad) calc(64 * var(--s)); }
+.bcl-in { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(36 * var(--s)); align-items:start; }
+.bcl-head { display:flex; flex-direction:column; gap:calc(20 * var(--s)); }
+.bcl p.bcl-eyebrow { font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:600; color:var(--gold); }
+.bcl h2 { font-size:clamp(calc(44 * var(--s)),12vw,calc(84 * var(--s))); line-height:1; letter-spacing:-.035em; color:#fff; }
+.bcl-body { display:flex; flex-direction:column; gap:calc(24 * var(--s)); }
+.bcl p.bcl-lead { font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.55; color:#E7E2D9; }
+.bcl-point { border-top:2px solid var(--gold); padding:calc(14 * var(--s)) 0 calc(16 * var(--s)); }
+.bcl .bcl-point p { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.55; color:#E7E2D9; }
+.bcl-point strong { color:#fff; }
+.bp .bcl-point a { color:var(--gold); font-weight:700; text-decoration:underline; }
+.bcl-logos-wrap { padding-top:calc(12 * var(--s)); }
+.bcl-logos { display:flex; align-items:center; gap:calc(6 * var(--s)); flex-wrap:wrap; }
+.bcl-logos svg { flex:none; }
+.bcl-btns { display:flex; gap:calc(16 * var(--s)); flex-wrap:wrap; }
+.bp .bcl-btn { display:inline-flex; align-items:center; min-height:calc(60 * var(--s)); padding:0 calc(34 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:700; text-decoration:none; transition:opacity .15s; }
+.bcl-btn:hover { opacity:.85; } .bcl-btn:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.bp .bcl-btn-gold { background:var(--gold); color:var(--ink); }
+.bp .bcl-btn-line { border:2px solid #fff; background:transparent; color:#fff; }
+.bcl p.bcl-note { font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:1.5; color:#CFC9BF; }
+.bcl-art { margin-top:calc(48 * var(--s)); }
+.bcl svg.bcl-beam { width:100%; height:auto; }
+@media (min-width:1024px) {
+  .bcl svg.bcl-stripe { height:calc(56 * var(--s)); }
+  .bcl-main { padding:calc(96 * var(--s)) var(--pad); }
+  .bcl-in { grid-template-columns:7fr 5fr; gap:calc(72 * var(--s)); }
+  .bcl h2 { font-size:calc(84 * var(--s)); letter-spacing:-2.94px; }
+  .bcl p.bcl-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bcl-art { margin-top:calc(72 * var(--s)); }
+}
+/* 1024–1279: two equal columns and a heading that scales with them, so the eight crawler icons stay on one row and the buttons sit side by side. */
+@media (min-width:1024px) and (max-width:1279.98px) {
+  .bcl-in { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:calc(48 * var(--s)); }
+  .bcl h2 { font-size:clamp(calc(64 * var(--s)),6.5vw,calc(84 * var(--s))); letter-spacing:-.035em; }
+}
+/* The board's headings balance their lines. */
+.bp.bcl :where(h2,h3) { text-wrap:balance; }

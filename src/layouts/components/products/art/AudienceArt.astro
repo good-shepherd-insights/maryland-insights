@@ -1,0 +1,146 @@
+---
+// Who-it-is-for illustrations, 220×150 (canvas: bp-06-c). Picked by the card's "art" id.
+const { id } = Astro.props;
+const R = { "stroke-linejoin": "round", "stroke-linecap": "round" };
+// Agency dashboard: 6 columns × 4 rows of client-site tiles, each with its own top colour.
+const tileTops = ["#FFC20E", "#B8112B", "#FAF7F2", "#9FC3D6", "#C9A27E", "#557A5C"];
+const tiles = [28, 49, 70, 91].flatMap((y) => tileTops.map((top, i) => ({ x: 34 + i * 26, y, top })));
+---
+{id === "contractor" && (
+  <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+    <rect width="220" height="150" fill="#F6E7B8" /><circle cx="182" cy="34" r="14" fill="#FFC20E" />
+    <path d="M0 118Q60 104 120 114T220 108V150H0Z" fill="#557A5C" /><path d="M0 132Q80 122 220 130V150H0Z" fill="#3E5A44" />
+    <rect x="48" y="70" width="92" height="60" fill="#fff" stroke="#121212" stroke-width="2.5" />
+    <path d="M48 82H140M48 94H140M48 106H140M48 118H140" fill="none" stroke="#E2DCCF" stroke-width="1.5" {...R} />
+    <rect x="48" y="70" width="92" height="60" fill="none" stroke="#121212" stroke-width="2.5" />
+    <path d="M38 72L94 30L150 72Z" fill="#B8112B" stroke="#121212" stroke-width="2.5" {...R} />
+    <path d="M52 62H136M66 51H122M80 40H108" fill="none" stroke="#8E0D21" stroke-width="2" {...R} />
+    <rect x="116" y="34" width="12" height="20" fill="#4A4742" stroke="#121212" stroke-width="2.5" />
+    <rect x="84" y="98" width="20" height="32" fill="#121212" />
+    <rect x="56" y="84" width="20" height="18" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <rect x="112" y="84" width="20" height="18" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <path d="M150 132L170 52M162 134L182 54" fill="none" stroke="#121212" stroke-width="3" {...R} />
+    <path d="M151 128H163M154 116H166M157 103H169M160 91H172M164 79H176M167 66H179" fill="none" stroke="#121212" stroke-width="2.5" {...R} />
+    <rect x="14" y="112" width="30" height="18" fill="#B8112B" stroke="#121212" stroke-width="2.5" />
+    <path d="M22 112V106H36V112" fill="none" stroke="#121212" stroke-width="2.5" {...R} />
+    <rect x="14" y="118" width="30" height="3" fill="#121212" />
+    <rect x="2" y="2" width="216" height="146" fill="none" stroke="#121212" stroke-width="4" />
+  </svg>
+)}
+{id === "practice" && (
+  <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+    <rect width="220" height="150" fill="#F6E7B8" /><rect x="0" y="120" width="220" height="30" fill="#E9E1D2" />
+    <rect x="26" y="34" width="168" height="96" fill="#fff" stroke="#121212" stroke-width="2.5" />
+    <rect x="26" y="34" width="168" height="24" fill="#E9F1F4" stroke="#121212" stroke-width="2.5" />
+    <rect x="70" y="18" width="80" height="30" fill="#9FC3D6" stroke="#121212" stroke-width="2.5" />
+    <path d="M101 24C94 24 92 30 94 36C95 40 96 44 98 44C100 44 100 38 104 38C108 38 108 44 110 44C112 44 113 40 114 36C116 30 114 24 107 24C105 24 104 26 104 26C104 26 103 24 101 24Z" fill="#fff" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="40" y="66" width="30" height="30" fill="#fff" stroke="#121212" stroke-width="2.5" />
+    <rect x="51" y="70" width="8" height="22" fill="#B8112B" /><rect x="44" y="77" width="22" height="8" fill="#B8112B" />
+    <rect x="94" y="78" width="32" height="52" fill="#9FC3D6" stroke="#121212" stroke-width="2.5" />
+    <path d="M110 78V130" fill="none" stroke="#121212" stroke-width="2" {...R} />
+    <circle cx="104" cy="106" r="2" fill="#121212" /><circle cx="116" cy="106" r="2" fill="#121212" />
+    <rect x="140" y="70" width="40" height="30" fill="#9FC3D6" stroke="#121212" stroke-width="2.5" />
+    <path d="M160 70V100M140 85H180" fill="none" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="150" y="104" width="30" height="36" fill="#FAF7F2" stroke="#121212" stroke-width="2.5" />
+    <rect x="158" y="100" width="14" height="8" fill="#4A4742" stroke="#121212" stroke-width="2.5" />
+    <path d="M156 116H174M156 124H170M156 132H166" fill="none" stroke="#A39A8B" stroke-width="2.5" {...R} />
+    <path d="M154 115l3 3l5 -6" fill="none" stroke="#B8112B" stroke-width="2.5" {...R} />
+    <path d="M10 130Q14 112 20 130Z" fill="#3E5A44" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="2" y="2" width="216" height="146" fill="none" stroke="#121212" stroke-width="4" />
+  </svg>
+)}
+{id === "restaurant" && (
+  <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+    <rect width="220" height="150" fill="#F6E7B8" /><rect x="0" y="124" width="220" height="26" fill="#4A4742" />
+    <rect x="22" y="40" width="176" height="88" fill="#FAF7F2" stroke="#121212" stroke-width="2.5" />
+    {[22, 44, 66, 88, 110, 132, 154, 176].map((x, i) => (
+      <path d={`M${x} 40H${x + 22}V58Q${x + 11} 66 ${x} 58Z`} fill={i % 2 ? "#fff" : "#B8112B"} stroke="#121212" stroke-width="2" {...R} />
+    ))}
+    <rect x="22" y="30" width="176" height="12" fill="#121212" />
+    <text x="110" y="39.5" font-family="Inter, sans-serif" font-size="9" font-weight="800" fill="#FFC20E" text-anchor="middle" letter-spacing="1.5">BAYSIDE KITCHEN</text>
+    <rect x="34" y="72" width="92" height="50" fill="#FFF6D6" stroke="#121212" stroke-width="2.5" />
+    <path d="M44 108H116" fill="none" stroke="#121212" stroke-width="3" {...R} />
+    <path d="M60 108V122M100 108V122" fill="none" stroke="#121212" stroke-width="2.5" {...R} />
+    <path d="M64 104Q80 88 96 104Z" fill="#D9D2C4" stroke="#121212" stroke-width="2" {...R} />
+    <circle cx="80" cy="89" r="2.5" fill="#121212" />
+    <path d="M60 105H100" fill="none" stroke="#121212" stroke-width="3" {...R} />
+    <circle cx="48" cy="82" r="5" fill="#FFC20E" />
+    <path d="M48 72V77" fill="none" stroke="#121212" stroke-width="1.5" {...R} />
+    <rect x="140" y="72" width="44" height="52" fill="#2A2825" stroke="#121212" stroke-width="2.5" />
+    <rect x="148" y="82" width="28" height="14" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <text x="162" y="92.5" font-family="Inter, sans-serif" font-size="8" font-weight="800" fill="#121212" text-anchor="middle">OPEN</text>
+    <circle cx="176" cy="102" r="2" fill="#FFC20E" />
+    <rect x="4" y="96" width="16" height="28" fill="#121212" />
+    <path d="M7 103H17M7 109H15M7 115H17" fill="none" stroke="#FAF7F2" stroke-width="1.5" {...R} />
+    <rect x="2" y="2" width="216" height="146" fill="none" stroke="#121212" stroke-width="4" />
+  </svg>
+)}
+{id === "shop" && (
+  <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+    <rect width="220" height="150" fill="#F6E7B8" /><rect x="0" y="128" width="220" height="22" fill="#E9E1D2" />
+    <rect x="20" y="22" width="56" height="100" rx="8" fill="#121212" />
+    <rect x="25" y="32" width="46" height="78" fill="#fff" /><rect x="30" y="38" width="36" height="30" fill="#E9E1D2" />
+    <path d="M36 62L44 50L52 58L58 52L64 62Z" fill="#B8112B" />
+    <rect x="30" y="74" width="30" height="4" fill="#121212" /><rect x="30" y="82" width="20" height="4" fill="#A39A8B" />
+    <rect x="30" y="92" width="36" height="12" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <text x="48" y="100.5" font-family="Inter, sans-serif" font-size="5.4" font-weight="800" fill="#121212" text-anchor="middle" textLength="30" lengthAdjust="spacingAndGlyphs">ADD TO CART</text>
+    <path d="M96 58H110L122 112H186L196 72H116" fill="none" stroke="#121212" stroke-width="4" {...R} />
+    <circle cx="132" cy="124" r="7" fill="#fff" stroke="#121212" stroke-width="3.5" />
+    <circle cx="176" cy="124" r="7" fill="#fff" stroke="#121212" stroke-width="3.5" />
+    <rect x="126" y="76" width="26" height="32" fill="#C9A27E" stroke="#121212" stroke-width="2.5" />
+    <path d="M126 86H152" fill="none" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="136" y="76" width="6" height="10" fill="#FAF7F2" />
+    <rect x="152" y="60" width="32" height="48" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <path d="M168 60V108" fill="none" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="152" y="78" width="32" height="4" fill="#121212" />
+    <rect x="140" y="46" width="22" height="22" fill="#B8112B" stroke="#121212" stroke-width="2.5" />
+    <path d="M151 46V68M140 57H162" fill="none" stroke="#fff" stroke-width="2" {...R} />
+    <rect x="2" y="2" width="216" height="146" fill="none" stroke="#121212" stroke-width="4" />
+  </svg>
+)}
+{id === "firm" && (
+  <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+    <rect width="220" height="150" fill="#F6E7B8" /><rect x="0" y="130" width="220" height="20" fill="#E9E1D2" />
+    <path d="M30 56L110 22L190 56Z" fill="#FAF7F2" stroke="#121212" stroke-width="2.5" {...R} />
+    <circle cx="110" cy="44" r="6" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <rect x="34" y="56" width="152" height="10" fill="#fff" stroke="#121212" stroke-width="2.5" />
+    {[46, 76, 106, 136, 166].map((x) => (
+      <>
+        <rect x={x} y="66" width="12" height="52" fill="#fff" stroke="#121212" stroke-width="2.5" />
+        <path d={`M${x + 4} 70V114M${x + 8} 70V114`} fill="none" stroke="#D8D0C2" stroke-width="1.5" {...R} />
+      </>
+    ))}
+    <rect x="30" y="118" width="160" height="8" fill="#fff" stroke="#121212" stroke-width="2.5" />
+    <rect x="24" y="126" width="172" height="6" fill="#fff" stroke="#121212" stroke-width="2.5" />
+    <path d="M110 76V112M96 112H124" fill="none" stroke="#121212" stroke-width="3" {...R} />
+    <path d="M88 82H132" fill="none" stroke="#FFC20E" stroke-width="3.5" {...R} />
+    <circle cx="110" cy="76" r="3.5" fill="#FFC20E" stroke="#121212" stroke-width="2" />
+    <path d="M88 82L82 96M88 82L94 96M132 82L126 96M132 82L138 96" fill="none" stroke="#121212" stroke-width="1.5" {...R} />
+    <path d="M80 96Q88 104 96 96Z" fill="#FFC20E" stroke="#121212" stroke-width="2" {...R} />
+    <path d="M124 96Q132 104 140 96Z" fill="#FFC20E" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="160" y="96" width="34" height="42" fill="#FAF7F2" stroke="#121212" stroke-width="2.5" />
+    <rect x="164" y="100" width="26" height="10" fill="#CFE3C8" stroke="#121212" stroke-width="2.5" />
+    {[114, 122, 130].flatMap((y) => [164, 173, 182].map((x) => <rect x={x} y={y} width="7" height="6" fill="#121212" />))}
+    <rect x="2" y="2" width="216" height="146" fill="none" stroke="#121212" stroke-width="4" />
+  </svg>
+)}
+{id === "agency" && (
+  <svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true">
+    <rect width="220" height="150" fill="#F6E7B8" />
+    <rect x="22" y="16" width="176" height="106" rx="6" fill="#121212" />
+    <rect x="28" y="22" width="164" height="92" fill="#1E1D1B" />
+    {tiles.map((t) => (
+      <>
+        <rect x={t.x} y={t.y} width="22" height="17" fill="#FAF7F2" />
+        <rect x={t.x} y={t.y} width="22" height="4" fill={t.top} />
+        <rect x={t.x + 3} y={t.y + 8} width="12" height="2.5" fill="#A39A8B" />
+        <rect x={t.x + 3} y={t.y + 12} width="8" height="2.5" fill="#A39A8B" />
+      </>
+    ))}
+    <path d="M96 122H124L130 136H90Z" fill="#4A4742" stroke="#121212" stroke-width="2" {...R} />
+    <rect x="76" y="136" width="68" height="5" fill="#121212" />
+    <rect x="150" y="96" width="56" height="30" fill="#FFC20E" stroke="#121212" stroke-width="2.5" />
+    <text x="178" y="116" font-family="Inter, sans-serif" font-size="14" font-weight="800" fill="#121212" text-anchor="middle">40 sites</text>
+    <rect x="2" y="2" width="216" height="146" fill="none" stroke="#121212" stroke-width="4" />
+  </svg>
+)}

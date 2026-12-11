@@ -8,6 +8,8 @@ import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, no
 // own content, then that page's overrides. A bad value is reported and skipped,
 // never published, and never affects another page.
 
+/** Product-page section types that hold the plans: Beacon's pricing and Waypoint's plans. */
+const PRICING_SECTIONS = new Set(["productPricing", "productPlans"]);
 /** Headings of a feature page's sections that list what the service includes. */
 /** The fields of those sections that hold the items (not chart labels such as months). */
 const INCLUDED_FIELDS = ["items", "rows", "tiles", "pairs", "steps", "cards"];
@@ -163,6 +165,23 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
       const grid = blocks.find((b) => b?._type === "featureGrid" && Array.isArray(b.items) && b.items.length);
       let offers = (grid?.items ?? []).map((x) => ({ name: toText(x?.title ?? "").trim(), description: toText(x?.description ?? "").trim() || undefined })).filter((x) => x.name);
       let catalogName = grid ? toText(grid.title ?? "").trim() : "";
+      // Product pages sell plans: each plan in the page's own pricing section is an offer, at the
+      // price the page shows. Any prefix ("Starts at $299") makes it a lowest price, and a period
+      // ("/month", "/year") makes it a price per that period. A plan with no price ("Talk to us") is
+      // offered with no price claimed. A price that is not a plain number is reported, never guessed.
+      const pricing = !offers.length && Array.isArray(doc.sections) ? doc.sections.find((x) => PRICING_SECTIONS.has(x?._type) && Array.isArray(x.plans)) : undefined;
+      if (pricing) {
+        offers = pricing.plans.filter(isObject).map((p, i) => {
+          const name = toText(p.name ?? "").trim();
+          const raw = typeof p.price === "string" ? p.price.trim() : p.price == null ? "" : String(p.price);
+          const price = /^\d+(\.\d{1,2})?$/.test(raw) ? raw : undefined;
+          if (raw && !price) report(`.sections[_key=="${pricing._key}"].plans[${i}].price`, `"${raw}" is not a plain number; the plan is marked up with no price`, "Type the amount only, such as 39 or 39.50. The page shows the dollar sign.");
+          const period = typeof p.pricePeriod === "string" ? p.pricePeriod : "";
+          const unit = /\b(mo|month)/i.test(period) ? "MON" : /\b(yr|year|annual)/i.test(period) ? "ANN" : undefined;
+          return { name, description: toText(p.summary ?? "").trim() || undefined, price, from: Boolean(price && filled(p.pricePrefix)), unit };
+        }).filter((x) => x.name);
+        catalogName = `${values.title} plans`;
+      }
       // Feature pages list what is included in their own sections ("What every Maryland business gets",
       // "Also included…"): titled items or plain lines. Figures (a title starting with a number) are stats, not offers.
       if (!offers.length && Array.isArray(doc.sections)) {
@@ -278,8 +297,11 @@ export function listsOf(pages, routes, parts, baseUrl) {
 }
 
 /** Everything. `stop` blocks a build; `report` lists pages that need attention. */
+/** The page types that have at least one page. */
+export const pageTypesOf = (pages) => new Set((Array.isArray(pages) ? pages : []).filter(isObject).map((p) => p._type));
+
 export function resolveAll({ site, pages, overrides, faqDocs, parts }, options = {}) {
-  const stop = validateSite(site, options);
+  const stop = validateSite(site, { ...options, pageTypes: pageTypesOf(pages) });
   if (stop.length) return { stop, report: [], pages: [] };
   pages = pages.filter(isObject);
   const { routes, refused } = pickPages(pages);

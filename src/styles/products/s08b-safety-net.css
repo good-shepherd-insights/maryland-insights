@@ -1,0 +1,23 @@
+/* The safety net (canvas: bp-07-a, last band). */
+.bp-safe { border-top:3px solid var(--ink); padding:calc(64 * var(--s)) var(--pad) calc(72 * var(--s)); }
+.bp .bp-safe-eyebrow { font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:600; padding-bottom:calc(16 * var(--s)); }
+.bp-safe h2 { max-width:calc(1000 * var(--s)); font-size:clamp(calc(38 * var(--s)),10vw,calc(60 * var(--s))); line-height:1; letter-spacing:-.035em; }
+.bp-safe-grid { display:grid; gap:calc(40 * var(--s)); margin-top:calc(40 * var(--s)); align-items:start; }
+.bp .bp-safe-list li { border-top:2px solid var(--ink); padding:calc(16 * var(--s)) 0 calc(20 * var(--s)); }
+.bp .bp-safe-list li:last-child { border-bottom:2px solid var(--ink); }
+.bp .bp-safe-t { margin-bottom:calc(6 * var(--s)); font-size:max(var(--text-body-min), calc(19 * var(--s))); font-weight:700; }
+.bp .bp-safe-b { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp-safe-side { display:flex; flex-direction:column; gap:calc(14 * var(--s)); }
+.bp-safe-side svg { width:100%; height:auto; }
+.bp .bp-safe-cap { border-top:1px solid #D8D2C8; padding-top:calc(12 * var(--s)); font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:1.5; color:var(--muted); }
+/* 66px tall as on the board: 60px plus the 3px border each side. */
+.bp .bp-safe-cta { align-self:start; display:inline-flex; align-items:center; justify-content:center; min-height:calc(66 * var(--s)); padding:0 calc(34 * var(--s)); margin-top:calc(18 * var(--s)); font:800 max(var(--text-body-min), calc(18 * var(--s)))/1.2 Inter,sans-serif; text-decoration:none; background:var(--gold); color:var(--ink); border:3px solid var(--ink); white-space:nowrap; transition:opacity .15s; }
+.bp-safe-cta:hover { opacity:.85; } .bp-safe-cta:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+
+@media (min-width:1024px) {
+  .bp-safe { padding:calc(88 * var(--s)) var(--pad) calc(96 * var(--s)); }
+  .bp-safe h2 { letter-spacing:-2.1px; }
+  .bp-safe-grid { grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:calc(64 * var(--s)); margin-top:calc(48 * var(--s)); }
+}
+/* The board's headings balance their lines. */
+.bp.bp-safe :where(h2,h3) { text-wrap:balance; }

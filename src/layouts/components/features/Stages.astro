@@ -3,23 +3,23 @@
 import Cta from "./Cta.astro";
 const { heading, stages = [], bandTitle, bandDetail, note, chartDescription, cta } = Astro.props;
 ---
-<section class="mi m-sec m-stages" style="padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi m-sec m-stages" style="padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
-    <h2 class="h2" style="max-width: 780px">{heading}</h2>
-    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: 56px; border: 2px solid #121212; border-left: 0">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+    <h2 class="h2" style="max-width: calc(780 * var(--s))">{heading}</h2>
+    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: calc(56 * var(--s)); border: 2px solid #121212; border-left: 0">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(220 * var(--s)), 1fr))">
         {stages.map((s: { title: string; detail: string }, i: number) => {
           const last = i === stages.length - 1;
           return (
-            <div style={`padding: 28px 24px 32px; border-left: 2px solid #121212;${last ? " background: #121212; color: #FFB612;" : ""} display: flex; flex-direction: column; justify-content: space-between; gap: 32px; min-height: 240px`}>
-              <p class="stat" style="font-size: clamp(32px, 3.4vw, 48px); line-height: 0.92">{s.title}</p>
+            <div style={`padding: calc(28 * var(--s)) calc(24 * var(--s)) calc(32 * var(--s)); border-left: 2px solid #121212;${last ? " background: #121212; color: #FFB612;" : ""} display: flex; flex-direction: column; justify-content: space-between; gap: calc(32 * var(--s)); min-height: calc(240 * var(--s))`}>
+              <p class="stat" style="font-size: clamp(calc(32 * var(--s)), 3.4vw, calc(48 * var(--s))); line-height: 0.92">{s.title}</p>
               <p class="small" style="font-weight: 600">{s.detail}</p>
             </div>
           );
         })}
       </div>
-      <div style="background: #FFB612; border-left: 2px solid #121212; border-top: 2px solid #121212; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline">
-        <p class="stat" style="font-size: clamp(24px, 2.6vw, 36px)">{bandTitle}</p>
+      <div style="background: #FFB612; border-left: 2px solid #121212; border-top: 2px solid #121212; padding: calc(18 * var(--s)) calc(24 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(8 * var(--s)) calc(32 * var(--s)); align-items: baseline">
+        <p class="stat" style="font-size: clamp(calc(24 * var(--s)), 2.6vw, calc(36 * var(--s)))">{bandTitle}</p>
         <p class="small" style="font-weight: 600">{bandDetail}</p>
       </div>
     </div>
@@ -36,7 +36,7 @@ const { heading, stages = [], bandTitle, bandDetail, note, chartDescription, cta
       </ol>
       <div class="m-tl__band"><p class="stat m-tl__bandtitle">{bandTitle}</p><p class="m-tl__detail">{bandDetail}</p></div>
     </div>
-    <div class="m-contents" style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between">
+    <div class="m-contents" style="margin-top: calc(40 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(20 * var(--s)) calc(40 * var(--s)); align-items: center; justify-content: space-between">
       <p class="body muted">{note}</p>
       <Cta cta={cta} class="m-last" />
     </div>

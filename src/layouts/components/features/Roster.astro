@@ -4,20 +4,20 @@ import Cta from "./Cta.astro";
 const { heading, topTitle, topDetail, clientLabel, clientCount = 8, bottomTitle, bottomDetail, chartDescription, cta } = Astro.props;
 const clients = Array.from({ length: clientCount });
 ---
-<section class="mi m-roster" style="padding: 96px 24px; background: #F6F0E5">
+<section class="mi m-roster" style="padding: calc(96 * var(--s)) calc(24 * var(--s)); background: #F6F0E5">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 760px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(760 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div role="img" aria-label={chartDescription} class="m-roster__diagram" style="margin-top: 56px; display: grid; gap: 10px">
-      <div class="m-roster__band" style="background: #121212; color: #F5F5F5; padding: 28px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><p class="stat m-roster__title" style="font-size: 44px">{topTitle}</p><p class="body" style="color: rgba(245,245,245,0.7)">{topDetail}</p></div>
-      <ul class="m-roster__clients" style={`display: grid; grid-template-columns: repeat(${clientCount}, minmax(0, 1fr)); gap: 10px`}>
+    <div role="img" aria-label={chartDescription} class="m-roster__diagram" style="margin-top: calc(56 * var(--s)); display: grid; gap: calc(10 * var(--s))">
+      <div class="m-roster__band" style="background: #121212; color: #F5F5F5; padding: calc(28 * var(--s)); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: calc(8 * var(--s))"><p class="stat m-roster__title" style="font-size:calc(44 * var(--s))">{topTitle}</p><p class="body" style="color: rgba(245,245,245,0.7)">{topDetail}</p></div>
+      <ul class="m-roster__clients" style={`display: grid; grid-template-columns: repeat(${clientCount}, minmax(0, 1fr)); gap: calc(10 * var(--s))`}>
         {clients.map(() => (
-          <li class="m-roster__client" style="border: 2px solid #121212; background: #FDFBF7; padding: 18px; min-height: 96px; display: flex; flex-direction: column; justify-content: space-between"><span aria-hidden="true" class="m-roster__dot" style="width: 14px; height: 14px; background: #FFB612"></span><span class="h4">{clientLabel}</span></li>
+          <li class="m-roster__client" style="border: 2px solid #121212; background: #FDFBF7; padding: calc(18 * var(--s)); min-height: calc(96 * var(--s)); display: flex; flex-direction: column; justify-content: space-between"><span aria-hidden="true" class="m-roster__dot" style="width: calc(14 * var(--s)); height: calc(14 * var(--s)); background: #FFB612"></span><span class="h4">{clientLabel}</span></li>
         ))}
       </ul>
-      <div class="m-roster__band" style="background: #FFB612; padding: 28px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><p class="stat m-roster__title" style="font-size: 44px">{bottomTitle}</p><p class="body">{bottomDetail}</p></div>
+      <div class="m-roster__band" style="background: #FFB612; padding: calc(28 * var(--s)); display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: calc(8 * var(--s))"><p class="stat m-roster__title" style="font-size:calc(44 * var(--s))">{bottomTitle}</p><p class="body">{bottomDetail}</p></div>
     </div>
   </div>
 </section>

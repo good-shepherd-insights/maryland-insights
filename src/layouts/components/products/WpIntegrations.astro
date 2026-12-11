@@ -1,0 +1,112 @@
+---
+// Waypoint integrations: the six connections, then one block per integration with its points and
+// Waypoint screens, ending with the Shopify setup steps (canvas: wp-int).
+import logoSearchConsole from "./art/wp-logo-search-console.svg?raw";
+import logoAnalytics from "./art/wp-logo-google-analytics.svg?raw";
+import logoChatgpt from "./art/wp-logo-chatgpt.svg?raw";
+import logoClaude from "./art/wp-logo-claude.svg?raw";
+import logoBing from "./art/wp-logo-bing.svg?raw";
+import logoShopify from "./art/wp-logo-shopify.svg?raw";
+import "@/styles/products/wp-s02-integrations.css";
+import { objects, strings } from "./props";
+
+const { _key, heading, lead, caption } = Astro.props;
+const tiles = objects(Astro.props.tiles);
+const blocks = objects(Astro.props.blocks);
+
+// Brand marks, keyed by the `icon` values in content.
+const LOGOS: Record<string, string> = {
+  "search-console": logoSearchConsole,
+  "google-analytics": logoAnalytics,
+  chatgpt: logoChatgpt,
+  claude: logoClaude,
+  bing: logoBing,
+  shopify: logoShopify,
+};
+const logo = (id: unknown) => (typeof id === "string" && Object.hasOwn(LOGOS, id) ? LOGOS[id] : "");
+const LAYOUTS = ["imageRight", "imageLeft", "wide", "steps"];
+const check = `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#121212"/><path d="M5.5 10.2l3 3 6-6.4" fill="none" stroke="#FFC20E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// On phones a screen with phoneMinWidth keeps at least that width and scrolls sideways inside its frame, so its text stays readable.
+const phoneW = (m: any) => (typeof m?.phoneMinWidth === "number" && m.phoneMinWidth > 0 ? m.phoneMinWidth : 0);
+const images = (v: unknown) => objects(v).filter((m) => typeof m.src === "string" && m.src);
+---
+<section class="bp bp-white wpi" data-section={_key}>
+  <div class="wpi-head">
+    <h2 class="wpi-h2">{heading}</h2>
+    {lead && <p class="wpi-lead">{lead}</p>}
+  </div>
+  {tiles.length > 0 && (
+    <ul class="wpi-tiles" role="list">
+      {tiles.map((t: { icon?: string; label?: string }) => (
+        <li class="wpi-tile">{logo(t.icon) && <Fragment set:html={logo(t.icon)} />}<span>{t.label}</span></li>
+      ))}
+    </ul>
+  )}
+  {blocks.map((b: any) => {
+    const layout = LAYOUTS.includes(b.layout) ? b.layout : "imageRight";
+    const icons = strings(b.icons).filter((id) => logo(id));
+    const points = objects(b.points);
+    const shots = images(b.images);
+    const steps = objects(b.steps);
+    const kicker = (b.kicker || icons.length > 0) && (
+      <p class={`wpi-kicker${icons.length > 1 ? " wpi-kicker-pair" : ""}`}>{icons.map((id) => <Fragment set:html={logo(id)} />)}{b.kicker}</p>
+    );
+    const list = points.length > 0 && (
+      <ul class="wpi-points" role="list">
+        {points.map((p: { title?: string; body?: string }) => (
+          <li><Fragment set:html={check} /><span class="wpi-point"><b>{p.title}</b>{p.body && <span>{p.body}</span>}</span></li>
+        ))}
+      </ul>
+    );
+    const frames = shots.map((m: { src: string; alt?: string; width?: number; height?: number; phoneMinWidth?: number }) => (
+      <div class:list={["wpi-frame", phoneW(m) && "wpi-frame-scroll"]} style={phoneW(m) ? `--phone-w:${phoneW(m)}px` : undefined}><img src={m.src} alt={m.alt ?? ""} width={m.width} height={m.height} loading="lazy" decoding="async" /></div>
+    ));
+    if (layout === "imageRight" || layout === "imageLeft") return (
+      <div class={`wpi-block wpi-split wpi-${layout}`}>
+        <div class="wpi-text">
+          {kicker}
+          <h3 class="wpi-h3">{b.title}</h3>
+          {b.body && <p class="wpi-body">{b.body}</p>}
+          {list && <div class="wpi-points-wrap">{list}</div>}
+        </div>
+        {frames.length > 0 && <div class="wpi-media">{frames}</div>}
+      </div>
+    );
+    if (layout === "wide") return (
+      <div class="wpi-block wpi-wide">
+        <div class="wpi-wide-top">
+          <div class="wpi-text">
+            {kicker}
+            <h3 class="wpi-h3">{b.title}</h3>
+            {b.body && <p class="wpi-body">{b.body}</p>}
+          </div>
+          {list && <div class="wpi-wide-list">{list}</div>}
+        </div>
+        {frames.length > 0 && <div class="wpi-wide-media">{frames}</div>}
+      </div>
+    );
+    return (
+      <div class="wpi-block wpi-steps-block">
+        <div class="wpi-steps-top">
+          <div class="wpi-text">
+            {kicker}
+            <h3 class="wpi-h3">{b.title}</h3>
+          </div>
+          {b.body && <p class="wpi-body">{b.body}</p>}
+        </div>
+        {steps.length > 0 && (
+          <ol class="wpi-steps" role="list">
+            {steps.map((s: { title?: string; body?: string }, i: number) => (
+              <li class="wpi-step">
+                <span class="wpi-step-n" aria-hidden="true">{i + 1}</span>
+                <h3 class="wpi-step-h">{s.title}</h3>
+                {s.body && <p class="wpi-step-b">{s.body}</p>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    );
+  })}
+  {caption && <p class="wpi-caption">{caption}</p>}
+</section>

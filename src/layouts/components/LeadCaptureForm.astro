@@ -465,7 +465,7 @@ const auditPlatformIcons = platforms;---
                 </div>
                 <ul class="lookup-profile-rows mt-6 border-t border-border"></ul>
                 <p class="mt-5 flex items-center gap-3 px-5 sm:px-7">
-                  <img src="/images/brand/official/google.svg" alt={ui?.googleAlt} width="272" height="92" class="h-[22px] w-auto" />
+                  <img src="/images/brand/official/google.svg" alt={ui?.googleAlt} width="272" height="92" class="h-[calc(22_*_var(--s))] w-auto" />
                   <a class="lookup-profile-maps text-xs text-text underline decoration-border underline-offset-2 transition hover:text-primary hover:decoration-primary" href="#" target="_blank" rel="noopener noreferrer nofollow" hidden>{ui?.viewOnMapsLabel}</a>
                 </p>
               </div>
@@ -1424,10 +1424,10 @@ const auditPlatformIcons = platforms;---
   section[data-query-loading] .lookup-loading { display: flex; }
   section[data-query-loading] .lead-layout { display: none; }
 
-  .lookup-loading-inner { width: min(100%, 720px); }
+  .lookup-loading-inner { width: min(100%, calc(720 * var(--s))); }
   .lookup-loading-progress {
     height: 3px;
-    margin: -1px 0 27px;
+    margin: -1px 0 calc(27 * var(--s));
     overflow: hidden;
     background: var(--color-border);
   }
@@ -1447,7 +1447,7 @@ const auditPlatformIcons = platforms;---
   .lookup-loading-dots { margin-left: 0.18em; }
   .lookup-loading-copy {
     max-width: 52ch;
-    margin: 20px 0 30px;
+    margin: calc(20 * var(--s)) 0 calc(30 * var(--s));
     font-size: 1.125rem;
     line-height: 1.5;
   }
@@ -1457,31 +1457,31 @@ const auditPlatformIcons = platforms;---
   }
   .lookup-loading-record-heading {
     display: flex;
-    height: 36px;
+    height: calc(36 * var(--s));
     align-items: center;
     border-bottom: 1px solid var(--color-border);
-    padding: 0 14px;
-    font-size: 10px;
+    padding: 0 calc(14 * var(--s));
+    font-size:max(var(--text-small-min), calc(10 * var(--s)));
     font-weight: 700;
     letter-spacing: 0.13em;
     text-transform: uppercase;
   }
   .lookup-loading-record-row {
     display: grid;
-    min-height: 42px;
-    grid-template-columns: 78px 1fr;
+    min-height: calc(42 * var(--s));
+    grid-template-columns: calc(78 * var(--s)) 1fr;
     align-items: center;
-    gap: 12px;
+    gap: calc(12 * var(--s));
     border-bottom: 1px solid var(--color-border);
-    padding: 0 14px;
+    padding: 0 calc(14 * var(--s));
     color: var(--color-text);
-    font-size: 12px;
+    font-size:max(var(--text-small-min), calc(12 * var(--s)));
     font-weight: 600;
   }
   .lookup-loading-record-row:last-child { border-bottom: 0; }
   .lookup-loading-bar {
     display: block;
-    height: 8px;
+    height: calc(8 * var(--s));
     background: #e4dfd8;
   }
   .lookup-loading-bar-name { width: 78%; }
@@ -1490,15 +1490,15 @@ const auditPlatformIcons = platforms;---
   .lookup-loading-foot {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 17px 0 0;
-    font-size: 12px;
+    gap: calc(8 * var(--s));
+    margin: calc(17 * var(--s)) 0 0;
+    font-size:max(var(--text-small-min), calc(12 * var(--s)));
     font-weight: 600;
   }
   .lookup-loading-foot span {
     display: inline-block;
-    width: 7px;
-    height: 7px;
+    width: calc(7 * var(--s));
+    height: calc(7 * var(--s));
     border-radius: 50%;
     background: var(--color-primary);
     box-shadow: 0 0 0 3px #f9e6d8;
@@ -1513,7 +1513,7 @@ const auditPlatformIcons = platforms;---
   .lookup-profile-logo-skeleton::after {
     content: "";
     position: absolute;
-    inset: 11px;
+    inset: calc(11 * var(--s));
     background: var(--color-light);
     animation: logo-skeleton 1.6s ease-in-out infinite;
   }
@@ -1532,7 +1532,7 @@ const auditPlatformIcons = platforms;---
   @keyframes lead-title-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(calc(4 * var(--s)));
     }
     to {
       opacity: 1;
@@ -1576,7 +1576,7 @@ const auditPlatformIcons = platforms;---
   @keyframes lead-profile-view-in {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(calc(14 * var(--s)));
       clip-path: inset(0 0 12% 0);
     }
     to {
@@ -1593,7 +1593,7 @@ const auditPlatformIcons = platforms;---
     }
     to {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateY(calc(-6 * var(--s)));
     }
   }
 
@@ -1733,7 +1733,7 @@ const auditPlatformIcons = platforms;---
 
   @media (min-width: 1024px) {
     .lead-layout {
-      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, calc(560 * var(--s))) minmax(0, 1fr);
       grid-template-areas:
         "desc desc"
         "form rest";

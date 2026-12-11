@@ -260,6 +260,17 @@ export async function getFeaturePageSlugs(): Promise<string[]> {
   return slugsOf("featurePage");
 }
 
+export async function getProductPageSlugs(): Promise<string[]> {
+  return slugsOf("productPage");
+}
+
+export async function getProductPage(slug: string) {
+  return sanityClient.fetch(
+    `*[_type == "productPage" && _id == $id][0]`,
+    { id: (await idOf("productPage", slug)) ?? "" },
+  );
+}
+
 export async function getFeaturePage(slug: string) {
   return sanityClient.fetch(
     `*[_type == "featurePage" && _id == $id][0]`,

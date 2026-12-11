@@ -1,0 +1,17 @@
+---
+// A brand mark in a square white tile, as drawn on the canvas boards. `id` is a key of BRAND_ICONS.
+import { BRAND_ICONS } from "./brandIcons";
+interface Props { id: string; size?: 26 | 52 }
+const { id, size = 26 } = Astro.props;
+const icon = Object.hasOwn(BRAND_ICONS, id) ? BRAND_ICONS[id] : undefined;
+const big = size === 52;
+const end = size - 1;
+---
+{icon && (
+  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={icon.label} style="flex:none;display:block">
+    <path d={`M1 1H${end}V${end}H1Z`} fill="#fff" stroke="#121212" stroke-width="2" stroke-linejoin="miter" />
+    {icon.d
+      ? <g transform={big ? "translate(10.0 10.0) scale(1.3333)" : "translate(5.3 5.3) scale(0.6400)"}><path d={icon.d} fill={icon.fill} /></g>
+      : <text x={size / 2} y={icon.text === "WPT" ? 15.3 : 16.4} text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size={icon.text === "WPT" ? 6.5 : 9.5} fill={icon.fill}>{icon.text}</text>}
+  </svg>
+)}

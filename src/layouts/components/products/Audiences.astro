@@ -1,0 +1,50 @@
+---
+// Who it is for: Maryland industries chart and six example businesses (canvas: bp-06-c).
+import "@/styles/products/s07-audiences.css";
+import AudienceArt from "./art/AudienceArt.astro";
+import { objects, strings } from "./props";
+const { _key, eyebrow, heading, lead, chart, problemLabel, solutionLabel, note } = Astro.props;
+const cards = objects(Astro.props.cards);
+const bars = objects(chart?.bars);
+const max = Math.max(1, ...bars.map((b: any) => Number(b?.value) || 0));
+const TONES = new Set(["cream", "gold", "white", "red", "sand", "dark"]);
+---
+<section class="bp bp-white bp-aud" data-section={_key}>
+  <div class="bp-aud-top">
+    <div class="bp-aud-intro">
+      {eyebrow && <p class="bp-aud-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+      {lead && <p class="bp-aud-lead">{lead}</p>}
+    </div>
+    {bars.length > 0 && (
+      <figure class="bp-aud-chart">
+        {chart?.title && <figcaption class="bp-aud-chart-t">{chart.title}</figcaption>}
+        <ol role="list">
+          {bars.map((b: any, i: number) => (
+            <li>
+              <span class="bp-aud-bar-l">{b.label}</span>
+              <span class="bp-aud-bar-row">
+                <i class={i === 0 ? "on" : undefined} style={`--w:${(Number(b.value) || 0) / max}`} aria-hidden="true"></i>
+                <b>{b.display}</b>
+              </span>
+            </li>
+          ))}
+        </ol>
+        {chart?.source && <p class="bp-aud-chart-s">{chart.source}</p>}
+      </figure>
+    )}
+  </div>
+  <div class="bp-aud-cards">
+    {cards.map((c: any) => (
+      <article class={`bp-aud-card bp-aud-${TONES.has(c.tone) ? c.tone : "cream"}`}>
+        <div class="bp-aud-art"><AudienceArt id={c.art} /></div>
+        <p class="bp-aud-place">{c.place}</p>
+        <h3>{c.heading}</h3>
+        <p class="bp-aud-p"><strong>{problemLabel}</strong> {c.problem}</p>
+        <p class="bp-aud-p"><strong>{solutionLabel}</strong> {c.solution}</p>
+        {strings(c.tags).length > 0 && <ul class="bp-aud-tags" role="list">{strings(c.tags).map((t: string) => <li>{t}</li>)}</ul>}
+      </article>
+    ))}
+  </div>
+  {note && <p class="bp-aud-note">{note}</p>}
+</section>
