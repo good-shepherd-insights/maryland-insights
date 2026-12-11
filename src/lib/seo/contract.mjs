@@ -5,7 +5,7 @@
 // Three layers, all in Sanity:
 //   1. seo-site        one document: organization, robots.txt, defaults per page type
 //   2. the page itself its own title, description, dates, image and FAQ
-//   3. seo-<page id>   optional overrides for one page
+//   3. seo-<page id>   overrides for one page; required for the types in REQUIRED_SEO
 // SEO lives outside page documents, so publishing a page draft cannot erase it.
 //
 // Plain JavaScript so Astro, Vitest and node scripts share one copy.
@@ -38,6 +38,13 @@ export const ROUTES = {
   blogPost: "/blog/{slug}",
   legalPage: "/{slug}",
 };
+/**
+ * Page types whose own SEO document (seo-<page id>) is required, with the fields it must hold.
+ * There is no fallback to the type's template for these fields: a page without them is kept out
+ * of search (noindex, no JSON-LD, not in the sitemap) and reported. The Studio also refuses to
+ * publish such a page.
+ */
+export const REQUIRED_SEO = { blogPost: ["title", "description"] };
 /** Lengths search results show in full. Anything outside is reported for every page, template or override. */
 export const TITLE_LIMIT = 60;
 export const DESCRIPTION_RANGE = [70, 160];
@@ -97,7 +104,7 @@ export const JSON_LD_ITEMS = {
     required: ["serviceType"],
   },
   schemaArticle: {
-    description: "A blog post. Headline, image, author and dates come from the post. A byline matching the organization's name uses the organization; any other is a person.",
+    description: "A blog post. Headline, image, author and dates come from the post. The author is the post's author document: a person is named with their profile page, the company is the organization. The update date is the post's own Date updated, else its publish date; saving a post never changes it.",
     fields: { enabled, image: { type: "path", description: "Leave empty to use the post's main image." } },
     required: [],
   },
@@ -126,16 +133,16 @@ export const JSON_LD_ITEMS = {
   },
 };
 
-/** One page's overrides: the seo-<page id> document. Everything is optional. */
+/** One page's overrides: the seo-<page id> document. Optional, except what REQUIRED_SEO lists. */
 export const PAGE_FIELDS = {
   title: {
     type: "string", min: 10, max: 80,
-    description: "The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Leave empty to use the page type's template.",
+    description: "The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Required for blog posts. On other pages, leave empty to use the page type's template.",
     example: "Local SEO for Maryland Businesses | Maryland Insights",
   },
   description: {
     type: "text", min: 50, max: 160,
-    description: "The search-result summary, in one or two plain sentences. Must be unique. This is not the visible intro. Leave empty to use the start of the page's own description.",
+    description: "The search-result summary, in one or two plain sentences. Must be unique. This is not the visible intro. Required for blog posts. On other pages, leave empty to use the start of the page's own description.",
   },
   canonical: { type: "url", description: "Leave empty. Fill only when this page duplicates another page here that should rank instead." },
   noindex: { type: "boolean", description: "On keeps the page out of search engines and the sitemap. Leave empty for normal pages." },
@@ -193,7 +200,8 @@ export const SITE_ID = "seo-site";
 export const overrideId = (pageId) => `seo-${pageId}`;
 
 const types = JSON.stringify(Object.keys(ROUTES));
-const page = `{..., "header_": header->{title, description}, "hero_": hero->{title, "description": content}}`;
+// author_ is a blog post's author document; older posts hold the author inline in author.
+const page = `{..., "header_": header->{title, description}, "hero_": hero->{title, "description": content}, "author_": author->{name, kind, url, jobTitle, sameAs}}`;
 const site = `{
   "seo": *[_id == "${SITE_ID}"][0],
   ...*[_type == "siteSettings"][0]{seoUrl, business, "socialLinks": socialLinks[].url}

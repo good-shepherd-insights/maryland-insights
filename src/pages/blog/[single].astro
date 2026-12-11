@@ -31,16 +31,25 @@ const doc = await getBlogPost(slug);
 const settings = await getSiteSettings();
 const partner = await getPartnerCta();
 const settingsUi = settings?.ui ?? {};
-const ui = doc?.ui?.blogSingle ?? {};
-const shareUi = doc?.ui?.share;
-const authorUi = { ...doc?.ui?.authorByline, badgeUpdatedLabel: doc?.ui?.authorByline?.updatedLabel };
+// Labels shared by every post, from the blog page (older posts carried their own copy).
+const postUi = doc?.postUi ?? {};
+const ui = postUi.blogSingle ?? {};
+const shareUi = postUi.share;
+const authorUi = { ...postUi.authorByline, badgeUpdatedLabel: postUi.authorByline?.updatedLabel };
 
 const title = doc?.title;
 const bodyHtml = renderPortableText(doc?.body);
 const headings = extractHeadings(doc?.body);
 
 const blogData = {
-  author: doc?.author ? { name: doc.author.name, image: doc.author.image } : undefined,
+  author: doc?.author?.name
+    ? {
+        name: doc.author.name,
+        url: doc.author.url,
+        // The company as author shows the site logo when it has no picture of its own.
+        image: doc.author.image ?? (doc.author.kind === "organization" ? settings.logo : undefined),
+      }
+    : undefined,
   date: doc?.datePublished,
   lastmod: doc?.dateModified,
 };
@@ -83,7 +92,6 @@ const asText = (value: unknown) => (value instanceof Date ? value.toISOString() 
   date_published={doc?.datePublished ? new Date(doc.datePublished).toISOString() : undefined}
   date_modified={dateModifiedRaw ? new Date(dateModifiedRaw).toISOString() : undefined}
   author_name={doc?.author?.name}
-  author_twitter={doc?.author?.twitter}
   article_tags={(doc?.categories ?? []).map((c: any) => c.title)}
   article_section={doc?.categories?.[0]?.title}
 >
@@ -92,7 +100,7 @@ const asText = (value: unknown) => (value instanceof Date ? value.toISOString() 
       <div class="hp-gold"><div class="hp-in"><h1 set:text={title} /></div></div>
       <div class="hp-in bp-meta">
         {blogData.author?.image && <ImageMod src={blogData.author.image} alt={blogData.author.name} height={48} width={48} />}
-        <p><span>{authorUi.writtenByLabel}</span> <strong>{blogData.author?.name}</strong></p>
+        <p><span>{authorUi.writtenByLabel}</span> <strong>{blogData.author?.url ? <a href={blogData.author.url} rel="author">{blogData.author.name}</a> : blogData.author?.name}</strong></p>
         {blogData.date && <UpdatedDateBadge dateModified={asText(blogData.lastmod || blogData.date)} datePublished={asText(blogData.date)} variant="badge" label={authorUi.badgeUpdatedLabel} locale={settings.locale} ui={authorUi} />}
       </div>
     </section>

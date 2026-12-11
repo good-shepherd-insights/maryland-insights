@@ -1,6 +1,6 @@
 import { buildHead } from "./graph.mjs";
 import { ARCHIVED, pickPages } from "./pages.mjs";
-import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
+import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
 import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
 
@@ -51,6 +51,25 @@ function source(doc, toText) {
     image: imageAddress(doc.image),
   };
 }
+const https = (v) => {
+  if (typeof v !== "string") return undefined;
+  try { const u = new URL(v.trim()); return u.protocol === "https:" ? u.href : undefined; } catch { return undefined; }
+};
+/**
+ * A blog post's author as a person, or undefined when the company wrote it (the graph then names
+ * the organization). Reads the author document, or the older inline author.
+ */
+function articleAuthor(doc, site, report) {
+  const who = isObject(doc.author_) ? doc.author_ : isObject(doc.author) ? doc.author : undefined;
+  const name = filled(who?.name) ? who.name.trim() : undefined;
+  if (!name || who.kind === "organization" || name === site.seo.organization.name.trim()) return undefined;
+  const url = https(who.url);
+  if (who.url && !url) report(".author", "has a profile page that is not an https address; it is left out", "Give the author's profile page as a full https address.");
+  else if (!url) report(".author", "has no profile page", "Give the author a profile page, such as a bio page on this site. Google uses it to tell authors apart.");
+  const sameAs = Array.isArray(who.sameAs) ? who.sameAs.map(https).filter(Boolean) : [];
+  return { name, url, jobTitle: filled(who.jobTitle) ? who.jobTitle.trim() : undefined, sameAs: sameAs.length ? sameAs : undefined };
+}
+
 /** Fill a template; undefined if a value it needs is missing. */
 const fill = (template, values) => {
   let ok = true;
@@ -63,6 +82,19 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   const problems = [];
   const report = (path, message, help) => problems.push({ path: `${doc._id}${path}`, message, help });
   const route = routeOf(doc);
+
+  // Types in REQUIRED_SEO take exactly those fields from their SEO record and nothing else: the
+  // page is its own canonical and is indexed, share tags and the card come from its title,
+  // description and cover, its dates are the ones it shows, and its structured data is the
+  // type's own. Anything else set on the record is reported and ignored.
+  const only = REQUIRED_SEO[doc._type];
+  if (only && override) {
+    const set = (v) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0);
+    for (const name of Object.keys(PAGE_FIELDS)) {
+      if (!only.includes(name) && set(override[name])) problems.push({ path: `${overrideId(doc._id)}.${name}`, message: `is not used on a ${doc._type}; clear it`, help: `A ${doc._type} takes only its ${only.join(" and ")} from its SEO record.` });
+    }
+    override = Object.fromEntries(Object.entries(override).filter(([name]) => !(name in PAGE_FIELDS) || only.includes(name)));
+  }
 
   // Keep only override values that pass their rules.
   const own = {};
@@ -88,13 +120,17 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     values.image = undefined;
   }
   const usable = (v) => (filled(v) && !PLACEHOLDER.test(v.slice(0, 500)) ? v : undefined);
-  const title = own.title ?? usable(fill(defaults.title, values));
-  const rawDescription = own.description ?? usable(fill(defaults.description, values));
+  // Types in REQUIRED_SEO take these fields only from their own SEO document: no template fallback.
+  const needs = REQUIRED_SEO[doc._type] ?? [];
+  const missing = needs.filter((name) => own[name] === undefined);
+  if (missing.length) report("", `needs its SEO record ${overrideId(doc._id)} with a valid ${missing.join(" and ")}; kept out of search until then`, `Required for every ${doc._type}: in the Studio, open Page SEO, Blog posts, this post, fill in the ${missing.join(" and ")} and publish it.`);
+  const title = own.title ?? (needs.includes("title") ? undefined : usable(fill(defaults.title, values)));
+  const rawDescription = own.description ?? (needs.includes("description") ? undefined : usable(fill(defaults.description, values)));
   const description = rawDescription && (own.description ?? clip(rawDescription));
-  if (!title) report("", "has no usable title", "Give the page a title, or an override.");
+  if (!title && !missing.includes("title")) report("", "has no usable title", "Give the page a title, or an override.");
   if (title && title.length > TITLE_LIMIT) report(".title", `is ${title.length} characters ("${title}"); keep it to ${TITLE_LIMIT}`, PAGE_FIELDS.title.description);
   if (description && (description.length < DESCRIPTION_RANGE[0] || description.length > DESCRIPTION_RANGE[1])) report(".description", `is ${description.length} characters; aim for ${DESCRIPTION_RANGE.join(" to ")}`, PAGE_FIELDS.description.description);
-  if (!description) report("", "has no usable description", "Give the page a description, or an override.");
+  if (!description && !missing.includes("description")) report("", "has no usable description", "Give the page a description, or an override.");
 
   if (own.canonical) {
     const url = new URL(own.canonical);
@@ -104,12 +140,20 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     if (bad) { report(".canonical", bad, PAGE_FIELDS.canonical.description); delete own.canonical; }
   }
 
-  // Dates: what the page shows wins.
-  const published = day(doc.date) ?? day(doc.datePublished);
+  // Dates: what the page shows wins. datePublished is the field; date is an older copy of it.
+  const published = day(doc.datePublished) ?? day(doc.date);
   const shown = day(doc.dateModified) ?? day(doc.lastUpdated);
-  // Without a date on the page or an override, the date the page's own content last changed in Sanity.
-  let modified = shown ?? own.dateModified ?? day(lastmod);
-  if (shown && own.dateModified && shown !== own.dateModified) report(".dateModified", `override differs from the date on the page (${shown}); the page's date is used`, PAGE_FIELDS.dateModified.description);
+  let modified;
+  if (published) {
+    // A dated page (a blog post) shows its dates to readers, so the markup and the sitemap use the
+    // same ones: its own update date, else its publish date. A save in Sanity is not an update, and
+    // its SEO record has no date (see REQUIRED_SEO above), so the two can never disagree.
+    modified = shown ?? (published > today ? undefined : published);
+  } else {
+    // Any other page: the date on the page, an override, or when its own content last changed in Sanity.
+    modified = shown ?? own.dateModified ?? day(lastmod);
+    if (shown && own.dateModified && shown !== own.dateModified) report(".dateModified", `override differs from the date on the page (${shown}); the page's date is used`, PAGE_FIELDS.dateModified.description);
+  }
   if (modified && modified > today) { report(".dateModified", "is in the future", PAGE_FIELDS.dateModified.description); modified = undefined; }
   if (modified && published && modified < published) { report(".dateModified", "is before the publish date", PAGE_FIELDS.dateModified.description); modified = undefined; }
 
@@ -183,8 +227,7 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
       if (!values.title) { skip("needs the post's title"); continue; }
       if (!published) { skip("needs the post's publish date"); continue; }
       if (published > today) { skip("the post's publish date is in the future"); continue; }
-      const byline = filled(doc.author?.name) ? doc.author.name.trim() : undefined;
-      items.push({ ...item, headline: values.title, image: item.image || values.image, author: byline && byline !== site.seo.organization.name.trim() ? byline : undefined });
+      items.push({ ...item, headline: values.title, image: item.image || values.image, author: articleAuthor(doc, site, report) });
     } else if (item._type === "schemaWebApplication") {
       if (!values.title) { skip("needs the page's title"); continue; }
       items.push({ ...item, name: values.title });
@@ -268,7 +311,7 @@ export function listsOf(pages, routes, parts, baseUrl) {
         .filter((d) => title(d) && !(typeof d.link === "string" && ARCHIVED.has(d.link.toLowerCase())))
         .map((d) => ({ name: title(d), url: typeof d.link === "string" && d.link ? abs(d.link) : undefined }));
     } else if (doc._type === "blogPage") {
-      const date = (p) => day(p.date) ?? day(p.datePublished) ?? "";
+      const date = (p) => day(p.datePublished) ?? day(p.date) ?? "";
       items = pages.filter((p) => p._type === "blogPost" && routes.has(p._id) && title(p)).sort((a, b) => date(b).localeCompare(date(a)))
         .map((p) => ({ name: title(p), url: abs(routes.get(p._id)) }));
     }
@@ -298,7 +341,7 @@ export function resolveAll({ site, pages, overrides, faqDocs, parts }, options =
   }
   report.push(...resolved.flatMap((r) => r.problems));
   const ids = new Set(pages.map((p) => overrideId(p._id)));
-  for (const o of overrides.filter(isObject)) if (!ids.has(o._id)) report.push({ path: o._id, message: "belongs to no published page", help: "Its _id must be seo-<page id>." });
+  for (const o of overrides.filter(isObject)) if (!ids.has(o._id)) report.push({ path: o._id, message: "belongs to no published page", help: "Its _id must be seo-<page id>. A blog post's record is published before the post, so this is expected until the post is published." });
   for (const field of ["title", "description"]) {
     const first = new Map();
     for (const r of resolved) {

@@ -67,7 +67,7 @@ export function buildHead({ seo, route }, site) {
     schemaArticle: (i) => ({
       "@type": "BlogPosting", "@id": `${url}#article`, headline: i.headline, description: seo.description, image: i.image ? articleImages(abs(i.image)) : undefined, url,
       datePublished: seo.datePublished, dateModified: seo.dateModified ?? seo.datePublished, inLanguage: lang,
-      author: i.author ? { "@type": "Person", name: i.author } : { "@id": orgId }, publisher: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
+      author: i.author ? { "@type": "Person", ...i.author } : { "@id": orgId }, publisher: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
     }),
     schemaWebApplication: (i) => ({
       "@type": "WebApplication", "@id": `${url}#app`, name: i.name, description: seo.description, url, applicationCategory: i.applicationCategory,
@@ -110,7 +110,8 @@ export const serializeGraph = (graph) => JSON.stringify({ "@context": "https://s
 /** Sitemap entries by URL: which pages to leave out, and when each last changed. */
 export const sitemapEntries = (pages, baseUrl) => new Map(pages.filter((p) => p.route).map((p) => [
   new URL(p.route, `${baseUrl}/`).toString().replace(/\/$/, ""),
-  { exclude: p.seo.noindex || Boolean(p.seo.canonical), lastmod: p.lastmod },
+  // A dated page (a blog post) lists its own update date; a save in Sanity is not an update.
+  { exclude: p.seo.noindex || Boolean(p.seo.canonical), lastmod: p.seo.datePublished ? p.seo.dateModified ?? p.seo.datePublished : p.lastmod },
 ]));
 
 /**

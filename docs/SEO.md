@@ -7,13 +7,15 @@ Sanity holds every page's meta tags and JSON-LD facts. Site code only maps them 
 |---|---|---|
 | Site | `seo-site` | Organization, robots.txt, 404 meta and defaults for every page type |
 | Page | the page itself | Its title, description, image, dates, author and FAQ |
-| Override | `seo-<page id>` | Optional. Anything one page needs to differ on |
+| Override | `seo-<page id>` | Required for `blogPost` (title and description). Optional for other pages: anything one page needs to differ on |
 
 SEO sits outside page documents, so publishing an old page draft cannot erase it.
 
 ## Adding a page
 
-Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `blogPost`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
+Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
+
+`blogPost` is different: publish its `seo-<page id>` record with title and description first (Studio: Page SEO, Blog posts). These fields have no fallback to the type's template. The Studio will not publish the post without the record, and the site keeps a post without one out of search. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
 
 ## What happens when data is wrong
 
@@ -21,6 +23,7 @@ Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `
 |---|---|
 | Site-wide data (`seo-site`, business, social links) | The build stops. Pages rendered per request stay up with their own title and no JSON-LD |
 | A page with no usable title or description | That page is noindex, has no JSON-LD and is not in the sitemap. Others are unaffected |
+| A `blogPost` with no published `seo-<page id>` record, or one without a valid title and description | The same: noindex, no JSON-LD, not in the sitemap, and reported. Others are unaffected |
 | A page with a missing, invalid or already used address | It is not published. Fixed pages always keep theirs; otherwise the older page does |
 | A block too incomplete to render | It is left out. Others are unaffected |
 | A page too broken to render at all | Its address shows the not-found page, noindex, not in the sitemap |
@@ -81,8 +84,8 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
-| `title` | string | optional; 10 to 80 characters | The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Leave empty to use the page type's template. Example: `Local SEO for Maryland Businesses | Maryland Insights` |
-| `description` | text | optional; 50 to 160 characters | The search-result summary, in one or two plain sentences. Must be unique. This is not the visible intro. Leave empty to use the start of the page's own description. |
+| `title` | string | optional; 10 to 80 characters | The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Required for blog posts. On other pages, leave empty to use the page type's template. Example: `Local SEO for Maryland Businesses | Maryland Insights` |
+| `description` | text | optional; 50 to 160 characters | The search-result summary, in one or two plain sentences. Must be unique. This is not the visible intro. Required for blog posts. On other pages, leave empty to use the start of the page's own description. |
 | `canonical` | url | optional | Leave empty. Fill only when this page duplicates another page here that should rank instead. |
 | `noindex` | boolean | optional | On keeps the page out of search engines and the sitemap. Leave empty for normal pages. |
 | `ogTitle` | string | optional; 10 to 90 characters | Title on shared links. Leave empty to use the title. |
@@ -129,7 +132,7 @@ A service this page sells. Name and description come from the page; the provider
 
 ### `schemaArticle`
 
-A blog post. Headline, image, author and dates come from the post. A byline matching the organization's name uses the organization; any other is a person.
+A blog post. Headline, image, author and dates come from the post. The author is the post's author document: a person is named with their profile page, the company is the organization. The update date is the post's own Date updated, else its publish date; saving a post never changes it.
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
