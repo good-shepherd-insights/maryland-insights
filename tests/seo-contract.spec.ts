@@ -127,6 +127,19 @@ describe("a blog post needs its own SEO record", () => {
     expect(head.graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ headline: "Page brand-new", description, datePublished: "2026-11-01" });
     expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["BreadcrumbList", "FAQPage"]));
   });
+  it("takes only its title and description from the record: the other seven fields are reported and ignored", () => {
+    const description = "A plain summary written for search results, long enough to pass the length rules.";
+    const own = { title: "A new post's own SEO title", description };
+    const clean = run((w) => { fresh(w); override(id, own)(w); });
+    const extra = { canonical: "https://site.test/blog", noindex: true, ogTitle: "Another share title", ogDescription: text("Another share"), ogImage: "/images/other.png", dateModified: "2026-11-02", jsonLd: [{ _key: "a", _type: "schemaFaq", enabled: false }] };
+    const dirty = run((w) => { fresh(w); override(id, { ...own, ...extra })(w); });
+    expect(buildHead(find(dirty, id), dirty.w.site)).toEqual(buildHead(find(clean, id), clean.w.site));
+    expect(buildHead(find(dirty, id), dirty.w.site)).toMatchObject({ canonical: "https://site.test/blog/brand-new", noindex: false, ogTitle: own.title, ogDescription: description, ogImage: undefined });
+    for (const name of Object.keys(extra)) expect(lines(dirty.report)).toMatch(new RegExp(`seo-blogPost-brand-new\\.${name} is not used on a blogPost; clear it`));
+    // Other page types still take them.
+    const svcHead = buildHead(find(run(override(svc, { ogTitle: "Service share title" })), svc), clean.w.site);
+    expect(svcHead.ogTitle).toBe("Service share title");
+  });
   it("other page types still fall back to their template", () => {
     const r = run((w) => w.pages.push(page("servicePage", "brand-new")));
     expect(buildHead(find(r, "servicePage-brand-new"), r.w.site)).toMatchObject({ title: "Page brand-new | Site", noindex: false });
@@ -240,7 +253,7 @@ describe("pages", () => {
   const change = (id: string, fields: any) => (w: any) => Object.assign(w.pages.find((p: any) => p._id === id), fields);
   it("post dates: the page's own date wins", () => {
     const r = run((w) => { change(post, { dateModified: "2026-05-01" })(w); override(post, { dateModified: "2026-06-01" })(w); });
-    expect(lines(r.report)).toMatch(/differs from the date on the page/);
+    expect(lines(r.report)).toMatch(/seo-blogPost-blogpost-one\.dateModified is not used on a blogPost/);
     expect(buildHead(find(r, post), r.w.site).graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ datePublished: "2026-04-13", dateModified: "2026-05-01" });
   });
   it.each([["no date", { date: null }, /publish date/], ["future date", { date: "2027-01-01" }, /future/]])("post with %s has no article markup", (_n, f, m) => { const r = run(change(post, f)); expect(lines(r.report)).toMatch(m); expect(types(r, post)).not.toContain("BlogPosting"); });
@@ -268,7 +281,7 @@ describe("pages", () => {
     expect(buildHead(find(moved, post), moved.w.site).graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ datePublished: "2026-04-13", dateModified: "2026-06-02" });
     expect(sitemapEntries(moved.pages, "https://site.test").get("https://site.test/blog/blogpost-one")!.lastmod).toBe("2026-06-02");
     const record = run((w) => { change(post, { dateModified: undefined })(w); override(post, { dateModified: "2026-06-01" })(w); });
-    expect(lines(record.report)).toMatch(/not used on a post/);
+    expect(lines(record.report)).toMatch(/dateModified is not used on a blogPost/);
     expect(buildHead(find(record, post), record.w.site).graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ dateModified: "2026-04-13" });
     const ahead = run(change(post, { date: undefined, datePublished: "2026-12-30" }));
     expect(lines(ahead.report)).not.toMatch(/dateModified/);

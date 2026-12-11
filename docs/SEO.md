@@ -15,7 +15,7 @@ SEO sits outside page documents, so publishing an old page draft cannot erase it
 
 Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
 
-`blogPost` is different: publish its `seo-<page id>` record with title and description first (Studio: Page SEO, Blog posts). These fields have no fallback to the type's template. The Studio will not publish the post without the record, and the site keeps a post without one out of search.
+`blogPost` is different: publish its `seo-<page id>` record with title and description first (Studio: Page SEO, Blog posts). These fields have no fallback to the type's template. The Studio will not publish the post without the record, and the site keeps a post without one out of search. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
 
 ## What happens when data is wrong
 

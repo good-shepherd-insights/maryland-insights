@@ -83,6 +83,19 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   const report = (path, message, help) => problems.push({ path: `${doc._id}${path}`, message, help });
   const route = routeOf(doc);
 
+  // Types in REQUIRED_SEO take exactly those fields from their SEO record and nothing else: the
+  // page is its own canonical and is indexed, share tags and the card come from its title,
+  // description and cover, its dates are the ones it shows, and its structured data is the
+  // type's own. Anything else set on the record is reported and ignored.
+  const only = REQUIRED_SEO[doc._type];
+  if (only && override) {
+    const set = (v) => v != null && v !== "" && !(Array.isArray(v) && v.length === 0);
+    for (const name of Object.keys(PAGE_FIELDS)) {
+      if (!only.includes(name) && set(override[name])) problems.push({ path: `${overrideId(doc._id)}.${name}`, message: `is not used on a ${doc._type}; clear it`, help: `A ${doc._type} takes only its ${only.join(" and ")} from its SEO record.` });
+    }
+    override = Object.fromEntries(Object.entries(override).filter(([name]) => !(name in PAGE_FIELDS) || only.includes(name)));
+  }
+
   // Keep only override values that pass their rules.
   const own = {};
   for (const [name, field] of Object.entries(PAGE_FIELDS)) {
@@ -134,9 +147,8 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   if (published) {
     // A dated page (a blog post) shows its dates to readers, so the markup and the sitemap use the
     // same ones: its own update date, else its publish date. A save in Sanity is not an update, and
-    // the SEO record's date is not used, so the two can never disagree.
+    // its SEO record has no date (see REQUIRED_SEO above), so the two can never disagree.
     modified = shown ?? (published > today ? undefined : published);
-    if (own.dateModified && own.dateModified !== modified) report(".dateModified", shown ? `override differs from the date on the page (${shown}); the page's date is used` : "is not used on a post; set the post's own Date updated instead", PAGE_FIELDS.dateModified.description);
   } else {
     // Any other page: the date on the page, an override, or when its own content last changed in Sanity.
     modified = shown ?? own.dateModified ?? day(lastmod);

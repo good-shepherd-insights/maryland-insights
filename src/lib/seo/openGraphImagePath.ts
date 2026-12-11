@@ -2,10 +2,12 @@ declare const __CARD_BUILD__: string;
 
 type CardText = { graph?: any[] };
 
-/** The picture a blog post's card shows. */
+/** The address of the picture a blog post's card shows: the article's first (16:9) cover image. */
 export const cardPicture = (seo: CardText): string | undefined => {
   const image = seo.graph?.find((n) => n?.["@type"] === "BlogPosting")?.image;
-  return Array.isArray(image) ? image[0] : image;
+  const first = Array.isArray(image) ? image[0] : image;
+  // The article lists ImageObjects; the card loads the address.
+  return typeof first === "string" ? first : typeof first?.url === "string" ? first.url : undefined;
 };
 
 /**
