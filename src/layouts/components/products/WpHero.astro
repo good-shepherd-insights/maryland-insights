@@ -60,9 +60,9 @@ const BLIPS = [[28.098, 34.664], [27.571, 67.523], [70.389, 34.07], [73.788, 68.
       ))}
       {next && (
         <li class="wph-card wph-next">
-          <p class="wph-next-head"><span class="wph-next-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="#B8112B" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg>{next.label}</span>{next.context && <span class="wph-next-ctx">{next.context}</span>}</p>
+          <p class="wph-next-head"><span class="wph-next-name">{next.label}</span>{next.context && <span class="wph-next-full">{next.context}</span>}{next.tag && <span class="wph-next-tag">{next.tag}</span>}</p>
           {next.body && <p class="wph-next-body">{next.body}</p>}
-          {next.action && <p class="wph-next-action">{next.action} <span aria-hidden="true">&#8594;</span></p>}
+          {next.action && next.link && <a class="wph-next-btn" href={next.link}>{next.action} <span aria-hidden="true">&#8594;</span></a>}
         </li>
       )}
     </ul>

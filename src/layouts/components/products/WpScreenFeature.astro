@@ -15,7 +15,7 @@ const hasAsks = askItems.length > 0;
 const phoneW = (m: any) => (typeof m?.phoneMinWidth === "number" && m.phoneMinWidth > 0 ? m.phoneMinWidth : 0);
 const num = (v: unknown) => (typeof v === "number" && v > 0 ? v : undefined);
 ---
-<section class={`bp ${tone} wpsf${hasAsks ? " wpsf-has-asks" : ""}`} data-section={_key}>
+<section class={`bp ${tone} wpsf${hasAsks ? " wpsf-has-asks" : ""}`} id={Astro.props.anchor || undefined} data-section={_key}>
   <div class="wpsf-head">
     <h2>{heading}</h2>
     {lead && <p class="wpsf-lead">{lead}</p>}
