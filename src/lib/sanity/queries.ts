@@ -198,7 +198,7 @@ export async function getBlogPosts() {
     "slug": slug.current,
     "datePublished": coalesce(datePublished, date),
     "author": ${AUTHOR_NAME},
-    categories[]->{title, "slug": slug.current}
+    categories[]->{title}
   }`);
   return listable(posts);
 }
@@ -209,7 +209,7 @@ export async function getBlogPost(slug: string) {
       ...,
       "datePublished": coalesce(datePublished, date),
       "author": ${AUTHOR},
-      categories[]->{_id, title, "slug": slug.current},
+      categories[]->{_id, title},
       "postUi": coalesce(*[_type == "blogPage" && _id == $pageId][0].postUi, ui)
     }`,
     { id: (await idOf("blogPost", slug)) ?? "", pageId: await fixedId("blogPage") },
