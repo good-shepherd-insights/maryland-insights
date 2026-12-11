@@ -20,7 +20,7 @@ const callouts = objects(Astro.props.callouts);
 const ICONS: Record<string, string> = {
   "search-console": logoSearchConsole,
   "google-analytics": logoAnalytics,
-  sparkle: `<svg viewBox="0 0 24 24" fill="#111827" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>`,
+  target: `<svg viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.5" fill="#111827" stroke="none"/></svg>`,
   link: `<svg viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>`,
 };
 // Radar blips (centre x, y as % of the radar), in the board's order; the last one is red.
