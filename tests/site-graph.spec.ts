@@ -67,7 +67,10 @@ const parts = [
   { _id: "int-archived", title: "MBE Goal Calculator", link: "/tools/mbe-goal-calculator" },
   { _id: "int-nolink", title: "HubSpot" },
 ];
-const r = resolveAll({ site, pages, overrides: [], faqDocs: parts.filter((p) => p._id === "generalFaq"), parts }, { toText: plainify, fileExists: () => true });
+// Blog posts need their own SEO record; both sample posts have one.
+const postSeo = (id: string, title: string) => ({ _id: `seo-${id}`, _type: "pageSeo", page: { _ref: id }, title, description: `${title}: a description written for search results, long enough to use.` });
+const overrides = [postSeo("post-old", "The older post's search title"), postSeo("post-new", "The newer post's search title")];
+const r = resolveAll({ site, pages, overrides, faqDocs: parts.filter((p) => p._id === "generalFaq"), parts }, { toText: plainify, fileExists: () => true });
 const graphOf = (route: string) => r.pages.find((p: any) => p.route === route).head.graph;
 const pageNode = (route: string) => graphOf(route).find((n: any) => String(n["@id"]).endsWith("#webpage"));
 const names = (route: string) => pageNode(route).mainEntity.itemListElement.map((x: any) => x.name);
@@ -84,8 +87,9 @@ describe("site structured data", () => {
     expect(g.filter((n: any) => n["@type"] === "FAQPage")).toHaveLength(1);
   });
 
-  it("dates every page node from its content's last change", () => {
-    for (const p of r.pages) expect(pageNode(p.route).dateModified, p.route).toBe("2026-11-20");
+  it("dates every page node from its content's last change, and a post from its own dates", () => {
+    const posts: Record<string, string> = { "/blog/older-post": "2026-10-01", "/blog/newer-post": "2026-11-01" };
+    for (const p of r.pages) expect(pageNode(p.route).dateModified, p.route).toBe(posts[p.route] ?? "2026-11-20");
   });
 
   it("lists what each list page shows, in its order", () => {

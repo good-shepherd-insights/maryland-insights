@@ -130,11 +130,18 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   // Dates: what the page shows wins. datePublished is the field; date is an older copy of it.
   const published = day(doc.datePublished) ?? day(doc.date);
   const shown = day(doc.dateModified) ?? day(doc.lastUpdated);
-  // Without a date on the page or an override: a dated page (a blog post) was last updated when it
-  // was published, because a save is not an update readers see. Any other page uses the date its
-  // own content last changed in Sanity.
-  let modified = shown ?? own.dateModified ?? (published ?? day(lastmod));
-  if (shown && own.dateModified && shown !== own.dateModified) report(".dateModified", `override differs from the date on the page (${shown}); the page's date is used`, PAGE_FIELDS.dateModified.description);
+  let modified;
+  if (published) {
+    // A dated page (a blog post) shows its dates to readers, so the markup and the sitemap use the
+    // same ones: its own update date, else its publish date. A save in Sanity is not an update, and
+    // the SEO record's date is not used, so the two can never disagree.
+    modified = shown ?? (published > today ? undefined : published);
+    if (own.dateModified && own.dateModified !== modified) report(".dateModified", shown ? `override differs from the date on the page (${shown}); the page's date is used` : "is not used on a post; set the post's own Date updated instead", PAGE_FIELDS.dateModified.description);
+  } else {
+    // Any other page: the date on the page, an override, or when its own content last changed in Sanity.
+    modified = shown ?? own.dateModified ?? day(lastmod);
+    if (shown && own.dateModified && shown !== own.dateModified) report(".dateModified", `override differs from the date on the page (${shown}); the page's date is used`, PAGE_FIELDS.dateModified.description);
+  }
   if (modified && modified > today) { report(".dateModified", "is in the future", PAGE_FIELDS.dateModified.description); modified = undefined; }
   if (modified && published && modified < published) { report(".dateModified", "is before the publish date", PAGE_FIELDS.dateModified.description); modified = undefined; }
 
@@ -292,7 +299,7 @@ export function listsOf(pages, routes, parts, baseUrl) {
         .filter((d) => title(d) && !(typeof d.link === "string" && ARCHIVED.has(d.link.toLowerCase())))
         .map((d) => ({ name: title(d), url: typeof d.link === "string" && d.link ? abs(d.link) : undefined }));
     } else if (doc._type === "blogPage") {
-      const date = (p) => day(p.date) ?? day(p.datePublished) ?? "";
+      const date = (p) => day(p.datePublished) ?? day(p.date) ?? "";
       items = pages.filter((p) => p._type === "blogPost" && routes.has(p._id) && title(p)).sort((a, b) => date(b).localeCompare(date(a)))
         .map((p) => ({ name: title(p), url: abs(routes.get(p._id)) }));
     }

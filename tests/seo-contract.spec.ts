@@ -267,6 +267,11 @@ describe("pages", () => {
     const moved = run((w) => { change(post, { date: undefined, datePublished: "2026-04-13", dateModified: "2026-06-02", _updatedAt: "2026-11-20T00:00:00Z" })(w); });
     expect(buildHead(find(moved, post), moved.w.site).graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ datePublished: "2026-04-13", dateModified: "2026-06-02" });
     expect(sitemapEntries(moved.pages, "https://site.test").get("https://site.test/blog/blogpost-one")!.lastmod).toBe("2026-06-02");
+    const record = run((w) => { change(post, { dateModified: undefined })(w); override(post, { dateModified: "2026-06-01" })(w); });
+    expect(lines(record.report)).toMatch(/not used on a post/);
+    expect(buildHead(find(record, post), record.w.site).graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ dateModified: "2026-04-13" });
+    const ahead = run(change(post, { date: undefined, datePublished: "2026-12-30" }));
+    expect(lines(ahead.report)).not.toMatch(/dateModified/);
   });
   it("reports repeated titles and addresses", () => {
     const r = run((w) => w.pages.push({ ...page("servicePage", "other"), title: "Page servicepage-one" }));
