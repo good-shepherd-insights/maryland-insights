@@ -2,6 +2,7 @@ import { buildHead } from "./graph.mjs";
 import { ARCHIVED, pickPages } from "./pages.mjs";
 import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
+import { decodeProductPage } from "../products/shape.mjs";
 import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
 
 // Works out each page's SEO: the page type's defaults, filled from the page's
@@ -62,6 +63,7 @@ const fill = (template, values) => {
 
 /** SEO for one page, plus anything wrong with it. Expects valid site settings. */
 export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExists = () => true, today = now(), toText = (s) => s, lastmod, list } = {}) {
+  doc = decodeProductPage(doc); // product sections are stored in a shared shape
   const problems = [];
   const report = (path, message, help) => problems.push({ path: `${doc._id}${path}`, message, help });
   const route = routeOf(doc);

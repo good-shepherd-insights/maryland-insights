@@ -4,6 +4,7 @@ import { RESERVED } from "../src/lib/seo/pages.mjs";
 import { resolveAll } from "../src/lib/seo/resolve.mjs";
 import { validateSite } from "../src/lib/seo/validate.mjs";
 import { plainify } from "../src/lib/utils/plainify.mjs";
+import { encodeSection } from "../src/lib/products/shape.mjs";
 
 // Product pages (/products/<slug>): their route, the release order (code before the CMS default),
 // and the structured data built from the page's own sections: plans as priced offers, FAQ from its questions.
@@ -32,7 +33,9 @@ const allDefaults = Object.keys(ROUTES).map((t) => (t === "productPage" ? produc
 const withoutProduct = allDefaults.filter((d) => d.docType !== "productPage");
 
 const plan = (key: string, name: string, extra: object) => ({ _type: "productPlan", _key: key, name, summary: `${name} plan summary.`, ...extra });
-const beacon = {
+// Sections as Sanity stores them: in the shared shape (shape.mjs).
+const stored = (doc: any) => ({ ...doc, sections: doc.sections.map((x: any) => encodeSection(x)) });
+const beaconFields = {
   _id: "productPage-beacon", _type: "productPage", slug: { current: "beacon" }, title: "Beacon",
   description: "Beacon makes a Maryland business's site fast and readable for ChatGPT, Claude, Perplexity and Google, with nothing installed on the site.",
   sections: [
@@ -48,6 +51,7 @@ const beacon = {
     ] },
   ],
 };
+const beacon = stored(beaconFields);
 const others = Object.keys(ROUTES).filter((t) => t !== "productPage").map((t) => ({
   _id: t, _type: t, title: `The ${t} page`, description: `The ${t} page of the site, with a description long enough to be usable.`,
   ...(isRepeatable(t) ? { slug: { current: `${t.toLowerCase()}-one` } } : {}),
@@ -104,10 +108,10 @@ describe("product page structured data", () => {
   });
 
   it("a price that is not a plain number is reported, not guessed; a yearly period is per year", () => {
-    const odd = structuredClone(beacon);
+    const odd: any = structuredClone(beaconFields);
     odd.sections[1].plans[0].price = "$39";
     odd.sections[1].plans[1].pricePeriod = "/year";
-    const r2 = resolveAll({ site: siteWith(allDefaults), pages: [...others, odd], overrides: [], faqDocs: [], parts: [] }, options);
+    const r2 = resolveAll({ site: siteWith(allDefaults), pages: [...others, stored(odd)], overrides: [], faqDocs: [], parts: [] }, options);
     const p2 = r2.pages.find((p: any) => p.doc._id === "productPage-beacon");
     const offers = p2.head.graph.find((n: any) => n["@type"] === "Service").hasOfferCatalog.itemListElement;
     expect(offers[0].price).toBeUndefined();
@@ -128,7 +132,7 @@ describe("product page structured data", () => {
 });
 
 describe("a product page whose plans are in a productPlans section (Waypoint)", () => {
-  const waypoint = {
+  const waypoint = stored({
     _id: "productPage-waypoint", _type: "productPage", slug: { current: "waypoint" }, title: "Waypoint",
     description: "Waypoint shows where a Maryland business ranks on Google and in AI answers, and what to fix first.",
     sections: [
@@ -138,7 +142,7 @@ describe("a product page whose plans are in a productPlans section (Waypoint)", 
         plan("plan", "Plan", { price: "199.99", pricePeriod: "/ month" }),
       ] },
     ],
-  };
+  });
   const r = resolveAll({ site: siteWith(allDefaults), pages: [...others, beacon, waypoint], overrides: [], faqDocs: [], parts: [] }, options);
   const page = r.pages.find((p: any) => p.doc._id === "productPage-waypoint");
 
