@@ -187,11 +187,12 @@ const documentLocale = siteSettings.locale?.replace("_", "-");
           { name: "author", content: siteSettings.metaAuthor }
         ],
         link: [
-          // Brand icon set at stable root paths (public/): Google's favicon guidelines want rel="icon",
-          // a square image in a multiple of 48px and a crawlable URL; browsers also try /favicon.ico.
+          // Brand icon set at stable root paths (public/), the same files Waypoint serves. Google's favicon
+          // guidelines want rel="icon", a square image in a multiple of 48px (the .ico holds 16, 32 and 48)
+          // and a crawlable URL; browsers also try /favicon.ico.
           { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-          { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-          { rel: "icon", href: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
+          { rel: "icon", href: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+          { rel: "icon", href: "/favicon-16x16.png", type: "image/png", sizes: "16x16" },
           { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
           { rel: "manifest", href: "/site.webmanifest" },
           { rel: "security", href: "/.well-known/security.txt" },
