@@ -2,7 +2,7 @@
 // How-it-works illustrations (canvas: bp-07-a). Picked by the step's "art" id; "setup" is the safety-net diagram.
 const { id } = Astro.props;
 const T = { "font-family": "Inter, sans-serif", "font-weight": "700" };
-const M = { "stroke-linejoin": "miter" };
+const M = { "stroke-linejoin": "miter" } as const;
 ---
 {id === "checked" && (
   <svg viewBox="0 0 220 200" role="img" aria-label="A page checked twice, once for a person and once for a crawler, each with a check mark">

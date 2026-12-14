@@ -2,7 +2,7 @@
 // Night scene: the Beacon lighthouse shining its beam, AI marks travelling along it (canvas: bp-09-b, top).
 // Hand-transcribed from the board; repeated shapes (bricks, waves, rail bars) are listed as data.
 import { BRAND_ICONS } from "../brandIcons";
-const L = { fill: "none", "stroke-linejoin": "miter" };
+const L = { fill: "none", "stroke-linejoin": "miter" } as const;
 // Brick courses: mortar line y, half-width at that line, colour, then the three joints in the course below it.
 const COURSES: [number, number, string, number[]][] = [
   [-26, 96.2, "#8E0D21", [-52.9, -20.2, 12.5]], [-52, 94.4, "#8E0D21", [-68, -35.9, -3.8]],

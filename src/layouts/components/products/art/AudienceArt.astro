@@ -1,7 +1,7 @@
 ---
 // Who-it-is-for illustrations, 220×150 (canvas: bp-06-c). Picked by the card's "art" id.
 const { id } = Astro.props;
-const R = { "stroke-linejoin": "round", "stroke-linecap": "round" };
+const R = { "stroke-linejoin": "round", "stroke-linecap": "round" } as const;
 // Agency dashboard: 6 columns × 4 rows of client-site tiles, each with its own top colour.
 const tileTops = ["#FFC20E", "#B8112B", "#FAF7F2", "#9FC3D6", "#C9A27E", "#557A5C"];
 const tiles = [28, 49, 70, 91].flatMap((y) => tileTops.map((top, i) => ({ x: 34 + i * 26, y, top })));

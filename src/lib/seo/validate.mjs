@@ -113,6 +113,8 @@ export function checkItems(items, path, out, { today = now(), full = false } = {
  * Problems that affect the whole site. Any of these stops a build.
  * `pageTypes`, when given, lists the page types that have published pages: only those need a
  * default, so a new page type can ship in code before its first page and default are in the CMS.
+ * @param {any} site
+ * @param {{ today?: string, pageTypes?: Set<string> }} [options]
  */
 export function validateSite(site, { today = now(), pageTypes } = {}) {
   const out = [];

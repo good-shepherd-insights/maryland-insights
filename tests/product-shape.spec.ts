@@ -17,7 +17,7 @@ const section = {
 };
 
 describe("product section shape", () => {
-  const fields = buildFields([section]);
+  const fields: any = buildFields([section]);
 
   it("round-trips a section exactly", () => {
     expect(decodeSection(JSON.parse(JSON.stringify(encodeSection(section, fields))), fields)).toEqual(section);
@@ -34,7 +34,7 @@ describe("product section shape", () => {
   });
 
   it("keeps existing names when the maps are extended", () => {
-    const more = buildFields([{ ...section, subheading: "New" }], fields);
+    const more: any = buildFields([{ ...section, subheading: "New" }], fields);
     expect(more.productPlans[""]).toMatchObject(fields.productPlans[""]);
   });
 

@@ -25,5 +25,5 @@ const safeLinks = (s: string) =>
 /** CMS text as inline Markdown with `&`, `<` and `>` escaped first, so raw HTML in content shows as text and never renders. */
 export const safeMarkdown = (v: unknown): string => {
   if (typeof v !== "string" || !v) return "";
-  return markdownify(safeLinks(v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")));
+  return markdownify(safeLinks(v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"))) as string; // marked is sync here
 };

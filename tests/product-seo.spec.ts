@@ -81,7 +81,7 @@ describe("product pages: route and release order", () => {
 
 describe("product page structured data", () => {
   const r = resolveAll({ site: siteWith(allDefaults), pages: [...others, beacon], overrides: [], faqDocs: [], parts: [] }, options);
-  const page = r.pages.find((p: any) => p.doc._id === "productPage-beacon");
+  const page: any = r.pages.find((p: any) => p.doc._id === "productPage-beacon");
   const node = (type: string) => page.head.graph.find((n: any) => n["@type"] === type);
 
   it("builds at /products/beacon with no problems", () => {
@@ -112,7 +112,7 @@ describe("product page structured data", () => {
     odd.sections[1].plans[0].price = "$39";
     odd.sections[1].plans[1].pricePeriod = "/year";
     const r2 = resolveAll({ site: siteWith(allDefaults), pages: [...others, stored(odd)], overrides: [], faqDocs: [], parts: [] }, options);
-    const p2 = r2.pages.find((p: any) => p.doc._id === "productPage-beacon");
+    const p2: any = r2.pages.find((p: any) => p.doc._id === "productPage-beacon");
     const offers = p2.head.graph.find((n: any) => n["@type"] === "Service").hasOfferCatalog.itemListElement;
     expect(offers[0].price).toBeUndefined();
     expect(offers[0].priceSpecification).toBeUndefined();
@@ -144,7 +144,7 @@ describe("a product page whose plans are in a productPlans section (Waypoint)", 
     ],
   });
   const r = resolveAll({ site: siteWith(allDefaults), pages: [...others, beacon, waypoint], overrides: [], faqDocs: [], parts: [] }, options);
-  const page = r.pages.find((p: any) => p.doc._id === "productPage-waypoint");
+  const page: any = r.pages.find((p: any) => p.doc._id === "productPage-waypoint");
 
   it("builds at /products/waypoint with no problems", () => {
     expect(r.stop).toEqual([]);

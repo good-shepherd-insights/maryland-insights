@@ -1,7 +1,7 @@
 ---
 // Fast-everywhere icons, 132×96 (canvas: bp-08-b). Picked by the tile's "art" id.
 const { id } = Astro.props;
-const M = { "stroke-linejoin": "miter" };
+const M = { "stroke-linejoin": "miter" } as const;
 const T = { "font-family": "Inter, sans-serif", "font-size": "12", "font-weight": "700", fill: "#121212", "text-anchor": "middle" };
 ---
 {id === "nearby" && (
