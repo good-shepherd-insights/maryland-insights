@@ -1,0 +1,118 @@
+---
+// The Beacon lighthouse sending finished pages along its beam to people and to crawlers (canvas: bp-15-a).
+// Drawn as on the board; the repeated pieces (road dashes, tower bricks, gallery rails) come from
+// the board's own spacing.
+import { BRAND_ICONS as CRAWLER_LOGOS } from "../brandIcons";
+const crawlers = [
+  ["openai", 1036, 64], ["claude", 1104, 64], ["perplexity", 1172, 64], ["google", 1240, 64],
+  ["bing", 1036, 132], ["apple", 1104, 132], ["meta", 1172, 132], ["amazon", 1240, 132],
+] as const;
+const dashes: [number, number, number][] = [
+  ...Array.from({ length: 13 }, (_, k) => [-20 + 108 * k, 44 + 108 * k, 484] as [number, number, number]),
+  [-20, 1, 504], ...Array.from({ length: 12 }, (_, k) => [49 + 106 * k, 107 + 106 * k, 504] as [number, number, number]), [1321, 1348, 504],
+  ...Array.from({ length: 13 }, (_, k) => [10 + 104 * k, 62 + 104 * k, 524] as [number, number, number]),
+];
+// Tower courses: [y, half width, three joints, mortar colour]
+const R = "#8E0D21", W = "#D9CFBD";
+const courses: [number, number, number, number, number, string][] = [
+  [-26, 96.2, -52.9, -20.2, 12.5, R], [-52, 94.4, -68, -35.9, -3.8, R], [-78, 92.6, -50.9, -19.4, 12, R], [-104, 90.8, -65.4, -34.5, -3.6, R], [-130, 89, -48.9, -18.7, 11.6, R],
+  [-156, 87.2, -62.8, -33.1, -3.5, W], [-182, 85.4, -47, -17.9, 11.1, W], [-208, 83.6, -60.2, -31.8, -3.3, W],
+  [-234, 81.8, -45, -17.2, 10.6, R], [-260, 80, -57.6, -30.4, -3.2, R], [-286, 78.2, -43, -16.4, 10.2, R], [-312, 76.4, -55, -29, -3.1, R], [-338, 74.6, -41, -15.7, 9.7, R], [-364, 72.8, -52.4, -27.7, -2.9, R],
+  [-390, 71, -39, -14.9, 9.2, W], [-416, 69.2, -49.8, -26.3, -2.8, W],
+  [-442, 67.4, -37.1, -14.2, 8.8, R], [-468, 65.6, -47.2, -24.9, -2.6, R], [-494, 63.8, -35.1, -13.4, 8.3, R],
+];
+const dentils = Array.from({ length: 7 }, (_, k) => -68 + 20 * k);
+const rails = Array.from({ length: 17 }, (_, k) => -105.5 + 13 * k);
+const page = (x: number, y: number, r: number, s: number, band: string) => ({ t: `translate(${x} ${y}) rotate(${r}) scale(${s})`, band });
+const pages = [page(400, 123.8, -2, 0.62, "#121212"), page(500, 119.8, -3, 0.7, "#B8112B"), page(600, 115.8, -4, 0.78, "#121212")];
+---
+<svg class="bcl-beam" viewBox="0 0 1328 520" role="img" aria-label="The Beacon lighthouse sends finished pages along its beam to people on phones and browsers, and to the crawlers of OpenAI, Anthropic Claude, Perplexity, Google, Microsoft Bing, Apple, Meta and Amazon.">
+  <defs><filter id="beacon-halo-15" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d" /><feFlood flood-color="#5A554D" /><feComposite in2="d" operator="in" result="h" /><feMerge><feMergeNode in="h" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+  <path d="M415 330L425 330" fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" /><path d="M420 325L420 335" fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" />
+  <path d="M554 380L566 380" fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" /><path d="M560 374L560 386" fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" />
+  <path d="M1245 360L1255 360" fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" /><path d="M1250 355L1250 365" fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" />
+  <path d="M176 121.8L1328 24L1328 262L176 133.8Z" fill="#FFC20E" />
+  <path d="M176 125.8L1328 90.6L1328 195.4L176 129.8Z" fill="#fff" />
+  {pages.map((p) => (
+    <g transform={p.t}><path d="M-26 -34H26V34H-26Z" fill="#fff" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M-26 -34H26V-20H-26Z" fill={p.band} /><path d="M-16 -6H16M-16 6H16M-16 18H6" stroke="#121212" stroke-width="5" /></g>
+  ))}
+  <g transform="translate(716 70) scale(0.62)">
+    <path d="M0 0L96 0L96 176L0 176Z" fill="#121212" /><path d="M8 18L88 18L88 154L8 154Z" fill="#fff" /><path d="M8 18L88 18L88 36L8 36Z" fill="#FFC20E" />
+    <path d="M16 46L80 46L80 86L16 86Z" fill="#E9E1D2" /><path d="M16 86L36 62L50 76L60 68L80 86Z" fill="#121212" />
+    <path d="M16 100L80 100" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M16 114L80 114" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M16 128L60 128" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+    <path d="M38 160L58 160L58 166L38 166Z" fill="#fff" />
+  </g>
+  <path d="M790 84L980 84L980 214L790 214Z" fill="#fff" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M790 84L980 84L980 114L790 114Z" fill="#121212" />
+  <path d="M802 95L810 95L810 103L802 103Z" fill="#FFC20E" /><path d="M816 95L824 95L824 103L816 103Z" fill="#B8112B" /><path d="M830 95L838 95L838 103L830 103Z" fill="#fff" />
+  <path d="M810 132L889.8 132L889.8 202L810 202Z" fill="#E9E1D2" stroke="#121212" stroke-width="4" stroke-linejoin="miter" /><path d="M812 200L842 166L862 186L876 174L887.8 200Z" fill="#121212" />
+  <path d="M822 140L868 140L868 162L822 162Z" fill="#FFC20E" /><text x="845" y="156" font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="#121212" text-anchor="middle">AVIF</text>
+  <path d="M909.8 140L960 140" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter" /><path d="M909.8 158L960 158" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter" /><path d="M909.8 176L930 176" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter" />
+  <path d="M810 224L960 224" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M810 242L910 242" fill="none" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+  {crawlers.map(([name, x, y]) => (
+    <><path d={`M${x} ${y}H${x + 58}V${y + 58}H${x}Z`} fill="#fff" stroke="#121212" stroke-width="3" stroke-linejoin="miter" /><g transform={`translate(${x + 10.4} ${y + 10.4}) scale(1.5467)`}><path d={CRAWLER_LOGOS[name].d} fill={CRAWLER_LOGOS[name].fill} /></g></>
+  ))}
+  <text x="716" y="296" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#FFC20E" text-anchor="start">People</text>
+  <text x="716" y="320" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="start">a fast page, lighter images</text>
+  <text x="1036" y="296" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#FFC20E" text-anchor="start">Search and AI crawlers</text>
+  <text x="1036" y="320" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#fff" text-anchor="start">a finished page, rendered ahead</text>
+  <path d="M0 462L1328 462L1328 520L0 520Z" fill="#2A2825" />
+  {dashes.map(([a, b, y]) => <path d={`M${a} ${y}L${b} ${y}`} fill="none" stroke="#FAF7F2" stroke-width="3" stroke-linejoin="miter" />)}
+  <g filter="url(#beacon-halo-15)"><g transform="translate(176 446) scale(0.52)">
+    <path d="M-330 52L-300 8L-252 -4L-214 20L-196 52Z" fill="#2A2825" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M-300 8L-252 -4L-252 14L-290 22Z" fill="#E9E1D2" />
+    <path d="M-210 52L-170 18L-130 26L-116 52Z" fill="#121212" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+    <path d="M150 52L176 14L226 2L272 30L286 52Z" fill="#2A2825" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M176 14L226 2L226 20L186 28Z" fill="#E9E1D2" />
+    <path d="M262 52L300 24L336 52Z" fill="#121212" stroke="#121212" stroke-width="5" stroke-linejoin="miter" />
+    <path d="M-360 52L360 52L360 66L-360 66Z" fill="#121212" />
+    <path d="M-280 -132L-96 -132L-96 0L-280 0Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter" /><path d="M-277 -129L-240 -129L-240 -3L-277 -3Z" fill="#D9CFBD" />
+    <path d="M-298 -132L-78 -132L-126 -206L-250 -206Z" fill="#121212" /><path d="M-298 -132L-78 -132L-90 -144L-286 -144Z" fill="#2A2825" />
+    <path d="M-230 -236L-204 -236L-204 -172L-230 -172Z" fill="#B8112B" stroke="#121212" stroke-width="5" stroke-linejoin="miter" /><path d="M-234 -244L-200 -244L-200 -234L-234 -234Z" fill="#121212" />
+    {[-246, -168].map((x) => (
+      <><path d={`M${x} -102L${x + 40} -102L${x + 40} -56L${x} -56Z`} fill="#121212" />
+      <path d={`M${x + 6} -96L${x + 18} -96L${x + 18} -80L${x + 6} -80Z`} fill="#FFC20E" /><path d={`M${x + 22} -96L${x + 34} -96L${x + 34} -80L${x + 22} -80Z`} fill="#FFC20E" />
+      <path d={`M${x + 6} -76L${x + 18} -76L${x + 18} -60L${x + 6} -60Z`} fill="#FFC20E" /><path d={`M${x + 22} -76L${x + 34} -76L${x + 34} -60L${x + 22} -60Z`} fill="#FFC20E" />
+      <path d={`M${x - 5} -56L${x + 45} -56L${x + 45} -50L${x - 5} -50Z`} fill="#121212" /></>
+    ))}
+    <path d="M-98 0L98 0L87.6 -150L-87.6 -150Z" fill="#B8112B" /><path d="M35.3 0L98 0L87.6 -150L31.5 -150Z" fill="#8E0D21" /><path d="M-68.6 0L-54.9 0L-49.1 -150L-61.3 -150Z" fill="#C9223B" />
+    <path d="M-87.6 -150L87.6 -150L82.9 -218L-82.9 -218Z" fill="#fff" /><path d="M31.5 -150L87.6 -150L82.9 -218L29.8 -218Z" fill="#D9CFBD" />
+    <path d="M-82.9 -218L82.9 -218L72.7 -366L-72.7 -366Z" fill="#B8112B" /><path d="M29.8 -218L82.9 -218L72.7 -366L26.2 -366Z" fill="#8E0D21" /><path d="M-58 -218L-46.4 -218L-40.7 -366L-50.9 -366Z" fill="#C9223B" />
+    <path d="M-72.7 -366L72.7 -366L68.1 -432L-68.1 -432Z" fill="#fff" /><path d="M26.2 -366L72.7 -366L68.1 -432L24.5 -432Z" fill="#D9CFBD" />
+    <path d="M-68.1 -432L68.1 -432L62 -520L-62 -520Z" fill="#B8112B" /><path d="M24.5 -432L68.1 -432L62 -520L22.3 -520Z" fill="#8E0D21" /><path d="M-47.7 -432L-38.1 -432L-34.7 -520L-43.4 -520Z" fill="#C9223B" />
+    {courses.map(([y, h, a, b, c, col]) => (
+      <><path d={`M${-h} ${y}L${h} ${y}`} fill="none" stroke={col} stroke-width="2" stroke-linejoin="miter" />
+      {[a, b, c].map((x) => <path d={`M${x} ${y}L${x} ${y + 26}`} fill="none" stroke={col} stroke-width="2" stroke-linejoin="miter" />)}</>
+    ))}
+    {[[-20, -206], [2, -326], [-16, -496]].map(([x, y]) => (
+      <><path d={`M${x} ${y}L${x + 36} ${y}L${x + 36} ${y + 8}L${x} ${y + 8}Z`} fill="#121212" />
+      <path d={`M${x + 6} ${y + 8}L${x + 30} ${y + 8}L${x + 30} ${y + 46}L${x + 6} ${y + 46}Z`} fill="#121212" />
+      <path d={`M${x + 11} ${y + 13}L${x + 25} ${y + 13}L${x + 25} ${y + 26}L${x + 11} ${y + 26}Z`} fill="#FFC20E" />
+      <path d={`M${x + 11} ${y + 29}L${x + 25} ${y + 29}L${x + 25} ${y + 41}L${x + 11} ${y + 41}Z`} fill="#FFC20E" />
+      <path d={`M${x + 2} ${y + 46}L${x + 34} ${y + 46}L${x + 34} ${y + 52}L${x + 2} ${y + 52}Z`} fill="#121212" /></>
+    ))}
+    <path d="M-98 0L98 0L62 -520L-62 -520Z" fill="none" stroke="#121212" stroke-width="7" stroke-linejoin="miter" />
+    <path d="M-34 -96L34 -96L0 -124Z" fill="#121212" /><path d="M-28 -92L28 -92L28 0L-28 0Z" fill="#121212" /><path d="M-19 -82L19 -82L19 0L-19 0Z" fill="#B8112B" />
+    <path d="M-19 -82L19 -82L19 0L-19 0Z" fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="miter" /><path d="M0 -82L0 0" fill="none" stroke="#121212" stroke-width="4" stroke-linejoin="miter" />
+    <path d="M9 -44L15 -44L15 -38L9 -38Z" fill="#FFC20E" />
+    <path d="M-132 0L132 0L132 30L-132 30Z" fill="#E9E1D2" stroke="#121212" stroke-width="6" stroke-linejoin="miter" />
+    {[-88, -44, 0, 44, 88].map((x) => <path d={`M${x} 0L${x} 30`} fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="miter" />)}
+    <path d="M-150 30L150 30L150 52L-150 52Z" fill="#2A2825" stroke="#121212" stroke-width="6" stroke-linejoin="miter" />
+    <path d="M-44 0L44 0L44 10L-44 10Z" fill="#121212" />
+    {dentils.map((x) => <path d={`M${x} -520L${x + 16} -520L${x + 11} -498L${x + 5} -498Z`} fill="#121212" />)}
+    <path d="M-112 -538L112 -538L112 -520L-112 -520Z" fill="#121212" /><path d="M-112 -538L112 -538L112 -533L-112 -533Z" fill="#2A2825" />
+    <path d="M-70 -584L70 -584L70 -538L-70 -538Z" fill="#121212" /><path d="M-56 -574L-34 -574L-34 -548L-56 -548Z" fill="#FFC20E" /><path d="M34 -574L56 -574L56 -548L34 -548Z" fill="#E0A800" />
+    <path d="M-64 -584L64 -584L64 -696L-64 -696Z" fill="#FFC20E" /><path d="M36 -584L64 -584L64 -696L36 -696Z" fill="#E0A800" />
+    <path d="M-26 -682L26 -682L26 -596L-26 -596Z" fill="#fff" />
+    {[-671.2, -660.5, -649.8, -639, -628.2].map((y) => <path d={`M-26 ${y}L26 ${y}`} fill="none" stroke="#FFC20E" stroke-width="3" stroke-linejoin="miter" />)}
+    <path d="M-20 -612L0 -624L20 -612L0 -600Z" fill="#FFC20E" /><path d="M-8 -612L0 -617L8 -612L0 -607Z" fill="#fff" />
+    <path d="M-18 -596L18 -596L18 -584L-18 -584Z" fill="#121212" />
+    {[-67.5, -39.5, 32.5, 60.5].map((x) => <path d={`M${x} -696L${x + 7} -696L${x + 7} -584L${x} -584Z`} fill="#121212" />)}
+    <path d="M-64 -620L64 -620L64 -616L-64 -616Z" fill="#121212" /><path d="M-64 -668L64 -668L64 -664L-64 -664Z" fill="#121212" />
+    <path d="M-72 -588L72 -588L72 -580L-72 -580Z" fill="#121212" /><path d="M-80 -706L80 -706L80 -694L-80 -694Z" fill="#121212" />
+    <path d="M-72 -706L-60 -730L-38 -748L-12 -756L12 -756L38 -748L60 -730L72 -706Z" fill="#121212" /><path d="M12 -756L38 -748L60 -730L72 -706L30 -706Z" fill="#2A2825" />
+    <path d="M-14 -770L14 -770L14 -756L-14 -756Z" fill="#121212" />
+    <circle cx="0" cy="-782" r="14" fill="#121212" /><circle cx="-4" cy="-786" r="4" fill="#FFC20E" />
+    <path d="M-3 -828L3 -828L3 -794L-3 -794Z" fill="#121212" /><path d="M-8 -824L8 -824L0 -840Z" fill="#121212" />
+    {rails.map((x) => <path d={`M${x} -580L${x + 3} -580L${x + 3} -538L${x} -538Z`} fill="#121212" />)}
+    {[-112, -40, 32, 100].map((x) => <path d={`M${x} -580L${x + 8} -580L${x + 8} -538L${x} -538Z`} fill="#121212" />)}
+    <path d="M-112 -586L112 -586L112 -579L-112 -579Z" fill="#121212" /><path d="M-112 -562L112 -562L112 -559L-112 -559Z" fill="#121212" />
+  </g></g>
+</svg>

@@ -13,7 +13,9 @@ SEO sits outside page documents, so publishing an old page draft cannot erase it
 
 ## Adding a page
 
-Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `blogPost`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
+Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `productPage`, `blogPost`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
+
+The first page of a new type (one in `ROUTES` with no pages yet) needs its type's entry in `seo-site` defaults first: write the entry, then publish the page. A type with no pages may have no entry, so its code can ship before its first page.
 
 ## What happens when data is wrong
 
@@ -66,13 +68,13 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 | `website` | object | required | The site itself. |
 | `website.name` | string | required; 2 to 80 characters | Site name. |
 | `website.language` | string | required; one of: en-US | Content language. |
-| `defaults` | list | required; 1 to 60 items | What every page of each type gets with no setup. A new page works as soon as it is published. |
+| `defaults` | list | required; 1 to 60 items | What every page of each type gets with no setup. A new page of a type that has an entry works as soon as it is published; the first page of a new type needs its entry first. |
 
 ### Defaults: `seo-site.defaults[]`
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
-| `docType` | string | required; one of: home, aboutPage, servicesPage, servicePage, toolPage, featurePage, integrationsPage, toolsPage, faqsPage, contactPage, blogPage, blogPost, legalPage | The page type these defaults apply to. Every type needs exactly one entry. |
+| `docType` | string | required; one of: home, aboutPage, servicesPage, servicePage, toolPage, featurePage, productPage, integrationsPage, toolsPage, faqsPage, contactPage, blogPage, blogPost, legalPage | The page type these defaults apply to. Each type needs exactly one entry, added before the first page of that type is published (a type with no pages may have none yet). |
 | `title` | template | required; up to 120 characters | Title pattern. {title} is the page's own title. Example: `{title} | Maryland Insights` |
 | `description` | template | required; up to 200 characters | Description pattern. {description} is the page's own description, cut at a sentence or word to fit 160 characters. Example: `{description}` |
 | `jsonLd` | list | required; 1 to 10 items | Structured data every page of this type gets. Must include schemaWebPage. |

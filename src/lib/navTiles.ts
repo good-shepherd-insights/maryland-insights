@@ -18,6 +18,8 @@ const TILES: Record<string, NavTone> = {
   "website-hosting": "ink",
   "recommended-by-ai": "gold",
   "geo-optimization": "gold",
+  beacon: "gold",
+  waypoint: "white",
   tools: "cream",
   blog: "gold",
   faqs: "red",

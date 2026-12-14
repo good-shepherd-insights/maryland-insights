@@ -1,0 +1,93 @@
+---
+// Waypoint setup: heading, lead and four numbered steps, each with a drawn app screen (canvas: wp-11-how).
+import "@/styles/products/wp-s15-setup.css";
+import { objects, safeMarkdown } from "./props";
+const { _key, heading, lead, note } = Astro.props;
+const steps = objects(Astro.props.steps);
+const screenOf = (s: any) => (s.screen && typeof s.screen === "object" ? s.screen : {});
+---
+<section class="bp bp-white wsu" data-section={_key}>
+  <div class="wsu-head">
+    <h2>{heading}</h2>
+    {lead && <p class="wsu-lead">{lead}</p>}
+  </div>
+  <ol class="wsu-steps" role="list">
+    {steps.map((s: any, i: number) => {
+      const sc = screenOf(s);
+      return (
+        <li class="wsu-step">
+          <div class="wsu-step-top">
+            <span class="wsu-num" aria-hidden="true">{i + 1}</span>
+            <div class="wsu-step-text">
+              <h3>{s.heading}</h3>
+              {s.body && <p>{s.body}</p>}
+            </div>
+          </div>
+          <div class="wsu-screen-wrap">
+            {sc.kind === "site" && (
+              <div class="wsu-screen">
+                <p class="wsu-title wsu-title-site">{sc.title}</p>
+                <div class="wsu-input-row">
+                  <span class="wsu-input">{sc.inputValue}</span>
+                  <span class="wsu-button">{sc.buttonLabel}</span>
+                </div>
+                {sc.subtitle && <p class="wsu-sub">{sc.subtitle}</p>}
+                {objects(sc.rows).map((r: any) => (
+                  <div class="wsu-row">
+                    <span class="wsu-row-label">{r.label}</span>
+                    <span class="wsu-row-value">{r.value}<span class="wsu-tick" aria-hidden="true">&#10003;</span></span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {sc.kind === "goals" && (
+              <div class="wsu-screen">
+                <p class="wsu-title wsu-title-goals">{sc.title}</p>
+                {sc.hint && <p class="wsu-hint">{sc.hint}</p>}
+                <div class="wsu-pills">
+                  {objects(sc.options).map((o: any) => (
+                    <span class:list={["wsu-pill", { "wsu-pill-on": o.selected === true }]}>
+                      {o.selected === true && <span>&#10003;</span>}{o.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {sc.kind === "connect" && (
+              <div class="wsu-screen wsu-screen-connect">
+                <p class="wsu-title wsu-title-connect">{sc.title}</p>
+                {objects(sc.connections).map((c: any) => (
+                  <div class="wsu-conn">
+                    <span class="wsu-conn-icon">
+                      {c.icon === "analytics" ? (
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="#E37400" aria-hidden="true"><path d="M22.84 2.9982v17.9987c.0086 1.6473-1.3197 2.9897-2.967 2.9984a2.9808 2.9808 0 01-.3677-.0208c-1.528-.226-2.6477-1.5558-2.6105-3.1V3.1204c-.0369-1.5458 1.0856-2.8762 2.6157-3.1 1.6361-.1915 3.1178.9796 3.3093 2.6158.014.1201.0208.241.0202.3619zM4.1326 18.0548c-1.6417 0-2.9726 1.331-2.9726 2.9726C1.16 22.6691 2.4909 24 4.1326 24s2.9726-1.3309 2.9726-2.9726-1.331-2.9726-2.9726-2.9726zm7.8728-9.0098c-.0171 0-.0342 0-.0513.0003-1.6495.0904-2.9293 1.474-2.891 3.1256v7.9846c0 2.167.9535 3.4825 2.3505 3.763 1.6118.3266 3.1832-.7152 3.5098-2.327.04-.1974.06-.3983.0593-.5998v-8.9585c.003-1.6474-1.33-2.9852-2.9773-2.9882z" /></svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="#458CF5" aria-hidden="true"><path d="M8.548 1.156L6.832 2.872v1.682h1.716zm0 3.398v.035H6.832v-.035H3.386L0 7.844v3.577h2.826V8.94c0-.525.429-.954.954-.954h16.476c.525 0 .954.43.954.954v2.48h2.754V7.844l-3.386-3.29H17.3v.035h-1.717v-.035zm7.035 0H17.3V2.872l-1.717-1.716zM8.679 1.188V2.84h6.773V1.188zm11.471 7.07a.834.834 0 00-.132.01l-.543.002c-5.216.014-10.432-.008-15.648.01-.435-.063-.794.436-.716.883v2.264h17.812c-.016-.888.045-1.782-.034-2.666-.104-.342-.427-.502-.739-.502zm-15.422.634a.689.698 0 01.689.698.689.698 0 01-.689.697.689.698 0 01-.688-.697.689.698 0 01.688-.698zm2.134 0a.689.698 0 01.689.698.689.698 0 01-.689.697.689.698 0 01-.688-.697.689.698 0 01.688-.698zM.036 11.645v9.156c0 1.05.858 1.908 1.907 1.908h.883V11.645zm21.174 0v11.064h.882c1.05 0 1.908-.858 1.908-1.908v-9.156zM4.057 13.133v6.85h6.137v-6.85zm13.243.021v3.777l-1.708.977-1.708-.977v-3.758a4.006 4.006 0 000 7.23v2.441h3.457v-2.442a4.006 4.006 0 00-.041-7.248zm-13.243 8.26v1.43h7.925v-1.43z" /></svg>
+                      )}
+                    </span>
+                    <span class="wsu-conn-text"><b>{c.name}</b><span>{c.detail}</span></span>
+                    {c.status && <span class="wsu-badge"><span aria-hidden="true">&#10003;</span> {c.status}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+            {sc.kind === "health" && (
+              <div class="wsu-screen wsu-screen-health">
+                <div class="wsu-health-top"><span class="wsu-title">{sc.title}</span>{sc.action && <span class="wsu-action">{sc.action}</span>}</div>
+                {objects(sc.issues).map((x: any) => (
+                  <div class:list={["wsu-issue", x.tone === "gold" ? "wsu-issue-gold" : "wsu-issue-red"]}>
+                    <span class="wsu-dot" aria-hidden="true"></span>
+                    <span class="wsu-issue-name"><b>{x.name}</b> · {x.level}</span>
+                    <span class="wsu-issue-count">{x.count}</span>
+                  </div>
+                ))}
+                {sc.next && <div class="wsu-next" set:html={safeMarkdown(sc.next)} />}
+              </div>
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+  {note && <p class="wsu-note">{note}</p>}
+</section>

@@ -30,6 +30,7 @@ export const ROUTES = {
   servicePage: "/services/{slug}",
   toolPage: "/tools/{slug}",
   featurePage: "/features/{slug}",
+  productPage: "/products/{slug}",
   integrationsPage: "/integrations",
   toolsPage: "/tools",
   faqsPage: "/faqs",
@@ -148,7 +149,7 @@ export const PAGE_FIELDS = {
 
 /** Defaults for one page type, inside seo-site.defaults. */
 export const DEFAULT_FIELDS = {
-  docType: { type: "string", required: true, options: Object.keys(ROUTES), description: "The page type these defaults apply to. Every type needs exactly one entry." },
+  docType: { type: "string", required: true, options: Object.keys(ROUTES), description: "The page type these defaults apply to. Each type needs exactly one entry, added before the first page of that type is published (a type with no pages may have none yet)." },
   title: { type: "template", required: true, max: 120, description: "Title pattern. {title} is the page's own title.", example: "{title} | Maryland Insights" },
   description: { type: "template", required: true, max: 200, description: "Description pattern. {description} is the page's own description, cut at a sentence or word to fit 160 characters.", example: "{description}" },
   jsonLd: { type: "list", required: true, min: 1, max: 10, description: "Structured data every page of this type gets. Must include schemaWebPage." },
@@ -185,7 +186,7 @@ export const SITE_FIELDS = {
       language: { type: "string", required: true, options: ["en-US"], description: "Content language." },
     },
   },
-  defaults: { type: "list", required: true, min: 1, max: 60, fields: DEFAULT_FIELDS, description: "What every page of each type gets with no setup. A new page works as soon as it is published." },
+  defaults: { type: "list", required: true, min: 1, max: 60, fields: DEFAULT_FIELDS, description: "What every page of each type gets with no setup. A new page of a type that has an entry works as soon as it is published; the first page of a new type needs its entry first." },
 };
 
 export const SITE_ID = "seo-site";

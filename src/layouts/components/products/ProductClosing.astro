@@ -1,0 +1,44 @@
+---
+// Closing call: heading, what you get, buttons, and the lighthouse beam (canvas: bp-15-a).
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, link, safeMarkdown } from "./props";
+import ClosingStripe from "./art/ClosingStripe.astro";
+import ClosingBeam from "./art/ClosingBeam.astro";
+import CrawlerLogoStrip from "./art/CrawlerLogoStrip.astro";
+import "@/styles/products/s16-closing.css";
+
+type Point = { _key: string; title: string; body: string; showCrawlerLogos?: boolean };
+type Cta = { label?: string; link?: string } | null | undefined;
+const { _key, eyebrow, heading, lead, cta, secondaryCta, note } = Astro.props as { _key: string; eyebrow?: string; heading: string; lead?: string; cta?: Cta; secondaryCta?: Cta; note?: string };
+const points = objects(Astro.props.points) as Point[];
+const buttons = ([[link(cta), "gold"], [link(secondaryCta), "line"]] as const).filter(([c]) => c !== null) as [{ label: string; link: string }, string][];
+---
+<section class="bp bp-ink bcl" data-section={_key}>
+  <ClosingStripe />
+  <div class="bcl-main">
+    <div class="bcl-in">
+      <div class="bcl-head">
+        {eyebrow && <p class="bcl-eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+      </div>
+      <div class="bcl-body">
+        {lead && <p class="bcl-lead">{lead}</p>}
+        <div>
+          {points.map((p) => (
+            <div class="bcl-point">
+              <p><strong>{p.title}</strong> <span set:html={safeMarkdown(p.body)} /></p>
+              {p.showCrawlerLogos && <div class="bcl-logos-wrap"><CrawlerLogoStrip names={["google", "openai", "claude", "perplexity", "bing", "apple", "meta", "amazon"]} size={34} class="bcl-logos" /></div>}
+            </div>
+          ))}
+        </div>
+        {buttons.length > 0 && (
+          <div class="bcl-btns">
+            {buttons.map(([b, tone]) => <a class={`bcl-btn bcl-btn-${tone}`} href={b.link} data-track="cta_click" data-track-cta-location="beacon_closing" data-track-cta-target={ctaTarget(b.link)}>{b.label}</a>)}
+          </div>
+        )}
+        {note && <p class="bcl-note">{note}</p>}
+      </div>
+    </div>
+    <div class="bcl-art"><ClosingBeam /></div>
+  </div>
+</section>

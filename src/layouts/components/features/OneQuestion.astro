@@ -4,20 +4,20 @@ import Cta from "./Cta.astro";
 const { heading, question, answer, parts = [], note, chartDescription, cta } = Astro.props;
 const fills = (i: number) => (i === 0 ? "background: #121212; color: #FDFBF7" : "background: #FFB612; color: #121212");
 ---
-<section class="mi m-sec m-oneq" style="padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi m-sec m-oneq" style="padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
     <h2 class="h2">{heading}</h2>
-    <h3 class="h3 m-oneq__q" style="margin-top: 40px; font-weight: 600; max-width: 820px">{question}</h3>
-    <p class="stat m-oneq__a" style="margin-top: 24px; font-size: clamp(56px, 7vw, 104px); line-height: 0.9">{answer}</p>
-    <div role="img" aria-label={chartDescription} class="m-oneq__parts" style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px">
+    <h3 class="h3 m-oneq__q" style="margin-top: calc(40 * var(--s)); font-weight: 600; max-width: calc(820 * var(--s))">{question}</h3>
+    <p class="stat m-oneq__a" style="margin-top: calc(24 * var(--s)); font-size: clamp(calc(56 * var(--s)), 7vw, calc(104 * var(--s))); line-height: 0.9">{answer}</p>
+    <div role="img" aria-label={chartDescription} class="m-oneq__parts" style="margin-top: calc(40 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(10 * var(--s))">
       {parts.map((p: { title: string; detail: string }, i: number) => (
-        <div class="m-oneq__part" style={`flex: 1 1 240px; ${fills(i)}; min-height: 240px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px`}>
-          <p class="stat m-oneq__title" style="font-size: clamp(26px, 2.6vw, 36px)">{p.title}</p>
+        <div class="m-oneq__part" style={`flex: 1 1 calc(240 * var(--s)); ${fills(i)}; min-height: calc(240 * var(--s)); padding: calc(24 * var(--s)); display: flex; flex-direction: column; justify-content: space-between; gap: calc(24 * var(--s))`}>
+          <p class="stat m-oneq__title" style="font-size: clamp(calc(26 * var(--s)), 2.6vw, calc(36 * var(--s)))">{p.title}</p>
           <p class="small" style="font-weight: 600">{p.detail}</p>
         </div>
       ))}
     </div>
-    <div class="m-contents" style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between">
+    <div class="m-contents" style="margin-top: calc(40 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(20 * var(--s)) calc(40 * var(--s)); align-items: center; justify-content: space-between">
       <p class="body muted">{note}</p>
       <Cta cta={cta} class="m-last" />
     </div>

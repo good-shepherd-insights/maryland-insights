@@ -1,0 +1,39 @@
+---
+// Fast everywhere, protected by default: six tiles and four figures (canvas: bp-08-b, first band).
+import "@/styles/products/s09a-basics.css";
+import BasicsArt from "./art/BasicsArt.astro";
+import { objects } from "./props";
+const { _key, eyebrow, heading, lead } = Astro.props;
+const tiles = objects(Astro.props.tiles);
+const stats = objects(Astro.props.stats);
+const TONES = new Set(["cream", "gold", "white", "red", "sand", "dark"]);
+---
+<section class="bp bp-cream bp-basics" data-section={_key}>
+  <div class="bp-basics-head">
+    <div class="bp-basics-title">
+      {eyebrow && <p class="bp-basics-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+    </div>
+    {lead && <p class="bp-basics-lead">{lead}</p>}
+  </div>
+  <ul class="bp-basics-tiles" role="list">
+    {tiles.map((t: any) => (
+      <li class={`bp-basics-tile bp-basics-${TONES.has(t.tone) ? t.tone : "cream"}`}>
+        <BasicsArt id={t.art} />
+        <div class="bp-basics-text">
+          <h3>{t.heading}</h3>
+          <p>{t.body}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <ul class="bp-basics-stats" role="list">
+    {stats.map((s: any) => (
+      <li>
+        <p class={s.tone === "red" ? "bp-basics-fig bp-basics-fig-red" : "bp-basics-fig"}>{s.figure}</p>
+        <p class="bp-basics-said"><strong>{s.strong}</strong> {s.rest}</p>
+        {s.source && <p class="bp-basics-src">{s.source}</p>}
+      </li>
+    ))}
+  </ul>
+</section>

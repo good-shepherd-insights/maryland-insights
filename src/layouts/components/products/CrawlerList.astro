@@ -1,0 +1,36 @@
+---
+// The crawlers Beacon knows by name, grouped, and the marks on every crawler response (canvas: bp-04-a, cream band).
+import BrandIcon from "./BrandIcon.astro";
+import "@/styles/products/s05d-crawler-list.css";
+import { objects } from "./props";
+const { _key, heading, introBefore, introAfter, marksHeading, marksIntro } = Astro.props;
+const groups = objects(Astro.props.groups);
+const marks = objects(Astro.props.marks);
+---
+<section class="bp bp-cream bp-cl" data-section={_key}>
+  <div class="bp-cl-head">
+    <h2>{heading}</h2>
+    <p class="bp-cl-intro">{introBefore} <span class="bp-cl-ok bp-cl-ok-key" role="img" aria-label="verified"></span>{introAfter}</p>
+  </div>
+  <div class="bp-cl-groups">
+    {groups.map((g: any) => (
+      <div>
+        <div class="bp-cl-gh"><h3>{g.title}</h3><span class="bp-cl-n">{objects(g.crawlers).length}</span></div>
+        <ul role="list">
+          {objects(g.crawlers).map((c: any) => (
+            <li><strong><BrandIcon id={c.icon} />{c.name}{c.verified && <span class="bp-cl-ok" role="img" aria-label="verified"></span>}</strong><span class="bp-cl-who">{c.owner}</span></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="bp-cl-mh">
+    <h3>{marksHeading}</h3>
+    {marksIntro && <p>{marksIntro}</p>}
+  </div>
+  <div class="bp-cl-marks">
+    {marks.map((m: any) => (
+      <div class="bp-cl-mark"><span class="bp-cl-tag">{m.label}</span><p>{m.text}</p></div>
+    ))}
+  </div>
+</section>

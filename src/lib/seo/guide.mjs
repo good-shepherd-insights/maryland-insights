@@ -30,6 +30,8 @@ SEO sits outside page documents, so publishing an old page draft cannot erase it
 
 Publish it, then deploy. Nothing else is needed for ${repeatable.map((t) => `\`${t}\``).join(", ")}: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
 
+The first page of a new type (one in \`ROUTES\` with no pages yet) needs its type's entry in \`seo-site\` defaults first: write the entry, then publish the page. A type with no pages may have no entry, so its code can ship before its first page.
+
 ## What happens when data is wrong
 
 | Problem | Result |

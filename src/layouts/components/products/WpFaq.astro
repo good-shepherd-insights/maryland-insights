@@ -1,0 +1,23 @@
+---
+// Waypoint FAQ: heading on the left, every question and answer open on the right (canvas: wp-13-faq).
+// Each item is a faqItem, so the page's FAQ markup comes from these answers.
+import { objects, safeMarkdown } from "./props";
+import "@/styles/products/wp-s19-faq.css";
+
+type Item = { _key: string; question: string; answer: string };
+const { _key, heading } = Astro.props;
+const faqs = (objects(Astro.props.items) as Item[]).filter((f) => f.question && f.answer);
+---
+<section class="bp bp-cream wpf" id="faq" data-section={_key}>
+  <div class="wpf-in">
+    <h2>{heading}</h2>
+    <div class="wpf-list">
+      {faqs.map((f) => (
+        <div class="wpf-item">
+          <h3>{f.question}</h3>
+          <p set:html={safeMarkdown(f.answer)} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

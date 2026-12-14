@@ -4,26 +4,26 @@ import Cta from "./Cta.astro";
 const { heading, sourceTitle, sourceDetail, targets = [], chartDescription, cta } = Astro.props;
 const n = Math.max(targets.length, 1);
 ---
-<section class="mi m-sec m-fanout" style="padding: 96px 24px">
+<section class="mi m-sec m-fanout" style="padding: calc(96 * var(--s)) calc(24 * var(--s))">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 720px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(720 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: 56px; overflow-x: auto">
-      <div style="min-width: 960px">
-        <div style="background: #121212; color: #F5F5F5; padding: 28px 32px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
-          <p class="stat" style="font-size: 48px; color: #FFB612">{sourceTitle}</p>
+    <div role="img" aria-label={chartDescription} class="mi-d" style="margin-top: calc(56 * var(--s)); overflow-x: auto">
+      <div style="min-width: calc(960 * var(--s))">
+        <div style="background: #121212; color: #F5F5F5; padding: calc(28 * var(--s)) calc(32 * var(--s)); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: calc(12 * var(--s))">
+          <p class="stat" style="font-size:calc(48 * var(--s)); color: #FFB612">{sourceTitle}</p>
           <p class="body" style="color: rgba(245,245,245,0.75)">{sourceDetail}</p>
         </div>
-        <span aria-hidden="true" style="display: block; margin: 0 auto; width: 2px; height: 32px; background: #121212"></span>
+        <span aria-hidden="true" style="display: block; margin: 0 auto; width: 2px; height: calc(32 * var(--s)); background: #121212"></span>
         <div style="position: relative">
           <span aria-hidden="true" style={`position: absolute; top: 0; left: calc(100% / ${n * 2}); right: calc(100% / ${n * 2}); height: 2px; background: #121212`}></span>
-          <ul style={`display: grid; grid-template-columns: repeat(${n}, minmax(0, 1fr)); gap: 12px`}>
+          <ul style={`display: grid; grid-template-columns: repeat(${n}, minmax(0, 1fr)); gap: calc(12 * var(--s))`}>
             {targets.map((t: string) => (
               <li style="display: flex; flex-direction: column; align-items: stretch">
-                <span aria-hidden="true" style="align-self: center; width: 2px; height: 48px; background: #121212"></span>
-                <span class="h4" style="border: 2px solid #121212; background: #FDFBF7; padding: 18px 16px; min-height: 120px; display: flex; align-items: flex-end">{t}</span>
+                <span aria-hidden="true" style="align-self: center; width: 2px; height: calc(48 * var(--s)); background: #121212"></span>
+                <span class="h4" style="border: 2px solid #121212; background: #FDFBF7; padding: calc(18 * var(--s)) calc(16 * var(--s)); min-height: calc(120 * var(--s)); display: flex; align-items: flex-end">{t}</span>
               </li>
             ))}
           </ul>

@@ -4,16 +4,16 @@ import Cta from "./Cta.astro";
 import { COUNTY_OUTLINE_VIEWBOX, COUNTY_OUTLINE_INNER } from "@/lib/features/geo/countyOutlineMap";
 const { heading, stat, statLabel, mapDescription, cta } = Astro.props;
 ---
-<section class="mi on-dark m-sec m-cms" style="background: #121212; padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi on-dark m-sec m-cms" style="background: #121212; padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
     <h2 class="h2">{heading}</h2>
-    <div class="m-contents" style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-end">
-      <div class="m-contents" style="flex: 0 1 300px">
-        <p class="stat m-o1 m-cms__stat" style="font-size: clamp(140px, 18vw, 260px); line-height: 0.8; color: #FFB612">{stat}</p>
-        <p class="h3 m-o2" style="margin-top: 20px">{statLabel}</p>
-        <div class="m-o5" style="margin-top: 32px"><Cta cta={cta} /></div>
+    <div class="m-contents" style="margin-top: calc(48 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(40 * var(--s)) calc(64 * var(--s)); align-items: flex-end">
+      <div class="m-contents" style="flex: 0 1 calc(300 * var(--s))">
+        <p class="stat m-o1 m-cms__stat" style="font-size: clamp(calc(140 * var(--s)), 18vw, calc(260 * var(--s))); line-height: 0.8; color: #FFB612">{stat}</p>
+        <p class="h3 m-o2" style="margin-top: calc(20 * var(--s))">{statLabel}</p>
+        <div class="m-o5" style="margin-top: calc(32 * var(--s))"><Cta cta={cta} /></div>
       </div>
-      <div class="m-o4 m-cms__map" style="flex: 3 1 560px; min-width: 0">
+      <div class="m-o4 m-cms__map" style="flex: 3 1 calc(560 * var(--s)); min-width: 0">
         <svg role="img" aria-label={mapDescription} viewBox={COUNTY_OUTLINE_VIEWBOX} style="display: block; width: 100%; height: auto" set:html={COUNTY_OUTLINE_INNER} />
       </div>
     </div>

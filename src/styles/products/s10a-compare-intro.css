@@ -1,0 +1,15 @@
+/* Compared: night scene and intro (canvas: bp-09-b, first band). */
+.bp-cmpi { padding:0 0 calc(56 * var(--s)); }
+.bp-cmpi-art svg { width:100%; height:auto; }
+.bp-cmpi-text { display:grid; gap:calc(20 * var(--s)); padding:calc(16 * var(--s)) var(--pad) 0; }
+.bp .bp-cmpi-eyebrow { margin-bottom:calc(16 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; font-weight:600; color:var(--gold); }
+.bp-cmpi h2 { font-size:clamp(calc(36 * var(--s)),9.6vw,calc(60 * var(--s))); line-height:1; letter-spacing:-.035em; color:#fff; }
+.bp .bp-cmpi-lead { font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.55; color:#E7E2D9; }
+
+@media (min-width:1024px) {
+  .bp-cmpi { padding:0 0 calc(72 * var(--s)); }
+  .bp-cmpi-text { grid-template-columns:minmax(0,7fr) minmax(0,5fr); column-gap:calc(64 * var(--s)); align-items:end; padding-top:calc(8 * var(--s)); }
+  .bp-cmpi h2 { letter-spacing:-2.1px; }
+}
+/* The board's headings balance their lines. */
+.bp.bp-cmpi :where(h2,h3) { text-wrap:balance; }

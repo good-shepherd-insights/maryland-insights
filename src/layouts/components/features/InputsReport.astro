@@ -6,13 +6,13 @@ const { heading, inputs = [], reportLines = [], nextLines = [], note, chartDescr
 const HANKEN = "MI Hanken, Arial, sans-serif";
 const ARCHIVO = "MI Archivo, Arial, sans-serif";
 ---
-<section class="mi m-sec m-inputs" style="padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi m-sec m-inputs" style="padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 700px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(700 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div class="mi-d" style="margin-top: 56px">
+    <div class="mi-d" style="margin-top: calc(56 * var(--s))">
       <svg role="img" aria-label={chartDescription} viewBox="0 0 1200 440" style="display: block; width: 100%; height: auto">
         {inputs.slice(0, 6).map((label: string, i: number) => {
           const y = 40 + i * 72;
@@ -43,6 +43,6 @@ const ARCHIVO = "MI Archivo, Arial, sans-serif";
         <div class="m-in__next"><p class="stat">{nextLines.join(" ")}</p></div>
       </div>
     </div>
-    <p class="small muted m-inputs__note" style="margin-top: 32px">{note}</p>
+    <p class="small muted m-inputs__note" style="margin-top: calc(32 * var(--s))">{note}</p>
   </div>
 </section>

@@ -1,0 +1,71 @@
+/* Waypoint s02 integrations (canvas: wp-int). Phone first; 1024px+ matches the 1440 board. */
+.bp.wpi { padding:calc(72 * var(--s)) var(--pad); }
+.bp .wpi-head { display:flex; flex-direction:column; gap:calc(20 * var(--s)); }
+.bp .wpi-h2 { font-size:clamp(calc(38 * var(--s)),10vw,calc(64 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpi-lead { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpi-tiles { margin:calc(40 * var(--s)) 0 calc(32 * var(--s)); display:grid; grid-template-columns:minmax(0,1fr); gap:calc(12 * var(--s)); }
+.bp .wpi-tile { display:flex; align-items:center; gap:calc(14 * var(--s)); padding:calc(18 * var(--s)) calc(20 * var(--s)); background:#fff; border:1px solid rgba(18,18,18,.12); border-radius:calc(14 * var(--s)); font-size:max(var(--text-body-min), calc(17 * var(--s))); font-weight:700; line-height:normal; color:var(--ink); }
+.bp .wpi-tile svg { width:calc(30 * var(--s)); height:calc(30 * var(--s)); flex:none; }
+
+.bp .wpi-block { padding:calc(56 * var(--s)) 0; border-top:1px solid rgba(18,18,18,.12); }
+.bp .wpi-text { display:flex; flex-direction:column; gap:calc(18 * var(--s)); }
+.bp .wpi-kicker { display:flex; align-items:center; gap:calc(12 * var(--s)); font-size:max(var(--text-body-min), calc(17 * var(--s))); font-weight:700; line-height:normal; color:var(--ink); }
+.bp .wpi-kicker svg { width:calc(26 * var(--s)); height:calc(26 * var(--s)); flex:none; }
+.bp .wpi-kicker-pair svg { width:calc(24 * var(--s)); height:calc(24 * var(--s)); }
+.bp .wpi-h3 { font-size:clamp(calc(32 * var(--s)),8.5vw,calc(44 * var(--s))); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpi-body { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpi-points-wrap { margin-top:calc(8 * var(--s)); }
+.bp .wpi-points { display:flex; flex-direction:column; gap:calc(16 * var(--s)); }
+.bp .wpi-points li { display:flex; gap:calc(12 * var(--s)); }
+.bp .wpi-points svg { flex:none; margin-top:2px; }
+.bp .wpi-point { display:flex; flex-direction:column; gap:3px; }
+.bp .wpi-point b { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:normal; color:var(--ink); }
+.bp .wpi-point span { font-size:max(var(--text-body-min), calc(16 * var(--s))); line-height:1.5; color:var(--muted); }
+.bp .wpi-frame { border-radius:calc(14 * var(--s)); overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(18,18,18,.08),0 calc(24 * var(--s)) calc(48 * var(--s)) rgba(18,18,18,.10); }
+.bp .wpi-frame img { display:block; width:100%; height:auto; }
+
+.bp .wpi-split { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(36 * var(--s)); }
+.bp .wpi-wide, .bp .wpi-steps-block { display:flex; flex-direction:column; gap:calc(36 * var(--s)); }
+.bp .wpi-wide-top, .bp .wpi-steps-top { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(24 * var(--s)); }
+.bp .wpi-wide-media { display:flex; flex-direction:column; gap:calc(20 * var(--s)); }
+.bp .wpi-steps-block { padding-bottom:0; }
+.bp .wpi-steps { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(36 * var(--s)); }
+.bp .wpi-step { display:flex; flex-direction:column; gap:calc(14 * var(--s)); }
+.bp .wpi-step-n { display:grid; place-items:center; width:calc(48 * var(--s)); height:calc(48 * var(--s)); flex:none; border-radius:50%; background:var(--ink); color:var(--gold); font:800 calc(22 * var(--s))/1 var(--disp); }
+.bp .wpi-step-h { font-size:calc(24 * var(--s)); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpi-step-b { font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpi-caption { margin-top:calc(48 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); line-height:normal; color:var(--muted); }
+
+@media (min-width:640px) and (max-width:1023.98px) {
+  .bp .wpi-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media (min-width:1024px) {
+  .bp.wpi { padding:calc(128 * var(--s)) var(--pad); }
+  .bp .wpi-head { display:grid; grid-template-columns:minmax(0,1fr) min(calc(520 * var(--s)),40vw); gap:calc(80 * var(--s)); align-items:end; }
+  .bp .wpi-h2 { font-size:clamp(calc(50 * var(--s)),4.45vw,calc(64 * var(--s))); letter-spacing:-2.24px; }
+  .bp .wpi-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bp .wpi-tiles { margin:calc(64 * var(--s)) 0 calc(40 * var(--s)); grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(16 * var(--s)); }
+  .bp .wpi-tile { padding:calc(22 * var(--s)) calc(24 * var(--s)); }
+  .bp .wpi-block { padding:calc(88 * var(--s)) 0; }
+  .bp .wpi-text { gap:calc(22 * var(--s)); }
+  .bp .wpi-h3 { font-size:clamp(calc(36 * var(--s)),3.06vw,calc(44 * var(--s))); letter-spacing:-1.54px; }
+  .bp .wpi-body { font-size:max(var(--text-body-min), calc(19 * var(--s))); }
+  .bp .wpi-split { grid-template-columns:minmax(0,1fr) min(calc(760 * var(--s)),58%); gap:min(calc(80 * var(--s)),5.5vw); align-items:center; }
+  .bp .wpi-imageLeft { grid-template-columns:min(calc(760 * var(--s)),58%) minmax(0,1fr); }
+  .bp .wpi-imageLeft .wpi-media { order:-1; }
+  .bp .wpi-wide, .bp .wpi-steps-block { gap:calc(48 * var(--s)); }
+  .bp .wpi-wide-top { grid-template-columns:minmax(0,1fr) min(calc(600 * var(--s)),46%); gap:min(calc(80 * var(--s)),5.5vw); align-items:start; }
+  .bp .wpi-wide-list { padding-top:calc(44 * var(--s)); }
+  .bp .wpi-steps-top { grid-template-columns:minmax(0,1fr) min(calc(520 * var(--s)),40%); gap:min(calc(80 * var(--s)),5.5vw); align-items:end; }
+  .bp .wpi-steps-block { padding-bottom:0; }
+  .bp .wpi-steps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(48 * var(--s)); }
+  .bp .wpi-step-h { letter-spacing:-.84px; }
+  .bp .wpi-caption { margin-top:calc(56 * var(--s)); }
+}
+
+/* Phones: a screen marked with a phone width keeps that width and scrolls sideways inside its frame (never the page). */
+@media (max-width:767.98px) {
+  .bp .wpi-frame-scroll { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+  .bp .wpi-frame-scroll img { min-width:var(--phone-w); }
+}

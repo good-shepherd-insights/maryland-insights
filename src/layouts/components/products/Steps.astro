@@ -1,0 +1,50 @@
+---
+// How it works: intro and four numbered steps (canvas: bp-07-a, top five bands).
+import "@/styles/products/s08a-steps.css";
+import StepsArt from "./art/StepsArt.astro";
+import { BRAND_ICONS } from "./brandIcons";
+import { objects, strings } from "./props";
+const { _key, eyebrow, heading, lead } = Astro.props;
+const steps = objects(Astro.props.steps);
+const TONES = new Set(["sand", "gold", "red", "ink"]);
+---
+<section class="bp bp-white bp-steps" data-section={_key}>
+  <div class="bp-steps-top">
+    {eyebrow && <p class="bp-steps-eyebrow">{eyebrow}</p>}
+    <div class="bp-steps-head">
+      <h2>{heading}</h2>
+      {lead && <p class="bp-steps-lead">{lead}</p>}
+    </div>
+  </div>
+  <ol class="bp-steps-list" role="list">
+    {steps.map((s: any) => (
+      <li class={`bp-step bp-step-${TONES.has(s.tone) ? s.tone : "sand"}`}>
+        <div class="bp-step-grid">
+          <p class="bp-step-n" aria-hidden="true">{s.number}</p>
+          <div class="bp-step-main">
+            <h3>{s.heading}</h3>
+            <p class="bp-step-body">{s.body}</p>
+            {strings(s.marks).length > 0 && (
+              <div class="bp-step-marks">
+                {strings(s.marks).filter((m: string) => Object.hasOwn(BRAND_ICONS, m) && BRAND_ICONS[m].d).map((m: string) => (
+                  <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label={BRAND_ICONS[m].label}>
+                    <path d="M1 1H43V43H1Z" fill="#fff" stroke="#121212" stroke-width="2" stroke-linejoin="miter" />
+                    <g transform="translate(8.6 8.6) scale(1.1200)"><path d={BRAND_ICONS[m].d} fill={BRAND_ICONS[m].fill} /></g>
+                  </svg>
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="bp-step-points">
+            {objects(s.points).map((p: any) => <p><strong>{p.title}</strong> {p.body}</p>)}
+          </div>
+          <div class="bp-step-art">
+            <StepsArt id={s.art} />
+            {s.artNote && <p class="bp-step-artnote">{s.artNote}</p>}
+          </div>
+        </div>
+        {s.source && <p class="bp-step-source">{s.source}</p>}
+      </li>
+    ))}
+  </ol>
+</section>

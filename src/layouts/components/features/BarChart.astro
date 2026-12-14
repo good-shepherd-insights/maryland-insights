@@ -4,21 +4,21 @@ import Cta from "./Cta.astro";
 const { heading, rows = [], caption, chartDescription, cta } = Astro.props;
 const colour = (i: number) => (i === 0 ? "#FFB612" : i === rows.length - 1 ? "#D9651A" : "#121212");
 ---
-<section class="mi m-sec m-barchart" style="padding: 96px 24px">
+<section class="mi m-sec m-barchart" style="padding: calc(96 * var(--s)) calc(24 * var(--s))">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 760px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(760 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <ul role="img" aria-label={chartDescription} class="mi-bars" style="margin-top: 56px; display: grid; gap: 14px; overflow-x: auto">
+    <ul role="img" aria-label={chartDescription} class="mi-bars" style="margin-top: calc(56 * var(--s)); display: grid; gap: calc(14 * var(--s)); overflow-x: auto">
       {rows.map((r: { label: string; value: string; percent: number }, i: number) => (
-        <li style="display: grid; grid-template-columns: 240px minmax(0, 1fr) 72px; gap: 20px; align-items: center">
+        <li style="display: grid; grid-template-columns: calc(240 * var(--s)) minmax(0, 1fr) calc(72 * var(--s)); gap: calc(20 * var(--s)); align-items: center">
           <span class="h4 m-bars__label">{r.label}</span>
-          <span class="m-bars__bar" style="height: 44px; display: block"><span style={`display: block; height: 100%; width: ${r.percent}%; background: ${colour(i)}`}></span></span>
-          <span class="stat m-bars__value" style="font-size: 32px; text-align: right">{r.value}</span>
+          <span class="m-bars__bar" style="height: calc(44 * var(--s)); display: block"><span style={`display: block; height: 100%; width: ${r.percent}%; background: ${colour(i)}`}></span></span>
+          <span class="stat m-bars__value" style="font-size:calc(32 * var(--s)); text-align: right">{r.value}</span>
         </li>
       ))}
     </ul>
-    <p class="tiny muted" style="margin-top: 24px">{caption}</p>
+    <p class="tiny muted" style="margin-top: calc(24 * var(--s))">{caption}</p>
   </div>
 </section>

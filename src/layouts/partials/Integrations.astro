@@ -76,7 +76,7 @@ const swiperOptions: SwiperOptions = {
         {/* Mobile / tablet: swipeable carousel — a 4-row grid was too noisy to scroll through on small screens */}
         <div class="lg:hidden">
           <div class="-mx-4 px-4 fade-overlay-carousel">
-            <Swiper options={swiperOptions} class="integrations-staggered-swiper h-[470px] sm:h-[500px] md:h-[500px]">
+            <Swiper options={swiperOptions} class="integrations-staggered-swiper h-[calc(470_*_var(--s))] sm:h-[calc(500_*_var(--s))] md:h-[calc(500_*_var(--s))]">
               <SwiperWrapper>
                 {integrations_list.map((integration: any) => (
                   <SwiperSlide>
@@ -157,21 +157,21 @@ const swiperOptions: SwiperOptions = {
 <style>
   :global(.integrations-scrollbar) {
     position: relative !important;
-    width: 120px !important;
-    height: 6px !important;
+    width: calc(120 * var(--s)) !important;
+    height: calc(6 * var(--s)) !important;
     background-color: var(--color-border) !important;
-    border-radius: 999px !important;
+    border-radius: calc(999 * var(--s)) !important;
   }
   :global(.integrations-scrollbar .swiper-scrollbar-drag) {
     background-color: var(--color-primary) !important;
-    border-radius: 999px !important;
+    border-radius: calc(999 * var(--s)) !important;
     position: relative;
   }
   :global(.integrations-scrollbar .swiper-scrollbar-drag::before) {
     content: "";
     position: absolute;
-    top: -19px;
-    bottom: -19px;
+    top: calc(-19 * var(--s));
+    bottom: calc(-19 * var(--s));
     left: 0;
     right: 0;
   }

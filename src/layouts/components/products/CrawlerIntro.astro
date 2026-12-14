@@ -1,0 +1,28 @@
+---
+// AI search: what each AI company's crawlers do, in its own words (canvas: bp-04-a, first band).
+import BrandIcon from "./BrandIcon.astro";
+import "@/styles/products/s05a-crawler-intro.css";
+import { objects } from "./props";
+const { _key, eyebrow, heading, lead, noteLead, note } = Astro.props;
+const companies = objects(Astro.props.companies);
+---
+<section class="bp bp-white bp-ci" data-section={_key}>
+  <div class="bp-ci-top">
+    <div class="bp-ci-head">
+      {eyebrow && <p class="bp-ci-eyebrow">{eyebrow}</p>}
+      <h2>{heading}</h2>
+      {lead && <p class="bp-ci-lead">{lead}</p>}
+    </div>
+    <svg class="bp-ci-art" viewBox="0 0 600 320" role="img" aria-label="Without Beacon a crawler gets a page of scripts with no words; with Beacon it gets the finished page"><path d="M20 40H200V240H20Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M20 40H200V64H20Z" fill="#121212"></path><path d="M32 48H42V56H32ZM50 48H60V56H50Z" fill="#FFC20E"></path><path d="M40 84H180V132H40Z" fill="none" stroke="#A39A8B" stroke-width="4" stroke-linejoin="miter" stroke-dasharray="10 8"></path><path d="M40 152H180M40 172H140" fill="none" stroke="#A39A8B" stroke-width="4" stroke-linejoin="miter" stroke-dasharray="10 8"></path><path d="M40 192H104V222H40Z" fill="#B8112B"></path><text x="72" y="213" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#fff" text-anchor="middle">JS</text><path d="M200 176H220" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M252.0 132V150" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M246.0 124H258.0V136H246.0Z" fill="#B8112B"></path><path d="M224 150H280V200H224Z" fill="#121212"></path><path d="M236 164H248V176H236ZM256 164H268V176H256Z" fill="#FFC20E"></path><path d="M240 186H264V190H240Z" fill="#fff"></path><text x="20" y="286" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#121212" text-anchor="start">WITHOUT BEACON</text><text x="20" y="308" font-family="Inter, sans-serif" font-weight="600" font-size="15" fill="#4A4742" text-anchor="start">scripts, but no words to read</text><path d="M300 20V310" fill="none" stroke="#D8D2C8" stroke-width="2" stroke-linejoin="miter"></path><path d="M330 40H510V240H330Z" fill="#fff" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M330 40H510V64H330Z" fill="#121212"></path><path d="M342 48H352V56H342ZM360 48H370V56H360Z" fill="#FFC20E"></path><path d="M350 84H490V132H350Z" fill="#FFC20E"></path><path d="M350 152H490M350 172H470M350 192H482M350 212H440" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M510 150L540 138V214L510 202Z" fill="#FFC20E"></path><path d="M568.0 132V150" fill="none" stroke="#121212" stroke-width="6" stroke-linejoin="miter"></path><path d="M562.0 124H574.0V136H562.0Z" fill="#B8112B"></path><path d="M540 150H596V200H540Z" fill="#121212"></path><path d="M552 164H564V176H552ZM572 164H584V176H572Z" fill="#FFC20E"></path><path d="M556 186H580V190H556Z" fill="#fff"></path><text x="330" y="286" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#121212" text-anchor="start">WITH BEACON</text><text x="330" y="308" font-family="Inter, sans-serif" font-weight="600" font-size="15" fill="#4A4742" text-anchor="start">the finished page, words and all</text></svg>
+  </div>
+  <div class="bp-ci-cos">
+    {companies.map((c: any) => (
+      <div class="bp-ci-co">
+        <div class="bp-ci-name"><BrandIcon id={c.icon} size={52} /><h3>{c.name}</h3></div>
+        <p class="bp-ci-body">{c.lead && <strong>{c.lead}</strong>}{c.lead && " "}{c.body}</p>
+        {c.source && <p class="bp-ci-src">{c.source}</p>}
+      </div>
+    ))}
+  </div>
+  {note && <p class="bp-ci-note">{noteLead && <strong>{noteLead}</strong>}{noteLead && " "}{note}</p>}
+</section>

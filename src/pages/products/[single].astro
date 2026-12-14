@@ -1,0 +1,34 @@
+---
+export const prerender = true;
+
+import Base from "@/layouts/Base.astro";
+import { getProductPageSlugs, getProductPage, getSiteSettings } from "@/lib/sanity/queries";
+import ProductSections from "@/components/products/ProductSections.astro";
+
+// /products/<slug>: one Sanity "productPage" document per product. The first
+// section is the hero, so there is no PageHeader here.
+export async function getStaticPaths() {
+  const slugs = await getProductPageSlugs();
+  return slugs.map((slug) => ({
+    params: { single: slug },
+    props: { slug },
+  }));
+}
+
+const { slug } = Astro.props;
+const product = await getProductPage(slug);
+if (!product) return Astro.redirect("/404");
+const settings = await getSiteSettings();
+const settingsUi = settings?.ui ?? {};
+---
+
+<Base
+  title={product.title}
+  meta_title={product.metaTitle}
+  description={product.description}
+  date_modified={product.dateModified}
+  ui={settingsUi}
+  seoId={product._id}
+>
+  <ProductSections sections={product.sections ?? []} />
+</Base>

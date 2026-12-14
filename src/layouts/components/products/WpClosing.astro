@@ -1,0 +1,90 @@
+---
+// Waypoint closing: heading, lead, two buttons and a note, beside a radar dial with the business at
+// the centre, a sweep and nearby competitors (canvas: wp-14-closing). The dial is decorative.
+import { ctaTarget } from "@/lib/analytics/cta";
+import { link } from "./props";
+import "@/styles/products/wp-s20-closing.css";
+
+const { _key, heading, lead, note, radarLabel } = Astro.props;
+const buttons = ([[link(Astro.props.cta), "gold"], [link(Astro.props.secondaryCta), "line"]] as const).filter(([c]) => c !== null) as [{ label: string; link: string }, string][];
+
+// The dial is drawn on a 600 x 600 grid, centre 300,300, bearings clockwise from the top.
+const C = 300;
+const at = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return [+(C + r * Math.sin(a)).toFixed(1), +(C - r * Math.cos(a)).toFixed(1)];
+};
+// A tick every 5 degrees, longer every 30.
+const ticks = Array.from({ length: 72 }, (_, i) => {
+  const deg = i * 5, major = deg % 30 === 0;
+  const [x1, y1] = at(deg, 296), [x2, y2] = at(deg, major ? 284 : 290);
+  return { d: `M${x1} ${y1}L${x2} ${y2}`, major };
+});
+const labels = Array.from({ length: 12 }, (_, i) => {
+  const [x, y] = at(i * 30, 270);
+  return { x, y: +(y + 4).toFixed(1), text: String(i * 30).padStart(3, "0") };
+});
+const spokes = [45, 135, 225, 315].map((deg) => { const [x1, y1] = at(deg, 40), [x2, y2] = at(deg, 256); return `M${x1} ${y1}L${x2} ${y2}`; });
+const [bx, by] = at(100, 256);
+// Competitors around the business: x, y, and the one in red.
+const BLIPS: [number, number, boolean][] = [[361.7, 226.5, false], [431.1, 391.8, false], [126.8, 200, false], [201.9, 382.3, false], [510.5, 223.4, true]];
+---
+<section class="bp bp-cream wpz" data-section={_key}>
+  <div class="wpz-in">
+    <div class="wpz-copy">
+      <h2>{heading}</h2>
+      {lead && <p class="wpz-lead">{lead}</p>}
+      {buttons.length > 0 && (
+        <div class="wpz-btns">
+          {buttons.map(([b, tone]) => (
+            <a class={`wpz-btn wpz-btn-${tone}`} href={b.link} data-track="cta_click" data-track-cta-location="waypoint_closing" data-track-cta-target={ctaTarget(b.link)}>
+              {b.label}{tone === "gold" && <span aria-hidden="true">&#8594;</span>}
+            </a>
+          ))}
+        </div>
+      )}
+      {note && <p class="wpz-note">{note}</p>}
+    </div>
+
+    <div class="wpz-art" aria-hidden="true">
+      <div class="wpz-dial">
+        <div class="wpz-sweep"></div>
+        <svg viewBox="0 0 600 600">
+          <defs>
+            <filter id="wpz-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            <filter id="wpz-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
+            <filter id="wpz-blur-lg" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="15" /></filter>
+          </defs>
+          {[64, 128, 192].map((r) => <circle cx={C} cy={C} r={r} fill="none" stroke="rgba(18,18,18,0.1)" stroke-width="1" />)}
+          <circle cx={C} cy={C} r="256" fill="none" stroke="rgba(18,18,18,0.28)" stroke-width="1" />
+          <path d="M300 44V556M44 300H556" stroke="rgba(18,18,18,0.08)" stroke-width="1" />
+          {spokes.map((d) => <path d={d} stroke="rgba(18,18,18,0.05)" stroke-width="1" />)}
+          {ticks.map((t) => <path d={t.d} stroke={t.major ? "rgba(18,18,18,0.45)" : "rgba(18,18,18,0.2)"} stroke-width={t.major ? 1.5 : 1} />)}
+          {labels.map((l) => <text x={l.x} y={l.y} text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" letter-spacing=".5" fill="rgba(18,18,18,0.5)">{l.text}</text>)}
+          <path d={`M${C} ${C}L${bx} ${by}`} stroke="#E0A800" stroke-width="2.5" filter="url(#wpz-glow)" />
+          {BLIPS.map(([x, y, red]) => {
+            const glow = red ? "226,58,82" : "255,194,14";
+            return (
+              <g>
+                <circle cx={x} cy={y} r="9" fill={`rgba(${glow},0.5)`} filter="url(#wpz-blur)" />
+                <circle cx={x} cy={y} r="18" fill={`rgba(${glow},0.12)`} />
+                <circle cx={x} cy={y} r="12" fill={`rgba(${glow},0.3)`} />
+                <circle cx={x} cy={y} r="6" fill={red ? "#B8112B" : "#FFC20E"} stroke="#121212" stroke-width="2" />
+              </g>
+            );
+          })}
+          <circle cx={C} cy={C} r="24" fill="rgba(255,194,14,0.5)" filter="url(#wpz-blur-lg)" />
+          <circle cx={C} cy={C} r="31" fill="rgba(255,194,14,0.35)" />
+          <circle cx={C} cy={C} r="25" fill="#121212" />
+          <circle cx={C} cy={C} r="22" fill="#fff" />
+          <g transform="translate(287 287)">
+            <circle cx="13" cy="13" r="9" fill="none" stroke="#121212" stroke-width="2.5" />
+            <circle cx="13" cy="13" r="4" fill="#B8112B" />
+            <path d="M13 0V6M13 20V26M0 13H6M20 13H26" stroke="#121212" stroke-width="2.5" />
+          </g>
+        </svg>
+        {radarLabel && <span class="wpz-tag">{radarLabel}</span>}
+      </div>
+    </div>
+  </div>
+</section>

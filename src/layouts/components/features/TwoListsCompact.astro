@@ -8,14 +8,14 @@ const cls = isStat ? "stat m-tlc__item" : "h2 m-tlc__item";
 const ulStyle = isStat ? "margin-top: 24px; border-bottom: 2px solid #121212" : "";
 ---
 <section class="mi m-tlc" style="display: flex; flex-wrap: wrap">
-  <div class="m-tlc__left" style={`flex: 1 1 ${isStat ? 520 : 560}px; padding: 88px 56px; background: #FDFBF7; display: flex; flex-direction: column; gap: ${isStat ? 0 : 28}px`}>
+  <div class="m-tlc__left" style={`flex: 1 1 ${isStat ? 520 : 560}px; padding: calc(88 * var(--s)) calc(56 * var(--s)); background: #FDFBF7; display: flex; flex-direction: column; gap: ${isStat ? 0 : 28}px`}>
     {isStat ? <h2 class="h4">{leftTitle}</h2> : <p class="h4">{leftTitle}</p>}
     <ul class="m-tlc__list" style={ulStyle}>{leftItems.map((t: string) => <li class={cls} style={li}>{t}</li>)}</ul>
-    <div class="m-tlc__cta" style={isStat ? "margin-top: 40px" : ""}><Cta cta={cta} /></div>
+    <div class="m-tlc__cta" style={isStat ? "margin-top: calc(40 * var(--s))" : ""}><Cta cta={cta} /></div>
   </div>
-  <div class="m-tlc__right" style={`flex: 1 1 ${isStat ? 520 : 560}px; padding: 88px 56px; background: #FFB612; display: flex; flex-direction: column; gap: ${isStat ? 0 : 28}px`}>
+  <div class="m-tlc__right" style={`flex: 1 1 ${isStat ? 520 : 560}px; padding: calc(88 * var(--s)) calc(56 * var(--s)); background: #FFB612; display: flex; flex-direction: column; gap: ${isStat ? 0 : 28}px`}>
     {isStat ? <h2 class="h4">{rightTitle}</h2> : <p class="h4">{rightTitle}</p>}
     <ul class="m-tlc__list" style={ulStyle}>{rightItems.map((t: string) => <li class={cls} style={li}>{t}</li>)}</ul>
-    <p class="small m-tlc__note" style={isStat ? "margin-top: 40px" : ""}>{note}</p>
+    <p class="small m-tlc__note" style={isStat ? "margin-top: calc(40 * var(--s))" : ""}>{note}</p>
   </div>
 </section>

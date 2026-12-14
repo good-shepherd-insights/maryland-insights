@@ -9,7 +9,7 @@ const { partners = [], ui } = Astro.props as Props;
 ---
 
 <section class="dts-scope" aria-label={ui?.partnersAriaLabel}>
-  <div class="mx-auto w-full max-w-[1320px] px-4 py-5 md:px-6 md:py-6">
+  <div class="mx-auto w-full max-w-[calc(1320_*_var(--s))] px-4 py-5 md:px-6 md:py-6">
     <!-- STATIC strip: responsive logo row -->
     <div class="dts-strip relative grid grid-cols-3 items-center gap-x-3 gap-y-5 py-4 md:flex md:flex-wrap md:justify-center md:gap-x-0 md:py-5 lg:flex-nowrap">
       {
