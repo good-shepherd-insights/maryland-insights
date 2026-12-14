@@ -76,9 +76,9 @@
 /* The board's headings balance their lines. */
 .bp.bprc :where(h2,h3) { text-wrap:balance; }
 
-/* Add-on bar and per-plan add-on row (canvas: bp-ws-pricing). data-addon on the section says whether the add-on is
-   counted in the prices; each price, yearly note and plan row is shown for one state only. */
-.bprc[data-addon="on"] [data-addon-show="off"], .bprc[data-addon="off"] [data-addon-show="on"] { display:none; }
+/* Add-on bar and per-plan add-on row (canvas: bp-ws-pricing). The bar's checkbox says whether the add-on is counted
+   in the prices; each price, yearly note, plan row and switch label is shown for one state only. */
+.bprc:has(.bprc-addon-input:checked) [data-addon-show="off"], .bprc:not(:has(.bprc-addon-input:checked)) [data-addon-show="on"] { display:none; }
 .bprc-addon { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:calc(16 * var(--s)) calc(20 * var(--s)); margin-bottom:calc(24 * var(--s)); padding:calc(22 * var(--s)); background:var(--ink); color:#fff; border:3px solid var(--ink); }
 .bprc-addon-icon { width:calc(44 * var(--s)); height:calc(50 * var(--s)); }
 .bp .bprc-addon-name { display:flex; align-items:center; flex-wrap:wrap; gap:calc(8 * var(--s)) calc(12 * var(--s)); font:800 calc(26 * var(--s))/1.1 var(--disp); }
@@ -86,13 +86,14 @@
 .bp .bprc-addon-price { display:flex; align-items:baseline; gap:calc(8 * var(--s)); grid-column:1 / -1; }
 .bprc-addon-price > span:first-child { font:800 calc(32 * var(--s))/1 var(--disp); color:var(--gold); }
 .bprc-addon-per { font-size:max(var(--text-small-min), calc(15 * var(--s))); font-weight:700; }
-.bprc-addon-toggle { grid-column:1 / -1; justify-self:start; display:inline-flex; align-items:center; gap:calc(12 * var(--s)); min-height:calc(60 * var(--s)); padding:0 calc(22 * var(--s)); font:800 max(var(--text-body-min), calc(18 * var(--s)))/1 Inter,sans-serif; cursor:pointer; border:3px solid var(--gold); background:transparent; color:var(--gold); }
-.bprc-addon-toggle[aria-pressed="true"] { background:var(--gold); color:var(--ink); }
-.bprc-addon-toggle:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.bprc-addon-toggle { position:relative; grid-column:1 / -1; justify-self:start; display:inline-flex; align-items:center; gap:calc(12 * var(--s)); min-height:calc(60 * var(--s)); padding:0 calc(22 * var(--s)); font:800 max(var(--text-body-min), calc(18 * var(--s)))/1 Inter,sans-serif; cursor:pointer; border:3px solid var(--gold); background:transparent; color:var(--gold); }
+.bprc-addon-input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer; }
+.bprc-addon-toggle:has(:checked) { background:var(--gold); color:var(--ink); }
+.bprc-addon-toggle:has(:focus-visible) { outline:3px solid #fff; outline-offset:3px; }
 .bprc-addon-switch { position:relative; display:block; width:52px; height:30px; border:3px solid var(--gold); }
 .bprc-addon-switch > span { position:absolute; top:3px; left:3px; width:18px; height:18px; background:var(--gold); }
-.bprc-addon-toggle[aria-pressed="true"] .bprc-addon-switch { border-color:var(--ink); background:var(--ink); }
-.bprc-addon-toggle[aria-pressed="true"] .bprc-addon-switch > span { left:auto; right:3px; }
+.bprc-addon-toggle:has(:checked) .bprc-addon-switch { border-color:var(--ink); background:var(--ink); }
+.bprc-addon-toggle:has(:checked) .bprc-addon-switch > span { left:auto; right:3px; }
 .bp .bprc-items li.bprc-addon-item { align-items:flex-start; margin:0 calc(-12 * var(--s)); padding:calc(10 * var(--s)) calc(12 * var(--s)); background:var(--ink); color:#fff; }
 .bprc-addon-item svg { width:16px; height:18px; margin-top:3px; flex:none; }
 .bprc-addon-item-name { flex:1; font-weight:700; color:var(--gold); }
