@@ -1,5 +1,7 @@
 ---
 // Pricing: Maryland at night with lit beacons, the four plans, how the meter works, and what is not included (canvas: bp-12-c).
+// With addOnName set, an add-on bar sits above the plans; its button switches every plan between its own price and
+// its price with the add-on (canvas: bp-ws-pricing). The add-on starts switched on, as on the board.
 // The plans' names, summaries and prices are also read by src/lib/seo/resolve.mjs for the page's Offer markup.
 import { ctaTarget } from "@/lib/analytics/cta";
 import { PRICING_MAP_OUTLINE } from "./art/pricingMapOutline";
@@ -7,7 +9,7 @@ import { BRAND_ICONS as GLYPHS } from "./brandIcons";
 import { objects, strings, link } from "./props";
 import "@/styles/products/s13-pricing.css";
 
-const { _key, eyebrow, heading, lead, notIncludedLabel, notIncluded, cta, secondaryCta } = Astro.props;
+const { _key, eyebrow, heading, lead, notIncludedLabel, notIncluded, cta, secondaryCta, addOnName, addOnBadge, addOnPrice, addOnPeriod, addOnOnLabel, addOnOffLabel } = Astro.props;
 const plans = objects(Astro.props.plans);
 const termGroups = objects(Astro.props.termGroups);
 
@@ -24,7 +26,7 @@ const TOWNS: [string, number, number, string][] = [
 const MARKS = ["openai", "claude", "perplexity", "google"];
 const buttons = [[link(cta), "gold"], [link(secondaryCta), "line"]].filter(([c]) => c) as [any, string][];
 ---
-<section class="bp bprc" id="pricing" data-section={_key}>
+<section class="bp bprc" id="pricing" data-section={_key} data-addon={addOnName ? "on" : undefined}>
   <div class="bprc-night">
     <svg class="bprc-map" viewBox="0 0 1440 980" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Maryland at night, drawn from its state outline. Lit beacons mark Maryland towns from Oakland and Cumberland to Baltimore, Annapolis, Salisbury and Ocean City: each beacon is one site on one price. The OpenAI, Claude, Perplexity and Google marks sit offshore: AI search finds every lit site.">
       <path d="M0 0H1440V980H0Z" fill="#121212" />
@@ -54,6 +56,16 @@ const buttons = [[link(cta), "gold"], [link(secondaryCta), "line"]].filter(([c])
   </div>
 
   <div class="bprc-body">
+    {addOnName && (
+      <div class="bprc-addon">
+        <svg class="bprc-addon-icon" viewBox="0 0 64 72" aria-hidden="true"><path d="M32 3L61 12V36L32 69L3 36V12Z" fill="#B8112B" stroke="#FFC20E" stroke-width="4" /><path d="M18 36L28 46L47 24" fill="none" stroke="#fff" stroke-width="6" /></svg>
+        <p class="bprc-addon-name"><span>{addOnName}</span>{addOnBadge && <span class="bprc-addon-badge">{addOnBadge}</span>}</p>
+        {addOnPrice && <p class="bprc-addon-price"><span>{addOnPrice}</span>{addOnPeriod && <span class="bprc-addon-per">{addOnPeriod}</span>}</p>}
+        <button type="button" class="bprc-addon-toggle" aria-pressed="true" data-addon-toggle data-on={addOnOnLabel ?? "Added"} data-off={addOnOffLabel ?? "Add"}>
+          <span class="bprc-addon-switch" aria-hidden="true"><span></span></span><span class="bprc-addon-label">{addOnOnLabel ?? "Added"}</span><span class="sr-only"> {addOnName}</span>
+        </button>
+      </div>
+    )}
     <ul class="bprc-plans" role="list">
       {plans.map((p: any) => (
         <li class={`bprc-plan bprc-plan-${p.tone ?? "white"}`}>
@@ -62,13 +74,22 @@ const buttons = [[link(cta), "gold"], [link(secondaryCta), "line"]].filter(([c])
           <div class={`bprc-price${p.pricePrefix ? " bprc-price-from" : ""}`}>
             {p.pricePrefix && <span class="bprc-prefix">{p.pricePrefix}</span>}
             <p class="bprc-amount">
-              {p.price ? <span class="bprc-num">${p.price}</span> : <span class="bprc-num bprc-num-text">{p.priceText}</span>}
+              {p.price ? <span class="bprc-num" data-addon-show={addOnName && p.addOnPrice ? "off" : undefined}>${p.price}</span> : <span class="bprc-num bprc-num-text">{p.priceText}</span>}
+              {addOnName && p.price && p.addOnPrice && <span class="bprc-num" data-addon-show="on">${p.addOnPrice}</span>}
               {p.price && p.pricePeriod && <span class="bprc-period">{p.pricePeriod}</span>}
             </p>
           </div>
-          {p.annualNote && <p class="bprc-annual">{p.annualNote}</p>}
+          {addOnName && p.addOnAnnualNote ? (
+            <p class="bprc-annual"><span data-addon-show="off">{p.annualNote}</span><span data-addon-show="on">{p.addOnAnnualNote}</span></p>
+          ) : p.annualNote && <p class="bprc-annual">{p.annualNote}</p>}
           <ul class="bprc-items" role="list">
             {strings(p.items).map((item: string) => <li><i aria-hidden="true"></i><span>{item}</span></li>)}
+            {addOnName && p.addOnLine && (
+              <li class="bprc-addon-item" data-addon-show="on">
+                <svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1L15 3.5V9L8 17L1 9V3.5Z" fill="#B8112B" stroke="#FFC20E" stroke-width="1.5" /></svg>
+                <span class="bprc-addon-item-name">{addOnName}</span><span class="bprc-addon-item-price">{p.addOnLine}</span>
+              </li>
+            )}
           </ul>
           {link(p.cta) && (
             <div class="bprc-plan-cta">
@@ -100,3 +121,15 @@ const buttons = [[link(cta), "gold"], [link(secondaryCta), "line"]].filter(([c])
     </div>
   </div>
 </section>
+
+<script>
+  // The add-on button switches its section between the plans' prices with and without the add-on.
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".bprc [data-addon-toggle]")) {
+    btn.addEventListener("click", () => {
+      const on = btn.getAttribute("aria-pressed") !== "true";
+      btn.setAttribute("aria-pressed", String(on));
+      btn.closest<HTMLElement>(".bprc")!.dataset.addon = on ? "on" : "off";
+      btn.querySelector(".bprc-addon-label")!.textContent = (on ? btn.dataset.on : btn.dataset.off) ?? "";
+    });
+  }
+</script>
