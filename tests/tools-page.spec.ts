@@ -50,7 +50,7 @@ describe("/tools page markup", () => {
   });
   it("keeps the hero below the fixed header and the h1 line height at 1.3", () => {
     const css = readFileSync("src/styles/tools-page.css", "utf8");
-    expect(css).toMatch(/\.tp-hero \{ padding-top:76px; \}/);
+    expect(css).toMatch(/\.tp-hero \{ padding-top:calc\(76 \* var\(--s\)\); \}/);
     expect(css).toMatch(/\.tp \.tp-h1 \{[^}]*line-height:1\.3/);
   });
 });

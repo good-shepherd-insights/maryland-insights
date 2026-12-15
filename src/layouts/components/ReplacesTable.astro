@@ -166,12 +166,12 @@ const VISIBLE_ROWS = 4;
 
   .comparison-frame {
     position: sticky;
-    top: var(--comparison-nav-bottom, 100px);
+    top: var(--comparison-nav-bottom, calc(100 * var(--s)));
     overflow: hidden;
   }
 
   .comparison-scroll {
-    max-height: calc(100dvh - var(--comparison-nav-bottom, 100px) - 10px);
+    max-height: calc(100dvh - var(--comparison-nav-bottom, calc(100 * var(--s))) - calc(10 * var(--s)));
     overflow-x: hidden;
     overflow-y: hidden;
   }
@@ -187,7 +187,7 @@ const VISIBLE_ROWS = 4;
   }
 
   .comparison-table :is(th, td) {
-    padding-inline: clamp(12px, 1.5vw, 20px);
+    padding-inline: clamp(calc(12 * var(--s)), 1.5vw, calc(20 * var(--s)));
     overflow-wrap: anywhere;
   }
 
@@ -204,8 +204,8 @@ const VISIBLE_ROWS = 4;
      (no <img> per cell) and lets the color track currentColor. */
   .cell-icon {
     display: inline-block;
-    width: 16px;
-    height: 16px;
+    width: calc(16 * var(--s));
+    height: calc(16 * var(--s));
     background-color: currentColor;
     vertical-align: middle;
     -webkit-mask-position: center;
@@ -237,20 +237,20 @@ const VISIBLE_ROWS = 4;
     }
 
     .comparison-frame {
-      padding: 12px;
+      padding: calc(12 * var(--s));
     }
 
     .comparison-scroll {
-      max-height: calc(100dvh - var(--comparison-nav-bottom, 72px) - 24px);
+      max-height: calc(100dvh - var(--comparison-nav-bottom, calc(72 * var(--s))) - calc(24 * var(--s)));
       overflow-x: auto;
     }
 
     .comparison-table {
-      width: 960px;
+      width: calc(960 * var(--s));
     }
 
     .feature-column {
-      width: 176px;
+      width: calc(176 * var(--s));
     }
 
     .comparison-table thead th {
@@ -266,7 +266,7 @@ const VISIBLE_ROWS = 4;
 
     .comparison-table .category-heading {
       position: sticky;
-      top: var(--comparison-header-height, 69px);
+      top: var(--comparison-header-height, calc(69 * var(--s)));
       z-index: 15;
     }
 
@@ -276,27 +276,27 @@ const VISIBLE_ROWS = 4;
     }
 
     .comparison-table :is(h3, h6, p, td span) {
-      font-size: 14px;
+      font-size:max(var(--text-small-min), calc(14 * var(--s)));
       line-height: 1.5;
     }
 
     .comparison-table h3 {
-      font-size: 16px;
+      font-size:max(var(--text-body-min), calc(16 * var(--s)));
     }
 
     .comparison-table :is(th, td) {
-      padding-block: 12px;
+      padding-block: calc(12 * var(--s));
     }
 
     .comparison-table button {
-      min-height: 44px;
-      min-width: 44px;
+      min-height: calc(44 * var(--s));
+      min-width: calc(44 * var(--s));
     }
   }
 
   .category-heading {
     position: sticky;
-    top: var(--comparison-header-height, 69px);
+    top: var(--comparison-header-height, calc(69 * var(--s)));
     z-index: 15;
   }
 

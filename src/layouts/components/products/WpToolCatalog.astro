@@ -1,0 +1,64 @@
+---
+// Waypoint tool catalog: every SAM tool, grouped by job, beside an example SAM chat (canvas: sam-06-tools).
+// A group's count is the length of its tool list. `column` places it on desktop: 1 under the chat, 2 and 3 the two columns beside it.
+import "@/styles/products/wp-s14-tools.css";
+import { objects, strings, safeMarkdown } from "./props";
+const { _key, heading, lead, exampleLabel, exampleNote } = Astro.props;
+const exchanges = objects(Astro.props.exchanges);
+const groups = objects(Astro.props.groups);
+const inColumn = (c: string) => groups.filter((g: any) => (["1", "2", "3"].includes(g.column) ? g.column : "1") === c);
+---
+<section class="bp bp-cream wtc" data-section={_key}>
+  <div class="wtc-head">
+    <h2>{heading}</h2>
+    {lead && <p class="wtc-lead">{lead}</p>}
+  </div>
+  <div class="wtc-grid">
+    <div class="wtc-col">
+      {exchanges.length > 0 && (
+        <div class="wtc-example">
+          {exampleLabel && <p class="wtc-example-label">{exampleLabel}</p>}
+          <div class="wtc-chat">
+            {exchanges.map((x: any, i: number) => (
+              <>
+                {i > 0 && <div class="wtc-rule" aria-hidden="true"></div>}
+                <p class="wtc-ask">{x.ask}</p>
+                {strings(x.tools).length > 0 && (
+                  <ul class="wtc-chips" role="list">
+                    {strings(x.tools).map((t: string) => <li class="wtc-chip"><span aria-hidden="true">&#10003;</span>{t}</li>)}
+                  </ul>
+                )}
+                {x.answer && <p class="wtc-answer" set:html={safeMarkdown(x.answer)} />}
+              </>
+            ))}
+          </div>
+          {exampleNote && <p class="wtc-example-note">{exampleNote}</p>}
+        </div>
+      )}
+      {inColumn("1").map((g: any) => (
+        <div class="wtc-group">
+          <div class="wtc-group-top"><h3>{g.heading}</h3><span class="wtc-count">{strings(g.tools).length}</span></div>
+          {g.body && <p class="wtc-group-body">{g.body}</p>}
+          <ul class="wtc-chips wtc-chips-group" role="list">
+            {strings(g.tools).map((t: string) => <li class="wtc-chip"><span aria-hidden="true">&#10003;</span>{t}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="wtc-right">
+      {["2", "3"].map((c) => (
+        <div class="wtc-col">
+          {inColumn(c).map((g: any) => (
+            <div class="wtc-group">
+              <div class="wtc-group-top"><h3>{g.heading}</h3><span class="wtc-count">{strings(g.tools).length}</span></div>
+              {g.body && <p class="wtc-group-body">{g.body}</p>}
+              <ul class="wtc-chips wtc-chips-group" role="list">
+                {strings(g.tools).map((t: string) => <li class="wtc-chip"><span aria-hidden="true">&#10003;</span>{t}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

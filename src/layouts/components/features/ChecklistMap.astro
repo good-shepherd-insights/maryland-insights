@@ -8,24 +8,24 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const inner = SERVICE_AREA_INNER.replace("{{LABEL}}", esc(mapLabel));
 const innerMobile = SERVICE_AREA_MOBILE_INNER.replace("{{LABEL}}", esc(mapLabel));
 ---
-<section class="mi m-checklist" style="padding: 88px 24px">
-  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: center">
-    <div class="m-contents" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 28px">
+<section class="mi m-checklist" style="padding: calc(88 * var(--s)) calc(24 * var(--s))">
+  <div class="wrap" style="display: flex; flex-wrap: wrap; gap: calc(40 * var(--s)) calc(64 * var(--s)); align-items: center">
+    <div class="m-contents" style="flex: 1 1 calc(340 * var(--s)); display: flex; flex-direction: column; gap: calc(28 * var(--s))">
       <h2 class="h2 m-o1">{heading}</h2>
       <ul aria-label={heading} class="m-o2 m-checklist__list" style="border-bottom: 2px solid #121212">
         {items.map((item: string, i: number) => (
-          <li class="h4" style={`padding: 14px 0; border-top: 2px solid #121212; display: flex; align-items: center; gap: 12px; color: ${i === 0 ? "#121212" : "#8A8173"}`}>
-            <span aria-hidden="true" style={`flex: 0 0 14px; height: 14px; background: ${i === 0 ? "#FFB612" : "transparent"}`}></span>{item}
+          <li class="h4" style={`padding: calc(14 * var(--s)) 0; border-top: 2px solid #121212; display: flex; align-items: center; gap: calc(12 * var(--s)); color: ${i === 0 ? "#121212" : "#8A8173"}`}>
+            <span aria-hidden="true" style={`flex: 0 0 calc(14 * var(--s)); height: calc(14 * var(--s)); background: ${i === 0 ? "#FFB612" : "transparent"}`}></span>{item}
           </li>
         ))}
       </ul>
       <div class="m-o5"><Cta cta={cta} /></div>
     </div>
-    <div class="m-o4" style="flex: 1.7 1 600px; min-width: 0">
+    <div class="m-o4" style="flex: 1.7 1 calc(600 * var(--s)); min-width: 0">
       <svg role="img" aria-label={mapDescription} class="mi-d" viewBox={SERVICE_AREA_VIEWBOX} style="display: block; width: 100%; height: auto" set:html={inner} />
       <svg role="img" aria-label={mapDescription} class="mi-m" viewBox={SERVICE_AREA_MOBILE_VIEWBOX} style="width: 100%; height: auto" set:html={innerMobile} />
-      <p class="small m-checklist__legend" style="margin-top: 14px; display: flex; align-items: center; gap: 10px">
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: 0 0 18px" set:html={SERVICE_AREA_LEGEND_INNER} />{legend}
+      <p class="small m-checklist__legend" style="margin-top: calc(14 * var(--s)); display: flex; align-items: center; gap: calc(10 * var(--s))">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="flex: 0 0 calc(18 * var(--s))" set:html={SERVICE_AREA_LEGEND_INNER} />{legend}
       </p>
     </div>
   </div>

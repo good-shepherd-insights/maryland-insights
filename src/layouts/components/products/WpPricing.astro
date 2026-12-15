@@ -1,0 +1,124 @@
+---
+// Waypoint pricing: heading, then the Free card and the featured Plan card (canvas: wp-pricing).
+// The plans' names, summaries, prices and periods are also read by src/lib/seo/resolve.mjs for the page's Offer markup,
+// so `price` is a plain number ("0", "199.99") and the page adds the dollar sign.
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, strings, link } from "./props";
+import "@/styles/products/wp-s16-pricing.css";
+
+const { _key, heading, lead } = Astro.props;
+const plans = objects(Astro.props.plans);
+
+// Plan feature icons (24px line icons, as on the board).
+const ICONS: Record<string, string> = {
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/>',
+  card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+};
+const AVATAR_TINTS = ["#FFE9A6", "#DCEBFF", "#FDE2E2", "#E3F2E5"];
+---
+<section class="bp bp-white wpp" id="pricing" data-section={_key}>
+  <div class="wpp-head">
+    <h2>{heading}</h2>
+    {lead && <p class="wpp-lead">{lead}</p>}
+  </div>
+
+  <div class="wpp-plans">
+    {plans.map((p: any) => {
+      const cta = link(p.cta);
+      const price = (
+        <p class="wpp-price">
+          {p.price != null && p.price !== "" && <span class="wpp-num">${p.price}</span>}
+          {p.pricePeriod && <span class="wpp-period">{p.pricePeriod}</span>}
+        </p>
+      );
+      const button = cta && (
+        <a class="wpp-btn" href={cta.link} data-track="cta_click" data-track-cta-location={`waypoint_pricing_${p._key}`} data-track-cta-target={ctaTarget(cta.link)}>
+          {cta.label} <span aria-hidden="true">&#8594;</span>
+        </a>
+      );
+      return p.featured ? (
+        <article class="wpp-card wpp-featured">
+          <div class="wpp-top">
+            <div class="wpp-intro">
+              <h3>{p.name}</h3>
+              {price}
+              {p.summary && <p class="wpp-summary">{p.summary}</p>}
+            </div>
+            {button}
+          </div>
+          <ul class="wpp-features" role="list">
+            {objects(p.features).map((f: any) => (
+              <li>
+                <span class="wpp-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[f.icon] ?? ""} />
+                </span>
+                <div>
+                  <h3>{f.title}</h3>
+                  {f.body && <p>{f.body}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div class="wpp-team">
+            <div class="wpp-team-col">
+              {p.websitesLabel && <p class="wpp-team-label">{p.websitesLabel}</p>}
+              <div class="wpp-sites">
+                {strings(p.websites).map((s: string) => <span class="wpp-site"><i aria-hidden="true"></i>{s}</span>)}
+                {p.addWebsiteLabel && <span class="wpp-site wpp-site-add">{p.addWebsiteLabel}</span>}
+              </div>
+            </div>
+            <div class="wpp-team-col">
+              {p.peopleLabel && <p class="wpp-team-label">{p.peopleLabel}</p>}
+              <div class="wpp-people">
+                {strings(p.people).map((s: string, i: number) => <span class="wpp-avatar" style={`background:${AVATAR_TINTS[i % AVATAR_TINTS.length]}`}>{s}</span>)}
+                {p.inviteLabel && <span class="wpp-invite">{p.inviteLabel}</span>}
+              </div>
+            </div>
+          </div>
+        </article>
+      ) : (
+        <article class="wpp-card wpp-basic">
+          <div class="wpp-intro">
+            <h3>{p.name}</h3>
+            {price}
+            {p.summary && <p class="wpp-summary">{p.summary}</p>}
+          </div>
+          {strings(p.items).length > 0 && (
+            <ul class="wpp-items" role="list">
+              {strings(p.items).map((item: string) => (
+                <li>
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#121212" /><path d="M5.5 10.2l3 3 6-6.4" fill="none" stroke="#FFC20E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {objects(p.starter).length > 0 && (
+            <div class="wpp-starter">
+              {p.starterLabel && <p class="wpp-starter-label">{p.starterLabel}</p>}
+              <div class="wpp-sum">
+                {objects(p.starter).map((s: any, i: number, all: any[]) => (
+                  <>
+                    {i > 0 && <span class="wpp-op">{i === all.length - 1 ? "=" : "+"}</span>}
+                    <div class={`wpp-step${i === all.length - 1 ? " wpp-step-total" : ""}`}>
+                      <span class="wpp-step-amount">{s.amount}</span>
+                      <span class="wpp-step-label">{s.label}</span>
+                    </div>
+                  </>
+                ))}
+              </div>
+            </div>
+          )}
+          {(button || p.note) && (
+            <div class="wpp-foot">
+              {button}
+              {p.note && <p class="wpp-note">{p.note}</p>}
+            </div>
+          )}
+        </article>
+      );
+    })}
+  </div>
+</section>

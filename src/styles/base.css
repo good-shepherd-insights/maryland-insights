@@ -1,5 +1,5 @@
 html {
-  @apply text-base-sm md:text-base antialiased;
+  @apply text-root-sm md:text-root lg:text-root-lg antialiased;
 }
 
 body {

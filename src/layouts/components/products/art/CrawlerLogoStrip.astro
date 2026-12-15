@@ -1,0 +1,20 @@
+---
+// A row of crawler-vendor logos in white squares, as on the canvas boards (40px in the FAQ, 34px in the closing call).
+import { BRAND_ICONS as CRAWLER_LOGOS } from "../brandIcons";
+interface Props { names: string[]; size?: 40 | 34; class?: string }
+const { names, size = 40, class: cls } = Astro.props;
+const big = size === 40;
+const [offset, scale] = big ? [7.8, 1.0133] : [6.8, 0.8533];
+const edge = size - 1;
+const logos = (Array.isArray(names) ? names : []).filter((n) => typeof n === "string" && Object.hasOwn(CRAWLER_LOGOS, n)).map((n) => CRAWLER_LOGOS[n]);
+---
+<div class={cls}>
+  {logos.map((logo) => (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={logo.label}>
+      <path d={`M1 1H${edge}V${edge}H1Z`} fill="#fff" stroke="#121212" stroke-width="2" stroke-linejoin="miter" />
+      {logo.d
+        ? <g transform={`translate(${offset} ${offset}) scale(${scale})`}><path d={logo.d} fill={logo.fill} /></g>
+        : <text x={size / 2} y={logo.text === "WPT" ? 23.7 : 25.4} text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size={logo.text === "WPT" ? 10.2 : 15.1} fill={logo.fill}>{logo.text}</text>}
+    </svg>
+  ))}
+</div>

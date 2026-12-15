@@ -1,6 +1,7 @@
 import { sanityClient } from "./client";
 import { PAGE_LIST_QUERY } from "@/lib/seo/contract.mjs";
 import { pickPages } from "@/lib/seo/pages.mjs";
+import { decodeProductPage } from "@/lib/products/shape.mjs";
 
 /** Documents that become pages: valid, unclashing addresses only. */
 async function publishedPages() {
@@ -264,6 +265,18 @@ export async function getIntegrationsGuidance() {
 
 export async function getFeaturePageSlugs(): Promise<string[]> {
   return slugsOf("featurePage");
+}
+
+export async function getProductPageSlugs(): Promise<string[]> {
+  return slugsOf("productPage");
+}
+
+export async function getProductPage(slug: string) {
+  // Sections are stored in a shared shape (see shape.mjs); components get them decoded.
+  return decodeProductPage(await sanityClient.fetch(
+    `*[_type == "productPage" && _id == $id][0]`,
+    { id: (await idOf("productPage", slug)) ?? "" },
+  ));
 }
 
 export async function getFeaturePage(slug: string) {

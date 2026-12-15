@@ -3,7 +3,7 @@ import { imageExists } from "./files.mjs";
 import { plainify } from "@/lib/utils/plainify.mjs";
 import { ALL_QUERY, ONE_QUERY, overrideId } from "./contract.mjs";
 import type { buildHead } from "./graph.mjs";
-import { resolveAll } from "./resolve.mjs";
+import { pageTypesOf, resolveAll } from "./resolve.mjs";
 import { formatProblems, validateSite } from "./validate.mjs";
 
 type Head = ReturnType<typeof buildHead>;
@@ -37,7 +37,7 @@ export async function loadSeo(id: string, prerendered: boolean): Promise<Head> {
   // the items it lists.
   try {
     const data = await sanityClient.fetch(ALL_QUERY);
-    const stop = validateSite(data.site);
+    const stop = validateSite(data.site, { pageTypes: pageTypesOf(data.pages) });
     if (stop.length) throw new Error(`\n${formatProblems(stop)}`);
     const { pages } = resolveAll(data, { toText: plainify });
     const page = pages.find((p: any) => p.doc._id === id);

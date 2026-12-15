@@ -35,6 +35,8 @@ Publish it, then deploy. Nothing else is needed for ${code(repeatable.filter((t)
 
 ${code(strict)} is different: publish its \`seo-<page id>\` record with ${Object.values(REQUIRED_SEO)[0].join(" and ")} first (Studio: Page SEO, Blog posts). These fields have no fallback to the type's template. The Studio will not publish the post without the record, and the site keeps a post without one out of search. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
 
+The first page of a new type (one in \`ROUTES\` with no pages yet) needs its type's entry in \`seo-site\` defaults first: write the entry, then publish the page. A type with no pages may have no entry, so its code can ship before its first page.
+
 ## What happens when data is wrong
 
 | Problem | Result |

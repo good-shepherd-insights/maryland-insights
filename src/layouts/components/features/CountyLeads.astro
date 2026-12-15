@@ -5,29 +5,29 @@ import { COUNTY_LEADS_VIEWBOX, COUNTY_LEADS_INNER } from "@/lib/features/geo/cou
 import { COUNTY_LEADS_MOBILE_VIEWBOX, COUNTY_LEADS_MOBILE_INNER } from "@/lib/features/geo/countyLeadsMapMobile";
 const { heading, rows = [], note, mapDescription, listDescription, cta } = Astro.props;
 ---
-<section class="mi on-dark m-sec m-countyleads" style="background: #121212; padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi on-dark m-sec m-countyleads" style="background: #121212; padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 700px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(700 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div class="m-countyleads__body" style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: center">
-      <div style="flex: 3 1 600px; min-width: 0">
+    <div class="m-countyleads__body" style="margin-top: calc(48 * var(--s)); display: flex; flex-wrap: wrap; gap: calc(40 * var(--s)) calc(56 * var(--s)); align-items: center">
+      <div style="flex: 3 1 calc(600 * var(--s)); min-width: 0">
         <svg role="img" aria-label={mapDescription} class="mi-d" viewBox={COUNTY_LEADS_VIEWBOX} style="display: block; width: 100%; height: auto" set:html={COUNTY_LEADS_INNER} />
         <svg role="img" aria-label={mapDescription} class="mi-m" viewBox={COUNTY_LEADS_MOBILE_VIEWBOX} style="width: 100%; height: auto" set:html={COUNTY_LEADS_MOBILE_INNER} />
       </div>
-      <ul role="img" aria-label={listDescription} class="m-countyleads__list" style="flex: 1 1 300px">
+      <ul role="img" aria-label={listDescription} class="m-countyleads__list" style="flex: 1 1 calc(300 * var(--s))">
         {rows.map((r: { name: string; leadsLabel: string; leadsPercent: number; jobsLabel: string; jobsPercent: number; highlight?: boolean }, i: number) => (
-          <li style="padding: 14px 0; border-top: 1px solid rgba(245,245,245,0.25)">
-            <p class="h4"><span class="stat" style="color: #FFB612; margin-right: 10px">{i + 1}</span>{r.name}</p>
-            <div class="m-countyleads__rows" style="margin-top: 10px; display: grid; grid-template-columns: 70px 1fr; gap: 6px 10px; align-items: center">
-              <span class="tiny muted">{r.leadsLabel}</span><span style={`display: block; height: 12px; width: ${r.leadsPercent}%; background: #8A8173`}></span>
-              <span class="tiny muted">{r.jobsLabel}</span><span style={`display: block; height: 12px; width: ${r.jobsPercent}%; background: ${r.highlight ? "#D9651A" : "#FFB612"}`}></span>
+          <li style="padding: calc(14 * var(--s)) 0; border-top: 1px solid rgba(245,245,245,0.25)">
+            <p class="h4"><span class="stat" style="color: #FFB612; margin-right: calc(10 * var(--s))">{i + 1}</span>{r.name}</p>
+            <div class="m-countyleads__rows" style="margin-top: calc(10 * var(--s)); display: grid; grid-template-columns: calc(70 * var(--s)) 1fr; gap: calc(6 * var(--s)) calc(10 * var(--s)); align-items: center">
+              <span class="tiny muted">{r.leadsLabel}</span><span style={`display: block; height: calc(12 * var(--s)); width: ${r.leadsPercent}%; background: #8A8173`}></span>
+              <span class="tiny muted">{r.jobsLabel}</span><span style={`display: block; height: calc(12 * var(--s)); width: ${r.jobsPercent}%; background: ${r.highlight ? "#D9651A" : "#FFB612"}`}></span>
             </div>
           </li>
         ))}
       </ul>
     </div>
-    <p class="small muted m-countyleads__note" style="margin-top: 32px">{note}</p>
+    <p class="small muted m-countyleads__note" style="margin-top: calc(32 * var(--s))">{note}</p>
   </div>
 </section>

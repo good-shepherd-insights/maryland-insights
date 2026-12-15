@@ -1,0 +1,57 @@
+---
+// What Beacon does: four numbered rows, each with an example and a drawing, then what it leaves alone (canvas: bp-03-a).
+import cache from "./art/does-cache.svg?raw";
+import images from "./art/does-images.svg?raw";
+import crawler from "./art/does-crawler.svg?raw";
+import live from "./art/does-live.svg?raw";
+import google from "./art/logo-google.svg?raw";
+import bing from "./art/logo-bing.svg?raw";
+import openai from "./art/logo-openai.svg?raw";
+import claude from "./art/logo-claude.svg?raw";
+import perplexity from "./art/logo-perplexity.svg?raw";
+import apple from "./art/logo-apple.svg?raw";
+import meta from "./art/logo-meta.svg?raw";
+import "@/styles/products/s03-what-it-does.css";
+import { objects } from "./props";
+const { _key, eyebrow, heading, lead, exampleLabel, asideTitle, asideBody, asideNote } = Astro.props;
+const rows = objects(Astro.props.rows);
+// The drawings, in the board's row order; a row with logosNote shows the crawler logos.
+const art = [cache, images, crawler, live];
+const logos = [google, bing, openai, claude, perplexity, apple, meta];
+---
+<section class="bp bp-white bpd" id="how" data-section={_key}>
+  <div class="bpd-main">
+    <div class="bpd-head">
+      <div class="bpd-head-t">
+        {eyebrow && <p class="bpd-eyebrow">{eyebrow}</p>}
+        <h2>{heading}</h2>
+      </div>
+      <p class="bpd-lead">{lead}</p>
+    </div>
+    <ol class="bpd-rows" role="list">
+      {rows.map((r: { title: string; body: string; source?: string; logosNote?: string; example: string }, i: number) => (
+        <li class="bpd-row">
+          <div class="bpd-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</div>
+          <div class="bpd-txt">
+            <h3>{r.title}</h3>
+            <p class="bpd-body">{r.body}</p>
+            {r.source && <p class="bpd-src">{r.source}</p>}
+            {r.logosNote && <div class="bpd-logos"><Fragment set:html={logos.join("")} /><span>{r.logosNote}</span></div>}
+          </div>
+          <div class="bpd-ex">
+            <p class="bpd-ex-l">{exampleLabel}</p>
+            <p>{r.example}</p>
+          </div>
+          {art[i] && <div class="bpd-art" set:html={art[i]} />}
+        </li>
+      ))}
+    </ol>
+  </div>
+  {asideTitle && (
+    <div class="bpd-alone">
+      <p class="bpd-alone-t">{asideTitle}</p>
+      <p>{asideBody}</p>
+      {asideNote && <p>{asideNote}</p>}
+    </div>
+  )}
+</section>

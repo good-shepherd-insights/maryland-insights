@@ -5,29 +5,29 @@ const { heading, hubTitle, hubDetail, leftItems = [], rightItems = [], note, cha
 const rows = Math.max(leftItems.length, 3);
 const rightRows = rightItems.length === 2 ? [1, 3] : rightItems.map((_: string, i: number) => i + 1);
 const box = "border: 2px solid #121212; background: #FDFBF7; padding: 20px; display: flex; align-items: center; min-height: 104px";
-const link = `<span style="flex: none; width: 10px; height: 10px; background: #121212"></span><span style="flex: 1; height: 2px; background: #121212"></span><span style="flex: none; width: 10px; height: 10px; background: #121212"></span>`;
-const vlink = `<span style="width: 10px; height: 10px; background: #121212"></span><span style="width: 2px; height: 14px; background: #121212"></span><span style="width: 10px; height: 10px; background: #121212"></span>`;
+const link = `<span style="flex: none; width: calc(10 * var(--s)); height: calc(10 * var(--s)); background: #121212"></span><span style="flex: 1; height: 2px; background: #121212"></span><span style="flex: none; width: calc(10 * var(--s)); height: calc(10 * var(--s)); background: #121212"></span>`;
+const vlink = `<span style="width: calc(10 * var(--s)); height: calc(10 * var(--s)); background: #121212"></span><span style="width: 2px; height: calc(14 * var(--s)); background: #121212"></span><span style="width: calc(10 * var(--s)); height: calc(10 * var(--s)); background: #121212"></span>`;
 ---
-<section class="mi m-sec m-consent" style="padding: 96px 24px; background: #F6F0E5">
+<section class="mi m-sec m-consent" style="padding: calc(96 * var(--s)) calc(24 * var(--s)); background: #F6F0E5">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <h2 class="h2" style="max-width: 760px">{heading}</h2>
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <h2 class="h2" style="max-width: calc(760 * var(--s))">{heading}</h2>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div role="img" aria-label={chartDescription} class="mi-d" style={`margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(24px, 5vw, 72px) minmax(0, 1.05fr) clamp(24px, 5vw, 72px) minmax(0, 1fr); grid-template-rows: repeat(${rows}, minmax(104px, auto)); row-gap: 16px`}>
-      <div style={`grid-column: 3; grid-row: 1 / ${rows + 1}; background: #FFB612; border: 2px solid #121212; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px`}>
-        <p class="stat" style="font-size: clamp(30px, 3.6vw, 52px); line-height: 0.95">{hubTitle}</p>
+    <div role="img" aria-label={chartDescription} class="mi-d" style={`margin-top: calc(56 * var(--s)); display: grid; grid-template-columns: minmax(0, 1fr) clamp(calc(24 * var(--s)), 5vw, calc(72 * var(--s))) minmax(0, 1.05fr) clamp(calc(24 * var(--s)), 5vw, calc(72 * var(--s))) minmax(0, 1fr); grid-template-rows: repeat(${rows}, minmax(calc(104 * var(--s)), auto)); row-gap: calc(16 * var(--s))`}>
+      <div style={`grid-column: 3; grid-row: 1 / ${rows + 1}; background: #FFB612; border: 2px solid #121212; padding: calc(32 * var(--s)); display: flex; flex-direction: column; justify-content: space-between; gap: calc(24 * var(--s))`}>
+        <p class="stat" style="font-size: clamp(calc(30 * var(--s)), 3.6vw, calc(52 * var(--s))); line-height: 0.95">{hubTitle}</p>
         <p class="body">{hubDetail}</p>
       </div>
       {leftItems.map((t: string, i: number) => (
         <>
-          <div style={`grid-column: 1; grid-row: ${i + 1}; ${box}`}><p class="stat" style="font-size: clamp(18px, 1.8vw, 24px)">{t}</p></div>
+          <div style={`grid-column: 1; grid-row: ${i + 1}; ${box}`}><p class="stat" style="font-size: clamp(calc(18 * var(--s)), 1.8vw, calc(24 * var(--s)))">{t}</p></div>
           <span aria-hidden="true" style={`grid-column: 2; grid-row: ${i + 1}; align-self: center; display: flex; align-items: center`} set:html={link} />
         </>
       ))}
       {rightItems.map((t: string, i: number) => (
         <>
-          <div style={`grid-column: 5; grid-row: ${rightRows[i]}; ${box}`}><p class="stat" style="font-size: clamp(18px, 1.8vw, 24px)">{t}</p></div>
+          <div style={`grid-column: 5; grid-row: ${rightRows[i]}; ${box}`}><p class="stat" style="font-size: clamp(calc(18 * var(--s)), 1.8vw, calc(24 * var(--s)))">{t}</p></div>
           <span aria-hidden="true" style={`grid-column: 4; grid-row: ${rightRows[i]}; align-self: center; display: flex; align-items: center`} set:html={link} />
         </>
       ))}
@@ -35,18 +35,18 @@ const vlink = `<span style="width: 10px; height: 10px; background: #121212"></sp
     <div role="img" aria-label={chartDescription} class="mi-m m-consent__m">
       {leftItems.map((t: string) => (
         <>
-          <div style="border: 2px solid #121212; background: #FDFBF7; padding: 16px 18px"><p class="stat" style="font-size: 19px; line-height: 1.05">{t}</p></div>
+          <div style="border: 2px solid #121212; background: #FDFBF7; padding: calc(16 * var(--s)) calc(18 * var(--s))"><p class="stat" style="font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height: 1.05">{t}</p></div>
           <div aria-hidden="true" class="m-consent__vlink" set:html={vlink} />
         </>
       ))}
-      <div style="background: #FFB612; border: 2px solid #121212; padding: 22px; display: flex; flex-direction: column; gap: 14px"><p class="stat" style="font-size: 34px; line-height: 0.95">{hubTitle}</p><p class="body" style="font-size: 17px">{hubDetail}</p></div>
+      <div style="background: #FFB612; border: 2px solid #121212; padding: calc(22 * var(--s)); display: flex; flex-direction: column; gap: calc(14 * var(--s))"><p class="stat" style="font-size:calc(34 * var(--s)); line-height: 0.95">{hubTitle}</p><p class="body" style="font-size:max(var(--text-body-min), calc(17 * var(--s)))">{hubDetail}</p></div>
       {rightItems.map((t: string) => (
         <>
           <div aria-hidden="true" class="m-consent__vlink" set:html={vlink} />
-          <div style="border: 2px solid #121212; background: #FDFBF7; padding: 16px 18px"><p class="stat" style="font-size: 19px; line-height: 1.05">{t}</p></div>
+          <div style="border: 2px solid #121212; background: #FDFBF7; padding: calc(16 * var(--s)) calc(18 * var(--s))"><p class="stat" style="font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height: 1.05">{t}</p></div>
         </>
       ))}
     </div>
-    <p class="h4 m-consent__note" style="margin-top: 32px; padding-top: 20px; border-top: 2px solid #121212">{note}</p>
+    <p class="h4 m-consent__note" style="margin-top: calc(32 * var(--s)); padding-top: calc(20 * var(--s)); border-top: 2px solid #121212">{note}</p>
   </div>
 </section>

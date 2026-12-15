@@ -1,0 +1,51 @@
+---
+// Hero: headline, the lighthouse illustration, a sample AI question, and four quick facts (canvas: bp-01-d).
+import { ctaTarget } from "@/lib/analytics/cta";
+import art from "./art/hero-lighthouse.svg?raw";
+import "@/styles/products/s01-hero.css";
+import { objects, link } from "./props";
+const { _key, heading, headingMark, lead, leadStrong, leadAfter, question, answer, sources } = Astro.props;
+const cta = link(Astro.props.cta);
+const secondaryCta = link(Astro.props.secondaryCta);
+const ok = (c: unknown) => c !== null;
+const tiles = objects(Astro.props.tiles);
+// The four tile drawings, in the board's order.
+const icons = [
+  `<svg width="72" height="72" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 4V12" stroke="#121212" stroke-width="5"></path><path d="M6 12H50V40H6Z" fill="#121212"></path><path d="M14 21H22V29H14ZM34 21H42V29H34Z" fill="#FFC20E"></path><path d="M14 44H42V54H14Z" fill="#E9E1D2" stroke="#121212" stroke-width="4" stroke-linejoin="miter"></path></svg>`,
+  `<svg width="72" height="72" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 5H53V51H3Z" fill="#fff" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M3 5H53V16H3Z" fill="#121212"></path><path d="M14 33L24 42L42 24" fill="none" stroke="#B8112B" stroke-width="6" stroke-linejoin="miter"></path></svg>`,
+  `<svg width="72" height="72" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 3H53V53H3Z" fill="#FFC20E" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M28 46C18 34 16 29 16 24A12 12 0 0 1 40 24C40 29 38 34 28 46Z" fill="#121212"></path><circle cx="28" cy="24" r="5" fill="#FFC20E"></circle></svg>`,
+  `<svg width="72" height="72" viewBox="0 0 56 56" aria-hidden="true"><path d="M3 6H53V50H3Z" fill="#fff" stroke="#121212" stroke-width="5" stroke-linejoin="miter"></path><path d="M36 13H45V21H36Z" fill="#FFC20E"></path><path d="M5.5 47.5L21 24.5L32 36.8L39 29.8L50.5 47.5Z" fill="#121212"></path></svg>`,
+];
+---
+<section class="bp bp-white bph" data-section={_key}>
+  <div class="bph-top">
+    <h1 class="bph-h1">{heading}{headingMark && <><br /><span>{headingMark}</span></>}</h1>
+    <p class="bph-lead">{lead}{leadStrong && <strong>{leadStrong}</strong>}{leadAfter}</p>
+    <div class="bph-btns">
+      {ok(cta) && <a class="bph-btn bph-btn-main" href={cta.link} data-track="cta_click" data-track-cta-location="beacon_hero" data-track-cta-target={ctaTarget(cta.link)}>{cta.label} <span aria-hidden="true">&#8594;</span></a>}
+      {ok(secondaryCta) && <a class="bph-btn bph-btn-alt" href={secondaryCta.link} data-track="cta_click" data-track-cta-location="beacon_hero" data-track-cta-target={ctaTarget(secondaryCta.link)}>{secondaryCta.label}</a>}
+    </div>
+  </div>
+  <div class="bph-art" set:html={art} />
+  <div class="bph-ask">
+    <div class="bph-card">
+      <p class="bph-q">{question}</p>
+      <div class="bph-a">
+        <p>{answer}</p>
+        {sources && <p class="bph-src">{sources}</p>}
+      </div>
+    </div>
+    <div class="bph-ask-btns">
+      {ok(cta) && <a class="bph-btn2 bph-btn2-main" href={cta.link} data-track="cta_click" data-track-cta-location="beacon_hero_question" data-track-cta-target={ctaTarget(cta.link)}>{cta.label} &#8594;</a>}
+      {ok(secondaryCta) && <a class="bph-btn2 bph-btn2-alt" href={secondaryCta.link} data-track="cta_click" data-track-cta-location="beacon_hero_question" data-track-cta-target={ctaTarget(secondaryCta.link)}>{secondaryCta.label}</a>}
+    </div>
+  </div>
+  <ul class="bph-tiles" role="list">
+    {tiles.map((t: { title: string; body: string; tone?: string }, i: number) => (
+      <li class={`bph-tile bph-tile-${t.tone ?? "cream"}`}>
+        <Fragment set:html={icons[i % icons.length]} />
+        <div class="bph-tile-t"><h2 class="bph-tile-h">{t.title}</h2><p>{t.body}</p></div>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -5,19 +5,19 @@ import { ROUTING_MAP_VIEWBOX, ROUTING_MAP_INNER } from "@/lib/features/geo/routi
 const { heading, lead, legendTitle, legend = [], mapDescription, cta } = Astro.props;
 const colors = ["#FFB612", "#D9651A", "#121212"];
 ---
-<section class="mi m-sec m-routemap" style="padding: 96px 24px">
+<section class="mi m-sec m-routemap" style="padding: calc(96 * var(--s)) calc(24 * var(--s))">
   <div class="wrap">
-    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: 24px 48px; justify-content: space-between; align-items: flex-end">
-      <div class="m-contents" style="max-width: 760px; display: flex; flex-direction: column; gap: 18px">
+    <div class="m-contents" style="display: flex; flex-wrap: wrap; gap: calc(24 * var(--s)) calc(48 * var(--s)); justify-content: space-between; align-items: flex-end">
+      <div class="m-contents" style="max-width: calc(760 * var(--s)); display: flex; flex-direction: column; gap: calc(18 * var(--s))">
         <h2 class="h2">{heading}</h2>
         <p class="lead muted">{lead}</p>
       </div>
       <Cta cta={cta} class="m-last" />
     </div>
-    <div class="m-routemap__map" style="margin-top: 48px"><svg role="img" aria-label={mapDescription} viewBox={ROUTING_MAP_VIEWBOX} style="display: block; width: 100%; height: auto" set:html={ROUTING_MAP_INNER} /></div>
-    <div class="m-routemap__legend" style="margin-top: 24px; padding-top: 20px; border-top: 2px solid #121212; display: flex; flex-wrap: wrap; gap: 12px 36px; align-items: center">
+    <div class="m-routemap__map" style="margin-top: calc(48 * var(--s))"><svg role="img" aria-label={mapDescription} viewBox={ROUTING_MAP_VIEWBOX} style="display: block; width: 100%; height: auto" set:html={ROUTING_MAP_INNER} /></div>
+    <div class="m-routemap__legend" style="margin-top: calc(24 * var(--s)); padding-top: calc(20 * var(--s)); border-top: 2px solid #121212; display: flex; flex-wrap: wrap; gap: calc(12 * var(--s)) calc(36 * var(--s)); align-items: center">
       <span class="small" style="font-weight: 700">{legendTitle}</span>
-      {legend.map((l: string, i: number) => <span class="small" style="display: inline-flex; align-items: center; gap: 10px"><span aria-hidden="true" style={`display: inline-block; flex: none; width: 16px; height: 16px; background: ${colors[i] ?? "#121212"}`}></span>{l}</span>)}
+      {legend.map((l: string, i: number) => <span class="small" style="display: inline-flex; align-items: center; gap: calc(10 * var(--s))"><span aria-hidden="true" style={`display: inline-block; flex: none; width: calc(16 * var(--s)); height: calc(16 * var(--s)); background: ${colors[i] ?? "#121212"}`}></span>{l}</span>)}
     </div>
   </div>
 </section>

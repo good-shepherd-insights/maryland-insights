@@ -1,0 +1,97 @@
+---
+// Questions in groups, with a search box and a "who gets what" drawing (canvas: bp-13-a).
+// Native <details>, all open as on the board, so every answer reads without JavaScript; the
+// search only filters. Each item is a faqItem, so the page's FAQ markup comes from these answers.
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, link, safeMarkdown } from "./props";
+import CrawlerLogoStrip from "./art/CrawlerLogoStrip.astro";
+import "@/styles/products/s14-faq.css";
+
+type Item = { _key: string; question: string; answer: string; group?: string; showCrawlerLogos?: boolean };
+const { _key, heading, intro, searchLabel, searchPlaceholder, noResults, askHeading } = Astro.props;
+const cta = link(Astro.props.cta);
+const faqs = (objects(Astro.props.items) as Item[]).filter((f) => f.question && f.answer);
+const groups: { label: string; items: Item[] }[] = [];
+for (const f of faqs) {
+  const label = f.group ?? "";
+  if (!groups.length || groups[groups.length - 1].label !== label) groups.push({ label, items: [] });
+  groups[groups.length - 1].items.push(f);
+}
+const ALL = ["google", "bing", "apple", "duckduckgo", "yandex", "baidu", "sogou", "yahoo", "openai", "claude", "perplexity", "meta", "amazon", "commoncrawl", "facebook", "x", "linkedin", "slack", "discord", "webpagetest", "lighthouse"];
+---
+<section class="bp bp-gold bfaq" id="faq" data-section={_key}>
+  <div class="bfaq-in">
+    <div class="bfaq-side">
+      <h2>{heading}</h2>
+      {intro && <p>{intro}</p>}
+      <div class="bfaq-search">
+        <label for="faq-search">{searchLabel}</label>
+        <input id="faq-search" type="search" placeholder={searchPlaceholder} autocomplete="off" data-bfaq-search />
+      </div>
+      <div class="bfaq-art">
+        <svg viewBox="0 0 420 280" role="img" aria-label="Who gets what: visitors get the cached page, logged-in visitors and carts get the live site, crawlers get a rendered page.">
+          <g transform="translate(0 6) scale(0.75)"><path d="M30 8H66V88H30Z" fill="#fff" stroke="#121212" stroke-width="6.67" stroke-linejoin="miter"></path><path d="M37 18H59V70H37Z" fill="#FFC20E"></path><path d="M42 79H54" fill="none" stroke="#121212" stroke-width="6.67"></path></g>
+          <path d="M84 42H146" fill="none" stroke="#121212" stroke-width="5"></path><path d="M144 32L160 42L144 52Z" fill="#121212"></path>
+          <path d="M168 10H416V74H168Z" fill="#fff" stroke="#121212" stroke-width="5"></path>
+          <text x="186" y="49" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#121212" text-anchor="start">Visitor: cached page</text>
+          <g transform="translate(0 104) scale(0.75)"><path d="M6 18H22L30 62H76L86 32H26" fill="none" stroke="#121212" stroke-width="6.67" stroke-linejoin="miter"></path><path d="M28 70H42V84H28ZM62 70H76V84H62Z" fill="#121212"></path><path d="M36 38H74L70 54H38Z" fill="#FFC20E"></path></g>
+          <path d="M84 140H146" fill="none" stroke="#121212" stroke-width="5"></path><path d="M144 130L160 140L144 150Z" fill="#121212"></path>
+          <path d="M168 108H416V172H168Z" fill="#E9E1D2" stroke="#121212" stroke-width="5"></path>
+          <text x="186" y="147" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#121212" text-anchor="start">Cart or login: live site</text>
+          <g transform="translate(0 202) scale(0.75)"><path d="M48 14V30" fill="none" stroke="#121212" stroke-width="6.67"></path><path d="M41 4H55V16H41Z" fill="#B8112B"></path><path d="M18 30H78V78H18Z" fill="#fff" stroke="#121212" stroke-width="6.67" stroke-linejoin="miter"></path><path d="M30 42H42V54H30ZM54 42H66V54H54Z" fill="#121212"></path><path d="M34 66H62M6 46H18M78 46H90" fill="none" stroke="#121212" stroke-width="6.67"></path></g>
+          <path d="M84 238H146" fill="none" stroke="#121212" stroke-width="5"></path><path d="M144 228L160 238L144 248Z" fill="#121212"></path>
+          <path d="M168 206H416V270H168Z" fill="#B8112B" stroke="#121212" stroke-width="5"></path>
+          <text x="186" y="245" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="start">Crawler: rendered page</text>
+        </svg>
+      </div>
+      {cta && (
+        <div class="bfaq-ask">
+          {askHeading && <p>{askHeading}</p>}
+          <div><a class="bfaq-btn" href={cta.link} data-track="cta_click" data-track-cta-location="beacon_faq" data-track-cta-target={ctaTarget(cta.link)}>{cta.label}</a></div>
+        </div>
+      )}
+    </div>
+    <div class="bfaq-list">
+      {groups.map((g) => (
+        <div class="bfaq-group" data-bfaq-group>
+          {g.label && <p class="bfaq-label">{g.label}</p>}
+          <div class="bfaq-items">
+            {g.items.map((f) => (
+              <details open data-bfaq>
+                <summary>
+                  <h3>{f.question}</h3>
+                  <svg width="22" height="22" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15H27M15 3V27" stroke="#121212" stroke-width="3.4"></path></svg>
+                </summary>
+                <p class="bfaq-a" set:html={safeMarkdown(f.answer)} />
+                {f.showCrawlerLogos && <CrawlerLogoStrip names={ALL} size={40} class="bfaq-logos" />}
+              </details>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p class="bfaq-none" role="status" aria-live="polite" data-bfaq-none data-text={noResults}></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const input = document.querySelector<HTMLInputElement>("[data-bfaq-search]");
+    const none = document.querySelector<HTMLElement>("[data-bfaq-none]");
+    input?.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>("[data-bfaq-group]").forEach((group) => {
+        let inGroup = 0;
+        group.querySelectorAll<HTMLDetailsElement>("[data-bfaq]").forEach((el) => {
+          const hit = !q || el.textContent!.toLowerCase().includes(q);
+          el.hidden = !hit;
+          if (hit) { el.open = true; inGroup++; }
+        });
+        group.hidden = inGroup === 0;
+        shown += inGroup;
+      });
+      if (none) none.textContent = shown ? "" : none.dataset.text ?? "";
+    });
+  });
+</script>

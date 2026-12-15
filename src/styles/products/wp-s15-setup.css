@@ -1,0 +1,97 @@
+/* Waypoint setup steps (canvas: wp-11-how). Phone first; desktop matches the 1440 board. */
+.bp.wsu { padding:calc(72 * var(--s)) var(--pad); }
+.bp .wsu-head { display:grid; gap:calc(20 * var(--s)); }
+.bp.wsu h2 { font-size:clamp(calc(38 * var(--s)),10vw,calc(64 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wsu-lead { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+
+.bp .wsu-steps { margin-top:calc(40 * var(--s)); display:grid; grid-template-columns:minmax(0,1fr); gap:calc(20 * var(--s)); }
+.bp .wsu-step { background:var(--cream); border-radius:calc(20 * var(--s)); padding:calc(24 * var(--s)) calc(20 * var(--s)); display:grid; grid-template-rows:auto 1fr; gap:calc(28 * var(--s)); }
+.bp .wsu-step-top { display:flex; gap:calc(16 * var(--s)); align-items:flex-start; }
+.bp .wsu-num { display:grid; place-items:center; width:calc(40 * var(--s)); height:calc(40 * var(--s)); border-radius:50%; background:var(--ink); color:var(--gold); font:800 max(var(--text-body-min), calc(19 * var(--s)))/1 var(--disp); flex:none; }
+.bp .wsu-step-text { display:flex; flex-direction:column; gap:calc(8 * var(--s)); min-width:0; }
+.bp.wsu h3 { font-size:calc(24 * var(--s)); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
+.bp .wsu-step-text p { font-size:max(var(--text-body-min), calc(16 * var(--s))); line-height:1.55; color:var(--muted); }
+
+.bp .wsu-screen-wrap { display:flex; align-items:center; justify-content:center; min-width:0; }
+.bp .wsu-screen { background:#fff; border-radius:calc(12 * var(--s)); box-shadow:0 0 0 1px rgba(18,18,18,.08), 0 calc(18 * var(--s)) calc(40 * var(--s)) rgba(18,18,18,.10); width:100%; padding:calc(20 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); line-height:normal; }
+.bp .wsu-title { font-size:max(var(--text-body-min), calc(16 * var(--s))); font-weight:700; color:var(--ink); }
+.bp .wsu-title-site { margin:0 0 calc(12 * var(--s)); }
+.bp .wsu-title-goals { margin:0 0 calc(4 * var(--s)); }
+.bp .wsu-title-connect { margin:0 0 calc(14 * var(--s)); }
+
+/* Step 1: website and filled-in details */
+.bp .wsu-input-row { display:flex; gap:calc(10 * var(--s)); }
+.bp .wsu-input { flex:1; min-width:0; height:calc(44 * var(--s)); display:flex; align-items:center; padding:0 calc(14 * var(--s)); border:1px solid rgba(18,18,18,.2); border-radius:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(15 * var(--s))); overflow:hidden; white-space:nowrap; }
+.bp .wsu-button { height:calc(44 * var(--s)); display:flex; align-items:center; padding:0 calc(18 * var(--s)); background:var(--ink); color:#fff; border-radius:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); font-weight:700; white-space:nowrap; flex:none; }
+.bp .wsu-sub { margin:calc(18 * var(--s)) 0 calc(4 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); font-weight:700; color:var(--muted); }
+.bp .wsu-row { display:flex; justify-content:space-between; align-items:center; gap:calc(16 * var(--s)); padding:calc(12 * var(--s)) 0; border-top:1px solid rgba(18,18,18,.12); font-size:max(var(--text-small-min), calc(14 * var(--s))); }
+.bp .wsu-row-label { color:var(--muted); }
+.bp .wsu-row-value { display:flex; align-items:center; gap:calc(8 * var(--s)); font-weight:600; text-align:right; }
+.bp .wsu-tick { color:#2E7D32; }
+
+/* Step 2: goal pills */
+.bp .wsu-hint { margin:0 0 calc(18 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); color:var(--muted); }
+.bp .wsu-pills { display:flex; flex-wrap:wrap; gap:calc(10 * var(--s)); }
+.bp .wsu-pill { display:inline-flex; align-items:center; gap:calc(6 * var(--s)); min-height:calc(34 * var(--s)); padding:0 calc(14 * var(--s)); border:1px solid rgba(18,18,18,.18); border-radius:calc(999 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); font-weight:600; background:#fff; color:var(--ink); }
+.bp .wsu-pill-on { background:var(--ink); color:#fff; border-color:var(--ink); }
+
+/* Step 3: Google connections */
+.bp .wsu-screen-connect { padding-bottom:calc(10 * var(--s)); }
+.bp .wsu-conn { display:flex; align-items:center; gap:calc(14 * var(--s)); padding:calc(16 * var(--s)) 0; border-top:1px solid rgba(18,18,18,.12); }
+.bp .wsu-conn-icon { display:grid; place-items:center; width:calc(40 * var(--s)); height:calc(40 * var(--s)); border-radius:calc(10 * var(--s)); background:#F6F4F0; flex:none; }
+.bp .wsu-conn-icon svg { flex:none; }
+.bp .wsu-conn-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.bp .wsu-conn-text b { font-size:max(var(--text-small-min), calc(15 * var(--s))); }
+.bp .wsu-conn-text span { font-size:max(var(--text-small-min), calc(13 * var(--s))); color:var(--muted); }
+.bp .wsu-badge { display:inline-flex; align-items:center; gap:calc(6 * var(--s)); height:calc(28 * var(--s)); padding:0 calc(10 * var(--s)); border-radius:calc(999 * var(--s)); background:#E8F5E9; color:#2E7D32; font-size:max(var(--text-small-min), calc(13 * var(--s))); font-weight:700; white-space:nowrap; flex:none; }
+
+/* Step 4: site health */
+.bp .wsu-screen-health { display:flex; flex-direction:column; gap:calc(14 * var(--s)); }
+.bp .wsu-health-top { display:flex; justify-content:space-between; align-items:center; gap:calc(12 * var(--s)); }
+.bp .wsu-action { font-size:max(var(--text-small-min), calc(13 * var(--s))); font-weight:700; color:#8B6508; }
+.bp .wsu-issue { display:flex; align-items:center; gap:calc(12 * var(--s)); padding:calc(14 * var(--s)); border-radius:calc(10 * var(--s)); background:#FDF1F1; }
+.bp .wsu-issue-gold { background:#FFF8E1; }
+.bp .wsu-dot { width:calc(10 * var(--s)); height:calc(10 * var(--s)); border-radius:50%; background:var(--red); flex:none; }
+.bp .wsu-issue-gold .wsu-dot { background:#E0A800; }
+.bp .wsu-issue-name { flex:1; min-width:0; font-size:max(var(--text-small-min), calc(14 * var(--s))); }
+.bp .wsu-issue-count { font-size:max(var(--text-small-min), calc(13 * var(--s))); color:var(--muted); white-space:nowrap; }
+.bp .wsu-next { border-radius:calc(10 * var(--s)); background:rgba(18,18,18,.04); padding:calc(14 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); line-height:1.5; }
+
+.bp .wsu-note { margin-top:calc(18 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); color:var(--muted); }
+
+@media (min-width:640px) {
+  .bp .wsu-step { padding:calc(36 * var(--s)); }
+  .bp .wsu-screen { padding:calc(26 * var(--s)); }
+  .bp .wsu-screen-connect { padding:calc(26 * var(--s)) calc(26 * var(--s)) calc(10 * var(--s)); }
+}
+
+@media (min-width:1024px) {
+  .bp.wsu { padding:calc(128 * var(--s)) var(--pad); }
+  .bp .wsu-head { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:calc(48 * var(--s)); align-items:end; }
+  .bp.wsu h2 { font-size:calc(64 * var(--s)); letter-spacing:-2.24px; }
+  .bp .wsu-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bp .wsu-steps { margin-top:calc(72 * var(--s)); grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:calc(32 * var(--s)); }
+  .bp .wsu-step { padding:calc(44 * var(--s)); gap:calc(36 * var(--s)); }
+  .bp .wsu-step-top { gap:calc(20 * var(--s)); }
+  .bp .wsu-num { width:calc(48 * var(--s)); height:calc(48 * var(--s)); font-size:calc(22 * var(--s)); }
+  .bp.wsu h3 { font-size:calc(28 * var(--s)); letter-spacing:-.98px; }
+  .bp .wsu-step-text p { font-size:max(var(--text-body-min), calc(17 * var(--s))); }
+}
+
+/* Phones: tighter padding so the website field shows the whole address. */
+@media (max-width:639px) {
+  .bp .wsu-screen { padding:calc(18 * var(--s)); }
+  .bp .wsu-screen-connect { padding-bottom:calc(10 * var(--s)); }
+  .bp .wsu-input { padding:0 calc(12 * var(--s)); }
+  .bp .wsu-button { padding:0 calc(14 * var(--s)); }
+}
+
+/* Below the board width the connection badge drops under the account name, so the name and detail keep the row's width. */
+@media (max-width:1279px) {
+  .bp .wsu-conn { display:grid; grid-template-columns:calc(40 * var(--s)) minmax(0,1fr); column-gap:calc(14 * var(--s)); row-gap:calc(8 * var(--s)); }
+  .bp .wsu-badge { grid-column:2; justify-self:start; }
+}
+
+@media (min-width:1280px) {
+  .bp .wsu-head { grid-template-columns:minmax(0,1fr) calc(520 * var(--s)); gap:calc(80 * var(--s)); }
+}

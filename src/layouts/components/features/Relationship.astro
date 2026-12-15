@@ -5,11 +5,11 @@ const { heading, body, clientLines = [], agencyLines = [], engineerLines = [], l
 const HANKEN = "MI Hanken, Arial, sans-serif";
 const ARCHIVO = "MI Archivo, Arial, sans-serif";
 ---
-<section class="mi m-sec m-rel" style="padding: clamp(64px, 7vw, 104px) 24px">
+<section class="mi m-sec m-rel" style="padding: clamp(calc(64 * var(--s)), 7vw, calc(104 * var(--s))) calc(24 * var(--s))">
   <div class="wrap">
-    <h2 class="h2" style="max-width: 760px">{heading}</h2>
-    <p class="body muted" style="margin-top: 16px; max-width: 620px">{body}</p>
-    <div class="mi-d" style="margin-top: 56px">
+    <h2 class="h2" style="max-width: calc(760 * var(--s))">{heading}</h2>
+    <p class="body muted" style="margin-top: calc(16 * var(--s)); max-width: calc(620 * var(--s))">{body}</p>
+    <div class="mi-d" style="margin-top: calc(56 * var(--s))">
       <svg role="img" aria-label={chartDescription} viewBox="0 0 1200 360" style="display: block; width: 100%; height: auto">
         <line x1="300" y1="150" x2="500" y2="150" stroke="#121212" stroke-width="16"></line>
         <line x1="800" y1="150" x2="900" y2="150" stroke="#121212" stroke-width="4"></line>
@@ -30,6 +30,6 @@ const ARCHIVO = "MI Archivo, Arial, sans-serif";
       <div class="m-relm__link"><span aria-hidden="true" class="m-relm__thin"></span><p>{rightNote}</p></div>
       <div class="m-relm__box m-relm__eng"><p class="stat">{engineerLines.join(" ")}</p></div>
     </div>
-    <div class="m-rel__foot" style="margin-top: 40px; border-top: 2px solid #121212; padding-top: 28px"><Cta cta={cta} /></div>
+    <div class="m-rel__foot" style="margin-top: calc(40 * var(--s)); border-top: 2px solid #121212; padding-top: calc(28 * var(--s))"><Cta cta={cta} /></div>
   </div>
 </section>

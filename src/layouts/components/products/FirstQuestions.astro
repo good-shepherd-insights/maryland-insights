@@ -1,0 +1,25 @@
+---
+// Three questions we hear first, on ink (canvas: bp-08-b, second band).
+import "@/styles/products/s09b-first-questions.css";
+import { ctaTarget } from "@/lib/analytics/cta";
+import { objects, link } from "./props";
+const { _key, heading } = Astro.props;
+const cta = link(Astro.props.cta);
+const questions = objects(Astro.props.questions);
+---
+<section class="bp bp-ink bp-firstq" data-section={_key}>
+  <div class="bp-firstq-grid">
+    <div class="bp-firstq-head">
+      <h3>{heading}</h3>
+      {cta && (
+        <a class="bp-firstq-cta" href={cta.link} data-track="cta_click" data-track-cta-location="beacon_first_questions" data-track-cta-target={ctaTarget(cta.link)}>{cta.label}</a>
+      )}
+    </div>
+    {questions.map((q: any) => (
+      <div class="bp-firstq-q">
+        <p class="bp-firstq-t">{q.question}</p>
+        <p class="bp-firstq-a">{q.answer}</p>
+      </div>
+    ))}
+  </div>
+</section>

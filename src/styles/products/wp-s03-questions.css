@@ -1,0 +1,48 @@
+/* Waypoint s03 questions (canvas: wp-02-questions). Phone first; 1024px+ matches the 1440 board. */
+.bp.wpq { padding:calc(72 * var(--s)) var(--pad) calc(56 * var(--s)); }
+.bp .wpq-head { display:flex; flex-direction:column; gap:calc(20 * var(--s)); margin-bottom:calc(8 * var(--s)); }
+.bp .wpq-h2 { font-size:clamp(calc(40 * var(--s)),10.5vw,calc(68 * var(--s))); line-height:1; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpq-lead { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpq-row { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(32 * var(--s)); padding:calc(48 * var(--s)) 0; }
+.bp .wpq-row + .wpq-row { border-top:1px solid rgba(18,18,18,.12); }
+.bp .wpq-text { display:flex; flex-direction:column; align-items:flex-start; gap:calc(18 * var(--s)); }
+.bp .wpq-n { display:grid; place-items:center; width:calc(52 * var(--s)); height:calc(52 * var(--s)); border-radius:50%; background:var(--ink); color:var(--gold); font:800 calc(24 * var(--s))/1 var(--disp); }
+.bp .wpq-h3 { font-size:clamp(calc(32 * var(--s)),8.5vw,calc(48 * var(--s))); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; color:var(--ink); }
+.bp .wpq-body { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; color:var(--muted); }
+.bp .wpq-tags { display:flex; flex-wrap:wrap; gap:calc(10 * var(--s)); margin-top:calc(6 * var(--s)); }
+.bp .wpq-tags li { display:inline-flex; align-items:center; height:calc(36 * var(--s)); padding:0 calc(14 * var(--s)); border-radius:calc(999 * var(--s)); background:#fff; border:1px solid rgba(18,18,18,.14); font-size:max(var(--text-small-min), calc(14 * var(--s))); font-weight:600; line-height:1; color:var(--ink); }
+.bp .wpq-frame { border-radius:calc(14 * var(--s)); overflow:hidden; background:#fff; box-shadow:0 0 0 1px rgba(18,18,18,.08),0 calc(24 * var(--s)) calc(48 * var(--s)) rgba(18,18,18,.10); }
+.bp .wpq-frame img { display:block; width:100%; height:auto; }
+.bp .wpq-sam { padding:calc(20 * var(--s)) calc(20 * var(--s)) calc(22 * var(--s)); }
+.bp .wpq-sam-top { display:flex; justify-content:space-between; align-items:center; gap:calc(12 * var(--s)); margin-bottom:calc(16 * var(--s)); font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:normal; }
+.bp .wpq-sam-who { display:flex; gap:calc(8 * var(--s)); align-items:center; }
+.bp .wpq-sam-who b { color:#8B6508; }
+.bp .wpq-sam-who span { color:#6B7280; }
+.bp .wpq-sam-act { font-size:max(var(--text-small-min), calc(14 * var(--s))); font-weight:600; color:#8B6508; white-space:nowrap; }
+.bp .wpq-sam-sum { margin-bottom:calc(14 * var(--s)); font-size:max(var(--text-body-min), calc(17 * var(--s))); line-height:1.45; font-weight:600; color:#111827; }
+.bp .wpq-sam-pts { padding-left:calc(20 * var(--s)); display:flex; flex-direction:column; gap:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(15 * var(--s))); line-height:1.5; color:#374151; }
+.bp .wpq-sam-pts li { list-style:disc; }
+.bp .wpq-sam-foot { margin-top:calc(18 * var(--s)); padding-top:calc(16 * var(--s)); border-top:1px solid #E5E7EB; display:flex; justify-content:space-between; align-items:center; gap:calc(12 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); line-height:normal; color:#374151; }
+.bp .wpq-sam-btn { flex:none; border:1px solid #D1D5DB; border-radius:calc(8 * var(--s)); padding:calc(6 * var(--s)) calc(14 * var(--s)); font-weight:600; }
+.bp .wpq-caption { margin-top:calc(8 * var(--s)); font-size:max(var(--text-small-min), calc(13 * var(--s))); line-height:normal; color:var(--muted); }
+
+@media (min-width:1024px) {
+  .bp.wpq { padding:calc(120 * var(--s)) var(--pad) calc(72 * var(--s)); }
+  .bp .wpq-head { display:grid; grid-template-columns:minmax(0,1fr) min(calc(520 * var(--s)),40vw); gap:calc(80 * var(--s)); align-items:end; margin-bottom:calc(24 * var(--s)); }
+  .bp .wpq-h2 { font-size:clamp(calc(52 * var(--s)),4.72vw,calc(68 * var(--s))); letter-spacing:-2.38px; }
+  .bp .wpq-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bp .wpq-row { grid-template-columns:minmax(0,1fr) min(calc(760 * var(--s)),58%); gap:min(calc(80 * var(--s)),5.5vw); align-items:center; padding:calc(72 * var(--s)) 0; }
+  .bp .wpq-text { gap:calc(22 * var(--s)); }
+  .bp .wpq-h3 { font-size:clamp(calc(38 * var(--s)),3.34vw,calc(48 * var(--s))); letter-spacing:-1.68px; }
+  .bp .wpq-body { font-size:max(var(--text-body-min), calc(19 * var(--s))); }
+  .bp .wpq-sam { padding:calc(26 * var(--s)) calc(30 * var(--s)) calc(28 * var(--s)); }
+  .bp .wpq-sam-sum { font-size:max(var(--text-body-min), calc(19 * var(--s))); }
+  .bp .wpq-sam-pts { font-size:max(var(--text-body-min), calc(16 * var(--s))); }
+  .bp .wpq-sam-foot { font-size:max(var(--text-small-min), calc(15 * var(--s))); }
+}
+
+/* Phones: a screen marked with a phone width keeps that width and scrolls sideways inside its frame (never the page). */
+@media (max-width:767.98px) {
+  .bp .wpq-frame-scroll { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+  .bp .wpq-frame-scroll img { min-width:var(--phone-w); }
+}

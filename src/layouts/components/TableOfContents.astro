@@ -320,7 +320,7 @@ const countLabel = `${String(rows.length).padStart(2, "0")} ${sectionsWord ?? ""
   @keyframes toc-panel-reveal {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(calc(10 * var(--s)));
       clip-path: inset(18% 0 0 0 round 0.75rem);
     }
     to {
@@ -341,7 +341,7 @@ const countLabel = `${String(rows.length).padStart(2, "0")} ${sectionsWord ?? ""
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(14px) scale(0.98);
+    transform: translateY(calc(14 * var(--s))) scale(0.98);
     transform-origin: bottom right;
     transition:
       opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),

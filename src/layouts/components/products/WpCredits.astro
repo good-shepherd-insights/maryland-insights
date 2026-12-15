@@ -1,0 +1,69 @@
+---
+// Waypoint credits: heading and lead, three credit facts, then what research costs and the
+// credit-pack price table (canvas: wp-p4-credits).
+import { objects, strings } from "./props";
+import "@/styles/products/wp-s18-credits.css";
+
+const { _key, heading, lead, costsHeading, costsLead, packsHeading, packsLead } = Astro.props;
+const facts = objects(Astro.props.facts);
+const costs = objects(Astro.props.costs);
+const packs = objects(Astro.props.packs);
+const packColumns = strings(Astro.props.packColumns);
+---
+<section class="bp bp-white wpk" data-section={_key}>
+  <div class="wpk-head">
+    <h2>{heading}</h2>
+    {lead && <p class="wpk-lead">{lead}</p>}
+  </div>
+
+  <ul class="wpk-facts" role="list">
+    {facts.map((f: any) => (
+      <li class="wpk-card wpk-fact">
+        <span class="wpk-figure">{f.figure}</span>
+        <h3>{f.title}</h3>
+        {f.body && <p>{f.body}</p>}
+      </li>
+    ))}
+  </ul>
+
+  <div class="wpk-panels">
+    <div class="wpk-card wpk-panel">
+      <h3>{costsHeading}</h3>
+      {costsLead && <p class="wpk-panel-lead">{costsLead}</p>}
+      <ul class="wpk-costs" role="list">
+        {costs.map((c: any) => (
+          <li>
+            <div class="wpk-cost-name">
+              <span class="wpk-cost-title">{c.name}</span>
+              {c.detail && <span class="wpk-cost-detail">{c.detail}</span>}
+            </div>
+            <span class="wpk-cost-price">{c.price}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="wpk-card wpk-panel">
+      <h3 id={`${_key}-packs`}>{packsHeading}</h3>
+      {packsLead && <p class="wpk-panel-lead">{packsLead}</p>}
+      <table class="wpk-packs" aria-labelledby={`${_key}-packs`}>
+        <thead>
+          <tr>
+            {packColumns.slice(0, 3).map((c) => <th scope="col">{c}</th>)}
+            <td></td>
+          </tr>
+        </thead>
+        <tbody>
+          {packs.map((p: any) => (
+            <tr>
+              <th scope="row">{p.credits}</th>
+              <td class="wpk-free">{p.free}</td>
+              <td class="wpk-plan">{p.plan}</td>
+              <td>{p.discount && <span class="wpk-pill">{p.discount}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
