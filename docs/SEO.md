@@ -15,7 +15,7 @@ SEO sits outside page documents, so publishing an old page draft cannot erase it
 
 Publish it, then deploy. Nothing else is needed for `servicePage`, `toolPage`, `featurePage`, `productPage`, `legalPage`: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
 
-`blogPost` is different: give it a `seo-<page id>` record with title and description (Studio: Page SEO, Blog posts). Until it has one, the post keeps the title and description from the type's template, stays in search, and the report names it. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
+`blogPost` is different: publish its `seo-<page id>` record with title and description first (Studio: Page SEO, Blog posts). These fields have no fallback to the type's template. The Studio will not publish the post without the record, and the site keeps a post without one out of search. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
 
 The first page of a new type (one in `ROUTES` with no pages yet) needs its type's entry in `seo-site` defaults first: write the entry, then publish the page. A type with no pages may have no entry, so its code can ship before its first page.
 
@@ -25,7 +25,7 @@ The first page of a new type (one in `ROUTES` with no pages yet) needs its type'
 |---|---|
 | Site-wide data (`seo-site`, business, social links) | The build stops. Pages rendered per request stay up with their own title and no JSON-LD |
 | A page with no usable title or description | That page is noindex, has no JSON-LD and is not in the sitemap. Others are unaffected |
-| A `blogPost` with no published `seo-<page id>` record, or one without a valid title and description | It uses the type's template for what is missing, stays in search, and is reported |
+| A `blogPost` with no published `seo-<page id>` record, or one without a valid title and description | The same: noindex, no JSON-LD, not in the sitemap, and reported. Others are unaffected |
 | A page with a missing, invalid or already used address | It is not published. Fixed pages always keep theirs; otherwise the older page does |
 | A block too incomplete to render | It is left out. Others are unaffected |
 | A page too broken to render at all | Its address shows the not-found page, noindex, not in the sitemap |
