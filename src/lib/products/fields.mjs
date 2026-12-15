@@ -545,7 +545,13 @@ export const FIELDS = {
       "heading": "body",
       "lead": "label",
       "notIncludedLabel": "value",
-      "notIncluded": "note"
+      "notIncluded": "note",
+      "addOnName": "link",
+      "addOnBadge": "text",
+      "addOnPrice": "detail",
+      "addOnPeriod": "caption",
+      "addOnOnLabel": "alt",
+      "addOnOffLabel": "src"
     },
     ".cta": {
       "label": "title",
@@ -560,7 +566,10 @@ export const FIELDS = {
       "tone": "link",
       "ctaTone": "text",
       "pricePrefix": "detail",
-      "priceText": "caption"
+      "priceText": "caption",
+      "addOnPrice": "alt",
+      "addOnAnnualNote": "src",
+      "addOnLine": "icon"
     },
     ".plans.cta": {
       "label": "title",
@@ -835,6 +844,31 @@ export const FIELDS = {
       "example": "label",
       "source": "value",
       "logosNote": "note"
+    }
+  },
+  "productShield": {
+    "": {
+      "number": "title",
+      "eyebrow": "body",
+      "heading": "label",
+      "lead": "value",
+      "art": "note",
+      "note": "link",
+      "noteLink": "text",
+      "noteLinkLabel": "detail",
+      "offerPrice": "caption",
+      "offerPeriod": "alt",
+      "offerNote": "src"
+    },
+    ".cards": {
+      "label": "title",
+      "art": "body",
+      "heading": "label",
+      "body": "value"
+    },
+    ".cta": {
+      "label": "title",
+      "link": "body"
     }
   }
 };

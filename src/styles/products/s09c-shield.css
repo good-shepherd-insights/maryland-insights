@@ -1,0 +1,49 @@
+/* Website Shielding sections (canvas: bp-ws-3, bp-ws-4, bp-ws-5). */
+.bpsh { padding:calc(64 * var(--s)) var(--pad); }
+.bpsh-head { display:grid; gap:calc(20 * var(--s)); }
+.bpsh-title { display:flex; flex-direction:column; gap:calc(18 * var(--s)); }
+.bp .bpsh-kicker { display:flex; align-items:center; gap:calc(14 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:700; }
+.bpsh-num { font:800 calc(22 * var(--s))/1 var(--disp); background:var(--gold); padding:calc(6 * var(--s)) calc(9 * var(--s)) calc(8 * var(--s)); }
+.bpsh h2 { font-size:clamp(calc(40 * var(--s)),10.4vw,calc(72 * var(--s))); line-height:.98; letter-spacing:-.036em; text-wrap:balance; }
+.bp .bpsh-lead { font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.55; color:var(--muted); }
+
+/* The overview drawing keeps its labels readable on phones by scrolling sideways rather than shrinking. */
+.bpsh-art { margin-top:calc(40 * var(--s)); overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; }
+.bpsh-art-inner { min-width:760px; }
+.bpsh-art svg { width:100%; height:auto; }
+
+.bp .bpsh-cards { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(24 * var(--s)); margin-top:calc(40 * var(--s)); }
+.bp .bpsh-card { display:flex; flex-direction:column; border:3px solid var(--ink); background:#fff; }
+.bp .bpsh-card-label { padding:calc(14 * var(--s)) calc(24 * var(--s)); border-bottom:3px solid var(--ink); font-size:max(var(--text-small-min), calc(15 * var(--s))); font-weight:800; letter-spacing:1.6px; text-transform:uppercase; }
+.bpsh-card svg { width:100%; height:auto; }
+.bpsh-card-text { display:flex; flex-direction:column; gap:calc(8 * var(--s)); padding:calc(22 * var(--s)) calc(22 * var(--s)) calc(26 * var(--s)); border-top:3px solid var(--ink); }
+.bpsh-card h3 { font-size:calc(28 * var(--s)); line-height:1.1; letter-spacing:-1px; }
+.bp .bpsh-card-text p { font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.5; color:var(--muted); }
+
+.bp .bpsh-note { margin-top:calc(24 * var(--s)); font-size:max(var(--text-small-min), calc(14 * var(--s))); line-height:1.5; color:#5A554D; }
+.bp .bpsh-note a { text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; }
+
+.bpsh-offer { display:flex; flex-direction:column; align-items:flex-start; gap:calc(24 * var(--s)); margin-top:calc(40 * var(--s)); padding:calc(24 * var(--s)); background:var(--ink); color:#fff; }
+.bp .bpsh-offer-text { display:flex; align-items:baseline; flex-wrap:wrap; gap:calc(8 * var(--s)) calc(14 * var(--s)); }
+.bpsh-offer-price { font:800 calc(56 * var(--s))/1 var(--disp); letter-spacing:-2px; color:var(--gold); }
+.bpsh-offer-period { font-size:max(var(--text-body-min), calc(20 * var(--s))); font-weight:700; }
+.bpsh-offer-note { font-size:max(var(--text-body-min), calc(18 * var(--s))); color:#D9D3C7; }
+.bp .bpsh-offer-btn { display:inline-flex; align-items:center; min-height:calc(60 * var(--s)); padding:0 calc(34 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); font-weight:800; text-decoration:none; background:var(--gold); color:var(--ink); border:3px solid var(--gold); white-space:nowrap; transition:opacity .15s; }
+.bpsh-offer-btn:hover { opacity:.85; } .bpsh-offer-btn:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+
+@media (min-width:768px) {
+  .bp .bpsh-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (min-width:1024px) {
+  .bpsh { padding:calc(112 * var(--s)) var(--pad); }
+  .bpsh-head { grid-template-columns:minmax(0,1fr) calc(500 * var(--s)); gap:calc(80 * var(--s)); align-items:end; }
+  .bpsh h2 { letter-spacing:-2.6px; }
+  .bp .bpsh-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
+  .bpsh-art { margin-top:calc(64 * var(--s)); overflow:visible; }
+  .bpsh-art-inner { min-width:0; }
+  .bp .bpsh-cards { gap:calc(40 * var(--s)); margin-top:calc(64 * var(--s)); }
+  .bpsh-card-text { padding:calc(24 * var(--s)) calc(28 * var(--s)) calc(28 * var(--s)); }
+  .bpsh-card h3 { font-size:calc(30 * var(--s)); }
+  .bpsh-offer { flex-direction:row; justify-content:space-between; align-items:center; gap:calc(40 * var(--s)); margin-top:calc(64 * var(--s)); padding:calc(28 * var(--s)) calc(32 * var(--s)); }
+  .bpsh-offer-price { font-size:calc(64 * var(--s)); }
+}

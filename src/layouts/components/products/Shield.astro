@@ -1,0 +1,51 @@
+---
+// Website Shielding: a numbered section with one overview drawing or two drawn cards, an optional source line
+// and an optional price band (canvas: bp-ws-3, bp-ws-4, bp-ws-5).
+import { ctaTarget } from "@/lib/analytics/cta";
+import ShieldArt from "./art/ShieldArt.astro";
+import { objects, link } from "./props";
+import "@/styles/products/s09c-shield.css";
+
+const { _key, number, eyebrow, heading, lead, art, note, noteLink, noteLinkLabel, offerPrice, offerPeriod, offerNote } = Astro.props;
+const cards = objects(Astro.props.cards);
+const cta = link(Astro.props.cta);
+---
+<section class="bp bp-white bpsh" data-section={_key}>
+  <div class="bpsh-head">
+    <div class="bpsh-title">
+      {(number || eyebrow) && <p class="bpsh-kicker">{number && <span class="bpsh-num">{number}</span>}{eyebrow}</p>}
+      <h2>{heading}</h2>
+    </div>
+    {lead && <p class="bpsh-lead">{lead}</p>}
+  </div>
+  {art && (
+    <div class="bpsh-art">
+      <div class="bpsh-art-inner"><ShieldArt id={art} /></div>
+    </div>
+  )}
+  {cards.length > 0 && (
+    <ul class="bpsh-cards" role="list">
+      {cards.map((c: any) => (
+        <li class="bpsh-card">
+          {c.label && <p class="bpsh-card-label">{c.label}</p>}
+          <ShieldArt id={c.art} />
+          <div class="bpsh-card-text">
+            <h3>{c.heading}</h3>
+            {c.body && <p>{c.body}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+  {note && <p class="bpsh-note">{note}{noteLink && <> <a href={noteLink} rel="noopener">{noteLinkLabel ?? noteLink}</a></>}</p>}
+  {offerPrice && (
+    <div class="bpsh-offer">
+      <p class="bpsh-offer-text">
+        <span class="bpsh-offer-price">{offerPrice}</span>
+        {offerPeriod && <span class="bpsh-offer-period">{offerPeriod}</span>}
+        {offerNote && <span class="bpsh-offer-note">{offerNote}</span>}
+      </p>
+      {cta && <a class="bpsh-offer-btn" href={cta.link} data-track="cta_click" data-track-cta-location={`beacon_shield_${_key}`} data-track-cta-target={ctaTarget(cta.link)}>{cta.label}</a>}
+    </div>
+  )}
+</section>

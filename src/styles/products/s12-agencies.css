@@ -3,7 +3,9 @@
 .bp .bag-eyebrow { margin:0 0 calc(16 * var(--s)); font-size:max(var(--text-body-min), calc(18 * var(--s))); line-height:1.55; font-weight:600; }
 .bag-intro { display:flex; flex-direction:column; padding-top:calc(64 * var(--s)); }
 .bp .bag-eyebrow-top { padding:0 var(--pad); }
-.bag-slab { align-self:flex-start; background:var(--gold); padding:calc(16 * var(--s)) var(--pad) calc(22 * var(--s)); max-width:calc(1180 * var(--s)); }
+/* The slab runs from the page's left edge; its text starts at the content edge (--pad) and gets the board's 1068px
+   measure (1180 wide less 56 + 56 padding) at any viewport width, so wide screens don't squeeze the heading. */
+.bag-slab { align-self:flex-start; background:var(--gold); padding:calc(16 * var(--s)) var(--pad) calc(22 * var(--s)); max-width:calc(var(--pad) + calc(1124 * var(--s))); }
 .bp .bag-slab h2 { font-size:calc(44 * var(--s)); line-height:1; letter-spacing:-.035em; }
 .bag-leads { display:grid; grid-template-columns:minmax(0,1fr); gap:calc(20 * var(--s)); padding:calc(32 * var(--s)) var(--pad) calc(40 * var(--s)); }
 .bp .bag-lead { font-size:max(var(--text-body-min), calc(19 * var(--s))); line-height:1.55; }
@@ -48,7 +50,7 @@
 }
 @media (min-width:1024px) {
   .bag-intro { padding-top:calc(96 * var(--s)); }
-  .bag-slab { padding:calc(20 * var(--s)) var(--pad) calc(30 * var(--s)); }
+  .bag-slab { padding:calc(20 * var(--s)) calc(56 * var(--s)) calc(30 * var(--s)) var(--pad); }
   .bp .bag-slab h2 { font-size:calc(92 * var(--s)); letter-spacing:calc(-3.22 * var(--s)); }
   .bag-leads { grid-template-columns:minmax(0,7fr) minmax(0,5fr); column-gap:calc(64 * var(--s)); row-gap:0; align-items:start; padding:calc(40 * var(--s)) var(--pad) calc(48 * var(--s)); }
   .bp .bag-lead { font-size:max(var(--text-body-min), calc(20 * var(--s))); }
