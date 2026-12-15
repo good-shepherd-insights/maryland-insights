@@ -148,7 +148,7 @@ export async function getServicePage(slug: string) {
             description,
             image,
             "slug": slug.current,
-            "datePublished": coalesce(date, datePublished)
+            "datePublished": coalesce(datePublished, date)
           }
         }
       },
@@ -172,6 +172,11 @@ export async function getServicePage(slug: string) {
   };
 }
 
+// A post's author is a reference to an author document. Posts not yet moved over still hold
+// the old inline {name, image}; coalesce reads either until the content migration has run.
+const AUTHOR = `coalesce(author->{name, kind, url, jobTitle, sameAs, image}, author{name, image})`;
+const AUTHOR_NAME = `coalesce(author->{name}, author{name})`;
+
 export async function getBlogPage() {
   const page = await sanityClient.fetch(`*[_type == "blogPage" && _id == $id][0]{
     ...,
@@ -180,8 +185,8 @@ export async function getBlogPage() {
     "featuredPosts": featuredPosts[]->{
       _id, title, description, image,
       "slug": slug.current,
-      "datePublished": coalesce(date, datePublished),
-      author{name}
+      "datePublished": coalesce(datePublished, date),
+      "author": ${AUTHOR_NAME}
     },
     cta->
   }`, { id: await fixedId("blogPage") });
@@ -189,12 +194,12 @@ export async function getBlogPage() {
 }
 
 export async function getBlogPosts() {
-  const posts = await sanityClient.fetch(`*[_type == "blogPost" && draft != true] | order(coalesce(date, datePublished) desc) {
+  const posts = await sanityClient.fetch(`*[_type == "blogPost" && draft != true] | order(coalesce(datePublished, date) desc) {
     _id, title, description, image,
     "slug": slug.current,
-    "datePublished": coalesce(date, datePublished),
-    author{name},
-    categories[]->{title, "slug": slug.current}
+    "datePublished": coalesce(datePublished, date),
+    "author": ${AUTHOR_NAME},
+    categories[]->{title}
   }`);
   return listable(posts);
 }
@@ -203,11 +208,12 @@ export async function getBlogPost(slug: string) {
   return sanityClient.fetch(
     `*[_type == "blogPost" && _id == $id][0]{
       ...,
-      "datePublished": coalesce(date, datePublished),
-      author,
-      categories[]->{_id, title, "slug": slug.current}
+      "datePublished": coalesce(datePublished, date),
+      "author": ${AUTHOR},
+      categories[]->{_id, title},
+      "postUi": coalesce(*[_type == "blogPage" && _id == $pageId][0].postUi, ui)
     }`,
-    { id: (await idOf("blogPost", slug)) ?? "" },
+    { id: (await idOf("blogPost", slug)) ?? "", pageId: await fixedId("blogPage") },
   );
 }
 

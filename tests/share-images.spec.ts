@@ -3,7 +3,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ROUTES, isRepeatable } from "../src/lib/seo/contract.mjs";
 import { imageExists } from "../src/lib/seo/files.mjs";
-import { buildHead, withPageImage } from "../src/lib/seo/graph.mjs";
+import { articleImages, buildHead, withPageImage } from "../src/lib/seo/graph.mjs";
+import { cardPicture } from "../src/lib/seo/openGraphImagePath";
 import { resolveAll } from "../src/lib/seo/resolve.mjs";
 import { SHARE_IMAGES, SHARE_IMAGE_SIZE, shareImageAlt } from "../src/lib/seo/shareImages.mjs";
 import { plainify } from "../src/lib/utils/plainify.mjs";
@@ -95,5 +96,15 @@ describe("/tools More section", () => {
     expect(src).toContain(`"seo-fundamentals.marylandinsights.com": SHARE_IMAGES["seo-fundamentals"]`);
     expect(src).toMatch(/<img src=\{SHOTS\[hostOf\(t\)\]\.path\} alt=\{SHOTS\[hostOf\(t\)\]\.alt\} width=\{SHARE_IMAGE_SIZE\.width\} height=\{SHARE_IMAGE_SIZE\.height\}/);
     expect(src).not.toMatch(/tp-site-shot[^>]*aria-hidden/);
+  });
+});
+
+describe("a blog post's generated card", () => {
+  it("draws the post's cover from its 16:9 article image address", () => {
+    const image = articleImages("https://cdn.sanity.io/images/p/d/abc-1740x1320.webp");
+    expect(typeof cardPicture({ graph: [{ "@type": "BlogPosting", image }] })).toBe("string");
+    expect(cardPicture({ graph: [{ "@type": "BlogPosting", image }] })).toBe(image[0].url);
+    expect(cardPicture({ graph: [{ "@type": "BlogPosting", image: "https://site.test/p.png" }] })).toBe("https://site.test/p.png");
+    expect(cardPicture({ graph: [{ "@type": "WebPage" }] })).toBeUndefined();
   });
 });
