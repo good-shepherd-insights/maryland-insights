@@ -100,22 +100,21 @@ describe("a blog post needs its own SEO record", () => {
   const fresh = (w: any) => w.pages.push(page("blogPost", "brand-new", { date: "2026-11-01", image: "/images/n.png", faqs: [faq("New?")] }));
   const id = "blogPost-brand-new";
   it("REQUIRED_SEO asks blog posts for a title and description", () => expect(REQUIRED_SEO).toEqual({ blogPost: ["title", "description"] }));
-  it("without one: no template fallback, kept out of search, reported, others unaffected", () => {
+  it("without one: keeps the template title and description, stays in search, reported", () => {
     const r = run(fresh);
     expect(r.stop).toEqual([]);
-    expect(lines(r.report)).toMatch(/blogPost-brand-new needs its SEO record seo-blogPost-brand-new with a valid title and description/);
+    expect(lines(r.report)).toMatch(/blogPost-brand-new needs its SEO record seo-blogPost-brand-new with a valid title and description; using the post's own until then/);
     expect(lines(r.report)).not.toMatch(/brand-new has no usable/);
     const head = buildHead(find(r, id), r.w.site);
-    expect(head.title).not.toBe("Page brand-new | Site");
-    expect(head.noindex).toBe(true);
-    expect(head.graph).toEqual([]);
-    expect(sitemapEntries(r.pages, "https://site.test").get("https://site.test/blog/brand-new")!.exclude).toBe(true);
-    expect(types(r, post)).toContain("BlogPosting");
+    expect(head.title).toBe("Page brand-new | Site");
+    expect(head.noindex).toBe(false);
+    expect(sitemapEntries(r.pages, "https://site.test").get("https://site.test/blog/brand-new")!.exclude).toBeFalsy();
+    expect(types(r, id)).toContain("BlogPosting");
   });
-  it.each([["title", { description: text("New post") }], ["description", { title: "A new post's own SEO title" }], ["title", { title: "Too short", description: text("New post") }]])("a record missing a valid %s is not enough", (name, fields) => {
+  it.each([["title", { description: text("New post") }], ["description", { title: "A new post's own SEO title" }], ["title", { title: "Too short", description: text("New post") }]])("a record missing a valid %s is reported, and the template fills it", (name, fields) => {
     const r = run((w) => { fresh(w); override(id, fields)(w); });
     expect(lines(r.report)).toMatch(new RegExp(`needs its SEO record seo-blogPost-brand-new with a valid ${name};`));
-    expect(buildHead(find(r, id), r.w.site).noindex).toBe(true);
+    expect(buildHead(find(r, id), r.w.site).noindex).toBe(false);
   });
   it("with one: its title and description are used exactly, and the article markup is complete", () => {
     const description = "A plain summary written for search results, long enough to pass the length rules.";
