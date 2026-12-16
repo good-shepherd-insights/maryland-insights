@@ -33,7 +33,7 @@ SEO sits outside page documents, so publishing an old page draft cannot erase it
 
 Publish it, then deploy. Nothing else is needed for ${code(repeatable.filter((t) => !strict.includes(t)))}: the title, description, breadcrumb, structured data, FAQ markup, share image and sitemap entry come from the type's defaults and the page's own content. Add an override only to improve on them.
 
-${code(strict)} is different: give it a \`seo-<page id>\` record with ${Object.values(REQUIRED_SEO)[0].join(" and ")} (Studio: Page SEO, Blog posts). Until it has one, the post keeps the title and description from the type's template, stays in search, and the report names it. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
+${code(strict)} is different: give it a \`seo-<page id>\` record with ${Object.values(REQUIRED_SEO)[0].join(" and ")} (Studio: Page SEO, Blog posts). Until it has one, the post uses its own meta title (or the type's template title) and the template's description, stays in search, and the report names it. Its record holds only those two fields: a post is always its own canonical and indexed, its share title, summary and card come from them and its cover, its dates are the ones the post shows, and its structured data is the type's own. Any other field set on its record is reported and ignored.
 
 The first page of a new type (one in \`ROUTES\` with no pages yet) needs its type's entry in \`seo-site\` defaults first: write the entry, then publish the page. A type with no pages may have no entry, so its code can ship before its first page.
 
@@ -64,7 +64,7 @@ A page's image can be a Sanity image field, a \`https://cdn.sanity.io/images/...
 3. \`npm run seo:write -- file.json --yes\` writes it. It needs \`SANITY_AUTH_TOKEN\` and stops if someone changed a document meanwhile.
 4. Redeploy. \`/services\`, \`/integrations\`, \`/tools\`, \`/faqs\`, \`/contact\` and \`/blog\` update without one.
 
-Every list item needs a unique \`_key\`; JSON-LD items also need a \`_type\`. \`metaTitle\`, \`seoDescription\` and \`siteTitle\` no longer set meta tags.
+Every list item needs a unique \`_key\`; JSON-LD items also need a \`_type\`. \`metaTitle\`, \`seoDescription\` and \`siteTitle\` no longer set meta tags, except a blog post's \`metaTitle\` while it has no SEO record.
 
 ## Site: \`seo-site\`
 

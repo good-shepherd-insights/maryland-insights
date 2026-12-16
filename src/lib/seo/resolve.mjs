@@ -125,12 +125,14 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   }
   const usable = (v) => (filled(v) && !PLACEHOLDER.test(v.slice(0, 500)) ? v : undefined);
   // Types in REQUIRED_SEO should set these fields in their own SEO record. Until one does, the page
-  // keeps its template title and description and stays in search (most posts predate the record),
-  // and the report names it.
+  // keeps its own meta title (else the template's) and its template description and stays in search
+  // (most posts predate the record), and the report names it.
   const needs = REQUIRED_SEO[doc._type] ?? [];
   const missing = needs.filter((name) => own[name] === undefined);
   if (missing.length) report("", `needs its SEO record ${overrideId(doc._id)} with a valid ${missing.join(" and ")}; using the post's own until then`, `Every ${doc._type} should have one: in the Studio, open Page SEO, Blog posts, this post, fill in the ${missing.join(" and ")} and publish it.`);
-  const title = own.title ?? usable(fill(defaults.title, values));
+  // A post still waiting for its record uses its own meta title, written for search, before the template.
+  const ownMeta = needs.length && typeof doc.metaTitle === "string" ? usable(doc.metaTitle.trim()) : undefined;
+  const title = own.title ?? ownMeta ?? usable(fill(defaults.title, values));
   const rawDescription = own.description ?? usable(fill(defaults.description, values));
   const description = rawDescription && (own.description ?? clip(rawDescription));
   if (!title) report("", "has no usable title", "Give the page a title, or an override.");

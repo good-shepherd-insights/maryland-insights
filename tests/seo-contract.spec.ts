@@ -111,6 +111,13 @@ describe("a blog post needs its own SEO record", () => {
     expect(sitemapEntries(r.pages, "https://site.test").get("https://site.test/blog/brand-new")!.exclude).toBeFalsy();
     expect(types(r, id)).toContain("BlogPosting");
   });
+  it("without one: its own meta title is used before the template, and a record's title still wins", () => {
+    const r = run((w) => { fresh(w); w.pages[w.pages.length - 1].metaTitle = "A new post's own meta title"; });
+    expect(r.stop).toEqual([]);
+    expect(buildHead(find(r, id), r.w.site)).toMatchObject({ title: "A new post's own meta title", noindex: false });
+    const withRecord = run((w) => { fresh(w); w.pages[w.pages.length - 1].metaTitle = "A new post's own meta title"; override(id, { title: "A new post's own SEO title", description: text("New post") })(w); });
+    expect(buildHead(find(withRecord, id), withRecord.w.site).title).toBe("A new post's own SEO title");
+  });
   it.each([["title", { description: text("New post") }], ["description", { title: "A new post's own SEO title" }], ["title", { title: "Too short", description: text("New post") }]])("a record missing a valid %s is reported, and the template fills it", (name, fields) => {
     const r = run((w) => { fresh(w); override(id, fields)(w); });
     expect(lines(r.report)).toMatch(new RegExp(`needs its SEO record seo-blogPost-brand-new with a valid ${name};`));
