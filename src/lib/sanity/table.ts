@@ -1,7 +1,7 @@
 // A table block in a Portable Text body (Sanity type "table"):
 //   { _type: "table", _key, caption?, headerRow?, headerColumn?, rows: [{ _type: "tableRow", _key, cells: string[] }] }
-// rows/cells follow the shape of Sanity's official @sanity/table plugin, so the plugin's editor can be added later
-// without changing any data. headerRow is on unless set to false; headerColumn is off unless set to true.
+// rows/cells use the same shape as Sanity's official @sanity/table plugin. headerRow is on unless set to false;
+// headerColumn is off unless set to true.
 //
 // Output: a labelled, keyboard-focusable region that scrolls sideways on phones (WCAG 2.1.1, the same pattern as
 // ScrollTable.astro), holding a semantic <table> with <caption>, <thead>/<th scope="col"> and, when asked,

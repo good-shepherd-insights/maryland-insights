@@ -1,4 +1,5 @@
 import { toHTML } from "@portabletext/to-html";
+import { renderBodyImage } from "./bodyImage";
 import { renderTable } from "./table";
 
 export function slugifyHeading(text: string): string {
@@ -33,6 +34,8 @@ export function renderPortableText(blocks: any[]): string {
       types: {
         // Data tables in a post body (see ./table.ts).
         table: ({ value }: any) => renderTable(value),
+        // Charts and screenshots in a post body (see ./bodyImage.ts).
+        image: ({ value }: any) => renderBodyImage(value),
       },
       block: {
         h1: ({ children }: any) => `<h1>${children}</h1>`,
