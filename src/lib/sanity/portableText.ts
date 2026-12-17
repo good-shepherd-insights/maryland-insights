@@ -1,4 +1,5 @@
 import { toHTML } from "@portabletext/to-html";
+import { renderTable } from "./table";
 
 export function slugifyHeading(text: string): string {
   return text
@@ -29,6 +30,10 @@ export function extractHeadings(blocks: any[]): TocHeading[] {
 export function renderPortableText(blocks: any[]): string {
   return toHTML(blocks ?? [], {
     components: {
+      types: {
+        // Data tables in a post body (see ./table.ts).
+        table: ({ value }: any) => renderTable(value),
+      },
       block: {
         h1: ({ children }: any) => `<h1>${children}</h1>`,
         h2: ({ children, value }: any) =>
