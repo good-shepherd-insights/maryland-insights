@@ -256,6 +256,8 @@ describe("overrides", () => {
 });
 
 describe("pages", () => {
+  // The company as author or publisher: named in full, linked to its own node, with its profiles.
+  const ORG = { "@type": "Organization", "@id": "https://site.test/#organization", name: "Site", url: "https://site.test/", sameAs: ["https://x.com/site"] };
   const change = (id: string, fields: any) => (w: any) => Object.assign(w.pages.find((p: any) => p._id === id), fields);
   it("post dates: the page's own date wins", () => {
     const r = run((w) => { change(post, { dateModified: "2026-05-01" })(w); override(post, { dateModified: "2026-06-01" })(w); });
@@ -265,15 +267,21 @@ describe("pages", () => {
   it.each([["no date", { date: null }, /publish date/], ["future date", { date: "2027-01-01" }, /future/]])("post with %s has no article markup", (_n, f, m) => { const r = run(change(post, f)); expect(lines(r.report)).toMatch(m); expect(types(r, post)).not.toContain("BlogPosting"); });
   it("byline decides the author", () => {
     const author = (name?: string) => { const r = run(change(post, { author: name ? { name } : undefined })); return buildHead(find(r, post), r.w.site).graph.find((n: any) => n["@type"] === "BlogPosting").author; };
-    expect(author("Site ")).toEqual({ "@id": "https://site.test/#organization" });
-    expect(author()).toEqual({ "@id": "https://site.test/#organization" });
+    expect(author("Site ")).toEqual(ORG);
+    expect(author()).toEqual(ORG);
     expect(author("Jo Doe")).toEqual({ "@type": "Person", name: "Jo Doe" });
+  });
+  it("the company publishes every post", () => {
+    const r = run(change(post, { author: { name: "Jo Doe" } }));
+    const bp = buildHead(find(r, post), r.w.site).graph.find((n: any) => n["@type"] === "BlogPosting");
+    expect(bp.publisher).toEqual(ORG);
+    expect(JSON.parse(JSON.stringify(bp)).publisher.sameAs).toContain("https://x.com/site");
   });
   it("the author document names a person with their profile page, or the organization", () => {
     const article = (author_: any) => { const r = run(change(post, { author: { _type: "reference", _ref: "a" }, author_ })); return { r, a: buildHead(find(r, post), r.w.site).graph.find((n: any) => n["@type"] === "BlogPosting").author }; };
     const jo = article({ name: "Jo Doe", kind: "person", url: "https://site.test/about", jobTitle: "Editor", sameAs: ["https://www.linkedin.com/in/jo", "javascript:x"] });
     expect(jo.a).toEqual({ "@type": "Person", name: "Jo Doe", url: "https://site.test/about", jobTitle: "Editor", sameAs: ["https://www.linkedin.com/in/jo"] });
-    expect(article({ name: "Anyone", kind: "organization", url: "https://site.test/about" }).a).toEqual({ "@id": "https://site.test/#organization" });
+    expect(article({ name: "Anyone", kind: "organization", url: "https://site.test/about" }).a).toEqual(ORG);
     const bad = article({ name: "Jo Doe", kind: "person", url: "http://site.test/jo" });
     expect(bad.a).toEqual({ "@type": "Person", name: "Jo Doe" });
     expect(lines(bad.r.report)).toMatch(/not an https address/);

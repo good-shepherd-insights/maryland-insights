@@ -41,11 +41,16 @@ const title = doc?.title;
 const bodyHtml = renderPortableText(doc?.body);
 const headings = extractHeadings(doc?.body);
 
+// The company itself as author: its name links to the About page, with its LinkedIn page beside it.
+const orgName = (settings.metaAuthor ?? settings.logoText ?? "").trim();
+const authorIsOrg = !!doc?.author?.name && (doc.author.kind === "organization" || (!!orgName && doc.author.name.trim() === orgName));
+const orgLinkedin = authorIsOrg ? (settings.socialLinks ?? []).find((s: any) => s.platform === "linkedin")?.url : undefined;
+
 const blogData = {
   author: doc?.author?.name
     ? {
         name: doc.author.name,
-        url: doc.author.url,
+        url: doc.author.url ?? (authorIsOrg ? "/about" : undefined),
         // The company as author shows the site logo when it has no picture of its own.
         image: doc.author.image ?? (doc.author.kind === "organization" ? settings.logo : undefined),
       }
@@ -100,7 +105,7 @@ const asText = (value: unknown) => (value instanceof Date ? value.toISOString() 
       <div class="hp-gold"><div class="hp-in"><h1 set:text={title} /></div></div>
       <div class="hp-in bp-meta">
         {blogData.author?.image && <ImageMod src={blogData.author.image} alt={blogData.author.name} height={48} width={48} />}
-        <p><span>{authorUi.writtenByLabel}</span> <strong>{blogData.author?.url ? <a href={blogData.author.url} rel="author">{blogData.author.name}</a> : blogData.author?.name}</strong></p>
+        <p><span>{authorUi.writtenByLabel}</span> <strong>{blogData.author?.url ? <a href={blogData.author.url} rel="author">{blogData.author.name}</a> : blogData.author?.name}</strong>{orgLinkedin && <> <span aria-hidden="true">·</span> <a class="bp-by-social" href={orgLinkedin} target="_blank" rel="noopener noreferrer" aria-label={`${blogData.author?.name} on LinkedIn (opens in a new tab)`}>LinkedIn</a></>}</p>
         {blogData.date && <UpdatedDateBadge dateModified={asText(blogData.lastmod || blogData.date)} datePublished={asText(blogData.date)} variant="badge" label={authorUi.badgeUpdatedLabel} locale={settings.locale} ui={authorUi} />}
       </div>
     </section>

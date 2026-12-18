@@ -34,6 +34,8 @@ export function buildHead({ seo, route }, site) {
     itemListElement: seo.list.map((x, n) => ({ "@type": "ListItem", position: n + 1, name: x.name, url: x.url })),
   } : undefined;
 
+  // A post's author and publisher name the company in full (and point at its node), so readers that do not follow @id still see who wrote it.
+  const orgAuthor = { "@type": org.type, "@id": orgId, name: org.name, url: `${base}/`, sameAs: site.socialLinks };
   const graph = seo.items.length === 0 ? [] : [
     {
       "@type": org.type, "@id": orgId, name: org.name, legalName: org.legalName, url: `${base}/`, description: org.description,
@@ -74,7 +76,7 @@ export function buildHead({ seo, route }, site) {
     schemaArticle: (i) => ({
       "@type": "BlogPosting", "@id": `${url}#article`, headline: i.headline, description: seo.description, image: i.image ? articleImages(abs(i.image)) : undefined, url,
       datePublished: seo.datePublished, dateModified: seo.dateModified ?? seo.datePublished, inLanguage: lang,
-      author: i.author ? { "@type": "Person", ...i.author } : { "@id": orgId }, publisher: { "@id": orgId }, mainEntityOfPage: { "@id": pageId },
+      author: i.author ? { "@type": "Person", ...i.author } : orgAuthor, publisher: orgAuthor, mainEntityOfPage: { "@id": pageId },
     }),
     schemaWebApplication: (i) => ({
       "@type": "WebApplication", "@id": `${url}#app`, name: i.name, description: seo.description, url, applicationCategory: i.applicationCategory,
