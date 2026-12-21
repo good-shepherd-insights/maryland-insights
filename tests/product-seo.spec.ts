@@ -9,7 +9,7 @@ import { encodeSection } from "../src/lib/products/shape.mjs";
 // Product pages (/products/<slug>): their route, the release order (code before the CMS default),
 // and the structured data built from the page's own sections: plans as priced offers, FAQ from its questions.
 const productPage = {
-  _key: "productPage", docType: "productPage", title: "{title} | Maryland Insights", description: "{description}",
+  _key: "productPage", docType: "productPage", title: "{title}", description: "{description}",
   jsonLd: [
     { _type: "schemaWebPage", _key: "w", pageType: "WebPage" },
     { _type: "schemaBreadcrumb", _key: "b", parents: [{ _key: "h", name: "Home", path: "/" }] },
@@ -17,7 +17,7 @@ const productPage = {
     { _type: "schemaFaq", _key: "f" },
   ],
 };
-const simple = (docType: string) => ({ _key: docType, docType, title: "{title} | Maryland Insights", description: "{description}", jsonLd: [{ _type: "schemaWebPage", _key: "w", pageType: "WebPage" }] });
+const simple = (docType: string) => ({ _key: docType, docType, title: "{title}", description: "{description}", jsonLd: [{ _type: "schemaWebPage", _key: "w", pageType: "WebPage" }] });
 const siteWith = (defaults: any[]) => ({
   seoUrl: "https://marylandinsights.com",
   business: { streetAddress: "555 Quince Orchard Rd", addressLocality: "Gaithersburg", addressRegion: "MD", postalCode: "20878", addressCountry: "US", telephone: "+1-240-441-5259" },

@@ -5,7 +5,7 @@
   "entry": {
     "_key": "toolPage",
     "docType": "toolPage",
-    "title": "{title} | Maryland Insights",
+    "title": "{title}",
     "description": "{description}",
     "jsonLd": [
       {

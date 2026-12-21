@@ -1,6 +1,6 @@
 import { buildHead } from "./graph.mjs";
 import { ARCHIVED, pickPages } from "./pages.mjs";
-import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
+import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE, endsWithSiteName, brandTitle } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
 import { decodeProductPage } from "../products/shape.mjs";
 import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
@@ -132,7 +132,11 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   if (missing.length) report("", `needs its SEO record ${overrideId(doc._id)} with a valid ${missing.join(" and ")}; using the post's own until then`, `Every ${doc._type} should have one: in the Studio, open Page SEO, Blog posts, this post, fill in the ${missing.join(" and ")} and publish it.`);
   // A post still waiting for its record uses its own meta title, written for search, before the template.
   const ownMeta = needs.length && typeof doc.metaTitle === "string" ? usable(doc.metaTitle.trim()) : undefined;
-  const title = own.title ?? ownMeta ?? usable(fill(defaults.title, values));
+  const siteName = site.seo.website.name;
+  const pageTitle = own.title ?? ownMeta ?? usable(fill(defaults.title, values));
+  if (doc._type !== "home" && endsWithSiteName(pageTitle, siteName)) report(".title", `ends with the site name ("${pageTitle}"), which is added automatically`, own.title ? PAGE_FIELDS.title.description : `Remove the site name from the ${doc._type} title template in seo-site.`);
+  // The homepage's title is used as written; every other page gets the site name after its own.
+  const title = pageTitle && (doc._type === "home" ? pageTitle : brandTitle(pageTitle, siteName));
   const rawDescription = own.description ?? usable(fill(defaults.description, values));
   const description = rawDescription && (own.description ?? clip(rawDescription));
   if (!title) report("", "has no usable title", "Give the page a title, or an override.");

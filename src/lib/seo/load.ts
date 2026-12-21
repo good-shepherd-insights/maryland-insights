@@ -1,7 +1,7 @@
 import { sanityClient } from "@/lib/sanity/client";
 import { imageExists } from "./files.mjs";
 import { plainify } from "@/lib/utils/plainify.mjs";
-import { ALL_QUERY, ONE_QUERY, overrideId } from "./contract.mjs";
+import { ALL_QUERY, ONE_QUERY, brandTitle, overrideId } from "./contract.mjs";
 import type { buildHead } from "./graph.mjs";
 import { pageTypesOf, resolveAll } from "./resolve.mjs";
 import { formatProblems, validateSite } from "./validate.mjs";
@@ -59,6 +59,7 @@ export async function loadAllSeo(): Promise<{ route: string; head: Head }[]> {
 
 export async function loadNotFoundSeo(): Promise<Head> {
   const { site } = await loadBuild();
-  const { notFoundTitle: title, notFoundDescription: description } = site.seo;
+  const { notFoundDescription: description } = site.seo;
+  const title = brandTitle(site.seo.notFoundTitle, site.seo.website.name);
   return { title, description, canonical: undefined, noindex: true, dateModified: undefined, ogTitle: title, ogDescription: description, ogImage: undefined, graph: [] } as unknown as Head;
 }

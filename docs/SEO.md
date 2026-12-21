@@ -53,7 +53,7 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 | Field | Type | Rules | What it is |
 |---|---|---|---|
 | `robotsTxt` | text | required; 20 to 8000 characters | The whole robots.txt file. One 'User-agent: *' group, no Crawl-delay, and a Sitemap line. Cloudflare can add its own rules in front. |
-| `notFoundTitle` | string | required; 10 to 80 characters | Title of the 404 page. |
+| `notFoundTitle` | string | required; 10 to 80 characters | Title of the 404 page. The site name is added after it automatically. |
 | `notFoundDescription` | text | required; 50 to 160 characters | Description of the 404 page. It is never indexed. |
 | `organization` | object | required | Who runs the site. Address and phone come from Business in site settings, social profiles from Social links. |
 | `organization.type` | string | required; one of: Organization, LocalBusiness, ProfessionalService | Organization unless customers can visit in person during listed hours. |
@@ -78,7 +78,7 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 | Field | Type | Rules | What it is |
 |---|---|---|---|
 | `docType` | string | required; one of: home, aboutPage, servicesPage, servicePage, toolPage, featurePage, productPage, integrationsPage, toolsPage, faqsPage, contactPage, blogPage, blogPost, legalPage | The page type these defaults apply to. Each type needs exactly one entry, added before the first page of that type is published (a type with no pages may have none yet). |
-| `title` | template | required; up to 120 characters | Title pattern. {title} is the page's own title. Example: `{title} | Maryland Insights` |
+| `title` | template | required; up to 120 characters | Title pattern. {title} is the page's own title. The site name is added after it automatically, so do not include it; a pattern that ends with it is reported. Not used for the homepage's site-name rule: the homepage's title is used as written. Example: `{title} for Maryland Businesses` |
 | `description` | template | required; up to 200 characters | Description pattern. {description} is the page's own description, cut at a sentence or word to fit 160 characters. Example: `{description}` |
 | `jsonLd` | list | required; 1 to 10 items | Structured data every page of this type gets. Must include schemaWebPage. |
 
@@ -86,11 +86,11 @@ Every list item needs a unique `_key`; JSON-LD items also need a `_type`. `metaT
 
 | Field | Type | Rules | What it is |
 |---|---|---|---|
-| `title` | string | optional; 10 to 80 characters | The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Required for blog posts. On other pages, leave empty to use the page type's template. Example: `Local SEO for Maryland Businesses | Maryland Insights` |
+| `title` | string | optional; 10 to 80 characters | The full browser-tab and search-result title, used exactly as written. Must be unique. The site name is added after it automatically ("Local SEO Services | Maryland Insights"), so do not type it; a title that ends with it is reported. On the homepage the title is used as written and should include the site name. Keep the whole title, site name included, to 60 characters: longer titles are reported, because search engines cut them. Required for blog posts. On other pages, leave empty to use the page type's template. Example: `Local SEO Services in Maryland: Profile, Reviews, Listings` |
 | `description` | text | optional; 50 to 160 characters | The search-result summary, in one or two plain sentences. Must be unique. This is not the visible intro. Required for blog posts. On other pages, leave empty to use the start of the page's own description. |
 | `canonical` | url | optional | Leave empty. Fill only when this page duplicates another page here that should rank instead. |
 | `noindex` | boolean | optional | On keeps the page out of search engines and the sitemap. Leave empty for normal pages. |
-| `ogTitle` | string | optional; 10 to 90 characters | Title on shared links. Leave empty to use the title. |
+| `ogTitle` | string | optional; 10 to 90 characters | Title on shared links. Leave empty to use the title (with the site name). |
 | `ogDescription` | text | optional; 30 to 200 characters | Summary on shared links. Leave empty to use the description. |
 | `ogImage` | path | optional | Share image, 1200x630: a site path or https URL. Leave empty to use the generated image. Example: `/images/share/local-seo.png` |
 | `dateModified` | date | optional | The day the content last changed in a way a reader would notice. Used in structured data only; sitemap dates are automatic. Only for pages with no date of their own; a date on the page always wins. Never a future date. Example: `2026-10-14` |
