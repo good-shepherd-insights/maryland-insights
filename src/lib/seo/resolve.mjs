@@ -124,25 +124,21 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     values.image = undefined;
   }
   const usable = (v) => (filled(v) && !PLACEHOLDER.test(v.slice(0, 500)) ? v : undefined);
-  // Types in REQUIRED_SEO should set these fields in their own SEO record. Until one does, the page
-  // keeps its own meta title (else the template's) and its template description and stays in search
-  // (most posts predate the record), and the report names it.
+  // Types in REQUIRED_SEO take these fields only from their own SEO document: no template fallback.
   const needs = REQUIRED_SEO[doc._type] ?? [];
   const missing = needs.filter((name) => own[name] === undefined);
-  if (missing.length) report("", `needs its SEO record ${overrideId(doc._id)} with a valid ${missing.join(" and ")}; using the post's own until then`, `Every ${doc._type} should have one: in the Studio, open Page SEO, Blog posts, this post, fill in the ${missing.join(" and ")} and publish it.`);
-  // A post still waiting for its record uses its own meta title, written for search, before the template.
-  const ownMeta = needs.length && typeof doc.metaTitle === "string" ? usable(doc.metaTitle.trim()) : undefined;
+  if (missing.length) report("", `needs its SEO record ${overrideId(doc._id)} with a valid ${missing.join(" and ")}; kept out of search until then`, `Required for every ${doc._type}: in the Studio, open Page SEO, Blog posts, this post, fill in the ${missing.join(" and ")} and publish it.`);
   const siteName = site.seo.website.name;
-  const pageTitle = own.title ?? ownMeta ?? usable(fill(defaults.title, values));
+  const pageTitle = own.title ?? (needs.includes("title") ? undefined : usable(fill(defaults.title, values)));
   if (doc._type !== "home" && endsWithSiteName(pageTitle, siteName)) report(".title", `ends with the site name ("${pageTitle}"), which is added automatically`, own.title ? PAGE_FIELDS.title.description : `Remove the site name from the ${doc._type} title template in seo-site.`);
   // The homepage's title is used as written; every other page gets the site name after its own.
   const title = pageTitle && (doc._type === "home" ? pageTitle : brandTitle(pageTitle, siteName));
-  const rawDescription = own.description ?? usable(fill(defaults.description, values));
+  const rawDescription = own.description ?? (needs.includes("description") ? undefined : usable(fill(defaults.description, values)));
   const description = rawDescription && (own.description ?? clip(rawDescription));
-  if (!title) report("", "has no usable title", "Give the page a title, or an override.");
+  if (!title && !missing.includes("title")) report("", "has no usable title", "Give the page a title, or an override.");
   if (title && title.length > TITLE_LIMIT) report(".title", `is ${title.length} characters ("${title}"); keep it to ${TITLE_LIMIT}`, PAGE_FIELDS.title.description);
   if (description && (description.length < DESCRIPTION_RANGE[0] || description.length > DESCRIPTION_RANGE[1])) report(".description", `is ${description.length} characters; aim for ${DESCRIPTION_RANGE.join(" to ")}`, PAGE_FIELDS.description.description);
-  if (!description) report("", "has no usable description", "Give the page a description, or an override.");
+  if (!description && !missing.includes("description")) report("", "has no usable description", "Give the page a description, or an override.");
 
   if (own.canonical) {
     const url = new URL(own.canonical);
