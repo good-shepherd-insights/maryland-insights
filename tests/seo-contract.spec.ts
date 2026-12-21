@@ -76,7 +76,7 @@ describe("a new page needs no SEO work", () => {
     const r = run((w) => w.pages.push(page(t, "brand-new", { faqs: [faq("New?")], ...(t === "blogPost" ? { date: "2026-11-01", image: "/images/n.png" } : {}) })));
     expect(lines([...r.stop, ...r.report])).toBe("");
     const p = find(r, `${t}-brand-new`), head = buildHead(p, r.w.site);
-    expect(head.title).toBe("Page brand-new");
+    expect(head.title).toBe("Page brand-new | Site");
     expect(head.noindex).toBe(false);
     expect(head.canonical).toBe(`https://site.test${ROUTES[t as keyof typeof ROUTES].replace("{slug}", "brand-new")}`);
     expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebPage", "BreadcrumbList", "FAQPage"]));
@@ -106,7 +106,7 @@ describe("a blog post needs its own SEO record", () => {
     expect(lines(r.report)).toMatch(/blogPost-brand-new needs its SEO record seo-blogPost-brand-new with a valid title and description; using the post's own until then/);
     expect(lines(r.report)).not.toMatch(/brand-new has no usable/);
     const head = buildHead(find(r, id), r.w.site);
-    expect(head.title).toBe("Page brand-new");
+    expect(head.title).toBe("Page brand-new | Site");
     expect(head.noindex).toBe(false);
     expect(sitemapEntries(r.pages, "https://site.test").get("https://site.test/blog/brand-new")!.exclude).toBeFalsy();
     expect(types(r, id)).toContain("BlogPosting");
@@ -114,9 +114,9 @@ describe("a blog post needs its own SEO record", () => {
   it("without one: its own meta title is used before the template, and a record's title still wins", () => {
     const r = run((w) => { fresh(w); w.pages[w.pages.length - 1].metaTitle = "A new post's own meta title"; });
     expect(r.stop).toEqual([]);
-    expect(buildHead(find(r, id), r.w.site)).toMatchObject({ title: "A new post's own meta title", noindex: false });
+    expect(buildHead(find(r, id), r.w.site)).toMatchObject({ title: "A new post's own meta title | Site", noindex: false });
     const withRecord = run((w) => { fresh(w); w.pages[w.pages.length - 1].metaTitle = "A new post's own meta title"; override(id, { title: "A new post's own SEO title", description: text("New post") })(w); });
-    expect(buildHead(find(withRecord, id), withRecord.w.site).title).toBe("A new post's own SEO title");
+    expect(buildHead(find(withRecord, id), withRecord.w.site).title).toBe("A new post's own SEO title | Site");
   });
   it.each([["title", { description: text("New post") }], ["description", { title: "A new post's own SEO title" }], ["title", { title: "Too short", description: text("New post") }]])("a record missing a valid %s is reported, and the template fills it", (name, fields) => {
     const r = run((w) => { fresh(w); override(id, fields)(w); });
@@ -128,8 +128,8 @@ describe("a blog post needs its own SEO record", () => {
     const r = run((w) => { fresh(w); override(id, { title: "A new post's own SEO title", description })(w); });
     expect(lines([...r.stop, ...r.report])).toBe("");
     const head = buildHead(find(r, id), r.w.site);
-    expect(head).toMatchObject({ title: "A new post's own SEO title", description, noindex: false });
-    expect(head.graph.find((n: any) => n["@type"] === "WebPage")).toMatchObject({ name: "A new post's own SEO title", description });
+    expect(head).toMatchObject({ title: "A new post's own SEO title | Site", description, noindex: false });
+    expect(head.graph.find((n: any) => n["@type"] === "WebPage")).toMatchObject({ name: "A new post's own SEO title | Site", description });
     expect(head.graph.find((n: any) => n["@type"] === "BlogPosting")).toMatchObject({ headline: "Page brand-new", description, datePublished: "2026-11-01" });
     expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["BreadcrumbList", "FAQPage"]));
   });
@@ -140,7 +140,7 @@ describe("a blog post needs its own SEO record", () => {
     const extra = { canonical: "https://site.test/blog", noindex: true, ogTitle: "Another share title", ogDescription: text("Another share"), ogImage: "/images/other.png", dateModified: "2026-11-02", jsonLd: [{ _key: "a", _type: "schemaFaq", enabled: false }] };
     const dirty = run((w) => { fresh(w); override(id, { ...own, ...extra })(w); });
     expect(buildHead(find(dirty, id), dirty.w.site)).toEqual(buildHead(find(clean, id), clean.w.site));
-    expect(buildHead(find(dirty, id), dirty.w.site)).toMatchObject({ canonical: "https://site.test/blog/brand-new", noindex: false, ogTitle: own.title, ogDescription: description, ogImage: undefined });
+    expect(buildHead(find(dirty, id), dirty.w.site)).toMatchObject({ canonical: "https://site.test/blog/brand-new", noindex: false, ogTitle: `${own.title} | Site`, ogDescription: description, ogImage: undefined });
     for (const name of Object.keys(extra)) expect(lines(dirty.report)).toMatch(new RegExp(`seo-blogPost-brand-new\\.${name} is not used on a blogPost; clear it`));
     // Other page types still take them.
     const svcHead = buildHead(find(run(override(svc, { ogTitle: "Service share title" })), svc), clean.w.site);
@@ -148,7 +148,7 @@ describe("a blog post needs its own SEO record", () => {
   });
   it("other page types still fall back to their template", () => {
     const r = run((w) => w.pages.push(page("servicePage", "brand-new")));
-    expect(buildHead(find(r, "servicePage-brand-new"), r.w.site)).toMatchObject({ title: "Page brand-new", noindex: false });
+    expect(buildHead(find(r, "servicePage-brand-new"), r.w.site)).toMatchObject({ title: "Page brand-new | Site", noindex: false });
   });
 });
 
@@ -213,7 +213,7 @@ describe("overrides", () => {
     const r = run(override(svc, { title: "A better title here", jsonLd: [item("schemaService", { serviceType: "Consulting" }), item("schemaFaq", { enabled: false })] }));
     expect(lines(r.report)).toBe("");
     const head = buildHead(find(r, svc), r.w.site);
-    expect(head.title).toBe("A better title here");
+    expect(head.title).toBe("A better title here | Site");
     expect(head.description).toBe(text("servicepage-one"));
     expect(head.graph.find((n: any) => n["@type"] === "Service")).toMatchObject({ serviceType: "Consulting", areaServed: [{ name: "Maryland" }], provider: { "@id": "https://site.test/#organization" } });
   });
@@ -242,7 +242,7 @@ describe("overrides", () => {
     expect(lines(r.report)).toMatch(message);
     for (const p of r.report) expect(p.help.length).toBeGreaterThan(5);
     const head = buildHead(find(r, svc), r.w.site);
-    expect(head.title).toBe("Page servicepage-one");
+    expect(head.title).toBe("Page servicepage-one | Site");
     expect(head.canonical).toBe("https://site.test/services/servicepage-one");
     expect(head.noindex).toBe(fields.noindex === "true");
     expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["WebPage", "Service"]));
@@ -255,20 +255,26 @@ describe("overrides", () => {
   });
 });
 
-describe("one title convention", () => {
-  it.each([["template", (w: any) => (w.site.seo.defaults.find((d: any) => d.docType === "servicePage").title = "{title} — Site")], ["override", override(svc, { title: "Local SEO Services | Site" })], ["share title", override(svc, { ogTitle: "Local SEO Services - site" })]] as [string, (w: any) => void][])(
-    "reports a %s that ends with the site name",
+describe("one title convention: page title | site name", () => {
+  const title = (r: any, id: string) => buildHead(find(r, id), r.w.site).title;
+  it("adds the site name after every page's own title, from a template or an override", () => {
+    const r = run(override(svc, { title: "Local SEO Services in Maryland" }));
+    expect(title(r, svc)).toBe("Local SEO Services in Maryland | Site");
+    expect(title(r, "aboutPage")).toBe("Page aboutPage | Site");
+    expect(title(r, "blogPost-blogpost-one")).toBe("Sample post SEO title | Site");
+  });
+  it("uses the homepage's title as written", () => expect(title(run(override("home", { title: "Site — Local SEO and AI Search" })), "home")).toBe("Site — Local SEO and AI Search"));
+  it.each([["template", (w: any) => (w.site.seo.defaults.find((d: any) => d.docType === "servicePage").title = "{title} — Site")], ["override", override(svc, { title: "Local SEO Services | Site" })]] as [string, (w: any) => void][])(
+    "reports a %s that already ends with the site name",
     (_n, change) => {
       const r = run(change);
       expect(r.stop).toEqual([]);
-      expect(lines(r.report)).toMatch(new RegExp(`^${svc}\\.(title|ogTitle) ends with the site name`, "m"));
+      expect(lines(r.report)).toMatch(new RegExp(`^${svc}\\.title ends with the site name`, "m"));
     },
   );
-  it("allows the site name anywhere but the end", () => {
-    const r = run((w) => { override(svc, { title: "Site Services: Local SEO for Agencies" })(w); override("home", { title: "Site — Local SEO and AI Search" })(w); });
-    expect(lines(r.report)).not.toMatch(/site name/);
-  });
+  it("allows the site name anywhere but the end", () => expect(lines(run(override(svc, { title: "Site Services: Local SEO for Agencies" })).report)).not.toMatch(/site name/));
   it("the site name inside a word is not a suffix", () => expect(lines(run(override(svc, { title: "Local SEO for Website owners" })).report)).not.toMatch(/site name/));
+  it("counts the site name in the 60-character limit", () => expect(lines(run(override(svc, { title: "A page title of exactly fifty-five characters, no more" })).report)).toMatch(/is 61 characters \("A page title of exactly fifty-five characters, no more \| Site"\)/));
 });
 
 describe("pages", () => {
