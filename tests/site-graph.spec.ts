@@ -9,7 +9,7 @@ import update from "../src/data/seo/seo-site-graph-update.json";
 // and feature pages' Service carries its audience and the items the page says are included.
 const web = (pageType = "WebPage") => ({ _type: "schemaWebPage", _key: "w", pageType });
 const crumbs = { _type: "schemaBreadcrumb", _key: "b", parents: [{ _key: "h", name: "Home", path: "/" }] };
-const def = (docType: string, jsonLd: any[]) => ({ _key: docType, docType, title: "{title} | Maryland Insights", description: "{description}", jsonLd });
+const def = (docType: string, jsonLd: any[]) => ({ _key: docType, docType, title: "{title}", description: "{description}", jsonLd });
 const faq = { _type: "schemaFaq", _key: "f" };
 const defaults: Record<string, any> = {
   home: def("home", [web(), faq]),

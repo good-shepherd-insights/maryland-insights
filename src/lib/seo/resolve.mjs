@@ -1,6 +1,6 @@
 import { buildHead } from "./graph.mjs";
 import { ARCHIVED, pickPages } from "./pages.mjs";
-import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
+import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE, endsWithSiteName } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
 import { decodeProductPage } from "../products/shape.mjs";
 import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
@@ -136,6 +136,9 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
   const rawDescription = own.description ?? usable(fill(defaults.description, values));
   const description = rawDescription && (own.description ?? clip(rawDescription));
   if (!title) report("", "has no usable title", "Give the page a title, or an override.");
+  const siteName = site.seo.website.name;
+  if (endsWithSiteName(title, siteName)) report(".title", `ends with the site name ("${title}"); search results show it on their own`, own.title ? PAGE_FIELDS.title.description : `Remove the site name from the ${doc._type} title template in seo-site.`);
+  if (endsWithSiteName(own.ogTitle, siteName)) report(".ogTitle", `ends with the site name ("${own.ogTitle}"); shared links show it on their own`, PAGE_FIELDS.ogTitle.description);
   if (title && title.length > TITLE_LIMIT) report(".title", `is ${title.length} characters ("${title}"); keep it to ${TITLE_LIMIT}`, PAGE_FIELDS.title.description);
   if (description && (description.length < DESCRIPTION_RANGE[0] || description.length > DESCRIPTION_RANGE[1])) report(".description", `is ${description.length} characters; aim for ${DESCRIPTION_RANGE.join(" to ")}`, PAGE_FIELDS.description.description);
   if (!description) report("", "has no usable description", "Give the page a description, or an override.");

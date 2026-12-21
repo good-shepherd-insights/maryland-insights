@@ -9,7 +9,7 @@ import update from "../src/data/seo/seo-site-service-update.json";
 // audience, offer catalog (the page's own feature list), counties (the page's own service-area list)
 // and image, and the Organization has a sales contact. Built from a service page shaped like the live ones.
 const servicePage = {
-  _key: "servicePage", docType: "servicePage", title: "{title} | Maryland Insights", description: "{description}",
+  _key: "servicePage", docType: "servicePage", title: "{title}", description: "{description}",
   jsonLd: [
     { _type: "schemaWebPage", _key: "w", pageType: "WebPage" },
     { _type: "schemaBreadcrumb", _key: "b", parents: [{ _key: "h", name: "Home", path: "/" }, { _key: "s", name: "Services", path: "/services" }] },
@@ -17,7 +17,7 @@ const servicePage = {
     { _type: "schemaFaq", _key: "f" },
   ],
 };
-const simple = (docType: string) => ({ _key: docType, docType, title: "{title} | Maryland Insights", description: "{description}", jsonLd: [{ _type: "schemaWebPage", _key: "w", pageType: "WebPage" }] });
+const simple = (docType: string) => ({ _key: docType, docType, title: "{title}", description: "{description}", jsonLd: [{ _type: "schemaWebPage", _key: "w", pageType: "WebPage" }] });
 const site = {
   seoUrl: "https://marylandinsights.com", socialLinks: ["https://x.com/marylandinsight"],
   business: { streetAddress: "555 Quince Orchard Rd", addressLocality: "Gaithersburg", addressRegion: "MD", postalCode: "20878", addressCountry: "US", telephone: "+1-240-441-5259" },
