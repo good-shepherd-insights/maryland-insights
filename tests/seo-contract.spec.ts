@@ -16,7 +16,7 @@ import { keepVisibleFaqs } from "../src/lib/seo/visible.mjs";
 const today = "2026-11-23";
 const item = (_type: string, rest = {}) => ({ _type, _key: _type, ...rest });
 const crumbs = (...p: [string, string][]) => item("schemaBreadcrumb", { parents: [["Home", "/"], ...p].map(([name, path]) => ({ _key: path, name, path })) });
-const entry = (docType: string, ...items: any[]) => ({ _key: docType, docType, title: "{title} | Site", description: "{description}", jsonLd: [item("schemaWebPage", { pageType: "WebPage" }), ...items] });
+const entry = (docType: string, ...items: any[]) => ({ _key: docType, docType, title: "{title} in Maryland", description: "{description}", jsonLd: [item("schemaWebPage", { pageType: "WebPage" }), ...items] });
 const text = (s: string) => `${s} gives Maryland agencies a plain description that is long enough to use.`;
 const page = (_type: string, slug?: string, rest = {}): any => ({ _id: slug ? `${_type}-${slug}` : _type, _type, title: `Page ${slug ?? _type}`, description: text(slug ?? _type), ...(slug ? { slug: { current: slug } } : {}), ...rest });
 const faq = (q: string, a = "Because.") => ({ _type: "faqItem", question: q, answer: a });
@@ -76,7 +76,7 @@ describe("a new page needs no SEO work", () => {
     const r = run((w) => w.pages.push(page(t, "brand-new", { faqs: [faq("New?")], ...(t === "blogPost" ? { date: "2026-11-01", image: "/images/n.png" } : {}) })));
     expect(lines([...r.stop, ...r.report])).toBe("");
     const p = find(r, `${t}-brand-new`), head = buildHead(p, r.w.site);
-    expect(head.title).toBe("Page brand-new | Site");
+    expect(head.title).toBe("Page brand-new in Maryland");
     expect(head.noindex).toBe(false);
     expect(head.canonical).toBe(`https://site.test${ROUTES[t as keyof typeof ROUTES].replace("{slug}", "brand-new")}`);
     expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebPage", "BreadcrumbList", "FAQPage"]));
@@ -106,7 +106,7 @@ describe("a blog post needs its own SEO record", () => {
     expect(lines(r.report)).toMatch(/blogPost-brand-new needs its SEO record seo-blogPost-brand-new with a valid title and description; using the post's own until then/);
     expect(lines(r.report)).not.toMatch(/brand-new has no usable/);
     const head = buildHead(find(r, id), r.w.site);
-    expect(head.title).toBe("Page brand-new | Site");
+    expect(head.title).toBe("Page brand-new in Maryland");
     expect(head.noindex).toBe(false);
     expect(sitemapEntries(r.pages, "https://site.test").get("https://site.test/blog/brand-new")!.exclude).toBeFalsy();
     expect(types(r, id)).toContain("BlogPosting");
@@ -148,7 +148,7 @@ describe("a blog post needs its own SEO record", () => {
   });
   it("other page types still fall back to their template", () => {
     const r = run((w) => w.pages.push(page("servicePage", "brand-new")));
-    expect(buildHead(find(r, "servicePage-brand-new"), r.w.site)).toMatchObject({ title: "Page brand-new | Site", noindex: false });
+    expect(buildHead(find(r, "servicePage-brand-new"), r.w.site)).toMatchObject({ title: "Page brand-new in Maryland", noindex: false });
   });
 });
 
@@ -234,6 +234,8 @@ describe("overrides", () => {
     ["custom ratings", { jsonLd: [item("schemaCustom", { label: "Video", json: '{"@type":"Product","aggregateRating":{}}' })] }, /aggregateRating/],
     ["custom nested review", { jsonLd: [item("schemaCustom", { label: "Thing", json: '{"@type":"Thing","x":{"@type":["Review"]}}' })] }, /reviews or ratings/],
     ["custom reserved", { jsonLd: [item("schemaCustom", { label: "Org", json: '{"@type":"Organization"}' })] }, /its own field/],
+    ["title ending in the site name", { title: "A good page title | Site" }, /title ends with the site name/],
+    ["share title ending in the site name", { ogTitle: "A good page title – Site" }, /ogTitle ends with the site name/],
     ["custom context", { jsonLd: [item("schemaCustom", { label: "Video", json: '{"@type":"VideoObject","x":[{"@context":"y"}]}' })] }, /@context/],
   ];
   it.each(cases)("reports and ignores: %s", (_n, fields, message) => {
@@ -242,13 +244,13 @@ describe("overrides", () => {
     expect(lines(r.report)).toMatch(message);
     for (const p of r.report) expect(p.help.length).toBeGreaterThan(5);
     const head = buildHead(find(r, svc), r.w.site);
-    expect(head.title).toBe("Page servicepage-one | Site");
+    expect(head.title).toBe("Page servicepage-one in Maryland");
     expect(head.canonical).toBe("https://site.test/services/servicepage-one");
     expect(head.noindex).toBe(fields.noindex === "true");
     expect(head.graph.map((n: any) => n["@type"])).toEqual(expect.arrayContaining(["WebPage", "Service"]));
   });
   it("reports one that belongs to no page", () => expect(lines(run(override("gone", {})).report)).toMatch(/belongs to no published page/));
-  it("accepts ordinary wording", () => { for (const title of ["What Is Coming Soon to Maryland Business Law", "Guide to SEO [Updated] for Agencies", "Help for [Business Owners] in Maryland"]) expect(lines(run(override(svc, { title })).report)).toBe(""); });
+  it("accepts ordinary wording", () => { for (const title of ["What Is Coming Soon to Maryland Business Law", "Guide to SEO [Updated] for Agencies", "Help for [Business Owners] in Maryland", "About Site: How We Work", "Contact Site in Lanham", "Site Services: SEO and Websites"]) expect(lines(run(override(svc, { title })).report)).toBe(""); });
   it("adds schemaCustom and allows several", () => {
     const c = (k: string) => ({ ...item("schemaCustom", { label: "Video", json: `{"@type":"VideoObject","name":"${k}"}` }), _key: k });
     expect(types(run(override(svc, { jsonLd: [c("a"), c("b")] })), svc).filter((t: string) => t === "VideoObject").length).toBe(2);
@@ -317,7 +319,9 @@ describe("site-wide data stops the build", () => {
     ["a type twice", (w) => w.site.seo.defaults.push({ ...w.site.seo.defaults[0], _key: "z" }), /appears twice/],
     ["no WebPage", (w) => w.site.seo.defaults[0].jsonLd.shift(), /needs a schemaWebPage/],
     ["same title for all", (w) => (w.site.seo.defaults.find((d: any) => d.docType === "servicePage").title = "Services by Site"), /must use \{title\}/],
-    ["unknown token", (w) => (w.site.seo.defaults[0].title = "{name} | Site"), /uses \{name\}/],
+    ["unknown token", (w) => (w.site.seo.defaults[0].title = "{name} in Maryland"), /uses \{name\}/],
+    ["site name at the end of the 404 title", (w) => (w.site.seo.notFoundTitle = "Page not found | Site"), /notFoundTitle ends with the site name/],
+    ["site name at the end of a template", (w) => (w.site.seo.defaults[0].title = "{title} — Site"), /ends with the site name/],
     ["dead breadcrumb", (w) => (w.site.seo.defaults[1].jsonLd[1].parents.push({ _key: "q", name: "Q", path: "/q" })), /not a page/],
     ["missing singleton", (w) => (w.pages = w.pages.filter((p: any) => p._id !== "home")), /home document is missing/],
     ["bad phone", (w) => (w.site.business.telephone = "240-555"), /country code/], ["bad profile", (w) => w.site.socialLinks.push("x.com/a"), /full https/],

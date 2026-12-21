@@ -3,7 +3,7 @@ import { ARCHIVED, pickPages } from "./pages.mjs";
 import { JSON_LD_ITEMS, LISTS, PAGE_FIELDS, REQUIRED_SEO, ROUTES, overrideId, routeOf, TITLE_LIMIT, DESCRIPTION_RANGE } from "./contract.mjs";
 import { imageAddress, parseImage } from "../images.mjs";
 import { decodeProductPage } from "../products/shape.mjs";
-import { PLACEHOLDER, checkField, checkItems, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
+import { PLACEHOLDER, SITE_NAME_HELP, checkField, checkItems, endsWithSiteName, filled, isDate, isObject, norm, now, validateSite } from "./validate.mjs";
 
 // Works out each page's SEO: the page type's defaults, filled from the page's
 // own content, then that page's overrides. A bad value is reported and skipped,
@@ -106,6 +106,7 @@ export function resolvePage(doc, override, site, { faqDocs = [], paths, fileExis
     if (name === "jsonLd") continue;
     const found = [];
     checkField(override?.[name], field, `${overrideId(doc._id)}.${name}`, found, today);
+    if ((name === "title" || name === "ogTitle") && endsWithSiteName(override?.[name], site.seo.website.name)) found.push({ path: `${overrideId(doc._id)}.${name}`, message: `ends with the site name ("${override[name]}"); the type's template is used instead`, help: SITE_NAME_HELP });
     problems.push(...found);
     if (found.length === 0 && override?.[name] != null && override[name] !== "" && !Array.isArray(override[name])) own[name] = override[name];
   }

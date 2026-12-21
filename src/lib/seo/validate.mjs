@@ -6,6 +6,18 @@ export const filled = (v) => typeof v === "string" && v.trim() !== "";
 export const norm = (v) => v.trim().replace(/\s+/g, " ").toLowerCase();
 export const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 export const isHttps = (v) => { try { return new URL(v).protocol === "https:"; } catch { return false; } };
+/**
+ * True when a title ends with the site name after a separator ("Page | Maryland Insights",
+ * "Page — Maryland Insights"). Titles name the page only: the site name already reaches search
+ * results and shared links through the WebSite markup and og:site_name, and a suffix would
+ * otherwise appear on some pages and not others.
+ */
+export const endsWithSiteName = (title, siteName) => {
+  if (typeof title !== "string" || typeof siteName !== "string" || !siteName.trim()) return false;
+  const name = siteName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(\\s*[|\u2013\u2014]|\\s[:-])\\s*${name}\\s*$`, "i").test(title);
+};
+export const SITE_NAME_HELP = "Name the page only, without the site name at the end. Search engines and shared links show the site name on their own.";
 export const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 const isSitePath = (v) => /^\/(?!\/)[^\s?#\\]*$/.test(v);
 
@@ -123,6 +135,7 @@ export function validateSite(site, { today = now(), pageTypes } = {}) {
   need(isHttps(site.seoUrl) && new URL(site.seoUrl).pathname === "/" && !site.seoUrl.endsWith("/"), "seoUrl", "must be https with no trailing slash", "The site's address, such as https://marylandinsights.com");
   if (!isObject(site.seo)) return [...out, { path: "seo-site", message: "document is missing", help: "See docs/SEO.md." }];
   checkFields(site.seo, SITE_FIELDS, "seo-site", out, today);
+  if (endsWithSiteName(site.seo.notFoundTitle, site.seo.website?.name)) out.push({ path: "seo-site.notFoundTitle", message: `ends with the site name ("${site.seo.notFoundTitle}")`, help: SITE_NAME_HELP });
   const seen = new Set();
   (Array.isArray(site.seo.defaults) ? site.seo.defaults : []).forEach((d, i) => {
     const at = `seo-site.defaults[${d?.docType ?? i}]`;
@@ -130,6 +143,7 @@ export function validateSite(site, { today = now(), pageTypes } = {}) {
     seen.add(d?.docType);
     checkItems(d?.jsonLd, `${at}.jsonLd`, out, { today, full: true });
     if (typeof d?.title === "string" && Object.hasOwn(ROUTES, d?.docType ?? "") && isRepeatable(d.docType) && !d.title.includes("{title}")) out.push({ path: `${at}.title`, message: "must use {title}, or every page gets the same title", help: DEFAULT_FIELDS.title.description });
+    if (endsWithSiteName(d?.title, site.seo.website?.name)) out.push({ path: `${at}.title`, message: `ends with the site name ("${d.title}")`, help: SITE_NAME_HELP });
     if (typeof d?.description === "string" && Object.hasOwn(ROUTES, d?.docType ?? "") && isRepeatable(d.docType) && !/\{(description|title)\}/.test(d.description)) out.push({ path: `${at}.description`, message: "must use {description} or {title}, or every page gets the same one", help: DEFAULT_FIELDS.description.description });
   });
   for (const t of Object.keys(ROUTES)) if (!seen.has(t) && (!pageTypes || pageTypes.has(t))) out.push({ path: "seo-site.defaults", message: `has no entry for ${t}`, help: SITE_FIELDS.defaults.description });

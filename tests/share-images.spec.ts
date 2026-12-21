@@ -59,7 +59,7 @@ describe("tool pages use their cards", () => {
   const entry = JSON.parse(readFileSync(`${dir}/seo-site-default.json`, "utf8")).entry;
   const pages = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".card.json") && !f.startsWith("seo-"))
     .map((f) => JSON.parse(readFileSync(`${dir}/${f}`, "utf8"))).filter((d) => d._type === "toolPage");
-  const simple = (docType: string) => ({ _key: docType, docType, title: "{title} | Maryland Insights", description: "{description}", jsonLd: [{ _type: "schemaWebPage", _key: "w", pageType: "WebPage" }] });
+  const simple = (docType: string) => ({ _key: docType, docType, title: "{title}", description: "{description}", jsonLd: [{ _type: "schemaWebPage", _key: "w", pageType: "WebPage" }] });
   const site = {
     seoUrl: "https://marylandinsights.com", socialLinks: [],
     business: { streetAddress: "1 Main St", addressLocality: "Lanham", addressRegion: "MD", postalCode: "20706", addressCountry: "US", telephone: "+1 (240) 555-0100" },

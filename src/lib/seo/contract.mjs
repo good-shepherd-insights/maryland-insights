@@ -138,8 +138,8 @@ export const JSON_LD_ITEMS = {
 export const PAGE_FIELDS = {
   title: {
     type: "string", min: 10, max: 80,
-    description: "The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Required for blog posts. On other pages, leave empty to use the page type's template.",
-    example: "Local SEO for Maryland Businesses | Maryland Insights",
+    description: "The full browser-tab and search-result title, used exactly as written. Must be unique. Keep it to 60 characters: longer titles are reported, because search engines cut them. Name the page only: never end it with the site name, which search engines and shared links show on their own. Required for blog posts. On other pages, leave empty to use the page type's template.",
+    example: "Local SEO Services for Maryland Businesses",
   },
   description: {
     type: "text", min: 50, max: 160,
@@ -147,7 +147,7 @@ export const PAGE_FIELDS = {
   },
   canonical: { type: "url", description: "Leave empty. Fill only when this page duplicates another page here that should rank instead." },
   noindex: { type: "boolean", description: "On keeps the page out of search engines and the sitemap. Leave empty for normal pages." },
-  ogTitle: { type: "string", min: 10, max: 90, description: "Title on shared links. Leave empty to use the title." },
+  ogTitle: { type: "string", min: 10, max: 90, description: "Title on shared links. Never ends with the site name. Leave empty to use the title." },
   ogDescription: { type: "text", min: 30, max: 200, description: "Summary on shared links. Leave empty to use the description." },
   ogImage: { type: "path", description: "Share image, 1200x630: a site path or https URL. Leave empty to use the generated image.", example: "/images/share/local-seo.png" },
   dateModified: { type: "date", description: "The day the content last changed in a way a reader would notice. Used in structured data only; sitemap dates are automatic. Only for pages with no date of their own; a date on the page always wins. Never a future date.", example: "2026-10-14" },
@@ -157,7 +157,7 @@ export const PAGE_FIELDS = {
 /** Defaults for one page type, inside seo-site.defaults. */
 export const DEFAULT_FIELDS = {
   docType: { type: "string", required: true, options: Object.keys(ROUTES), description: "The page type these defaults apply to. Each type needs exactly one entry, added before the first page of that type is published (a type with no pages may have none yet)." },
-  title: { type: "template", required: true, max: 120, description: "Title pattern. {title} is the page's own title.", example: "{title} | Maryland Insights" },
+  title: { type: "template", required: true, max: 120, description: "Title pattern. {title} is the page's own title. Never ends with the site name, which search engines and shared links show on their own.", example: "{title} for Maryland Businesses" },
   description: { type: "template", required: true, max: 200, description: "Description pattern. {description} is the page's own description, cut at a sentence or word to fit 160 characters.", example: "{description}" },
   jsonLd: { type: "list", required: true, min: 1, max: 10, description: "Structured data every page of this type gets. Must include schemaWebPage." },
 };
@@ -165,7 +165,7 @@ export const DEFAULT_FIELDS = {
 /** The seo-site document. */
 export const SITE_FIELDS = {
   robotsTxt: { type: "text", required: true, min: 20, max: 8000, description: "The whole robots.txt file. One 'User-agent: *' group, no Crawl-delay, and a Sitemap line. Cloudflare can add its own rules in front." },
-  notFoundTitle: { type: "string", required: true, min: 10, max: 80, description: "Title of the 404 page." },
+  notFoundTitle: { type: "string", required: true, min: 10, max: 80, description: "Title of the 404 page. Never ends with the site name." },
   notFoundDescription: { type: "text", required: true, min: 50, max: 160, description: "Description of the 404 page. It is never indexed." },
   organization: {
     type: "object", required: true, description: "Who runs the site. Address and phone come from Business in site settings, social profiles from Social links.",
