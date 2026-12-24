@@ -226,6 +226,8 @@ describe("the AI's answers are checked", () => {
     expect(await fillParts(ask, d, context)).toMatchObject({ seoTitle: good.seoTitle });
     expect(ask.mock.calls[1][1].problems).toMatch(/limit is 60.*numbers the article does not: 45/);
     await expect(fillParts(vi.fn(async () => ({})), d, context)).rejects.toThrow(/refused 3 times/);
+    const html = vi.fn(async () => ({ ...good, faqs: [{ question: "Q?", answer: "<script>x</script>" }] }));
+    await expect(fillParts(html, d, context)).rejects.toThrow(/cannot show/);
   });
   it("fails, rather than reporting a clean post, when a check is not in the expected form", async () => {
     const claim = [{ sentence: "t", query: "q" }];

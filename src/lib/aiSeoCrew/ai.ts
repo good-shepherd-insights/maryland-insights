@@ -1,6 +1,6 @@
 import { DESCRIPTION_RANGE } from "../seo/contract.mjs";
 import type { Delivery } from "./delivery";
-import { type Category, type Parts, SEO_TITLE_MAX, bodyText, checkParts } from "./mapping";
+import { type Category, type Parts, SEO_TITLE_MAX, bodyText, checkParts, toBody } from "./mapping";
 
 /** One question to Sanity's AI (Agent Actions Prompt, 1 AI credit), answered as JSON. */
 export type Ask = (instruction: string, params: Record<string, string>) => Promise<any>;
@@ -53,6 +53,8 @@ export async function fillParts(ask: Ask, d: Delivery, context: { categories: Ca
     if (!d.faqs.length) for (const f of parts.faqs) {
       const added = numbers(f.answer).filter((n) => !known.has(n));
       if (added.length) problems.push(`The answer to "${f.question}" has numbers the article does not: ${added.join(", ")}.`);
+      // The site shows answers as Markdown, so they follow the same rules as the text: no HTML, no odd links.
+      try { toBody(f.answer); } catch (error) { problems.push((error as Error).message); }
     }
     if (!problems.length) return parts;
   }
