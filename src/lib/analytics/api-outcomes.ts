@@ -7,7 +7,7 @@
 import { captureServerError, identifyServer, trackServer, visitorIds, withVisitor } from "./server";
 
 const LEAD_ROUTES = new Set(["lead", "contact"]);
-const NOT_TOOLS = new Set(["lead", "contact", "newsletter", "waitlist"]);
+const NOT_TOOLS = new Set(["lead", "contact", "newsletter", "waitlist", "ai-seo-crew"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The page that sent the request, from the Referer header (path only), or "unknown". */
