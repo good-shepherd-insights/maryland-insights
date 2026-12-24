@@ -2,7 +2,7 @@
 //   AI_SEO_CREW_LIVE=1 SANITY_WRITE_TOKEN=... KEENABLE_API_KEY=... npx vitest run tests/ai-seo-crew-live.spec.ts
 // Costs a few Sanity AI credits and stores nothing. Skipped in the normal test run, which has no keys.
 import { describe, expect, it } from "vitest";
-import { type Ask, checkClaims, fillParts, readPost } from "../src/lib/aiSeoCrew/ai";
+import { type Ask, type Search, checkClaims, fillParts, readPost } from "../src/lib/aiSeoCrew/ai";
 import { readDelivery } from "../src/lib/aiSeoCrew/delivery";
 import { bodyText, today } from "../src/lib/aiSeoCrew/mapping";
 import { save } from "../src/lib/aiSeoCrew/save";
@@ -16,16 +16,22 @@ describe.skipIf(!live)("AI SEO Crew webhook, live", () => {
   const deps = live ? services(process.env.SANITY_WRITE_TOKEN!, process.env.KEENABLE_API_KEY!) : (null as never);
 
   it.each([["calls", calls, /for the keyword in this article/i], ["suspension", suspension, /60[ -]minute/i]])("%s: fills the gaps and flags the known mistake", async (name, payload, mistake) => {
-    let credits = 0;
-    const ask: Ask = (...args) => { credits++; return deps.ask(...args); };
+    const log: unknown[] = [];
+    const ask: Ask = async (instruction, params) => { const answer = await deps.ask(instruction, params); log.push({ answer }); return answer; };
+    const search: Search = async (query) => { const hits = await deps.search(query); log.push({ query, hits: hits.map((h) => ({ ...h, text: h.text.slice(0, 300) })) }); return hits; };
     const d = readDelivery(payload);
     const context = await deps.sanity.fetch(`{"categories": *[_type == "blogCategory" && !(_id in path("drafts.**"))]{_id, title}, "seoTitles": *[_type == "pageSeo"].title}`);
     const started = Date.now();
-    const parts = await fillParts(ask, d, context);
-    const read = await readPost(ask, { title: d.title, text: [bodyText(d.body), ...parts.faqs.map((f) => `${f.question}\n${f.answer}`)].join("\n") });
-    const wrong = await checkClaims(ask, deps.search, read.claims, today());
-    console.log(JSON.stringify({ name, credits, seconds: (Date.now() - started) / 1000, parts, ...read, wrong }, null, 2));
-    expect([...read.flags, ...wrong].some((f) => mistake.test(f.sentence ?? ""))).toBe(true);
+    try {
+      const { flags, claims } = await readPost(ask, { title: d.title, text: bodyText(d.body) });
+      const wrong = await checkClaims(ask, search, claims, today());
+      const { faqs } = await fillParts(ask, d, context, wrong);
+      log.push({ flags, wrong });
+      expect([...flags, ...wrong].some((f) => mistake.test(f.sentence ?? ""))).toBe(true);
+      expect(faqs.filter((f) => mistake.test(f.answer))).toEqual([]);
+    } finally {
+      console.log(JSON.stringify({ name, seconds: (Date.now() - started) / 1000, log }, null, 2));
+    }
   }, 280_000);
 
   it("describes a cover", async () => {

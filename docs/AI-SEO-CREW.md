@@ -48,7 +48,7 @@ A post is never overwritten. The same article sent again finishes a draft that w
 
 ## The check before publishing
 
-After the draft is saved, Sanity's AI reads it for sentences a reader should never see. It also picks up to 8 claims that would hurt a reader if out of date; each is searched on the web and compared with what comes back. Problems appear on the post under **Check before publishing** with the sentence, the reason and the source. The words are never changed. The Studio will not publish the post until the list is empty.
+After the draft is saved, Sanity's AI reads it for sentences a reader should never see. It also picks up to 8 claims that would hurt a reader if out of date; each is searched on the web and compared with what comes back. A figure that no page confirms is flagged too. Problems appear on the post under **Check before publishing** with the sentence, the reason and the source. The words are never changed. The Studio will not publish the post until the list is empty.
 
 A check that fails also appears in that list, and never loses the article.
 

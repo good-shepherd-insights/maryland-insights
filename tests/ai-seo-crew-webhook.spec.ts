@@ -101,7 +101,7 @@ beforeEach(async () => {
     ask: vi.fn(async (instruction: string) => {
       if (instruction.includes('"seoTitle"')) return good;
       if (instruction.includes('"writing"')) return { writing: [{ sentence: "For the keyword here, skip it.", problem: "A note to the writer." }, { sentence: "Not in the post.", problem: "x" }], claims: [{ sentence: "Appeals take 60 minutes.", query: "appeal evidence" }] };
-      return { wrong: [{ claim: 1, problem: "Evidence is attached before you submit.", source: page.url, quote: "Attach evidence before you submit" }, { claim: 1, problem: "Made up.", source: page.url, quote: "sixty days exactly" }] };
+      return { wrong: [{ claim: 1, problem: "Evidence is attached before you submit.", source: page.url, quote: "Attach evidence before you submit" }, { claim: 1, problem: "Made up.", source: page.url, quote: "sixty days exactly" }], unconfirmed: [] };
     }),
   };
 });
@@ -228,6 +228,17 @@ describe("the AI's answers are checked", () => {
     await expect(fillParts(vi.fn(async () => ({})), d, context)).rejects.toThrow(/refused 3 times/);
     const html = vi.fn(async () => ({ ...good, faqs: [{ question: "Q?", answer: "<script>x</script>" }] }));
     await expect(fillParts(html, d, context)).rejects.toThrow(/cannot show/);
+  });
+  it("flags a figure that no page states, and only then", async () => {
+    const claims = [{ sentence: "Submit it within 60 minutes.", query: "a" }, { sentence: "Reviews take 5 days.", query: "b" }];
+    const ask = async () => ({ wrong: [], unconfirmed: [1, 2, 9] });
+    const search = async () => [{ url: "https://e.com", title: "Reviews", text: "Up to 5 days." }];
+    expect(await checkClaims(ask, search, claims, "2026-12-24")).toEqual([{ sentence: claims[0].sentence, problem: expect.stringContaining("60") }]);
+  });
+  it("keeps what the fact check found out of the questions", async () => {
+    const ask = vi.fn(async (_instruction: string, _params: Record<string, string>) => good);
+    await fillParts(ask, readDelivery(body()), context, [{ sentence: "Appeals take 60 minutes.", problem: "Outdated." }]);
+    expect(ask.mock.calls[0][1].avoid).toContain("Appeals take 60 minutes.");
   });
   it("fails, rather than reporting a clean post, when a check is not in the expected form", async () => {
     const claim = [{ sentence: "t", query: "q" }];

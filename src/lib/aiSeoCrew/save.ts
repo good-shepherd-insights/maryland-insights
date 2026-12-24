@@ -104,7 +104,6 @@ async function finish(deps: Deps, d: Delivery, id: string): Promise<void> {
   const { sanity } = deps;
   const draft = `drafts.${id}`;
   const flags: Flag[] = [];
-  const context = sanity.fetch(CONTEXT, { id: `seo-${id}` });
 
   const cover = step(deps, "The cover", flags, async () => {
     if (!d.cover) throw new Error("the article came without a picture.");
@@ -116,24 +115,26 @@ async function finish(deps: Deps, d: Delivery, id: string): Promise<void> {
     if (!alt) throw new Error("the picture could not be described; write its alt text.");
     await sanity.patch(draft).setIfMissing({ "image.alt": alt }).commit();
   });
-  const parts = step(deps, "Filling in the FAQs, categories and SEO record", flags, async () => {
-    const { categories, seoTitles } = await context;
-    const filled = await fillParts(deps.ask, d, { categories, seoTitles });
-    // The record is saved published because the Studio will not publish a post before its record is.
-    // The site ignores a record whose post is not published.
-    await sanity.transaction()
-      .createIfNotExists(seoRecord(id, filled.seoTitle, filled.seoDescription) as any)
-      .patch(draft, (p) => p.setIfMissing({ categories: categoryRefs(filled.categories, categories), faqs: faqItems(filled.faqs) }))
-      .commit();
-    return filled;
-  });
-  await Promise.all([cover, parts]);
+  const checks = (async () => {
+    const text = [bodyText(d.body), ...d.faqs.map((f) => `${f.question}\n${f.answer}`)].join("\n");
+    const read = await step(deps, "The writing check", flags, () => readPost(deps.ask, { title: d.title, text }));
+    const wrong = read && await step(deps, "The fact check", flags, () => checkClaims(deps.ask, deps.search, read.claims, today()));
+    flags.push(...(read?.flags ?? []), ...(wrong ?? []));
+    // After the check, so that the questions do not repeat a claim it found to be wrong.
+    await step(deps, "Filling in the FAQs, categories and SEO record", flags, async () => {
+      const { categories, seoTitles } = await sanity.fetch(CONTEXT, { id: `seo-${id}` });
+      const filled = await fillParts(deps.ask, d, { categories, seoTitles }, wrong);
+      // The record is saved published because the Studio will not publish a post before its record is.
+      // The site ignores a record whose post is not published.
+      await sanity.transaction()
+        .createIfNotExists(seoRecord(id, filled.seoTitle, filled.seoDescription) as any)
+        .patch(draft, (p) => p.setIfMissing({ categories: categoryRefs(filled.categories, categories), faqs: faqItems(filled.faqs) }))
+        .commit();
+    });
+  })();
+  await Promise.all([cover, checks]);
 
-  const faqs = (await parts)?.faqs ?? d.faqs;
-  const text = [bodyText(d.body), ...faqs.map((f) => `${f.question}\n${f.answer}`)].join("\n");
-  const read = await step(deps, "The writing check", flags, () => readPost(deps.ask, { title: d.title, text }));
-  const wrong = read && await step(deps, "The fact check", flags, () => checkClaims(deps.ask, deps.search, read.claims, today()));
-  await sanity.patch(draft).set({ reviewFlags: flagItems([...flags, ...(read?.flags ?? []), ...(wrong ?? [])]) }).commit().catch((error) => deps.report(error, "Saving the check's result"));
+  await sanity.patch(draft).set({ reviewFlags: flagItems(flags) }).commit().catch((error) => deps.report(error, "Saving the check's result"));
 }
 
 /** For their test article: tries every step that can fail, and stores nothing. */

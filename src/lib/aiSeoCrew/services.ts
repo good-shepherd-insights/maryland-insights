@@ -30,7 +30,8 @@ export const webSearch = (key: string): Search => async (query) => {
   const res = await fetch("https://api.keenable.ai/v1/search", {
     method: "POST",
     headers: { "X-API-Key": key, "Content-Type": "application/json" },
-    body: JSON.stringify({ query, max_results: 6, snippet_max_length: 1500 }),
+    // An operator such as site: would hide news about a change, so only the words are searched.
+    body: JSON.stringify({ query: query.replace(/\b(?:site|inurl|intitle):\S+/gi, "").trim(), max_results: 6, snippet_max_length: 1500 }),
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`Web search answered ${res.status}.`);
