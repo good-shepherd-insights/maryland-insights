@@ -23,8 +23,13 @@ const SITE_NAME = "Maryland Insights";
 /** The longest SEO title that fits once the site name is added. */
 export const SEO_TITLE_MAX = TITLE_LIMIT - brandTitle("", SITE_NAME).length;
 const INVISIBLE = /[\u200b-\u200f\ufeff\u00ad]/;
-const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
-const plain = (text: string) => text.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m]);
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…", bull: "•", middot: "·", times: "×", deg: "°", frac12: "½", cent: "¢", copy: "©", reg: "®", trade: "™" };
+/** Codes such as &amp; and &#8217; as the characters they stand for; the blog would show the code itself. */
+const plain = (text: string) => text.replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+\d*));/gi, (code, decimal, hex, name) => {
+  const value = name ? NAMED[name] : String.fromCodePoint(decimal ? Number(decimal) : parseInt(hex, 16));
+  if (value === undefined) throw new Error(`The blog cannot show this character code: ${code}`);
+  return value;
+});
 /** The same article always gets the same keys, so two saves of it can be compared. */
 const keyFor = (...parts: (string | number)[]) => createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 12);
 
@@ -63,6 +68,9 @@ function spans(tokens: Token[], path: string): Pick<Block, "children" | "markDef
   return { children, markDefs };
 }
 
+/** Words without their formatting. */
+export const plainText = (tokens: Token[]) => spans(tokens, "").children.map((c) => c.text).join("");
+
 const text = (value: string): Token => ({ type: "text", raw: value, text: value });
 /**
  * The blog has no tables, so each row becomes one bullet with every cell and its column name:
@@ -82,12 +90,16 @@ export function toBody(markdown: string): Block[] {
     blocks.push({ _type: "block", _key: keyFor(path, "block"), style, ...list, ...spans(tokens, path) });
   };
   const pushList = (list: Tokens.List, level: number) => {
+    let number = Number(list.start);
     for (const item of list.items) {
       const [first, ...rest] = item.tokens.filter((p) => p.type !== "space");
       if (item.task || !["text", "paragraph"].includes(first?.type) || rest.some((p) => p.type !== "list")) {
         throw new Error(`The blog cannot show this list item (checkbox or several paragraphs): ${item.raw.trim().slice(0, 80)}`);
       }
-      push((first as Tokens.Paragraph).tokens, "normal", { listItem: list.ordered ? "number" : "bullet", level });
+      const words = (first as Tokens.Paragraph).tokens;
+      // The blog always counts from 1, so a list that goes on from an earlier one keeps its numbers as text.
+      if (Number(list.start) > 1) push([text(`${number++}. `), ...words], "normal");
+      else push(words, "normal", { listItem: list.ordered ? "number" : "bullet", level });
       for (const inner of rest) pushList(inner as Tokens.List, level + 1);
     }
   };

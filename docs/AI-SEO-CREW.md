@@ -40,7 +40,7 @@ What is still missing (FAQs, categories, a short SEO title) is written by Sanity
 | 200 `{ url, saved }` | `saved` is `draft`, `unchanged` (the post is already there) or `test`. `url` is the post's permanent address; it works once the post is published and the site is redeployed |
 | 401 | The signature does not match |
 | 422 `{ error }` | The article is not in the expected form, or has something the blog cannot show (a picture in the text, HTML). `error` lists every reason. Nothing is saved |
-| 502, 503 | Sanity could not be reached, or a variable is missing |
+| 500, 503 | Sanity could not be reached, or a variable is missing |
 
 422 and 5xx also go to PostHog error tracking.
 

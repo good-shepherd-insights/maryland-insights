@@ -178,7 +178,7 @@ describe("AI SEO Crew webhook", () => {
 
   it.each([
     ["no article", { event: "x" }, /"article" object/], ["not JSON", "nope", /not JSON/], ["title of the wrong type", body({ title: { en: "x" } }), /article\.title should be text, not {en: string}/],
-    ["no markdown", body({ markdown: "" }), /markdown is missing/], ["bad slug", body({ slug: "../x" }), /slug/], ["tags as text", body({ tags: "a,b" }), /tags should be a list/],
+    ["no markdown", body({ markdown: "" }), /markdown is missing/], ["bad slug", body({ slug: "../x" }), /slug/], ["slug too long for Sanity", body({ slug: "a".repeat(113) }), /slug/], ["script in an FAQ answer", body({ markdown: "Hi.\n\n## FAQ\n\n### Why?\n\n<script>x</script>" }), /cannot show/], ["tags as text", body({ tags: "a,b" }), /tags should be a list/],
     ["odd image", body({ image: { id: 4 } }), /image should be an https address, not {id: number}/], ["a picture in the text", body({ markdown: "Hi.\n\n![x](https://e.com/x.png)" }), /cannot show/],
     ["a takedown", body({}, { event: "article.deleted" }), /only adds posts/],
   ])("answers 422 with the reason and reports it: %s", async (_, payload, message) => {
@@ -189,9 +189,11 @@ describe("AI SEO Crew webhook", () => {
     expect(sanity.docs).toEqual({});
   });
 
-  it("answers 502 when Sanity cannot be reached, so they can send it again", async () => {
+  it("fails, and is reported once, when Sanity cannot be reached", async () => {
     sanity.create.mockRejectedValue(new Error("down"));
-    expect((await send(body())).status).toBe(502);
+    const request = new Request("https://marylandinsights.com/api/ai-seo-crew", { method: "POST" });
+    await expect(observeApi(request, "/api/ai-seo-crew", () => send(body()))).rejects.toThrow("down");
+    expect(analytics.calls.filter((c) => c.method === "captureException")).toHaveLength(1);
   });
 
   it("is not counted as a tool", async () => {
@@ -202,8 +204,8 @@ describe("AI SEO Crew webhook", () => {
 
 describe("reading a delivery", () => {
   it("moves an FAQ section into questions, and leaves it alone when it is anything else", () => {
-    expect(splitFaqs("## A\n\nText.\n\n## Frequently Asked Questions\n\n### Why?\n\nBecause [x](/y).\n\n- one\n\n### How?\n\nLike so.\n\n## End\n\nBye.")).toEqual({
-      markdown: "## A\n\nText.\n\n## End\n\nBye.", faqs: [{ question: "Why?", answer: "Because [x](/y).\n\n- one" }, { question: "How?", answer: "Like so." }],
+    expect(splitFaqs("## A\n\nText.\n\n## Frequently Asked Questions\n\n### Why [this](/z) &amp; that?\n\nBecause [x](/y).\n\n- one\n\n### How?\n\nLike so.\n\n## End\n\nBye.")).toEqual({
+      markdown: "## A\n\nText.\n\n## End\n\nBye.", faqs: [{ question: "Why this & that?", answer: "Because [x](/y).\n\n- one" }, { question: "How?", answer: "Like so." }],
     });
     const loose = "## FAQ\n\nAsk us anything.\n\n### Why?\n\nBecause.";
     expect(splitFaqs(loose)).toEqual({ markdown: loose, faqs: [] });
@@ -242,6 +244,15 @@ describe("the text the blog shows", () => {
     );
     const keys = body.flatMap((b) => [b._key, ...b.children.map((c) => c._key), ...b.markDefs.map((d) => d._key)]);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("shows characters, not their codes, and stops on a code it does not know", () => {
+    expect(bodyText(toBody("It&rsquo;s&nbsp;A&#8212;B &#x2019; &amp;lt;"))).toBe("It’s A—B ’ &lt;");
+    expect(() => toBody("&zwj;")).toThrow(/character code/);
+  });
+
+  it("keeps the numbers of a list that goes on from an earlier one", () => {
+    expect(renderPortableText(toBody("1. One\n\nThen:\n\n2. Two\n3. Three"))).toBe("<ol><li>One</li></ol><p>Then:</p><p>2. Two</p><p>3. Three</p>");
   });
 
   it("keeps every cell of a table with its column name", () => {

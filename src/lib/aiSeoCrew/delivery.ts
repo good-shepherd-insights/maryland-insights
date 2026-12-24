@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { marked } from "marked";
-import { type Block, type Faq, SLUG, toBody } from "./mapping";
+import { type Block, type Faq, SLUG, plainText, toBody } from "./mapping";
 
 export type Cover = { url: string; alt?: string };
 /** One delivery, checked and mapped. `test` is AI SEO Crew's own sample article. */
@@ -27,6 +27,8 @@ export function shapeOf(value: unknown): string {
   return value === null ? "null" : typeof value;
 }
 
+/** Sanity allows 128 characters in an id, and "drafts.blogPost-" takes 16. */
+const SLUG_MAX = 112;
 const FAQ_HEADING = /^(?:faqs?|frequently asked questions|common questions)\b/i;
 /**
  * The blog keeps questions in their own field, shown at the end of the post. Moves an FAQ section
@@ -42,7 +44,7 @@ export function splitFaqs(markdown: string): { markdown: string; faqs: Faq[] } {
   const faqs: Faq[] = [];
   for (const t of tokens.slice(start + 1, end)) {
     if (t.type === "space" || t.type === "hr") continue;
-    if (t.type === "heading") faqs.push({ question: t.text.replace(/[*_`]/g, "").trim(), answer: "" });
+    if (t.type === "heading") faqs.push({ question: plainText(t.tokens!).trim(), answer: "" });
     else if (!faqs.length) return { markdown, faqs: [] };
     else {
       const last = faqs[faqs.length - 1];
@@ -82,7 +84,7 @@ export function readDelivery(payload: any): Delivery {
   };
   const title = string("title", true), slug = string("slug", true), text = string("markdown", true);
   const metaTitle = string("metaTitle"), metaDescription = string("metaDescription"), excerpt = string("excerpt");
-  if (slug && !SLUG.test(slug)) problems.push("article.slug should be lowercase words joined by hyphens.");
+  if (slug && (!SLUG.test(slug) || slug.length > SLUG_MAX)) problems.push(`article.slug should be lowercase words joined by hyphens, ${SLUG_MAX} characters at most.`);
   if (!excerpt && !metaDescription) problems.push("article.excerpt and article.metaDescription are both missing; the post needs a summary.");
 
   const event = typeof payload.event === "string" ? payload.event : "";
@@ -101,9 +103,14 @@ export function readDelivery(payload: any): Delivery {
     else problems.push(`article.image should be an https address, not ${shapeOf(image)}.`);
   }
 
-  const { markdown, faqs } = splitFaqs(withoutRepeats(text.replace(/\r\n/g, "\n"), title, cover));
-  let body: Block[] = [];
-  try { body = toBody(markdown); } catch (error) { problems.push((error as Error).message); }
+  let body: Block[] = [], faqs: Faq[] = [];
+  try {
+    const split = splitFaqs(withoutRepeats(text.replace(/\r\n/g, "\n"), title, cover));
+    body = toBody(split.markdown);
+    faqs = split.faqs;
+    // Answers are stored as Markdown, so they must pass the same rules as the text.
+    for (const f of faqs) toBody(f.answer);
+  } catch (error) { problems.push((error as Error).message); }
   if (text && !body.length && !problems.length) problems.push("The article has no text.");
   if (problems.length) throw new DeliveryError(problems.join("\n"));
   return { event, test: payload.test === true || article.test === true, title, slug, summary: excerpt || metaDescription, metaTitle, metaDescription, tags, cover, body, faqs };

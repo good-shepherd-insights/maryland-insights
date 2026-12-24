@@ -26,9 +26,9 @@ export async function POST({ request }: { request: Request }): Promise<Response>
     if (finish) waitUntil(finish());
     return json(200, answer);
   } catch (error) {
+    // Anything else, such as Sanity being down, is reported by the middleware and answered 500.
+    if (!(error instanceof DeliveryError)) throw error;
     captureServerError(error, { route: "/api/ai-seo-crew" });
-    if (error instanceof DeliveryError) return json(422, { error: error.message });
-    console.error(`[ai-seo-crew] ${(error as Error)?.message}`);
-    return json(502, { error: "The article could not be saved. Send it again." });
+    return json(422, { error: error.message });
   }
 }
