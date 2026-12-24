@@ -38,7 +38,8 @@ Researched and not used: SpecStream (overlaps, weeks old), Valyu (licensed acade
 | Google Places (more fields) | Built on branch `feat/pr-tool-rebuild` only, not live: the Local SEO / GBP Audit's (/tools/local-seo-gbp-audit, which merged the Google Profile Audit and the Local SEO Audit) Place Details call also asks for `location` and `pureServiceAreaBusiness` (same Enterprise SKU, no extra cost), and the listing lookup returns the listing's ZIP Code, county and map point so the audit fills in the ZIP Codes near it | `src/lib/tools/scan.ts`, `src/pages/api/business-lookup.ts`, `src/lib/tools/home-area.ts` |
 | Google Place Photos (New) | Built on branch `feat/pr-tool-rebuild` only, not live: up to 4 listing photos on the Local SEO / GBP Audit's drawn listing, through `/api/place-photos` (key stays on the server, `skipHttpRedirect=true`), with each photo's required author attribution shown with it. Nothing is cached | `src/lib/tools/place-photos.ts`, `src/pages/api/place-photos.ts` |
 | Census TIGERweb, GeoNames | Static data, not live calls: ZIP Code and county shapes for the audit's map, and postal town names for its town pages. Built by `scripts/tool-data/zip-shapes.py` | `public/tools/geo/<county>.json`, `src/data/tools/zip-names.json` |
-| Keenable, TinyFish, Exa, Tavily, Parallel, Firecrawl | **Not wired up.** Keys are in `.env` only; no code calls them yet | none |
+| Keenable | Fact check of AI SEO Crew's articles | `src/lib/aiSeoCrew/services.ts` (docs/AI-SEO-CREW.md) |
+| TinyFish, Exa, Tavily, Parallel, Firecrawl | **Not wired up.** Keys are in `.env` only; no code calls them yet | none |
 
 Update this table whenever a provider is wired in or removed.
 
