@@ -16,7 +16,7 @@ Production needs three variables in Vercel:
 | Variable | What |
 |---|---|
 | `AI_SEO_CREW_SECRET` | The signing secret AI SEO Crew shows in its connect step |
-| `SANITY_WRITE_TOKEN` | A Sanity project token with the Editor role |
+| `SANITY_WRITE_TOKEN` | A Sanity project token of its own with the Editor role. Never the Studio deploy token |
 | `KEENABLE_API_KEY` | Web search for the fact check (docs/LOOKUPS.md) |
 
 ## What each field becomes
