@@ -15,6 +15,7 @@ import { bodyText, toBody } from "../src/lib/aiSeoCrew/mapping";
 import { renderPortableText } from "../src/lib/sanity/portableText";
 import { POST } from "../src/pages/api/ai-seo-crew";
 import calls from "./fixtures/ai-seo-crew/calls.json";
+import plumbing from "./fixtures/ai-seo-crew/plumbing.json";
 import suspension from "./fixtures/ai-seo-crew/suspension.json";
 
 const SECRET = "test-secret";
@@ -277,7 +278,7 @@ describe("the text the blog shows", () => {
   it.each([["an image", "![x](https://example.com/x.png)"], ["raw HTML", "<div>x</div>"], ["a checkbox list", "- [ ] a"], ["a second page title", "# Title"], ["an unsafe link", "[x](javascript:alert)"]])(
     "stops on %s instead of dropping it", (_, markdown) => expect(() => toBody(markdown)).toThrow());
 
-  it.each([["calls", calls], ["suspension", suspension]])("loses no word of a real article: %s", (_, payload) => {
+  it.each([["calls", calls], ["suspension", suspension], ["plumbing", plumbing]])("loses no word of a real article: %s", (_, payload) => {
     const shown = bodyText(readDelivery(payload).body).replace(/\s+/g, " ");
     const written = payload.article.markdown.replace(/\]\([^)]*\)/g, "").replace(/\[|\*\*/g, "").replace(/^(#+|-|>|\d+\.) /gm, "").replace(/\s+/g, " ").trim();
     expect(shown).toBe(written);

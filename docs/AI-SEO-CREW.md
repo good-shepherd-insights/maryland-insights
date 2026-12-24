@@ -54,4 +54,4 @@ A check that fails also appears in that list, and never loses the article.
 
 Cost per article: 3 or 4 of the 1,000 free Sanity AI credits a month (5 or 6 when an answer has to be asked for again), and up to 8 Keenable searches.
 
-`tests/ai-seo-crew-live.spec.ts` runs the AI steps for real on two articles with known mistakes. Its first lines say how.
+`tests/ai-seo-crew-live.spec.ts` runs the AI steps for real on three articles, two with a known mistake. Its first lines say how.
