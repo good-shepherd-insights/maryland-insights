@@ -103,11 +103,19 @@ export function readDelivery(payload: any): Delivery {
     else problems.push(`article.image should be an https address, not ${shapeOf(image)}.`);
   }
 
+  // Their instructions do not mention this field and their test sends it empty, so any other form is refused by name, never dropped.
+  const theirs: Faq[] = [], given = article.faq ?? [];
+  if (Array.isArray(given) && given.every((f) => typeof f?.question === "string" && f.question.trim() && typeof f.answer === "string" && f.answer.trim())) {
+    for (const f of given) theirs.push({ question: f.question.trim(), answer: f.answer.trim() });
+  } else problems.push(`article.faq should be a list of {question, answer} with text in both, not ${shapeOf(given)}.`);
+
   let body: Block[] = [], faqs: Faq[] = [];
   try {
     const split = splitFaqs(withoutRepeats(text.replace(/\r\n/g, "\n"), title, cover));
     body = toBody(split.markdown);
-    faqs = split.faqs;
+    // The same question can be in both places; it is kept once.
+    const key = (f: Faq) => f.question.replace(/\W+/g, "").toLowerCase();
+    faqs = [...new Map([...split.faqs, ...theirs].map((f) => [key(f), f])).values()];
     // Answers are stored as Markdown, so they must pass the same rules as the text.
     for (const f of faqs) toBody(f.answer);
   } catch (error) { problems.push((error as Error).message); }

@@ -180,6 +180,7 @@ describe("AI SEO Crew webhook", () => {
   it.each([
     ["no article", { event: "x" }, /"article" object/], ["not JSON", "nope", /not JSON/], ["title of the wrong type", body({ title: { en: "x" } }), /article\.title should be text, not {en: string}/],
     ["no markdown", body({ markdown: "" }), /markdown is missing/], ["bad slug", body({ slug: "../x" }), /slug/], ["slug too long for Sanity", body({ slug: "a".repeat(113) }), /slug/], ["script in an FAQ answer", body({ markdown: "Hi.\n\n## FAQ\n\n### Why?\n\n<script>x</script>" }), /cannot show/], ["tags as text", body({ tags: "a,b" }), /tags should be a list/],
+    ["FAQs in a form we do not know", body({ faq: [{ q: "Why?", a: "Because." }] }), /article\.faq .* not \[{q: string, a: string}\]/], ["an FAQ without an answer", body({ faq: [{ question: "Why?", answer: " " }] }), /article\.faq/], ["script in their FAQ field", body({ faq: [{ question: "Why?", answer: "<script>x</script>" }] }), /cannot show/],
     ["odd image", body({ image: { id: 4 } }), /image should be an https address, not {id: number}/], ["a picture in the text", body({ markdown: "Hi.\n\n![x](https://e.com/x.png)" }), /cannot show/],
     ["a takedown", body({}, { event: "article.deleted" }), /only adds posts/],
   ])("answers 422 with the reason and reports it: %s", async (_, payload, message) => {
@@ -210,6 +211,14 @@ describe("reading a delivery", () => {
     });
     const loose = "## FAQ\n\nAsk us anything.\n\n### Why?\n\nBecause.";
     expect(splitFaqs(loose)).toEqual({ markdown: loose, faqs: [] });
+  });
+  it("takes the questions from their faq field and from the text, each once", () => {
+    const markdown = "Hi.\n\n## FAQ\n\n### Why?\n\nBecause.\n\n### How?\n\nLike so.";
+    const { faqs } = readDelivery(body({ markdown, faq: [{ question: "Why?", answer: "Because." }, { question: " When? ", answer: "Now." }] }));
+    expect(faqs).toEqual([{ question: "Why?", answer: "Because." }, { question: "How?", answer: "Like so." }, { question: "When?", answer: "Now." }]);
+  });
+  it("reads their test article in the form it really arrived in", () => {
+    expect(readDelivery(body({ markdown: "Hi.", faq: [], keyword: "roofing", image: null, date: "2026-12-25", mode: "publish" }, { event: "test", test: true }))).toMatchObject({ test: true, cover: null, faqs: [], tags: ["roofing"] });
   });
   it("describes a shape without its values", () => expect(shapeOf(body({ image: { url: "https://secret" } }))).not.toContain("secret"));
   it("takes a cover as an address or an object with one", () => {

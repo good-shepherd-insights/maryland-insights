@@ -26,10 +26,11 @@ Production needs three variables in Vercel:
 | `title`, `slug` | Title and slug |
 | `excerpt`, or `metaDescription` without one | Summary |
 | `markdown` | Body. A copy of the title or cover at the top is left out, each table row becomes a bullet with its column names, and links to this site become paths |
-| an FAQ section in `markdown` | FAQs |
+| `faq`, and an FAQ section in `markdown` | FAQs, each question once. `faq` is a list of `{question, answer}`; their test sends it empty, so any other form answers 422 with its field names |
 | `image` | Cover. Its alt text is theirs, or a description of the picture by Sanity's AI |
 | `metaTitle`, `metaDescription` | The SEO record, when they fit the Studio's rules (title 10 to 40 characters, description 70 to 160) |
 | `html` | Not used; it is the same text as `markdown` |
+| `keyword`, `date`, `mode` | Not used |
 
 What is still missing (FAQs, categories, a short SEO title) is written by Sanity's AI from the article alone. The answer is checked against the Studio's rules, and numbers the article does not have are refused.
 
