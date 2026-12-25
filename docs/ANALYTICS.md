@@ -68,7 +68,7 @@ counted once, on the server.
 | `tool_result_view` | browser, `data-track-view` on the Post Generator, News Planner and GBP audit results | `tool_slug` |
 | `lead_create` / `lead_fail` | server, `/api/lead` and `/api/contact` answer | `form_location`, `service_name`, `duration_ms` or `http_status`, `has_consent` |
 | `newsletter_signup_create` / `newsletter_signup_fail` | server, `/api/newsletter` answer | `duration_ms` or `http_status`, `has_consent` |
-| `tool_report_generate` | server, every other API route | `api_route`, `tool_slug`, `is_success`, `http_status`, `duration_ms`, `has_consent` |
+| `tool_report_generate` | server, every other API route except `waitlist` and `ai-seo-crew` | `api_route`, `tool_slug`, `is_success`, `http_status`, `duration_ms`, `has_consent` |
 | `$exception` | browser (uncaught errors, unhandled rejections) and server (thrown errors; every API answer of 500 or more as `ApiError`) | route, method, status; 5xx grouped by `$exception_fingerprint` `api-error:<route>:<status>` |
 
 Events never carry what a visitor typed. Emails are scrubbed from URLs, error messages and properties
@@ -88,7 +88,8 @@ Events never carry what a visitor typed. Emails are scrubbed from URLs, error me
   is sent as an `ApiError` ("POST /api/lead returned 502") with `route`, `method`, `status` and
   `has_consent`, and a fixed `$exception_fingerprint` per route and status, so one outage is one issue
   ([custom grouping](https://posthog.com/docs/error-tracking/grouping-issues)). 4xx answers are the
-  visitor's input, not errors, and are not sent. No request or response body is ever read.
+  visitor's input, not errors, and are not sent; the AI SEO Crew webhook reports its own 422s, because no
+  visitor sees them. No request or response body is ever read.
 - **Source maps:** uploaded at build by `@posthog/rollup-plugin` when `POSTHOG_PERSONAL_API_KEY` and
   `POSTHOG_PROJECT_ID` are set, then deleted from the output, so stack traces are readable in PostHog.
 - **Alerts (PostHog side, see the checklist):** "Issue created or reopened" and spike alerts
